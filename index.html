@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Black Dollar AI</title><link rel="icon" href="https://superconductor3d.github.io/black-dollar/assets/icon-diamond-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #222}header img{width:42px;height:42px;border-radius:50%}header b{font-size:22px}header a{margin-left:auto;color:#22c55e;text-decoration:none;font-weight:800}
+#log{flex:1;overflow:auto;padding:18px;max-width:760px;width:100%;margin:auto;line-height:1.5}.row{margin:10px 0}.me{text-align:right}.bubble{display:inline-block;padding:11px 15px;border-radius:20px;background:#262626;max-width:88%;white-space:pre-wrap}.me .bubble{background:#22c55e;color:#000;font-weight:700}#log img{width:100%;border-radius:18px;margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px;max-width:760px;width:100%;margin:auto}.actions button{background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-weight:800}
+form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:auto}input{flex:1;background:#1c1c1c;border:1px solid #333;color:#fff;border-radius:999px;padding:15px 17px;font-size:16px;outline:none}form button{background:#22c55e;color:#000;border:0;border-radius:999px;padding:0 22px;font-weight:900;font-size:16px}
+footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
+</style></head><body>
+<header><img src="https://superconductor3d.github.io/black-dollar/assets/icon-diamond-192.png" alt=""><b>Black Dollar AI</b><a href="https://superconductor3d.github.io/black-dollar/">Open Black Dollar</a></header>
+<div id="log"><div class="row"><span class="bubble">Hi! I'm Black Dollar AI. Ask me anything — money, trading, your card, or make a photo.</span></div></div>
+<div class="actions"><button data-a="add">Add Money</button><button data-a="cash">Cash Out</button><button data-a="share">Share &amp; Earn</button><button data-a="photo">Make Photo</button></div>
+<form id="f"><input id="q" placeholder="Ask Black Dollar AI…" autocomplete="off"><button>Send</button></form>
+<footer>Black Diamond Savings LLC · No earnings promised · Never share passwords or keys</footer>
+<script>
+var log=document.getElementById('log'),q=document.getElementById('q'),API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/black-dollar-ai';
+function add(t,me){var d=document.createElement('div');d.className='row'+(me?' me':'');var s=document.createElement('span');s.className='bubble';s.textContent=t;d.appendChild(s);log.appendChild(d);log.scrollTop=log.scrollHeight;return s;}
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
+try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
+document.querySelectorAll('.actions button').forEach(function(x){x.onclick=async function(){var a=x.dataset.a;
+if(a==='add'||a==='cash'){add('Opening Black Dollar…');location.href='https://superconductor3d.github.io/black-dollar/';}
+if(a==='share'){var link='https://superconductor3d.github.io/black-dollar/';try{await navigator.clipboard.writeText(link);add('Share link copied: '+link);}catch(e){add(link);}}
+if(a==='photo'){var p=prompt('What photo?');if(!p)return;add('Making photo… costs a few cents.');try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:p})});var d=await r.json();if(d.image){var i=document.createElement('img');i.src='data:image/png;base64,'+d.image;log.appendChild(i);}else add('Photo failed. Try again.');}catch(e){add('Photo failed. Try again.');}log.scrollTop=log.scrollHeight;}
+};});
+</script></body></html>
