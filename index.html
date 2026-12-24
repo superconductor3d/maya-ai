@@ -63,8 +63,8 @@ animW.lidL[vi]=gauss(feat.eyeL.x,feat.eyeL.y+.03,.16,.11);
 animW.lidR[vi]=gauss(feat.eyeR.x,feat.eyeR.y+.03,.16,.11);
 animW.irisL[vi]=gauss(feat.eyeL.x,feat.eyeL.y,.075,.06);
 animW.irisR[vi]=gauss(feat.eyeR.x,feat.eyeR.y,.075,.06);
-animW.jaw[vi]=Math.max(0,Math.min(1,(feat.mouth.y-vy)/.55))*gauss(feat.mouth.x,feat.mouth.y-.28,.62,.5);
-animW.lip[vi]=gauss(feat.mouth.x,feat.mouth.y,.34,.13);
+var jawD=feat.mouth.y-vy;animW.jaw[vi]=Math.max(0,Math.min(1,jawD/.16))*Math.max(0,Math.min(1,(.58-jawD)/.34))*gauss(feat.mouth.x,feat.mouth.y-.24,.42,.42);
+animW.lip[vi]=gauss(feat.mouth.x,feat.mouth.y,.26,.085);
 animW.cheek[vi]=Math.max(gauss(feat.cornerL.x-.08,feat.cornerL.y+.1,.3,.24),gauss(feat.cornerR.x+.08,feat.cornerR.y+.1,.3,.24));
 animW.brow[vi]=Math.max(gauss(feat.browL.x,feat.browL.y,.24,.1),gauss(feat.browR.x,feat.browR.y,.24,.1));}
 face=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
@@ -108,7 +108,7 @@ var s1=spring(head.y,head.vy,targetY,42,11,dt);head.y=s1[0];head.vy=s1[1];
 var s2=spring(head.x,head.vx,targetX,46,11.5,dt);head.x=s2[0];head.vx=s2[1];
 var s3=spring(head.z,head.vz,targetZ,36,10,dt);head.z=s3[0];head.vz=s3[1];
 if(face&&feat&&animW){var pos=face.geometry.attributes.position;
-var open=jawOpen*.085,lidDrop=blink,gazeShiftX=gaze.x*.016,gazeShiftY=gaze.y*.011;
+var open=jawOpen*.042,lidDrop=blink,gazeShiftX=gaze.x*.016,gazeShiftY=gaze.y*.011;
 for(var i=0;i<pos.count;i++){var bx=baseY[i*3],by=baseY[i*3+1],x=bx,y=by;
 // Eyelids close toward the eye line (real blink, not a band shift)
 var wl=animW.lidL[i],wr=animW.lidR[i];
@@ -121,10 +121,8 @@ x+=gazeShiftX*wi;y+=gazeShiftY*wi;
 y+=browLift*.02*animW.brow[i];
 // Jaw drops and pulls slightly back; lips part; corners widen with smile
 y-=open*animW.jaw[i];
-var lipSide=by>=feat.mouth.y?1:-1;
-y+=lipSide*open*.34*animW.lip[i];
-x+=bx*smile*.045*animW.lip[i];
-y+=smile*.026*animW.cheek[i]+smile*.012*animW.lip[i];
+y+=(by>=feat.mouth.y?open*.07:-open*.3)*animW.lip[i];
+y+=smile*.011*animW.cheek[i];
 pos.setX(i,x);pos.setY(i,y);}
 pos.needsUpdate=true;
 face.rotation.y=head.y;face.rotation.x=head.x;face.rotation.z=head.z;
