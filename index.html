@@ -15,25 +15,40 @@ footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 var log=document.getElementById('log'),q=document.getElementById('q'),API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/black-dollar-ai';
 function add(t,me){var d=document.createElement('div');d.className='row'+(me?' me':'');var s=document.createElement('span');s.className='bubble';s.textContent=t;d.appendChild(s);log.appendChild(d);log.scrollTop=log.scrollHeight;return s;}
 
-// Avatar: her photo wrapped as skin texture on a 3D head model, game loop
+// Avatar: 3D face reconstruction style — subdivided mesh displaced into face shape, her photo as skin
 var talking=0,mx=0,my=0;
 addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
 function speak(t){talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;var vs=speechSynthesis.getVoices().filter(function(v){return /female|samantha|zira|karen/i.test(v.name)});if(vs[0])u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 var holder=document.getElementById('avatar');holder.onclick=function(){speak('Hi, I am Nova. Ask me anything.');};
-var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,420/340,.1,100);cam.position.z=5.2;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.4;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,1.15));var key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
+scene.add(new THREE.AmbientLight(0xffffff,1.2));var key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(2,3,4);scene.add(key);
 var tex=new THREE.TextureLoader().load('avatar.jpg');tex.colorSpace=THREE.SRGBColorSpace;
-// head: sphere scaled like a head, her image is the skin
-var head=new THREE.Mesh(new THREE.SphereGeometry(1.25,64,64),new THREE.MeshStandardMaterial({map:tex,roughness:.65}));
-head.scale.set(.88,1.08,.94);head.rotation.y=Math.PI;scene.add(head);
-// neck + shoulders, skin-tone / blazer colors sampled from photo
-var neck=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.7,32),new THREE.MeshStandardMaterial({color:0xe8bfa5,roughness:.7}));neck.position.y=-1.55;scene.add(neck);
-var shoulders=new THREE.Mesh(new THREE.SphereGeometry(1.35,48,32),new THREE.MeshStandardMaterial({color:0xb49a7d,roughness:.9}));shoulders.scale.set(1.25,.55,.75);shoulders.position.y=-2.05;scene.add(shoulders);
-var last=performance.now(),t0=0;
+// reconstructed face mesh: plane displaced — forehead, nose bridge/tip, cheeks, lips, chin; edges fall back like a head
+var geo=new THREE.PlaneGeometry(2.7,3.2,72,72),pos=geo.attributes.position;
+function bump(x,y,cx,cy,sx,sy,h){var dx=(x-cx)/sx,dy=(y-cy)/sy;return h*Math.exp(-(dx*dx+dy*dy));}
+for(var i=0;i<pos.count;i++){var x=pos.getX(i),y=pos.getY(i),z=0;
+z+=bump(x,y,0,.15,1.05,1.45,.55);          // whole face dome
+z+=bump(x,y,0,.85,.75,.55,.22);           // forehead
+z+=bump(x,y,0,.05,.16,.55,.34);           // nose bridge
+z+=bump(x,y,0,-.28,.24,.22,.42);          // nose tip
+z+=bump(x,y,-.62,-.25,.42,.5,.2);z+=bump(x,y,.62,-.25,.42,.5,.2); // cheeks
+z-=bump(x,y,-.38,.38,.3,.22,.13);z-=bump(x,y,.38,.38,.3,.22,.13);  // eye sockets
+z+=bump(x,y,0,-.72,.36,.18,.2);           // lips
+z+=bump(x,y,0,-1.18,.45,.35,.18);         // chin
+var edge=Math.max(0,(Math.abs(x)-1.05))*1.4+Math.max(0,(Math.abs(y)-1.35))*1.2;z-=edge*edge;
+pos.setZ(i,z);}
+geo.computeVertexNormals();
+var face=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:.62}));
+scene.add(face);
+var last=performance.now(),t0=0,base=pos.array.slice();
 function frame(now){var dt=Math.min(50,now-last);last=now;t0+=dt;if(talking>0)talking-=dt;
-head.rotation.y=Math.PI+mx*.45+Math.sin(t0/900)*.05;head.rotation.x=my*.22+(talking>0?Math.sin(t0/90)*.035:0);
-head.position.y=Math.sin(t0/520)*.045;neck.position.y=-1.55+head.position.y*.5;
+// jaw/lips move while talking
+var open=talking>0?Math.abs(Math.sin(t0/65))*.09:0;
+for(var i=0;i<pos.count;i++){var y=base[i*3+1];var jaw=y<-0.55?Math.min(1,(-0.55-y)*1.6):0;pos.setY(i,y-open*jaw);}
+pos.needsUpdate=true;
+face.rotation.y=mx*.5+Math.sin(t0/950)*.06;face.rotation.x=my*.24+(talking>0?Math.sin(t0/95)*.03:0);
+face.position.y=Math.sin(t0/540)*.04;
 ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
 try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
