@@ -18,7 +18,7 @@ function add(t,me){var d=document.createElement('div');d.className='row'+(me?' m
 // Avatar: MediaPipe 468-point 3D face mapper (MyAIAvatar approach, MIT) + Three.js, her photo as skin
 var talking=0,mx=0,my=0;
 addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
-function speak(t){talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;var vs=speechSynthesis.getVoices().filter(function(v){return /female|samantha|zira|karen/i.test(v.name)});if(vs[0])u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function speak(t){talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.lang='zh-CN';var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /ting|mei|xiaoxiao|zh/i.test(v.name+v.lang)})[0]||vs.filter(function(v){return /female|samantha|zira|karen/i.test(v.name)})[0];if(pick)u.voice=pick;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 var holder=document.getElementById('avatar');holder.onclick=function(){speak('Hi, I am Mei. Ask me anything.');};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
