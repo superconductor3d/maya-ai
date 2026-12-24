@@ -496,6 +496,49 @@ document.getElementById('installBtn').onclick=async function(){
 };
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
+
+// --- Google / Apple sign-in + profile ---
+window.MAYA_GOOGLE_CLIENT_ID=window.MAYA_GOOGLE_CLIENT_ID||'';
+window.MAYA_APPLE_CLIENT_ID=window.MAYA_APPLE_CLIENT_ID||'';
+function mayaProfileRender(){
+ var u=null;try{u=JSON.parse(localStorage.getItem('maya_user')||'null');}catch(e){}
+ var n=document.getElementById('profileName'),a=document.getElementById('profileAvatar');
+ if(u){n.textContent=u.name;a.innerHTML=u.picture?'<img src="'+u.picture+'" style="width:100%;height:100%;object-fit:cover">':u.name.slice(0,1).toUpperCase();}
+ else{n.textContent='Sign in';a.textContent='M';}
+ var b=document.getElementById('signInBtn');if(b)b.textContent=u?('Hi, '+u.name):'Sign in';
+}
+function mayaSaveUser(u){localStorage.setItem('maya_user',JSON.stringify(u));mayaProfileRender();
+ var d=document.getElementById('mayaToolSheet');if(d)d.style.display='none';
+ speak('Hi '+u.name+', you are signed in.');}
+window.mayaGoogleSignIn=function(){
+ if(!window.MAYA_GOOGLE_CLIENT_ID){speak('Google sign in needs one setup step: a free Google client ID for this site. Until then, use Sign in with name, email and PIN.');window.mayaAccount.open();return;}
+ var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=function(){
+  google.accounts.id.initialize({client_id:window.MAYA_GOOGLE_CLIENT_ID,callback:function(r){
+   try{var pay=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+   mayaSaveUser({name:pay.name,email:pay.email,picture:pay.picture,provider:'google',since:Date.now()});}catch(e){speak('Google sign in failed.');}}});
+  google.accounts.id.prompt();};document.head.appendChild(sc);};
+window.mayaAppleSignIn=function(){
+ if(!window.MAYA_APPLE_CLIENT_ID){speak('Apple sign in needs one setup step: an Apple Services ID for this site. Until then, use Sign in with name, email and PIN.');window.mayaAccount.open();return;}
+ var sc=document.createElement('script');sc.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';sc.onload=function(){
+  AppleID.auth.init({clientId:window.MAYA_APPLE_CLIENT_ID,scope:'name email',redirectURI:location.href,usePopup:true});
+  AppleID.auth.signIn().then(function(r){var u=(r&&r.user)||{};var nm=u.name?(u.name.firstName+' '+u.name.lastName):'Maya user';
+   mayaSaveUser({name:nm,email:u.email||'',provider:'apple',since:Date.now()});}).catch(function(){speak('Apple sign in was cancelled.');});};
+ document.head.appendChild(sc);};
+// auto sign-in: returning user stays signed in; Google One Tap auto prompt when configured
+mayaProfileRender();
+if(window.MAYA_GOOGLE_CLIENT_ID&&!localStorage.getItem('maya_user'))setTimeout(window.mayaGoogleSignIn,1600);
+document.getElementById('profileChip').onclick=function(){
+ var u=null;try{u=JSON.parse(localStorage.getItem('maya_user')||'null');}catch(e){}
+ if(u){window.mayaAccount.open();return;}
+ var d=document.getElementById('mayaToolSheet');if(!d){d=document.createElement('div');d.id='mayaToolSheet';d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column';document.body.appendChild(d);}
+ d.innerHTML='<main style="max-width:440px;margin:auto;padding:24px;color:#fff;font-family:system-ui;text-align:center"><img src="https://superconductor3d.github.io/maya-ai/avatar.webp" style="width:110px;height:110px;border-radius:50%;object-fit:cover"><h1>Maya</h1><p style="color:#aaa">Sign up or log in. Your profile stays on this phone.</p><button id="maGoogle" style="width:100%;padding:17px;border-radius:999px;border:0;background:#fff;color:#111;font-size:18px;font-weight:900;margin:8px 0">Continue with Google</button><button id="maApple" style="width:100%;padding:17px;border-radius:999px;border:0;background:#111;color:#fff;border:1px solid #444;font-size:18px;font-weight:900;margin:8px 0">Continue with Apple</button><button id="maLocal" style="width:100%;padding:17px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-size:18px;font-weight:900;margin:8px 0">Sign up with email</button><button id="maCancel" style="width:100%;padding:15px;border-radius:999px;border:1px solid #333;background:transparent;color:#fff;font-weight:800;margin-top:8px">Cancel</button></main>';
+ d.style.display='flex';
+ d.querySelector('#maGoogle').onclick=window.mayaGoogleSignIn;
+ d.querySelector('#maApple').onclick=window.mayaAppleSignIn;
+ d.querySelector('#maLocal').onclick=function(){window.mayaAccount.open();};
+ d.querySelector('#maCancel').onclick=function(){d.style.display='none';};
+};
+
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
 followupButtons.forEach(function(button){button.addEventListener('click',function(){
