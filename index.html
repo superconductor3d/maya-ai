@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Maya AI</title><link rel="icon" href="avatar.webp"><style>
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Maya"><link rel="apple-touch-icon" href="avatar.webp"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Maya AI</title><link rel="icon" href="avatar.webp"><style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #222}header img{width:42px;height:42px;border-radius:50%}header b{font-size:22px}header a{margin-left:auto;color:#22c55e;text-decoration:none;font-weight:800}
 #log{flex:1;overflow:auto;padding:18px;max-width:760px;width:100%;margin:auto;line-height:1.5}.row{margin:10px 0}.me{text-align:right}.bubble{display:inline-block;padding:11px 15px;border-radius:20px;background:#262626;max-width:88%;white-space:pre-wrap}.me .bubble{background:#0a84ff;color:#fff}#log img{width:100%;border-radius:18px;margin:10px 0}
@@ -12,7 +12,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 
 <div style="display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))"><button type="button" id="talkBtn" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:18px 54px;font-size:22px;font-weight:900">Talk</button></div>
 <div id="talkSheet" style="display:none;position:fixed;inset:auto 0 0 0;z-index:50;background:#111;border-top:1px solid #333;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)">
-<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px"><button type="button" id="buildSiteBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Build website</button><button type="button" id="genMediaBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Image / Video</button><button type="button" id="screenBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Screen control</button></div>
+<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px"><button type="button" id="signInBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Sign in</button><button type="button" id="installBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Install app</button><button type="button" id="buildSiteBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Build website</button><button type="button" id="genMediaBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Image / Video</button><button type="button" id="screenBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Screen control</button></div>
 <form id="f" style="padding:0;max-width:760px"><button type="button" id="mic" aria-label="Talk" style="background:#1c1c1c;font-size:24px">🎙</button><input id="q" placeholder="Ask Maya…" autocomplete="off"><button type="submit" aria-label="Send">↑</button></form>
 </div>
 
@@ -471,6 +471,38 @@ window.mayaMedia=(function(){
  return{image:image,video:video};
 })();
 document.getElementById('genMediaBtn').onclick=function(){var v=q.value.trim();document.getElementById('talkSheet').style.display='none';if(/video/i.test(v))window.mayaMedia.video(v.replace(/.*video( of)?/i,'').trim()||v);else if(v)window.mayaMedia.image(v.replace(/.*(image|picture|photo)( of)?/i,'').trim()||v);else{document.getElementById('talkSheet').style.display='block';q.focus();speak('Tell me what image or video to make.');}};
+
+
+// --- Maya account + installable app ---
+window.mayaAccount=(function(){
+ function user(){try{return JSON.parse(localStorage.getItem('maya_user')||'null');}catch(e){return null;}}
+ function sheet(html){var d=document.getElementById('mayaToolSheet');if(!d){d=document.createElement('div');d.id='mayaToolSheet';d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column';document.body.appendChild(d);}d.innerHTML=html;d.style.display='flex';return d;}
+ function closeSheet(){var d=document.getElementById('mayaToolSheet');if(d)d.style.display='none';}
+ function label(){var u=user();var b=document.getElementById('signInBtn');if(b)b.textContent=u?('Hi, '+u.name):'Sign in';}
+ function open(){
+   var u=user();
+   if(u){var d=sheet('<main style="max-width:520px;margin:auto;padding:24px;color:#fff;font-family:system-ui;text-align:center"><h1>Hi, '+u.name+'</h1><p style="color:#aaa">'+u.email+'</p><p>You are signed in on this phone. Maya remembers you here.</p><button id="maOut" style="width:100%;padding:16px;border-radius:999px;border:0;background:#ff453a;color:#fff;font-weight:900;margin:8px 0">Sign out</button><button id="maClose" style="width:100%;padding:16px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Done</button></main>');
+   d.querySelector('#maClose').onclick=closeSheet;
+   d.querySelector('#maOut').onclick=function(){localStorage.removeItem('maya_user');label();closeSheet();speak('Signed out.');};return;}
+   var d=sheet('<main style="max-width:520px;margin:auto;padding:24px;color:#fff;font-family:system-ui"><h1 style="text-align:center">Sign in to Maya</h1><p style="color:#aaa;text-align:center">Saved on this phone. No password leaves your device.</p><label>Your name<input id="maName" autocomplete="name" style="width:100%;padding:16px;margin:8px 0 16px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><label>Email<input id="maEmail" type="email" autocomplete="email" style="width:100%;padding:16px;margin:8px 0 16px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><label>4-digit PIN<input id="maPin" type="password" inputmode="numeric" maxlength="4" style="width:100%;padding:16px;margin:8px 0 20px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><button id="maGo" style="width:100%;padding:18px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-size:20px;font-weight:900">Sign in</button><button id="maClose" style="width:100%;padding:16px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;margin-top:10px">Cancel</button></main>');
+   d.querySelector('#maClose').onclick=closeSheet;
+   d.querySelector('#maGo').onclick=function(){
+     var name=d.querySelector('#maName').value.trim(),email=d.querySelector('#maEmail').value.trim(),pin=d.querySelector('#maPin').value.trim();
+     if(!name||!/@/.test(email)||pin.length<4){speak('Add your name, email, and a 4 digit PIN.');return;}
+     var hash=0;for(var i=0;i<pin.length;i++)hash=(hash*31+pin.charCodeAt(i))>>>0;
+     localStorage.setItem('maya_user',JSON.stringify({name:name,email:email,pinHash:hash,since:Date.now()}));
+     label();closeSheet();speak('Hi '+name+', you are signed in.');};
+ }
+ label();return{open:open,user:user,label:label};
+})();
+document.getElementById('signInBtn').onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaAccount.open();};
+var deferredInstall=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+document.getElementById('installBtn').onclick=async function(){
+ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;}
+ else speak('To save me like an app, tap Share, then Add to Home Screen.');
+};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});

@@ -453,6 +453,38 @@ window.mayaMedia=(function(){
 })();
 document.getElementById('genMediaBtn').onclick=function(){var v=q.value.trim();document.getElementById('talkSheet').style.display='none';if(/video/i.test(v))window.mayaMedia.video(v.replace(/.*video( of)?/i,'').trim()||v);else if(v)window.mayaMedia.image(v.replace(/.*(image|picture|photo)( of)?/i,'').trim()||v);else{document.getElementById('talkSheet').style.display='block';q.focus();speak('Tell me what image or video to make.');}};
 
+
+// --- Maya account + installable app ---
+window.mayaAccount=(function(){
+ function user(){try{return JSON.parse(localStorage.getItem('maya_user')||'null');}catch(e){return null;}}
+ function sheet(html){var d=document.getElementById('mayaToolSheet');if(!d){d=document.createElement('div');d.id='mayaToolSheet';d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column';document.body.appendChild(d);}d.innerHTML=html;d.style.display='flex';return d;}
+ function closeSheet(){var d=document.getElementById('mayaToolSheet');if(d)d.style.display='none';}
+ function label(){var u=user();var b=document.getElementById('signInBtn');if(b)b.textContent=u?('Hi, '+u.name):'Sign in';}
+ function open(){
+   var u=user();
+   if(u){var d=sheet('<main style="max-width:520px;margin:auto;padding:24px;color:#fff;font-family:system-ui;text-align:center"><h1>Hi, '+u.name+'</h1><p style="color:#aaa">'+u.email+'</p><p>You are signed in on this phone. Maya remembers you here.</p><button id="maOut" style="width:100%;padding:16px;border-radius:999px;border:0;background:#ff453a;color:#fff;font-weight:900;margin:8px 0">Sign out</button><button id="maClose" style="width:100%;padding:16px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Done</button></main>');
+   d.querySelector('#maClose').onclick=closeSheet;
+   d.querySelector('#maOut').onclick=function(){localStorage.removeItem('maya_user');label();closeSheet();speak('Signed out.');};return;}
+   var d=sheet('<main style="max-width:520px;margin:auto;padding:24px;color:#fff;font-family:system-ui"><h1 style="text-align:center">Sign in to Maya</h1><p style="color:#aaa;text-align:center">Saved on this phone. No password leaves your device.</p><label>Your name<input id="maName" autocomplete="name" style="width:100%;padding:16px;margin:8px 0 16px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><label>Email<input id="maEmail" type="email" autocomplete="email" style="width:100%;padding:16px;margin:8px 0 16px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><label>4-digit PIN<input id="maPin" type="password" inputmode="numeric" maxlength="4" style="width:100%;padding:16px;margin:8px 0 20px;border-radius:16px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:18px;box-sizing:border-box"></label><button id="maGo" style="width:100%;padding:18px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-size:20px;font-weight:900">Sign in</button><button id="maClose" style="width:100%;padding:16px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;margin-top:10px">Cancel</button></main>');
+   d.querySelector('#maClose').onclick=closeSheet;
+   d.querySelector('#maGo').onclick=function(){
+     var name=d.querySelector('#maName').value.trim(),email=d.querySelector('#maEmail').value.trim(),pin=d.querySelector('#maPin').value.trim();
+     if(!name||!/@/.test(email)||pin.length<4){speak('Add your name, email, and a 4 digit PIN.');return;}
+     var hash=0;for(var i=0;i<pin.length;i++)hash=(hash*31+pin.charCodeAt(i))>>>0;
+     localStorage.setItem('maya_user',JSON.stringify({name:name,email:email,pinHash:hash,since:Date.now()}));
+     label();closeSheet();speak('Hi '+name+', you are signed in.');};
+ }
+ label();return{open:open,user:user,label:label};
+})();
+document.getElementById('signInBtn').onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaAccount.open();};
+var deferredInstall=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+document.getElementById('installBtn').onclick=async function(){
+ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;}
+ else speak('To save me like an app, tap Share, then Add to Home Screen.');
+};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
 followupButtons.forEach(function(button){button.addEventListener('click',function(){
