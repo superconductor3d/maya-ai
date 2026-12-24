@@ -14,7 +14,7 @@ holder.appendChild(canvas);
 var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 var scene=new THREE.Scene();
-var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.08,3.55);
+var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.05,3.9);
 var group=new THREE.Group();group.position.y=-.08;scene.add(group);
 var uniforms={
  uMap:{value:null},uHasMap:{value:0},uTime:{value:0},uJaw:{value:0},uBlink:{value:0},
@@ -24,7 +24,7 @@ var uniforms={
 var material=new THREE.ShaderMaterial({
  uniforms:uniforms,side:THREE.DoubleSide,
  vertexShader:[
-  'uniform float uTime,uJaw,uBlink,uBrow,uCheek,uCorner,uNose,uSquint,uTalk,uClip;',
+  'uniform float uTime,uJaw,uBlink,uBrow,uCheek,uCorner,uNose,uSquint,uTalk,uClip,uSpeaking;',
   'uniform vec2 uGaze;',
   'varying vec3 vPos;varying vec3 vNormal;varying vec2 vProj;',
   'float band(float v,float c,float w){float d=(v-c)/w;return exp(-d*d);}',
@@ -39,6 +39,7 @@ var material=new THREE.ShaderMaterial({
   ' p.y-=uJaw*0.075*jawW;',
   ' p.z-=uJaw*0.035*jawW;',
   ' float lipW=band(fy,0.23,0.055)*center*front;',
+  ' if(uSpeaking<0.5){p.y=mix(p.y,0.87+(p.y-0.87)*0.22,lipW*0.88);p.z=mix(p.z,p.z*0.92,lipW*0.5);}',
   ' p.y+=(uCorner*0.018-uJaw*0.020)*lipW;',
   ' p.x+=sign(p.x)*uCorner*0.022*band(fy,0.23,0.10)*band(abs(fx),0.48,0.28)*front;',
   // Cheeks smile lift
@@ -90,10 +91,11 @@ var material=new THREE.ShaderMaterial({
  ].join('\n')
 });
 var videoTexture=null,currentVideo=null;
+new THREE.TextureLoader().load((location.hostname.indexOf('codepen')>-1?'https://superconductor3d.github.io/maya-ai/':'')+'avatar.webp',function(tex){tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;if(!videoTexture){uniforms.uMap.value=tex;uniforms.uHasMap.value=1;}});
 function bindVideo(){
  var b=window.mayaFaceBridge||{};
  var v=b.video;
- if(v&&v!==currentVideo&&v.readyState>=2){
+ if(v&&v!==currentVideo&&v.readyState>=2&&v.videoWidth>0){
   currentVideo=v;
   if(videoTexture)videoTexture.dispose();
   videoTexture=new THREE.VideoTexture(v);
@@ -106,7 +108,7 @@ new THREE.GLTFLoader().load(base,function(gltf){
 var model=gltf.scene;
 var box=new THREE.Box3().setFromObject(model);
 var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-var scale=2.72/Math.max(size.x,size.y,size.z);
+var scale=2.02/Math.max(size.x,size.y,size.z);
 model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 model.traverse(function(o){if(o.isMesh)o.material=material;});
@@ -118,7 +120,7 @@ function frame(now){
 requestAnimationFrame(frame);
 var w=holder.clientWidth||420,h=holder.clientHeight||340;
 if(canvas.width!==Math.round(w*renderer.getPixelRatio())||canvas.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-bindVideo();
+bindVideo();if(videoTexture)videoTexture.needsUpdate=true;
 var b=window.mayaFaceBridge||{},tr=b.tracker||{},head=b.head||{},au=b.au||{};
 uniforms.uTime.value=now;
 uniforms.uJaw.value=(b.jaw!==undefined?b.jaw:(tr.mouthOpen||0));
