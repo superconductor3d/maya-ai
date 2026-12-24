@@ -30,7 +30,7 @@ function add(t,me){var d=document.createElement('div');d.className='row'+(me?' m
 // Avatar: MediaPipe 468-point 3D face mapper (MyAIAvatar approach, MIT) + Three.js, her photo as skin
 var talking=0,mx=0,my=0;
 addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
-var AC=window.AudioContext?new AudioContext():null;function blip(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12);}function speak(t){blip();talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.lang='en-US';var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var AC=window.AudioContext?new AudioContext():null;function blip(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12);}function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.lang='en-US';var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -56,7 +56,7 @@ geo.setIndex(idx);geo.computeVertexNormals();baseY=geo.attributes.position.array
 function wp(i){return{x:(pts[i].x-.5)*W,y:(.5-pts[i].y)*H};}
 function mid(a,b){var p=wp(a),q=wp(b);return{x:(p.x+q.x)/2,y:(p.y+q.y)/2};}
 feat={eyeL:mid(159,145),eyeR:mid(386,374),mouth:mid(13,14),cornerL:wp(61),cornerR:wp(291),browL:wp(105),browR:wp(334),chin:wp(152)};
-animW={lidL:new Float32Array(posCount),lidR:new Float32Array(posCount),irisL:new Float32Array(posCount),irisR:new Float32Array(posCount),jaw:new Float32Array(posCount),lip:new Float32Array(posCount),cheek:new Float32Array(posCount),brow:new Float32Array(posCount)};
+animW={lidL:new Float32Array(posCount),lidR:new Float32Array(posCount),irisL:new Float32Array(posCount),irisR:new Float32Array(posCount),jaw:new Float32Array(posCount),lip:new Float32Array(posCount),cheek:new Float32Array(posCount),brow:new Float32Array(posCount),nose:new Float32Array(posCount),squint:new Float32Array(posCount)};
 for(var vi=0;vi<posCount;vi++){var vx=baseY[vi*3],vy=baseY[vi*3+1];
 function gauss(cx,cy,sx,sy){var dx=(vx-cx)/sx,dy=(vy-cy)/sy;return Math.exp(-(dx*dx+dy*dy));}
 animW.lidL[vi]=gauss(feat.eyeL.x,feat.eyeL.y+.03,.16,.11);
@@ -66,11 +66,37 @@ animW.irisR[vi]=gauss(feat.eyeR.x,feat.eyeR.y,.075,.06);
 var jawD=feat.mouth.y-vy;animW.jaw[vi]=Math.max(0,Math.min(1,jawD/.16))*Math.max(0,Math.min(1,(.58-jawD)/.34))*gauss(feat.mouth.x,feat.mouth.y-.24,.42,.42);
 animW.lip[vi]=gauss(feat.mouth.x,feat.mouth.y,.26,.085);
 animW.cheek[vi]=Math.max(gauss(feat.cornerL.x-.08,feat.cornerL.y+.1,.3,.24),gauss(feat.cornerR.x+.08,feat.cornerR.y+.1,.3,.24));
-animW.brow[vi]=Math.max(gauss(feat.browL.x,feat.browL.y,.24,.1),gauss(feat.browR.x,feat.browR.y,.24,.1));}
+animW.brow[vi]=Math.max(gauss(feat.browL.x,feat.browL.y,.24,.1),gauss(feat.browR.x,feat.browR.y,.24,.1));
+animW.nose[vi]=gauss(feat.mouth.x,feat.mouth.y+.34,.17,.14);
+animW.squint[vi]=Math.max(gauss(feat.eyeL.x,feat.eyeL.y-.07,.17,.08),gauss(feat.eyeR.x,feat.eyeR.y-.07,.17,.08));}
 face=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
 face.scale.set(1.097,1.097,1);face.position.z=-.55;scene.add(face);
 }catch(e){console.log('face mapper',e);}}
 if(window.__mp)buildFace();else addEventListener('mpready',buildFace);
+// Game animation state machine + FACS-style blendshape clips.
+// States crossfade like a game character: idle, listening, thinking,
+// talking, greeting, laugh. Each clip drives action units (brows, cheeks,
+// lip corners, jaw, nose, squint, head nod/tilt/shake) on layered tracks.
+var animState='idle',animStateT=0;
+var AU={brow:0,cheek:0,corner:0,jaw:0,nose:0,squint:0,nod:0,tilt:0,shake:0};
+window.mayaAnim=function(state){if(animState!==state){animState=state;animStateT=t0;}};
+function auClip(state,t){
+  var s=Math.sin;
+  switch(state){
+    case 'talking':return{brow:.45+.35*s(t/700),cheek:.5+.2*s(t/900+1),corner:.55,nose:.08*s(t/500),squint:.12+.1*s(t/1100),nod:.5*s(t/390)+.3*s(t/173),tilt:.35*s(t/870),shake:.12*s(t/640)};
+    case 'thinking':return{brow:.55+.25*s(t/1600),cheek:.15,corner:.18,nose:.22+.15*s(t/2100),squint:.3+.15*s(t/1800),nod:.12*s(t/2400),tilt:.55+.2*s(t/3000),shake:.05*s(t/900)};
+    case 'listening':return{brow:.35+.2*s(t/1300),cheek:.35,corner:.4,nose:0,squint:.08,nod:.45*Math.max(0,s(t/1500)),tilt:.4+.15*s(t/2600),shake:0};
+    case 'greeting':var g=Math.min(1,(t-animStateT)/600);return{brow:.8*g,cheek:.85*g,corner:.9*g,nose:.1*g,squint:.35*g,nod:.7*s(Math.min(1,(t-animStateT)/900)*Math.PI),tilt:.3*g,shake:0};
+    case 'laugh':return{brow:.6,cheek:1,corner:1,nose:.35,squint:.65,nod:.8*s(t/240),tilt:.4*s(t/480),shake:.3*s(t/300)};
+    default:return{brow:.18+.12*s(t/3400),cheek:.32+.12*s(t/5200),corner:.38+.1*s(t/4600),nose:0,squint:.05,nod:.08*s(t/2800),tilt:.18*s(t/6800),shake:0};
+  }
+}
+function updateAU(dt){
+  var target=auClip(talking>0?'talking':animState,t0);
+  for(var k in AU){var tv=target[k]||0;AU[k]+=(tv-AU[k])*Math.min(1,dt*6);}
+  if(animState==='greeting'&&t0-animStateT>2600)animState='idle';
+  if(animState==='thinking'&&talking>0)animState='idle';
+}
 // Realistic life animation: natural blinks, gaze saccades, spring head motion,
 // breathing, brow/cheek expression, syllable jaw + lip movement while talking.
 var feat=null,animW=null,last=performance.now(),t0=0;
@@ -79,7 +105,7 @@ var blinkState={phase:0,t:0,next:1600,double:false},jawOpen=0,smile=.35,browLift
 function spring(cur,vel,target,stiff,damp,dt){var f=(target-cur)*stiff-vel*damp;vel+=f*dt;cur+=vel*dt;return[cur,vel];}
 function easeOut(x){return 1-Math.pow(1-x,3);}
 function frame(now){var dtMs=Math.min(50,now-last);last=now;t0+=dtMs;var dt=dtMs/1000;if(talking>0)talking-=dtMs;
-var isTalking=talking>0;
+var isTalking=talking>0;updateAU(dt);
 // --- Gaze: pointer when moving, otherwise natural saccades ---
 if(t0>gaze.next){gaze.next=t0+700+Math.random()*2200;gaze.tx=(Math.random()-.5)*.7;gaze.ty=(Math.random()-.5)*.45;}
 var gazeTX=Math.abs(mx)>.08?mx*.8:gaze.tx,gazeTY=Math.abs(my)>.08?-my*.55:gaze.ty;
@@ -101,14 +127,14 @@ if(t0>browNext){browNext=t0+2400+Math.random()*3600;browTarget=isTalking?.7+Math
 browLift+=(browTarget-browLift)*Math.min(1,dt*5);if(Math.random()<dt*.35)browTarget*=.35;
 // --- Head: spring toward gaze + pointer + idle drift + talking nod ---
 var nod=isTalking?jawOpen*.028+Math.sin(t0/390)*.012:0;
-var targetY=gaze.x*.11+mx*.05+Math.sin(t0/4300)*.018+Math.sin(t0/9100)*.012;
-var targetX=-gaze.y*.07-my*.028+Math.sin(t0/5600+1)*.01+nod+blink*.006;
-var targetZ=Math.sin(t0/6800)*.014+gaze.x*.012+(isTalking?Math.sin(t0/870)*.008:0);
+var targetY=AU.shake*.015+gaze.x*.11+mx*.05+Math.sin(t0/4300)*.018+Math.sin(t0/9100)*.012;
+var targetX=AU.nod*.02-gaze.y*.07-my*.028+Math.sin(t0/5600+1)*.01+nod+blink*.006;
+var targetZ=AU.tilt*.02+Math.sin(t0/6800)*.014+gaze.x*.012+(isTalking?Math.sin(t0/870)*.008:0);
 var s1=spring(head.y,head.vy,targetY,42,11,dt);head.y=s1[0];head.vy=s1[1];
 var s2=spring(head.x,head.vx,targetX,46,11.5,dt);head.x=s2[0];head.vx=s2[1];
 var s3=spring(head.z,head.vz,targetZ,36,10,dt);head.z=s3[0];head.vz=s3[1];
 if(face&&feat&&animW){var pos=face.geometry.attributes.position;
-var open=jawOpen*.042,lidDrop=blink,gazeShiftX=gaze.x*.016,gazeShiftY=gaze.y*.011;
+var open=jawOpen*.042,lidDrop=Math.min(1,blink+AU.squint*.32),gazeShiftX=gaze.x*.016,gazeShiftY=gaze.y*.011;
 for(var i=0;i<pos.count;i++){var bx=baseY[i*3],by=baseY[i*3+1],x=bx,y=by;
 // Eyelids close toward the eye line (real blink, not a band shift)
 var wl=animW.lidL[i],wr=animW.lidR[i];
@@ -118,11 +144,11 @@ if(wr>.01)y=y+(feat.eyeR.y+(by-feat.eyeR.y)*(1-lidDrop*.94)-by)*wr;
 var wi=Math.max(animW.irisL[i],animW.irisR[i])*(1-blink);
 x+=gazeShiftX*wi;y+=gazeShiftY*wi;
 // Brows lift
-y+=browLift*.02*animW.brow[i];
+y+=AU.brow*.024*animW.brow[i]+AU.nose*.012*animW.nose[i];y-=AU.squint*.008*animW.squint[i];
 // Jaw drops and pulls slightly back; lips part; corners widen with smile
 y-=open*animW.jaw[i];
 y+=(by>=feat.mouth.y?open*.07:-open*.3)*animW.lip[i];
-y+=smile*.011*animW.cheek[i];
+y+=AU.cheek*.016*animW.cheek[i];x+=bx*AU.corner*.012*animW.lip[i];
 pos.setX(i,x);pos.setY(i,y);}
 pos.needsUpdate=true;
 face.rotation.y=head.y;face.rotation.x=head.x;face.rotation.z=head.z;
@@ -157,7 +183,7 @@ async function sendMessage(message,deep){
   if(q.value.trim()===message)q.value='';
   setBusy(true);
   add(message,true);
-  const bubble=add('Thinking…');
+  const bubble=add('Thinking…');if(window.mayaAnim)mayaAnim('thinking');
   const controller=new AbortController();
   const timeout=setTimeout(function(){controller.abort();},replyTimeoutMs);
   let reply;
