@@ -40,7 +40,7 @@ var geo=new THREE.BufferGeometry();
 geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
 geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
 geo.setIndex(idx);geo.computeVertexNormals();baseY=geo.attributes.position.array.slice();
-face=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:.6,side:THREE.DoubleSide}));
+face=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
 face.scale.set(1.1,1.1,1.1);scene.add(face);
 }catch(e){console.log('face mapper',e);}}
 if(window.__mp)buildFace();else addEventListener('mpready',buildFace);
