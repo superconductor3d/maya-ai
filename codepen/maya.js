@@ -363,7 +363,8 @@ async function sendMessage(message,deep){
   }
   log.scrollTop=log.scrollHeight;
 }
-chatForm.onsubmit=function(event){event.preventDefault();sendMessage(q.value.trim(),false);};
+chatForm.onsubmit=function(event){event.preventDefault();var v=q.value.trim();document.getElementById('talkSheet').style.display='none';q.blur();sendMessage(v,false);};
+document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
 followupButtons.forEach(function(button){button.addEventListener('click',function(){
   var label=button.textContent.trim();
