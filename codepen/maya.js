@@ -71,6 +71,48 @@ function updateAU(dt){
   if(animState==='greeting'&&t0-animStateT>2600)animState='idle';
   if(animState==='thinking'&&talking>0)animState='idle';
 }
+// Real movement layer: generated animation clips blended like game states.
+// Idle loops, thinking/listening, greeting, head-angle turns mixed into idle,
+// talking clip when present. Mesh animation stays underneath as fallback.
+(function(){
+  var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
+  var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4',angle:'angle.mp4',laugh:'greeting.mp4'};
+  var holder=document.getElementById('avatar');
+  holder.style.position='relative';holder.style.overflow='hidden';
+  function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none';holder.appendChild(v);return v;}
+  var front=mkVideo(),back=mkVideo(),current='',idleTimer=null,angleFlip=false;
+  function playClip(name,loop){
+    if(!clips[name])name='idle';
+    if(current===name&&front.src)return;
+    current=name;
+    back.src=base+clips[name];back.loop=loop!==false;back.currentTime=0;
+    var p=back.play();if(p&&p.catch)p.catch(function(){});
+    back.style.opacity='1';front.style.opacity='0';
+    var old=front;front=back;back=old;
+    if(loop===false){front.onended=function(){if(animState==='greeting'||animState==='laugh'){animState='idle';}playClip('idle',true);scheduleAngle();};}
+    else front.onended=null;
+  }
+  function scheduleAngle(){
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(function(){
+      if(animState==='idle'&&talking<=0){angleFlip=!angleFlip;playClip(angleFlip?'turn-left':'angle',false);}
+      else scheduleAngle();
+    },13000+Math.random()*7000);
+  }
+  var lastState='';
+  setInterval(function(){
+    var state=talking>0?'talking':animState;
+    if(state!==lastState){lastState=state;
+      if(state==='greeting'||state==='laugh')playClip(state,false);
+      else playClip(state,true);
+      if(state==='idle')scheduleAngle();else clearTimeout(idleTimer);
+    }
+  },220);
+  playClip('idle',true);scheduleAngle();
+  // If talking clip is missing, fall back to greeting movement
+  front.addEventListener('error',function(){if(current==='talking'){current='';playClip('greeting',true);}},true);
+})();
 // Realistic life animation: natural blinks, gaze saccades, spring head motion,
 // breathing, brow/cheek expression, syllable jaw + lip movement while talking.
 var feat=null,animW=null,last=performance.now(),t0=0;
