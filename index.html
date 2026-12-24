@@ -51,18 +51,89 @@ if(Math.max(d(a,b),d(b,c),d(c,a))<.09)idx.push(a,b,c);}
 var geo=new THREE.BufferGeometry();
 geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
 geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-geo.setIndex(idx);geo.computeVertexNormals();baseY=geo.attributes.position.array.slice();
+geo.setIndex(idx);geo.computeVertexNormals();baseY=geo.attributes.position.array.slice();var posCount=geo.attributes.position.count;
+// Realistic animation: feature points + per-vertex weights from landmarks
+function wp(i){return{x:(pts[i].x-.5)*W,y:(.5-pts[i].y)*H};}
+function mid(a,b){var p=wp(a),q=wp(b);return{x:(p.x+q.x)/2,y:(p.y+q.y)/2};}
+feat={eyeL:mid(159,145),eyeR:mid(386,374),mouth:mid(13,14),cornerL:wp(61),cornerR:wp(291),browL:wp(105),browR:wp(334),chin:wp(152)};
+animW={lidL:new Float32Array(posCount),lidR:new Float32Array(posCount),irisL:new Float32Array(posCount),irisR:new Float32Array(posCount),jaw:new Float32Array(posCount),lip:new Float32Array(posCount),cheek:new Float32Array(posCount),brow:new Float32Array(posCount)};
+for(var vi=0;vi<posCount;vi++){var vx=baseY[vi*3],vy=baseY[vi*3+1];
+function gauss(cx,cy,sx,sy){var dx=(vx-cx)/sx,dy=(vy-cy)/sy;return Math.exp(-(dx*dx+dy*dy));}
+animW.lidL[vi]=gauss(feat.eyeL.x,feat.eyeL.y+.03,.16,.11);
+animW.lidR[vi]=gauss(feat.eyeR.x,feat.eyeR.y+.03,.16,.11);
+animW.irisL[vi]=gauss(feat.eyeL.x,feat.eyeL.y,.075,.06);
+animW.irisR[vi]=gauss(feat.eyeR.x,feat.eyeR.y,.075,.06);
+animW.jaw[vi]=Math.max(0,Math.min(1,(feat.mouth.y-vy)/.55))*gauss(feat.mouth.x,feat.mouth.y-.28,.62,.5);
+animW.lip[vi]=gauss(feat.mouth.x,feat.mouth.y,.34,.13);
+animW.cheek[vi]=Math.max(gauss(feat.cornerL.x-.08,feat.cornerL.y+.1,.3,.24),gauss(feat.cornerR.x+.08,feat.cornerR.y+.1,.3,.24));
+animW.brow[vi]=Math.max(gauss(feat.browL.x,feat.browL.y,.24,.1),gauss(feat.browR.x,feat.browR.y,.24,.1));}
 face=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
 face.scale.set(1.097,1.097,1);face.position.z=-.55;scene.add(face);
 }catch(e){console.log('face mapper',e);}}
 if(window.__mp)buildFace();else addEventListener('mpready',buildFace);
-var last=performance.now(),t0=0;
-function frame(now){var dt=Math.min(50,now-last);last=now;t0+=dt;if(talking>0)talking-=dt;
-if(face){var pos=face.geometry.attributes.position,open=talking>0?(Math.abs(Math.sin(t0/70))*.6+Math.abs(Math.sin(t0/31))*.4)*.08:0;
-var mn=9,mx2=-9;for(var j=0;j<pos.count;j++){mn=Math.min(mn,baseY[j*3+1]);mx2=Math.max(mx2,baseY[j*3+1]);}var lip=mn+(mx2-mn)*.38;for(var i=0;i<pos.count;i++){var y=baseY[i*3+1];pos.setY(i,y-(y<lip?open*Math.min(1,(lip-y)*3):0));var bx=baseY[i*3];pos.setX(i,bx+(y<lip&&y>lip-.25?bx*open*.35:0));}
+// Realistic life animation: natural blinks, gaze saccades, spring head motion,
+// breathing, brow/cheek expression, syllable jaw + lip movement while talking.
+var feat=null,animW=null,last=performance.now(),t0=0;
+var head={x:0,y:0,z:0,vx:0,vy:0,vz:0},gaze={x:0,y:0,tx:0,ty:0,next:1200};
+var blinkState={phase:0,t:0,next:1600,double:false},jawOpen=0,smile=.35,browLift=0,browTarget=0,browNext=2600;
+function spring(cur,vel,target,stiff,damp,dt){var f=(target-cur)*stiff-vel*damp;vel+=f*dt;cur+=vel*dt;return[cur,vel];}
+function easeOut(x){return 1-Math.pow(1-x,3);}
+function frame(now){var dtMs=Math.min(50,now-last);last=now;t0+=dtMs;var dt=dtMs/1000;if(talking>0)talking-=dtMs;
+var isTalking=talking>0;
+// --- Gaze: pointer when moving, otherwise natural saccades ---
+if(t0>gaze.next){gaze.next=t0+700+Math.random()*2200;gaze.tx=(Math.random()-.5)*.7;gaze.ty=(Math.random()-.5)*.45;}
+var gazeTX=Math.abs(mx)>.08?mx*.8:gaze.tx,gazeTY=Math.abs(my)>.08?-my*.55:gaze.ty;
+gaze.x+=(gazeTX-gaze.x)*Math.min(1,dt*14);gaze.y+=(gazeTY-gaze.y)*Math.min(1,dt*14);
+// --- Blink state machine: fast close, brief hold, slower open; occasional double ---
+var blink=0;blinkState.t+=dtMs;
+if(blinkState.phase===0&&blinkState.t>blinkState.next){blinkState.phase=1;blinkState.t=0;blinkState.double=Math.random()<.16;}
+else if(blinkState.phase===1){blink=easeOut(Math.min(1,blinkState.t/75));if(blinkState.t>=75){blinkState.phase=2;blinkState.t=0;}}
+else if(blinkState.phase===2){blink=1;if(blinkState.t>=35){blinkState.phase=3;blinkState.t=0;}}
+else if(blinkState.phase===3){blink=1-easeOut(Math.min(1,blinkState.t/150));if(blinkState.t>=150){blink=0;blinkState.phase=blinkState.double?4:0;blinkState.t=0;blinkState.next=isTalking?1100+Math.random()*2400:1800+Math.random()*3800;}}
+else if(blinkState.phase===4){if(blinkState.t>=90){blinkState.phase=1;blinkState.t=0;blinkState.double=false;}}
+// --- Talking jaw: syllable bursts with pauses, smooth attack/release ---
+var jawTarget=0;
+if(isTalking){var syll=Math.sin(t0/86)*.5+Math.sin(t0/47+1.3)*.32+Math.sin(t0/173+.6)*.45;var burst=Math.sin(t0/640)>.25?1:.25;jawTarget=Math.max(0,Math.min(1,(syll*.62+.42)*burst));}
+jawOpen+=(jawTarget-jawOpen)*Math.min(1,dt*(jawTarget>jawOpen?22:13));
+// --- Expression: smile drifts, brows lift for emphasis ---
+smile+=(((isTalking)?.55:.38)+Math.sin(t0/5200)*.14-smile)*Math.min(1,dt*1.6);
+if(t0>browNext){browNext=t0+2400+Math.random()*3600;browTarget=isTalking?.7+Math.random()*.5:Math.random()*.45;}
+browLift+=(browTarget-browLift)*Math.min(1,dt*5);if(Math.random()<dt*.35)browTarget*=.35;
+// --- Head: spring toward gaze + pointer + idle drift + talking nod ---
+var nod=isTalking?jawOpen*.028+Math.sin(t0/390)*.012:0;
+var targetY=gaze.x*.11+mx*.05+Math.sin(t0/4300)*.018+Math.sin(t0/9100)*.012;
+var targetX=-gaze.y*.07-my*.028+Math.sin(t0/5600+1)*.01+nod+blink*.006;
+var targetZ=Math.sin(t0/6800)*.014+gaze.x*.012+(isTalking?Math.sin(t0/870)*.008:0);
+var s1=spring(head.y,head.vy,targetY,42,11,dt);head.y=s1[0];head.vy=s1[1];
+var s2=spring(head.x,head.vx,targetX,46,11.5,dt);head.x=s2[0];head.vx=s2[1];
+var s3=spring(head.z,head.vz,targetZ,36,10,dt);head.z=s3[0];head.vz=s3[1];
+if(face&&feat&&animW){var pos=face.geometry.attributes.position;
+var open=jawOpen*.085,lidDrop=blink,gazeShiftX=gaze.x*.016,gazeShiftY=gaze.y*.011;
+for(var i=0;i<pos.count;i++){var bx=baseY[i*3],by=baseY[i*3+1],x=bx,y=by;
+// Eyelids close toward the eye line (real blink, not a band shift)
+var wl=animW.lidL[i],wr=animW.lidR[i];
+if(wl>.01)y=y+(feat.eyeL.y+(by-feat.eyeL.y)*(1-lidDrop*.94)-by)*wl;
+if(wr>.01)y=y+(feat.eyeR.y+(by-feat.eyeR.y)*(1-lidDrop*.94)-by)*wr;
+// Iris/gaze shift inside the eyes
+var wi=Math.max(animW.irisL[i],animW.irisR[i])*(1-blink);
+x+=gazeShiftX*wi;y+=gazeShiftY*wi;
+// Brows lift
+y+=browLift*.02*animW.brow[i];
+// Jaw drops and pulls slightly back; lips part; corners widen with smile
+y-=open*animW.jaw[i];
+var lipSide=by>=feat.mouth.y?1:-1;
+y+=lipSide*open*.34*animW.lip[i];
+x+=bx*smile*.045*animW.lip[i];
+y+=smile*.026*animW.cheek[i]+smile*.012*animW.lip[i];
+pos.setX(i,x);pos.setY(i,y);}
 pos.needsUpdate=true;
-face.rotation.y=talking>0?Math.sin(t0/420)*.07:0;face.rotation.x=talking>0?Math.sin(t0/260)*.045:0;face.rotation.z=talking>0?Math.sin(t0/520)*.03:0;face.position.y=0;}
-var blink=(t0%3400)<140?Math.sin((t0%3400)/140*Math.PI):0;if(face){var p2=face.geometry.attributes.position;for(var k=0;k<p2.count;k++){var yy=baseY[k*3+1];if(yy>mn+(mx2-mn)*.62&&yy<mn+(mx2-mn)*.78)p2.setY(k,yy-blink*.035);}p2.needsUpdate=true;}var sway=Math.sin(t0/1400)*.012,breath=Math.sin(t0/900)*.006;scene.position.x=sway+mx*.05;scene.position.y=breath;scene.rotation.z=Math.sin(t0/1700)*.004;ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+face.rotation.y=head.y;face.rotation.x=head.x;face.rotation.z=head.z;
+face.position.y=Math.sin(t0/1150)*.008+blink*-.004;}
+// Body stays locked: whole scene breathes/sways together, tiny parallax only
+var breath=Math.sin(t0/1150)*.007,sway=Math.sin(t0/2400)*.008;
+scene.position.x=sway+mx*.018;scene.position.y=breath;scene.rotation.z=Math.sin(t0/3400)*.0025;
+bg.position.x=-mx*.012;bg.position.y=-my*.008;
+ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);requestAnimationFrame(frame);
 // Merged smarter Maya: Netlify prompt/history/retry + Tor-style follow-ups/private local memory + deep analysis mode
 const mayaPrompt = `You are Maya, a sharp, warm, funny Black woman from Chicago. Reply only in English. Be direct and use light humor when it fits.
 Answer in words a child can follow. Give hard tasks clear steps and a small example when helpful. Double-check facts and math, and show the math when numbers matter. If unsure, say so and explain how to check. Never invent facts, sources, or actions. You cannot browse live, so say plainly when a fact may be out of date.
