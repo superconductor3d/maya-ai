@@ -117,11 +117,11 @@ return{say:say,voiceId:'Hi9SPYWyvm25a79TQP6q'};})();
 window.mayaAutoVoice=false;
 function originalSpeak(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
 var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
-if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
-u.onend=function(){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
+if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+u.onend=function(){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
 speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
-window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
+function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -168,7 +168,7 @@ if(window.__mp)buildFace();else addEventListener('mpready',buildFace);
 // States crossfade like a game character: idle, listening, thinking,
 // talking, greeting, laugh. Each clip drives action units (brows, cheeks,
 // lip corners, jaw, nose, squint, head nod/tilt/shake) on layered tracks.
-var animState='idle',animStateT=0;
+var animState='thinking',animStateT=0;
 var AU={brow:0,cheek:0,corner:0,jaw:0,nose:0,squint:0,nod:0,tilt:0,shake:0};
 window.mayaAnim=function(state){if(animState!==state){animState=state;animStateT=t0;}};
 function auClip(state,t){
@@ -185,8 +185,8 @@ function auClip(state,t){
 function updateAU(dt){
   var target=auClip(talking>0?'talking':animState,t0);
   for(var k in AU){var tv=target[k]||0;AU[k]+=(tv-AU[k])*Math.min(1,dt*6);}
-  if(animState==='greeting'&&t0-animStateT>2600)animState='idle';
-  if(animState==='thinking'&&talking>0)animState='idle';
+  if(animState==='greeting'&&t0-animStateT>2600)animState='thinking';
+  
 }
 // Real movement layer: generated animation clips blended like game states.
 // Idle loops, thinking/listening, greeting, head-angle turns mixed into idle,
@@ -194,8 +194,8 @@ function updateAU(dt){
 (function(){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
   var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4',shake:'shake.mp4',nod:'greeting.mp4',wave:'greeting.mp4',surprised:'greeting.mp4',speaking:'speaking.mp4','speaking-explain':'speaking-explain.mp4','speaking-soft':'speaking-soft.mp4'};
-  function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
-window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
+  function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
 var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
@@ -216,16 +216,10 @@ var holder=document.getElementById('avatar');
     var p=back.play();if(p&&p.catch)p.catch(function(){});
     back.style.opacity='1';front.style.opacity='0';
     var old=front;front=back;back=old;
-    if(loop===false){front.onended=function(){if(animState==='greeting'||animState==='laugh'){animState='idle';}playClip('idle',true);scheduleAngle();};}
+    if(loop===false){front.onended=function(){if(animState==='greeting'||animState==='laugh'){animState='idle';}playClip('thinking',true);};}
     else front.onended=null;
   }
-  function scheduleAngle(){
-    clearTimeout(idleTimer);
-    idleTimer=setTimeout(function(){
-      if(animState==='idle'&&talking<=0){angleFlip=!angleFlip;var idleMix=['turn-left','turn-right','angle','shake'];playClip(angleFlip?'turn-left':idleMix[Math.floor(Math.random()*idleMix.length)],false);}
-      else scheduleAngle();
-    },13000+Math.random()*7000);
-  }
+  function scheduleAngle(){clearTimeout(idleTimer);/* calm thinking face, no idle turns */}
   var lastState='';
   setInterval(function(){
     var state=talking>0?'talking':animState;
@@ -237,8 +231,8 @@ var holder=document.getElementById('avatar');
       else playClip(state,true);
       if(state==='idle')scheduleAngle();else clearTimeout(idleTimer);
     }
-  },220);
-  playClip('idle',true);scheduleAngle();
+  },60);
+  playClip('thinking',true);
   (function syncFace(){requestAnimationFrame(syncFace);var b=window.mayaFaceBridge;if(!b)return;
     var tr='perspective(700px) rotateY('+(b.head.y*57.3*.55).toFixed(2)+'deg) rotateX('+(-b.head.x*57.3*.55).toFixed(2)+'deg) rotateZ('+(b.head.z*57.3*.6).toFixed(2)+'deg) scale('+(1.035+b.jaw*.006).toFixed(4)+') translate('+(b.gaze.x*4).toFixed(1)+'px,'+(-b.gaze.y*3).toFixed(1)+'px)';
     front.style.transform=tr;back.style.transform=tr;
