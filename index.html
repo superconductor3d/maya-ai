@@ -51,17 +51,23 @@ if(/fresh start|ask me anything/.test(x))return'intro';
 if(/good to see you|getting into today/.test(x))return'greeting';
 if(/^\s*yes\b|i got you/.test(x))return'yes';
 return null;}
-function play(bit,done){if(!bits[bit]){done&&done(false);return;}
+function play(bit,done){var called=false;var once=function(ok){if(called)return;called=true;done&&done(ok);};done=once;if(!bits[bit]){done(false);return;}
 audio.src=base+bits[bit];audio.currentTime=0;
-audio.onended=function(){done&&done(true)};
-audio.onerror=function(){done&&done(false)};
-var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){done&&done(false)});}
+audio.onended=function(){done(true)};
+audio.onerror=function(){done(false)};
+var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){done(false)});}
 return{bits:bits,lines:lines,match:match,play:play,audio:audio};
 })();
 window.mayaAutoVoice=false;
-function ttsSpeak(t,done){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
-var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
-u.onend=function(){done&&done()};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){done&&done()}}
+function ttsSpeak(t,done){try{
+var parts=t.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];
+var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];
+var i=0,watch=setInterval(function(){try{speechSynthesis.resume();}catch(e){}},4000);
+function next(){if(i>=parts.length){clearInterval(watch);done&&done();return;}
+var u=new SpeechSynthesisUtterance(parts[i++].trim());u.rate=.97;u.pitch=1.08;u.lang='en-US';if(pick)u.voice=pick;
+u.onend=next;u.onerror=next;speechSynthesis.speak(u);}
+speechSynthesis.cancel();setTimeout(next,60);
+}catch(e){done&&done()}}
 function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
 var bit=window.mayaSunoVoice.match(t);
 var finish=function(){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
@@ -332,4 +338,4 @@ document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs 
 window.mayaAutoVoice=!window.mayaAutoVoice;
 if(window.mayaAutoVoice){add('Automatic voice chat on — talk to me, I answer in my Suno voice.');window.mayaSunoVoice.play('greeting',function(){window.mayaListen();});}
 else add('Automatic voice chat off.');};
-setTimeout(function(){speak(window.mayaSunoVoice.lines.intro);},600);addEventListener('pointerdown',function once(){speak(window.mayaSunoVoice.lines.intro);removeEventListener('pointerdown',once);});</script></body></html>
+setTimeout(function(){speak(window.mayaSunoVoice.lines.intro);},600);addEventListener('pointerdown',function unlock(){try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}removeEventListener('pointerdown',unlock);});addEventListener('pointerdown',function once(){speak(window.mayaSunoVoice.lines.intro);removeEventListener('pointerdown',once);});</script></body></html>
