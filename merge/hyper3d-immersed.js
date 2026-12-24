@@ -15,7 +15,7 @@ var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.02,4.15);
-var group=new THREE.Group();group.position.y=-.04;scene.add(group);
+var group=new THREE.Group();group.position.y=-.16;scene.add(group);
 var uniforms={
  uMap:{value:null},uHasMap:{value:0},uTime:{value:0},uJaw:{value:0},uBlink:{value:0},
  uBrow:{value:0},uCheek:{value:0},uCorner:{value:0},uNose:{value:0},uSquint:{value:0},
@@ -83,10 +83,10 @@ var material=new THREE.ShaderMaterial({
   ' if(uHasMap>0.5){',
   '  vec2 uv=clamp(vProj,0.015,0.985);',
   '  vec3 tex=texture2D(uMap,uv).rgb;',
-  '  if(tex.r>0.68&&abs(tex.r-tex.b)<0.16&&(abs(vPos.x)>0.42||vPos.y>1.38))discard;',
+  '  if(tex.r>0.58&&abs(tex.r-tex.b)<0.18&&(abs(vPos.x)>0.38||vPos.y>1.36))discard;',
   '  float inFrame=smoothstep(0.0,0.06,vProj.x)*smoothstep(1.0,0.94,vProj.x)*smoothstep(-0.02,0.08,vProj.y)*smoothstep(1.02,0.94,vProj.y);',
   '  col=mix(base,tex*light,clamp(facing*inFrame*1.25,0.0,1.0));',
-  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.88);}',
+  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.62);}',
   ' }else{col=base*light;}',
   ' gl_FragColor=vec4(col,1.0);',
   '}'
@@ -110,7 +110,7 @@ new THREE.GLTFLoader().load(base,function(gltf){
 var model=gltf.scene;
 var box=new THREE.Box3().setFromObject(model);
 var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-var scale=1.72/Math.max(size.x,size.y,size.z);
+var scale=1.90/Math.max(size.x,size.y,size.z);
 model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 model.traverse(function(o){if(o.isMesh)o.material=material;});
@@ -140,7 +140,7 @@ group.rotation.y+=((tx*0.52+shake)-group.rotation.y)*.10;
 group.rotation.x+=((ty*0.34+nod)-group.rotation.x)*.10;
 group.rotation.z+=(((tr.roll||0)*0.7+(head.z||0)*2.4+tilt)-group.rotation.z)*.10;
 group.position.x=((b.gaze&&b.gaze.x)||0)*0.045;
-group.position.y=-.04+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
+group.position.y=-.16+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
 var breathe=1+Math.sin(now*.0016)*.009+uniforms.uJaw.value*.012;
 group.scale.setScalar(breathe);
 renderer.render(scene,camera);}
