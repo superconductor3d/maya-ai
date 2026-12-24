@@ -363,7 +363,44 @@ async function sendMessage(message,deep){
   }
   log.scrollTop=log.scrollHeight;
 }
-chatForm.onsubmit=function(event){event.preventDefault();var v=q.value.trim();document.getElementById('talkSheet').style.display='none';q.blur();sendMessage(v,false);};
+chatForm.onsubmit=function(event){event.preventDefault();var v=q.value.trim();document.getElementById('talkSheet').style.display='none';q.blur();if(/build.*(website|site|web ?page)/i.test(v))window.mayaTools.buildWebsite(v);else if(/screen control|control my screen|see my screen/i.test(v))window.mayaTools.screenControl();else sendMessage(v,false);};
+
+// --- Maya tools: build websites + screen control (permission-first) ---
+window.mayaTools=(function(){
+ var siteHtml='';
+ function sheet(html){var d=document.getElementById('mayaToolSheet');if(!d){d=document.createElement('div');d.id='mayaToolSheet';d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column';document.body.appendChild(d);}d.innerHTML=html;d.style.display='flex';return d;}
+ function closeSheet(){var d=document.getElementById('mayaToolSheet');if(d)d.style.display='none';}
+ async function buildWebsite(prompt){
+   speak('Okay, building your website now.');
+   var ask='Build a complete single-file website. Reply with ONLY full HTML code, no explanation, no markdown fences. Mobile-first, beautiful, real content, working buttons. Website request: '+prompt;
+   try{var r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+   var j=await r.json();siteHtml=(j.reply||'').replace(/^```html?/i,'').replace(/```$/,'').trim();
+   if(!/<html/i.test(siteHtml))siteHtml='<!doctype html><html><body style="font-family:system-ui;padding:24px">'+siteHtml+'</body></html>';
+   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><button id="mtDl" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Download site</button></div><iframe id="mtFrame" style="flex:1;border:0;background:#fff"></iframe>');
+   d.querySelector('#mtFrame').srcdoc=siteHtml;
+   d.querySelector('#mtClose').onclick=closeSheet;
+   d.querySelector('#mtDl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([siteHtml],{type:'text/html'}));a.download='maya-website.html';a.click();};
+   speak('Your website is built. Tap Download site to save it, or Done to come back to me.');
+   }catch(e){speak('I could not build that website right now. Try again in a minute.');}
+ }
+ async function screenControl(){
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){speak('Screen control needs a computer browser. On this phone I cannot take over your screen. Open me on a computer and tap Screen control.');return;}
+   try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtStop" style="flex:1;padding:14px;border-radius:999px;border:0;background:#ff453a;color:#fff;font-weight:900">Stop screen control</button></div><div style="position:relative;flex:1;background:#000"><video id="mtVid" autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video><div id="mtCursor" style="position:absolute;width:22px;height:22px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;left:50%;top:50%"></div></div><p style="color:#fff;text-align:center;padding:10px;margin:0">Maya can see this screen now. Tell her what to do. Tap Stop anytime.</p>');
+   var v=d.querySelector('#mtVid');v.srcObject=stream;
+   var cur=d.querySelector('#mtCursor');
+   v.parentElement.addEventListener('pointermove',function(e){var r=v.parentElement.getBoundingClientRect();cur.style.left=(e.clientX-r.left-11)+'px';cur.style.top=(e.clientY-r.top-11)+'px';window.mayaFaceBridge&&(window.mayaFaceBridge.screen={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});});
+   function stop(){stream.getTracks().forEach(function(t){t.stop();});closeSheet();speak('Screen control stopped.');}
+   d.querySelector('#mtStop').onclick=stop;
+   stream.getVideoTracks()[0].onended=closeSheet;
+   speak('I can see your screen now. Tell me what you want me to do.');
+   }catch(e){speak('Screen control was not allowed. Tap Screen control and pick the screen you want me to see.');}
+ }
+ return{buildWebsite:buildWebsite,screenControl:screenControl};
+})();
+document.getElementById('buildSiteBtn').onclick=function(){var v=q.value.trim();document.getElementById('talkSheet').style.display='none';if(v)window.mayaTools.buildWebsite(v);else{q.focus();speak('Tell me what website to build, then tap Build website.');document.getElementById('talkSheet').style.display='block';}};
+document.getElementById('screenBtn').onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaTools.screenControl();};
+
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
 followupButtons.forEach(function(button){button.addEventListener('click',function(){
