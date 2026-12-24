@@ -50,7 +50,7 @@ if(face){var pos=face.geometry.attributes.position,open=talking>0?Math.abs(Math.
 for(var i=0;i<pos.count;i++){var y=baseY[i*3+1];pos.setY(i,y-(y<-0.45?open*Math.min(1,(-0.45-y)*2):0));}
 pos.needsUpdate=true;
 face.rotation.y=0;face.rotation.x=talking>0?Math.sin(t0/95)*.035:0;face.position.y=0;}
-ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+var sway=Math.sin(t0/1400)*.012,breath=Math.sin(t0/900)*.006;scene.position.x=sway;scene.position.y=breath;scene.rotation.z=Math.sin(t0/1700)*.004;ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
 try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
 document.querySelectorAll('.actions button').forEach(function(x){x.onclick=async function(){var a=x.dataset.a;
