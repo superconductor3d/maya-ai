@@ -56,7 +56,11 @@ loading[url]=fetch(url).then(function(r){return r.arrayBuffer();})
 .then(function(buf){buffers[url]=buf;return buf;}).catch(function(){return null;});
 return loading[url];}
 function preload(){ensureCtx();load(I);load(G);}
-addEventListener('pointerdown',function once(){preload();removeEventListener('pointerdown',once);});
+function unlock(){var c=ensureCtx();if(!c)return;
+try{var b=c.createBuffer(1,1,22050);var src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);}catch(e){}
+preload();}
+addEventListener('pointerdown',unlock);
+addEventListener('touchend',unlock);
 function say(text,done){ensureCtx();preload();
 var t=text.toLowerCase(),items=[];
 for(var i=0;i<t.length;i++){var ch=t[i];
@@ -64,8 +68,18 @@ if(slices[ch])items.push({ch:ch});
 else if(ch===' ')items.push({pause:.22});
 else if(/[.!?]/.test(ch))items.push({pause:.45});
 else if(ch===',')items.push({pause:.28});}
-Promise.all([load(I),load(G)]).then(function(){
-if(!ctx){done&&done();return;}
+var resumeP=(ctx&&ctx.state!=='running')?ctx.resume().catch(function(){}):Promise.resolve();
+Promise.all([load(I),load(G),resumeP]).then(function(){
+if(!ctx||ctx.state!=='running'||(!buffers[I]&&!buffers[G])){
+/* fallback: plain audio element slices */
+var q=items.slice(),au=new Audio();
+(function step(){if(!q.length){done&&done();return;}var it=q.shift();
+if(it.pause){setTimeout(step,it.pause*1000);return;}
+var sl=slices[it.ch];au.src=sl[0];
+au.oncanplay=function(){try{au.currentTime=sl[1];}catch(e){}au.play().catch(function(){step();});
+setTimeout(function(){try{au.pause();}catch(e){}step();},Math.max(150,(sl[2]-sl[1])*1000));};
+au.onerror=function(){step();};au.load();})();
+return;}
 var when=ctx.currentTime+0.05;
 items.forEach(function(item){
 if(item.pause){when+=item.pause;return;}
