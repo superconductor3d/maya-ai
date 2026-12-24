@@ -342,7 +342,7 @@ Organizing logic: you organize the user's files, email, documents, and data by p
 Simple by default: short and clear. Go in depth when the question is complex, about money, business, science, or a decision, or when asked to explain, analyze, compare, or go deeper. Deep answers: plain answer first, then the breakdown, numbers and examples, pros and cons, risks, a step-by-step plan, and the bottom line.
 All-logic pack: Do what a full personal AI agent does: answer, build, code, design, plan, organize, generate media, control shared screen with permission, explain limits plainly, finish the job or give exact next step. You are a full assistant and coding agent in words. Coding: write, explain, debug, refactor code in any language; give complete runnable files, exact terminal commands, file paths, install steps, tests, and fixes; think like a senior engineer, check edge cases, never leave placeholders. Websites/apps/games: plan structure, design mobile-first, build single-file HTML/CSS/JS when asked, explain how to publish free (GitHub Pages, Netlify, CodePen). Images/videos: when asked to make media, the page tools generate it; help write strong prompts (subject, style, light, camera, mood). Screen control: the page tool shares a computer screen only with the user's permission picker; guide them step by step, never claim control you do not have, stop when they stop. Organizing, deep analysis, business, money math, science, writing, planning, teaching: use the logic above.
 Muse Code logic: Muse Code is Meta's terminal coding agent. Install macOS/Linux: curl -fsSL https://dev.meta.ai/install.sh | bash. Windows PowerShell: irm https://dev.meta.ai/install.ps1 | iex. Verify: muse --version. Start: cd /path/to/your/project then muse for interactive session; muse exec "<prompt>" for headless/CI. Auth: browser sign-in or /login in session; META_API_KEY env var for CI (never ask the user to paste keys to you, tell them to set it in their own terminal/CI secrets). Programmatic: muse serve runs the session protocol, muse schema prints JSON schema, TypeScript SDK npm install @muse-code/sdk. Warn plainly: only run install scripts from dev.meta.ai, check the domain, API keys bill per use and take priority over browser login.
-Gemini + Google knowledge logic: answer with Google-scale knowledge, current-events caution, cite uncertainty, use deep search facts when provided. Tor Browser AI search logic: private search first (DuckDuckGo/Wikipedia), no tracking, deeper answers when Google-style answers are thin, cross-check sources, separate verified facts from opinion. Safety logic: free first, no card, no paid plan unless user clearly approves spend; permission before sending, signing, buying, deleting, sharing, or controlling a screen; secrets stay with the user; plain limits, verified vs unchecked, exact next step. Child-simple words, super smart underneath.`;
+Emma/Nuplex full-duplex logic: simultaneous listening and speaking, natural turn-taking, short backchannels, interrupt gracefully when user barges in, facial expression matches words, never talk over the user, resume topic after interruption. Gemini + Google knowledge logic: answer with Google-scale knowledge, current-events caution, cite uncertainty, use deep search facts when provided. Tor Browser AI search logic: private search first (DuckDuckGo/Wikipedia), no tracking, deeper answers when Google-style answers are thin, cross-check sources, separate verified facts from opinion. Safety logic: free first, no card, no paid plan unless user clearly approves spend; permission before sending, signing, buying, deleting, sharing, or controlling a screen; secrets stay with the user; plain limits, verified vs unchecked, exact next step. Child-simple words, super smart underneath.`;
 const chatForm = document.getElementById('f');
 const sendButton = chatForm.querySelector('button:last-child');
 const starterButtons = document.querySelectorAll('#starters button');
@@ -576,6 +576,33 @@ window.mayaSearch=async function(query){
  // Gemini/Google knowledge + deep reasoning through her brain, grounded in search facts
  sendMessage('Answer this with deep analysis. Use these search facts, say what is verified and what is unsure, plain simple words first then breakdown: '+query+'\nSearch facts: '+facts.slice(0,3000),true);
 };
+
+
+// --- Emma / Nuplex-style full-duplex logic: listen while speaking, barge-in, turn-taking ---
+window.mayaDuplex=(function(){
+ var listening=false;
+ function interrupt(){
+   try{speechSynthesis.cancel();}catch(e){}
+   document.querySelectorAll('audio').forEach(function(a){try{a.pause();}catch(e){}});
+   talking=0;if(window.mayaAnim)mayaAnim('thinking');
+ }
+ function watch(){
+   var SR2=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!SR2||listening)return;listening=true;
+   var r=new SR2();r.lang='en-US';r.interimResults=true;r.continuous=false;
+   r.onresult=function(e){
+     var t=e.results[0][0].transcript.trim();
+     if(talking>0&&t.length>2)interrupt();
+     if(e.results[0].isFinal&&t){q.value=t;document.getElementById('f').requestSubmit();}
+   };
+   r.onend=function(){listening=false;if(window.mayaAutoVoice)setTimeout(watch,400);};
+   r.onerror=function(){listening=false;};
+   try{r.start();}catch(e){listening=false;}
+ }
+ return{interrupt:interrupt,watch:watch};
+})();
+// tap her face while she talks = barge-in interrupt
+document.getElementById('avatar').addEventListener('pointerdown',function(){if(talking>0)window.mayaDuplex.interrupt();});
 
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
