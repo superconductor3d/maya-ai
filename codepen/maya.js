@@ -416,6 +416,51 @@ return{start:start};})();
 document.getElementById('mic').addEventListener('click',function(){window.mayaFaceTracker.start();});
 document.getElementById('avatar').addEventListener('click',function(){window.mayaFaceTracker.start();});
 
+
+/* Hyper3D Maya model layer: Rodin GLB mapped around face tracker + animations */
+window.mayaHyper3D=(function(){
+var base=(location.hostname.indexOf('codepen')>-1?'https://superconductor3d.github.io/maya-ai/':'')+'model/maya-hyper3d.glb';
+function init(){
+if(!window.THREE||!THREE.GLTFLoader){setTimeout(init,600);return;}
+var holder=document.getElementById('avatar');if(!holder)return;
+var canvas=document.createElement('canvas');
+canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.92';
+if(getComputedStyle(holder).position==='static')holder.style.position='relative';
+holder.appendChild(canvas);
+var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,0,4.2);
+scene.add(new THREE.AmbientLight(0xffffff,.95));
+var key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
+var fill=new THREE.DirectionalLight(0xbfd9ff,.7);fill.position.set(-3,1,2);scene.add(fill);
+var group=new THREE.Group();scene.add(group);
+new THREE.GLTFLoader().load(base,function(gltf){
+var model=gltf.scene;
+var box=new THREE.Box3().setFromObject(model);
+var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+var scale=2.35/Math.max(size.x,size.y,size.z);
+model.scale.setScalar(scale);
+model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
+model.traverse(function(o){if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0xc9a189,roughness:.62,metalness:.02});}});
+group.add(model);window.mayaHyper3D.model=model;
+},undefined,function(){canvas.remove();});
+function frame(){
+requestAnimationFrame(frame);
+var w=holder.clientWidth||420,h=holder.clientHeight||340;
+if(canvas.width!==w||canvas.height!==h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+var tr=(window.mayaFaceBridge&&window.mayaFaceBridge.tracker)||{};
+var head=(window.mayaFaceBridge&&window.mayaFaceBridge.head)||{};
+var tx=(tr.x!==undefined?tr.x:(head.y||0)),ty=(tr.y!==undefined?tr.y:(head.x||0));
+group.rotation.y+=((tx*.55)-group.rotation.y)*.08;
+group.rotation.x+=((ty*.35)-group.rotation.x)*.08;
+group.rotation.z+=(((tr.roll||0)*.7)-group.rotation.z)*.08;
+var breathe=1+Math.sin(performance.now()*.0016)*.008+(tr.mouthOpen||0)*.015;
+group.scale.setScalar(breathe);
+renderer.render(scene,camera);}
+frame();}
+init();
+return{url:base};})();
+
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.mayaListen=function(){if(!SR||!window.mayaAutoVoice)return;var r=new SR();r.lang='en-US';r.onresult=function(e){q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit();};r.onerror=function(){};try{r.start();}catch(e){}};
 document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs Safari mic permission. Type to me.');return;}
