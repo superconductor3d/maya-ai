@@ -1157,8 +1157,8 @@ var material=new THREE.ShaderMaterial({
   ' vec3 col=base;',
   ' if(uHasMap>0.5){',
   '  vec2 uv=vProj;',
-  '  vec2 mouthC=vec2(0.5,0.450);',
-  '  vec2 md=(uv-mouthC)/vec2(0.125,0.042);',
+  '  vec2 mouthC=vec2(0.5,0.415);',
+  '  vec2 md=(uv-mouthC)/vec2(0.135,0.060);',
   '  float mouthW=exp(-dot(md,md)*1.65);',
   '  if(uSpeaking<0.5){uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)*0.97,mouthW);}',
   '  else if(uViseme<0.5||uViseme>0.5&&uViseme<1.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.16,mouthW*0.9);}',
@@ -1171,7 +1171,7 @@ var material=new THREE.ShaderMaterial({
   '  if(tex.r>0.58&&abs(tex.r-tex.b)<0.18&&(abs(vPos.x)>0.38||vPos.y>1.36))discard;',
   '  float inFrame=smoothstep(0.0,0.06,vProj.x)*smoothstep(1.0,0.94,vProj.x)*smoothstep(-0.02,0.08,vProj.y)*smoothstep(1.02,0.94,vProj.y);',
   '  col=mix(base,tex*light,clamp(facing*inFrame*1.25,0.0,1.0));',
-  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.62);}',
+  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.85);}',
   ' }else{col=base*light;}',
   ' gl_FragColor=vec4(col,1.0);',
   '}'
@@ -1182,7 +1182,7 @@ new THREE.TextureLoader().load((location.hostname.indexOf('codepen')>-1?'https:/
 function bindVideo(){
  var b=window.mayaFaceBridge||{};
  var v=b.video;
- if(v&&v!==currentVideo&&v.readyState>=2&&v.videoWidth>0){
+ if(v&&v!==currentVideo&&v.readyState>=1&&v.videoWidth>0){
   currentVideo=v;
   if(videoTexture)videoTexture.dispose();
   videoTexture=new THREE.VideoTexture(v);
@@ -1207,7 +1207,7 @@ function frame(now){
 requestAnimationFrame(frame);
 var w=holder.clientWidth||420,h=holder.clientHeight||340;
 if(canvas.width!==Math.round(w*renderer.getPixelRatio())||canvas.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-bindVideo();if(videoTexture)videoTexture.needsUpdate=true;
+bindVideo();if(currentVideo&&currentVideo.paused){var pp=currentVideo.play();if(pp&&pp.catch)pp.catch(function(){});}if(videoTexture)videoTexture.needsUpdate=true;
 var b=window.mayaFaceBridge||{},tr=b.tracker||{},head=b.head||{},au=b.au||{};
 uniforms.uTime.value=now;
 var lipState=window.mayaLipSync?window.mayaLipSync.update():{lip:0,viseme:0,speaking:false};uniforms.uLip.value=lipState.lip;uniforms.uViseme.value=lipState.viseme;uniforms.uSpeaking.value=lipState.speaking?1:0;uniforms.uJaw.value=lipState.speaking?lipState.lip:0;
