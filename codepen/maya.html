@@ -1,6 +1,17 @@
 <header><img src="https://superconductor3d.github.io/maya-ai/avatar.webp" alt=""><b>Maya AI</b></header>
 <div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><div id="log"><div class="row"><span class="bubble">Hi! I'm Maya. Talk to me.</span></div></div>
 
+<div class="actions" id="starters" role="group" aria-label="Starter questions">
+<button type="button">How does Wi-Fi work?</button>
+<button type="button">Can you help me plan my week?</button>
+<button type="button">How can I learn faster?</button>
+</div>
+<div class="actions" id="followups" role="group" aria-label="Follow-up questions">
+<button type="button">Go deeper</button>
+<button type="button">Give me an example</button>
+<button type="button">Explain simpler</button>
+<button type="button">Clear memory</button>
+</div>
 <form id="f"><button type="button" id="mic">🎙</button><input id="q" placeholder="Message Maya…" autocomplete="off"><button>↑</button></form>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script>

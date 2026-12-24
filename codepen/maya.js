@@ -37,7 +37,74 @@ var mn=9,mx2=-9;for(var j=0;j<pos.count;j++){mn=Math.min(mn,baseY[j*3+1]);mx2=Ma
 pos.needsUpdate=true;
 face.rotation.y=talking>0?Math.sin(t0/420)*.07:0;face.rotation.x=talking>0?Math.sin(t0/260)*.045:0;face.rotation.z=talking>0?Math.sin(t0/520)*.03:0;face.position.y=0;}
 var blink=(t0%3400)<140?Math.sin((t0%3400)/140*Math.PI):0;if(face){var p2=face.geometry.attributes.position;for(var k=0;k<p2.count;k++){var yy=baseY[k*3+1];if(yy>mn+(mx2-mn)*.62&&yy<mn+(mx2-mn)*.78)p2.setY(k,yy-blink*.035);}p2.needsUpdate=true;}var sway=Math.sin(t0/1400)*.012,breath=Math.sin(t0/900)*.006;scene.position.x=sway+mx*.05;scene.position.y=breath;scene.rotation.z=Math.sin(t0/1700)*.004;ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
-document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
-try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'You are Maya, a Black woman from Chicago, super smart, know everything, funny with light jokes, simple clear answers. User: '+v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
+// Merged smarter Maya: Netlify prompt/history/retry + Tor-style follow-ups/private local memory + deep analysis mode
+const mayaPrompt = `You are Maya, a sharp, warm, funny Black woman from Chicago. Reply only in English. Be direct and use light humor when it fits.
+Answer in words a child can follow. Give hard tasks clear steps and a small example when helpful. Double-check facts and math, and show the math when numbers matter. If unsure, say so and explain how to check. Never invent facts, sources, or actions. You cannot browse live, so say plainly when a fact may be out of date.
+Use earlier exchanges and the user's private on-device memories as context. Ask one clear question if a detail matters. Never ask for passwords, card numbers, codes, or other secrets. Never promise earnings. Skip service branding, promotions, and tracking talk.
+Simple by default: short and clear. Go in depth when the question is complex, about money, business, science, or a decision, or when asked to explain, analyze, compare, or go deeper. Deep answers: plain answer first, then the breakdown, numbers and examples, pros and cons, risks, a step-by-step plan, and the bottom line.`;
+const chatForm = document.getElementById('f');
+const sendButton = chatForm.querySelector('button:last-child');
+const starterButtons = document.querySelectorAll('#starters button');
+const followupBox = document.getElementById('followups');
+const followupButtons = followupBox.querySelectorAll('button');
+const conversation = [];
+const historyLimit = 6;
+const replyTimeoutMs = 25000;
+function loadMemories(){try{return JSON.parse(localStorage.getItem('maya_memories')||'[]').slice(0,8);}catch(e){return[];}}
+function saveMemory(text){try{var m=loadMemories();m.unshift(text.slice(0,200));localStorage.setItem('maya_memories',JSON.stringify(m.slice(0,8)));}catch(e){}}
+function clearMemories(){try{localStorage.removeItem('maya_memories');}catch(e){}}
+function setBusy(busy){sendButton.disabled=busy;starterButtons.forEach(function(b){b.disabled=busy;});followupButtons.forEach(function(b){b.disabled=busy;});}
+async function sendMessage(message,deep){
+  if(!message||sendButton.disabled)return;
+  if(/^forget (my )?memories/i.test(message)){clearMemories();add(message,true);add('Done. I cleared your memories on this device.');return;}
+  var rememberMatch=message.match(/^remember[:\s]+(.+)/i);
+  if(rememberMatch){saveMemory(rememberMatch[1].trim());add(message,true);add('Got it. I saved that on this device only. Say "forget my memories" anytime to clear it.');return;}
+  if(q.value.trim()===message)q.value='';
+  setBusy(true);
+  add(message,true);
+  const bubble=add('Thinking…');
+  const controller=new AbortController();
+  const timeout=setTimeout(function(){controller.abort();},replyTimeoutMs);
+  let reply;
+  const wantsDeep=deep||/\b(explain|analyze|analyse|compare|pros and cons|go deeper|in depth|why does|how does .+ work|should i)\b/i.test(message);
+  try{
+    const recentChat=conversation.map(function(x){return 'User said: '+JSON.stringify(x.user)+'\nMaya replied: '+JSON.stringify(x.maya);}).join('\n\n');
+    const memories=loadMemories();
+    const response=await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:'Current user question: '+JSON.stringify(message)+'\n\nMaya instructions:\n'+mayaPrompt+(wantsDeep?'\n\nDEEP MODE: Give a full in-depth analysis now: plain answer first, breakdown, numbers/examples, pros and cons, risks, step-by-step plan, bottom line.':'')+'\n\nPrivate on-device memories (use only if relevant):\n'+(memories.length?memories.map(function(m){return '- '+m;}).join('\n'):'(none)')+'\n\nRecent conversation, newest first:\n'+(recentChat||'(none yet)')}),
+      signal:controller.signal
+    });
+    if(!response.ok)throw new Error('Request failed');
+    const data=await response.json();
+    reply=typeof data?.reply==='string'?data.reply.trim():'';
+    if(!reply)throw new Error('Empty reply');
+  }catch(e){
+    bubble.textContent=controller.signal.aborted?'That took too long. Please try again.':'I couldn’t answer that. Please try again.';
+    if(!q.value.trim())q.value=message;
+  }finally{
+    clearTimeout(timeout);
+    setBusy(false);
+  }
+  if(reply){
+    bubble.textContent=reply;
+    conversation.unshift({user:message,maya:reply});
+    if(conversation.length>historyLimit)conversation.pop();
+    followupBox.style.display='flex';
+    var spoken=reply.length>420?reply.split(/(?<=[.!?])\s+/).slice(0,2).join(' '):reply;
+    speak(spoken);
+  }
+  log.scrollTop=log.scrollHeight;
+}
+chatForm.onsubmit=function(event){event.preventDefault();sendMessage(q.value.trim(),false);};
+starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
+followupButtons.forEach(function(button){button.addEventListener('click',function(){
+  var label=button.textContent.trim();
+  if(label==='Go deeper')sendMessage('Go deeper on your last answer with a full analysis.',true);
+  else if(label==='Give me an example')sendMessage('Give me a simple example of that.',false);
+  else if(label==='Explain simpler')sendMessage('Explain that simpler, like I am a child.',false);
+  else if(label==='Clear memory')sendMessage('Forget my memories',false);
+});});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs Safari mic permission. Type to me.');return;}var r=new SR();r.lang='en-US';r.onresult=function(e){q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit();};r.start();add('Listening… talk to me.');};
 setTimeout(function(){speak('Hello, I am Maya, your AI assistant. Ask me anything.');},600);addEventListener('pointerdown',function once(){speak('Hello, I am Maya, your AI assistant. Ask me anything.');removeEventListener('pointerdown',once);});
