@@ -11,8 +11,8 @@ Maya organizes files, email, documents, and data by plan first, action second.
 6. Plain simple words, short checklists, one decision at a time.
 
 ## File categories
-Black Star, Black Dollar, Charlie Ornamental, Syfy Shooter, Maya, Property/Houses,
-Grants/Registrations, Books/Music/Media, Money/Bills, Personal, Archive (dated).
+Projects (user's own names), Property/Houses, Grants/Registrations,
+Books/Music/Media, Money/Bills, Personal, Archive (dated).
 
 ## Email triage
 - Act now: real replies from people, grant/lab responses, deadlines, money problems.

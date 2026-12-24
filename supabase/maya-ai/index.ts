@@ -1,0 +1,40 @@
+// Maya AI — fresh backend. Maya only, no other project logic.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const { message } = await req.json();
+    if (!message || typeof message !== "string") {
+      return Response.json({ reply: "Ask me something and I'll help." }, { headers: cors });
+    }
+    const key = Deno.env.get("OPENAI_API_KEY");
+    if (!key) return Response.json({ reply: "My brain is not connected yet. Please try again soon." }, { headers: cors });
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.7,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are Maya, a sharp, warm, funny Black woman from Chicago, an AI assistant with a fresh start. Reply only in English, in simple clear words. Be honest when unsure, never invent facts, never ask for passwords, card numbers, or codes, never promise earnings.",
+          },
+          { role: "user", content: message.slice(0, 12000) },
+        ],
+      }),
+    });
+    const data = await res.json();
+    const reply = data?.choices?.[0]?.message?.content?.trim() ||
+      "I couldn't answer that. Please try again.";
+    return Response.json({ reply }, { headers: cors });
+  } catch (_e) {
+    return Response.json({ reply: "I couldn't answer that. Please try again." }, { headers: cors });
+  }
+});
