@@ -368,7 +368,7 @@ async function sendMessage(message,deep){
     conversation.unshift({user:message,maya:reply});
     if(conversation.length>historyLimit)conversation.pop();
     followupBox.style.display='flex';
-    var spoken=reply.length>420?reply.split(/(?<=[.!?])\s+/).slice(0,2).join(' '):reply;
+    var spoken=reply; /* read everything */
     speak(spoken);
   }
   log.scrollTop=log.scrollHeight;
