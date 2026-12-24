@@ -31,7 +31,45 @@ function add(t,me){var d=document.createElement('div');d.className='row'+(me?' m
 // Avatar: MediaPipe 468-point 3D face mapper (MyAIAvatar approach, MIT) + Three.js, her photo as skin
 var talking=0,mx=0,my=0;
 addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
-var AC=window.AudioContext?new AudioContext():null;function blip(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12);}function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';/* Maya fresh voice profile */var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var AC=window.AudioContext?new AudioContext():null;function blip(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12);}/* Suno voice plugin: automatic voice chat speaks with Maya's Suno bits first */
+window.mayaSunoVoice=(function(){
+var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/voice/':'voice/';
+var bits={intro:'intro.mp3',greeting:'greeting.mp3',thinking:'thinking.mp3',organizing:'organizing.mp3',yes:'yes.mp3',laugh:'laugh.mp3',sorry:'sorry.mp3',great:'great.mp3',example:'example.mp3',simpler:'simpler.mp3',deeper:'deeper.mp3',goodbye:'goodbye.mp3'};
+var lines={intro:"Hi, I'm Maya. Fresh start, same me. Ask me anything.",greeting:"Hey! Good to see you. What are we getting into today?",thinking:"Hold on, let me think on that for a second.",organizing:"Let's get your files and email organized, one pile at a time.",yes:"Yes, absolutely. I got you.",laugh:"Ha! Okay, that one got me.",sorry:"My bad. Let me fix that for you.",great:"Great question. Here's the real answer.",example:"Let me give you an example so it clicks.",simpler:"Let me break that down real simple.",deeper:"Alright, let's go deeper on that.",goodbye:"Okay then, talk to you soon. Maya out."};
+var audio=new Audio();audio.preload='auto';
+function match(t){var x=(' '+t.toLowerCase()+' ');
+if(/organize|organizing|files and email/.test(x))return'organizing';
+if(/go deeper|deeper/.test(x))return'deeper';
+if(/example/.test(x))return'example';
+if(/real simple|simpler|break that down/.test(x))return'simpler';
+if(/great question/.test(x))return'great';
+if(/my bad|sorry/.test(x))return'sorry';
+if(/that one got me|ha!/.test(x))return'laugh';
+if(/talk to you soon|goodbye|maya out/.test(x))return'goodbye';
+if(/let me think|thinking/.test(x))return'thinking';
+if(/fresh start|ask me anything/.test(x))return'intro';
+if(/good to see you|getting into today/.test(x))return'greeting';
+if(/^\s*yes\b|i got you/.test(x))return'yes';
+return null;}
+function play(bit,done){if(!bits[bit]){done&&done(false);return;}
+audio.src=base+bits[bit];audio.currentTime=0;
+audio.onended=function(){done&&done(true)};
+audio.onerror=function(){done&&done(false)};
+var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){done&&done(false)});}
+return{bits:bits,lines:lines,match:match,play:play,audio:audio};
+})();
+window.mayaAutoVoice=false;
+function ttsSpeak(t,done){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
+var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
+u.onend=function(){done&&done()};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){done&&done()}}
+function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
+var bit=window.mayaSunoVoice.match(t);
+var finish=function(){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
+if(bit){window.mayaSunoVoice.play(bit,function(ok){
+  if(!ok){ttsSpeak(t,finish);return;}
+  var rest=t.replace(window.mayaSunoVoice.lines[bit],'').trim();
+  if(rest.length>24)ttsSpeak(rest,finish);else finish();});}
+else ttsSpeak(t,finish);}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -286,5 +324,10 @@ followupButtons.forEach(function(button){button.addEventListener('click',functio
   else if(label==='Explain simpler')sendMessage('Explain that simpler, like I am a child.',false);
   else if(label==='Clear memory')sendMessage('Forget my memories',false);
 });});
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs Safari mic permission. Type to me.');return;}var r=new SR();r.lang='en-US';r.onresult=function(e){q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit();};r.start();add('Listening… talk to me.');};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+window.mayaListen=function(){if(!SR||!window.mayaAutoVoice)return;var r=new SR();r.lang='en-US';r.onresult=function(e){q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit();};r.onerror=function(){};try{r.start();}catch(e){}};
+document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs Safari mic permission. Type to me.');return;}
+window.mayaAutoVoice=!window.mayaAutoVoice;
+if(window.mayaAutoVoice){add('Automatic voice chat on — talk to me, I answer in my Suno voice.');window.mayaSunoVoice.play('greeting',function(){window.mayaListen();});}
+else add('Automatic voice chat off.');};
 setTimeout(function(){speak('Hello, I am Maya, your AI assistant. Ask me anything.');},600);addEventListener('pointerdown',function once(){speak('Hello, I am Maya, your AI assistant. Ask me anything.');removeEventListener('pointerdown',once);});</script></body></html>
