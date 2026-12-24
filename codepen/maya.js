@@ -141,7 +141,7 @@ u.onstart=function(){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(wi
 u.onend=function(){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
 speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function speak(t){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaLipSync)mayaLipSync.prepare(t);blip();
-window.mayaSpeakWithSuno(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
+window.mayaElevenVoice.say(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -215,7 +215,7 @@ function updateAU(dt){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
   var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4',shake:'shake.mp4',nod:'greeting.mp4',wave:'greeting.mp4',surprised:'greeting.mp4',speaking:'speaking.mp4','speaking-explain':'speaking-explain.mp4','speaking-soft':'speaking-soft.mp4'};
   function speak(t){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaLipSync)mayaLipSync.prepare(t);blip();
-window.mayaSpeakWithSuno(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
+window.mayaElevenVoice.say(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
 var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
@@ -1089,7 +1089,7 @@ if(!window.THREE||!THREE.GLTFLoader){setTimeout(init,600);return;}
 var holder=document.getElementById('avatar');if(!holder)return;
 holder.style.background='#000';
 var canvas=document.createElement('canvas');
-canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.10;mix-blend-mode:overlay';
+canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0';
 if(getComputedStyle(holder).position==='static')holder.style.position='relative';
 holder.appendChild(canvas);
 var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
