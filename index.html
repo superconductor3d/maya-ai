@@ -1157,7 +1157,7 @@ var material=new THREE.ShaderMaterial({
   // Clip impulses bend the whole head layer
   ' p.x+=uClip*0.035*headW*headW;',
   ' vPos=p;vNormal=normal;',
-  ' vProj=vec2(0.5+p.x*0.74+uGaze.x*0.012,0.015+p.y*0.615+uGaze.y*0.008);',
+  ' vProj=vec2(0.5+p.x*0.74+uGaze.x*0.012,0.015+p.y*0.500+uGaze.y*0.008);',
   ' gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);',
   '}'
  ].join('\n'),
@@ -1174,7 +1174,7 @@ var material=new THREE.ShaderMaterial({
   ' vec3 col=base;',
   ' if(uHasMap>0.5){',
   '  vec2 uv=vProj;',
-  '  vec2 mouthC=vec2(0.5,0.550);',
+  '  vec2 mouthC=vec2(0.5,0.450);',
   '  vec2 md=(uv-mouthC)/vec2(0.19,0.085);',
   '  float mouthW=exp(-dot(md,md)*1.65);',
   '  if(uSpeaking<0.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.045,mouthW*0.97);uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)*0.94,mouthW);}',
@@ -1185,6 +1185,7 @@ var material=new THREE.ShaderMaterial({
   '  else{uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.58,mouthW);}',
   '  uv=clamp(uv,0.015,0.985);',
   '  vec3 tex=texture2D(uMap,uv).rgb;',
+  '  if(tex.r>0.76&&abs(tex.r-tex.b)<0.13&&(abs(vPos.x)>0.47||vPos.y>1.40))discard;',
   '  float inFrame=smoothstep(0.0,0.06,vProj.x)*smoothstep(1.0,0.94,vProj.x)*smoothstep(-0.02,0.08,vProj.y)*smoothstep(1.02,0.94,vProj.y);',
   '  col=mix(base,tex*light,clamp(facing*inFrame*1.25,0.0,1.0));',
   ' }else{col=base*light;}',
