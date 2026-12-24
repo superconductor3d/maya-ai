@@ -363,7 +363,7 @@ async function sendMessage(message,deep){
   }
   log.scrollTop=log.scrollHeight;
 }
-chatForm.onsubmit=function(event){event.preventDefault();var v=q.value.trim();document.getElementById('talkSheet').style.display='none';q.blur();if(/build.*(website|site|web ?page)/i.test(v))window.mayaTools.buildWebsite(v);else if(/screen control|control my screen|see my screen/i.test(v))window.mayaTools.screenControl();else sendMessage(v,false);};
+chatForm.onsubmit=function(event){event.preventDefault();var v=q.value.trim();document.getElementById('talkSheet').style.display='none';q.blur();if(/build.*(website|site|web ?page)/i.test(v))window.mayaTools.buildWebsite(v);else if(/screen control|control my screen|see my screen/i.test(v))window.mayaTools.screenControl();else if(/(make|generate|create|draw).*(video)/i.test(v))window.mayaMedia.video(v.replace(/.*video( of)?/i,'').trim()||v);else if(/(make|generate|create|draw).*(image|picture|photo)/i.test(v))window.mayaMedia.image(v.replace(/.*(image|picture|photo)( of)?/i,'').trim()||v);else sendMessage(v,false);};
 
 // --- Maya tools: build websites + screen control (permission-first) ---
 window.mayaTools=(function(){
@@ -400,6 +400,46 @@ window.mayaTools=(function(){
 })();
 document.getElementById('buildSiteBtn').onclick=function(){var v=q.value.trim();document.getElementById('talkSheet').style.display='none';if(v)window.mayaTools.buildWebsite(v);else{q.focus();speak('Tell me what website to build, then tap Build website.');document.getElementById('talkSheet').style.display='block';}};
 document.getElementById('screenBtn').onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaTools.screenControl();};
+
+
+// --- Maya media generation: images + videos on request (free, no key) ---
+window.mayaMedia=(function(){
+ function sheet(html){var d=document.getElementById('mayaToolSheet');if(!d){d=document.createElement('div');d.id='mayaToolSheet';d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column';document.body.appendChild(d);}d.innerHTML=html;d.style.display='flex';return d;}
+ function closeSheet(){var d=document.getElementById('mayaToolSheet');if(d)d.style.display='none';}
+ function image(prompt){
+   speak('Making your image now.');
+   var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*999999);
+   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mmClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><a id="mmDl" href="'+url+'" download="maya-image.jpg" target="_blank" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download image</a><button id="mmVid" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Make video</button></div><img id="mmImg" crossorigin="anonymous" style="flex:1;object-fit:contain;background:#000;min-height:0">');
+   var img=d.querySelector('#mmImg');img.src=url;
+   img.onload=function(){speak('Your image is ready.');};
+   img.onerror=function(){speak('That image did not load. Try again.');};
+   d.querySelector('#mmClose').onclick=closeSheet;
+   d.querySelector('#mmVid').onclick=function(){video(prompt,url);};
+ }
+ function video(prompt,imgUrl){
+   speak('Making your video now. Give me a few seconds.');
+   var url=imgUrl||('https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*999999));
+   var img=new Image();img.crossOrigin='anonymous';
+   img.onload=function(){
+     var c=document.createElement('canvas');c.width=720;c.height=720;var x=c.getContext('2d');
+     var stream=c.captureStream(30);var rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){rec=new MediaRecorder(stream);}
+     var chunks=[];rec.ondataavailable=function(e){chunks.push(e.data);};
+     rec.onstop=function(){var blob=new Blob(chunks,{type:'video/webm'});var vurl=URL.createObjectURL(blob);
+       var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mmClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><a href="'+vurl+'" download="maya-video.webm" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download video</a></div><video src="'+vurl+'" autoplay loop controls playsinline style="flex:1;object-fit:contain;background:#000;min-height:0"></video>');
+       d.querySelector('#mmClose').onclick=closeSheet;speak('Your video is ready.');};
+     rec.start();var t0=performance.now();
+     (function draw(){var t=(performance.now()-t0)/6000;if(t>=1){rec.stop();return;}
+       var scale=1+t*.18,pan=Math.sin(t*Math.PI)*24;
+       x.fillStyle='#000';x.fillRect(0,0,720,720);
+       var w=720*scale,h=720*scale;x.drawImage(img,(720-w)/2+pan,(720-h)/2,w,h);
+       requestAnimationFrame(draw);})();
+   };
+   img.onerror=function(){speak('That video did not load. Try again.');};
+   img.src=url;
+ }
+ return{image:image,video:video};
+})();
+document.getElementById('genMediaBtn').onclick=function(){var v=q.value.trim();document.getElementById('talkSheet').style.display='none';if(/video/i.test(v))window.mayaMedia.video(v.replace(/.*video( of)?/i,'').trim()||v);else if(v)window.mayaMedia.image(v.replace(/.*(image|picture|photo)( of)?/i,'').trim()||v);else{document.getElementById('talkSheet').style.display='block';q.focus();speak('Tell me what image or video to make.');}};
 
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
 starterButtons.forEach(function(button){button.addEventListener('click',function(){sendMessage(button.textContent.trim(),false);});});
