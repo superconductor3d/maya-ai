@@ -318,7 +318,7 @@ const chatForm = document.getElementById('f');
 const sendButton = chatForm.querySelector('button:last-child');
 const starterButtons = document.querySelectorAll('#starters button');
 const followupBox = document.getElementById('followups');
-const followupButtons = followupBox.querySelectorAll('button');
+const followupButtons = followupBox?followupBox.querySelectorAll('button'):[];
 const conversation = [];
 const historyLimit = 6;
 const replyTimeoutMs = 25000;
@@ -363,7 +363,7 @@ async function sendMessage(message,deep){
     bubble.textContent=reply;
     conversation.unshift({user:message,maya:reply});
     if(conversation.length>historyLimit)conversation.pop();
-    followupBox.style.display='flex';
+    if(followupBox)followupBox.style.display='none';
     var spoken=reply; /* read everything */
     speak(spoken);
   }
@@ -378,6 +378,44 @@ followupButtons.forEach(function(button){button.addEventListener('click',functio
   else if(label==='Explain simpler')sendMessage('Explain that simpler, like I am a child.',false);
   else if(label==='Clear memory')sendMessage('Forget my memories',false);
 });});
+
+/* Face tracker: camera landmarks mapped around her animations */
+window.mayaFaceTracker=(function(){
+var started=false;
+async function start(){
+if(started)return;started=true;
+try{
+var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+var v=document.createElement('video');v.srcObject=st;v.playsInline=true;v.muted=true;await v.play();
+var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+var lm=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+(function track(){
+try{var r=lm.detectForVideo(v,performance.now());
+if(r.faceLandmarks&&r.faceLandmarks[0]){
+var L=r.faceLandmarks[0];
+var nose=L[1],leftEye=L[33],rightEye=L[263],chin=L[152],forehead=L[10],mouthL=L[61],mouthR=L[291],lipTop=L[13],lipBot=L[14];
+mx=Math.max(-1,Math.min(1,(nose.x-.5)*2.4));
+my=Math.max(-1,Math.min(1,(nose.y-.5)*2.4));
+var roll=Math.atan2(rightEye.y-leftEye.y,rightEye.x-leftEye.x);
+var mouthOpen=Math.max(0,Math.min(1,(lipBot.y-lipTop.y)*9));
+var smile=Math.max(0,Math.min(1,(mouthR.x-mouthL.x)*2.2-.35));
+var blinkL=Math.abs(L[159].y-L[145].y),blinkR=Math.abs(L[386].y-L[374].y);
+var blink=(blinkL+blinkR)/2<0.008?1:0;
+if(window.mayaFaceBridge){
+window.mayaFaceBridge.tracker={x:mx,y:my,roll:roll,mouthOpen:mouthOpen,smile:smile,blink:blink};
+window.mayaFaceBridge.gaze={x:mx,y:my};
+window.mayaFaceBridge.jaw=mouthOpen;
+window.mayaFaceBridge.blink=blink;
+if(window.mayaFaceBridge.au){window.mayaFaceBridge.au.corner=smile;window.mayaFaceBridge.au.tilt=roll*2;}}
+if(typeof driveFace==='function'&&Math.abs(mx)>.72)driveFace(mx>0?'turn-right':'turn-left');
+}}catch(e){}
+requestAnimationFrame(track);})();
+}catch(e){started=false;}
+}
+return{start:start};})();
+document.getElementById('mic').addEventListener('click',function(){window.mayaFaceTracker.start();});
+document.getElementById('avatar').addEventListener('click',function(){window.mayaFaceTracker.start();});
+
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.mayaListen=function(){if(!SR||!window.mayaAutoVoice)return;var r=new SR();r.lang='en-US';r.onresult=function(e){q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit();};r.onerror=function(){};try{r.start();}catch(e){}};
 document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs Safari mic permission. Type to me.');return;}
