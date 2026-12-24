@@ -51,7 +51,7 @@ for(var i=0;i<pos.count;i++){var y=baseY[i*3+1];pos.setY(i,y-(y<-0.45?open*Math.
 pos.needsUpdate=true;
 face.rotation.y=mx*.28+Math.sin(t0/950)*.06;face.rotation.x=my*.14+(talking>0?Math.sin(t0/95)*.03:0);
 face.position.y=Math.sin(t0/540)*.04;}
-ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+bg.position.x=-mx*.18;bg.position.y=-my*.12;bg.rotation.y=mx*.08;ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
 try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
 document.querySelectorAll('.actions button').forEach(function(x){x.onclick=async function(){var a=x.dataset.a;
