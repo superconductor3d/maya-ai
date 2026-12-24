@@ -226,8 +226,8 @@ var holder=document.getElementById('avatar');
     if(!clips[name])name='idle';
     if(current===name&&front.src)return;
     current=name;driveFace(name);window.mayaFaceBridge.video=back;
-    back.src=base+clips[name];back.loop=loop!==false;back.currentTime=0;
-    var p=back.play();if(p&&p.catch)p.catch(function(){});
+    back.src=base+clips[name];back.loop=loop!==false;
+    if(/thinking|listening|idle/.test(name)){back.currentTime=2;back.pause();back.addEventListener('seeked',function h(){back.pause();back.removeEventListener('seeked',h);});}else{back.currentTime=0;var p=back.play();if(p&&p.catch)p.catch(function(){});}
     back.style.opacity='1';front.style.opacity='0';
     var old=front;front=back;back=old;
     if(loop===false){front.onended=function(){if(talking<=0){animState='thinking';playClip('thinking',true);}};}
