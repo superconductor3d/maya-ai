@@ -81,11 +81,18 @@ function updateAU(dt){
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none';holder.appendChild(v);return v;}
-  var front=mkVideo(),back=mkVideo(),current='',idleTimer=null,angleFlip=false;
+  var front=mkVideo(),back=mkVideo(),current='',idleTimer=null,angleFlip=false,talkIdx=0,talkTimer=null;
+  // Face-model bridge: clips drive the hyper-realistic mesh AU/gaze/head,
+  // and the mesh head/gaze/blink/jaw drive the clip layer back.
+  window.mayaFaceBridge={clip:'idle',head:{x:0,y:0,z:0},gaze:{x:0,y:0},blink:0,jaw:0,au:null};
+  var clipAU={'turn-left':{shake:-.6,tilt:.2},'turn-right':{shake:.6,tilt:-.2},angle:{tilt:.7,nod:.4},shake:{shake:1,corner:.5},greeting:{brow:.8,cheek:.85,corner:.9,nod:.6},laugh:{cheek:1,corner:1,squint:.6,nod:.5},nod:{nod:1,corner:.6},wave:{brow:.7,cheek:.8,corner:.9,tilt:.3},surprised:{brow:1,squint:-.2,corner:.4},thinking:{brow:.4,squint:.3,tilt:.4},listening:{brow:.3,tilt:.25},speaking:{corner:.4},'speaking-explain':{brow:.7,corner:.6,nod:.4},'speaking-soft':{corner:.35,tilt:.2},talking:{corner:.45},idle:{corner:.25}};
+  function driveFace(name){window.mayaFaceBridge.clip=name;var imp=clipAU[name]||{};
+    if(typeof AU!=='undefined'){for(var k in imp)AU[k]=imp[k];}
+    if(typeof gaze!=='undefined'){if(name==='turn-left')gaze.tx=-.55;else if(name==='turn-right')gaze.tx=.55;else if(name==='angle')gaze.ty=-.35;else if(name==='thinking'){gaze.tx=.4;gaze.ty=.3;}}}
   function playClip(name,loop){
     if(!clips[name])name='idle';
     if(current===name&&front.src)return;
-    current=name;
+    current=name;driveFace(name);
     back.src=base+clips[name];back.loop=loop!==false;back.currentTime=0;
     var p=back.play();if(p&&p.catch)p.catch(function(){});
     back.style.opacity='1';front.style.opacity='0';
@@ -104,12 +111,19 @@ function updateAU(dt){
   setInterval(function(){
     var state=talking>0?'talking':animState;
     if(state!==lastState){lastState=state;
-      if(state==='greeting'||state==='laugh')playClip(state,false);
+      clearInterval(talkTimer);
+      if(state==='talking'){var talkSet=['speaking','talking','speaking-explain','speaking-soft'];playClip(talkSet[talkIdx++%talkSet.length],true);
+        talkTimer=setInterval(function(){if(talking>0)playClip(talkSet[talkIdx++%talkSet.length],true);},9000);}
+      else if(state==='greeting'||state==='laugh')playClip(state,false);
       else playClip(state,true);
       if(state==='idle')scheduleAngle();else clearTimeout(idleTimer);
     }
   },220);
   playClip('idle',true);scheduleAngle();
+  (function syncFace(){requestAnimationFrame(syncFace);var b=window.mayaFaceBridge;if(!b)return;
+    var tr='perspective(700px) rotateY('+(b.head.y*57.3*.55).toFixed(2)+'deg) rotateX('+(-b.head.x*57.3*.55).toFixed(2)+'deg) rotateZ('+(b.head.z*57.3*.6).toFixed(2)+'deg) scale('+(1.035+b.jaw*.006).toFixed(4)+') translate('+(b.gaze.x*4).toFixed(1)+'px,'+(-b.gaze.y*3).toFixed(1)+'px)';
+    front.style.transform=tr;back.style.transform=tr;
+    var bright=(1-b.blink*.06).toFixed(3);front.style.filter='brightness('+bright+')';back.style.filter='brightness('+bright+')';})();
   // If talking clip is missing, fall back to greeting movement
   front.addEventListener('error',function(){if(current==='talking'){current='';playClip('greeting',true);}},true);
 })();
@@ -169,6 +183,7 @@ pos.setX(i,x);pos.setY(i,y);}
 pos.needsUpdate=true;
 face.rotation.y=head.y;face.rotation.x=head.x;face.rotation.z=head.z;
 face.position.y=Math.sin(t0/1150)*.008+blink*-.004;}
+if(window.mayaFaceBridge){var mb=window.mayaFaceBridge;mb.head.x=head.x;mb.head.y=head.y;mb.head.z=head.z;mb.gaze.x=gaze.x;mb.gaze.y=gaze.y;mb.blink=blink;mb.jaw=jawOpen;mb.au=AU;}
 // Body stays locked: whole scene breathes/sways together, tiny parallax only
 var breath=Math.sin(t0/1150)*.007,sway=Math.sin(t0/2400)*.008;
 scene.position.x=sway+mx*.018;scene.position.y=breath;scene.rotation.z=Math.sin(t0/3400)*.0025;
