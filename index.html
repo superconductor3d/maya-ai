@@ -377,15 +377,14 @@ async function sendMessage(message,deep){
   try{
     const recentChat=conversation.map(function(x){return 'User said: '+JSON.stringify(x.user)+'\nMaya replied: '+JSON.stringify(x.maya);}).join('\n\n');
     const memories=loadMemories();
-    const response=await fetch(API,{
+    const response=await fetch(wantsDeep?'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini':API,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({message:'Current user question: '+JSON.stringify(message)+'\n\nMaya instructions:\n'+mayaPrompt+(wantsDeep?'\n\nDEEP MODE: Give a full in-depth analysis now: plain answer first, breakdown, numbers/examples, pros and cons, risks, step-by-step plan, bottom line.':'')+'\n\nPrivate on-device memories (use only if relevant):\n'+(memories.length?memories.map(function(m){return '- '+m;}).join('\n'):'(none)')+'\n\nRecent conversation, newest first:\n'+(recentChat||'(none yet)')}),
       signal:controller.signal
     });
-    if(!response.ok)throw new Error('Request failed');
-    const data=await response.json();
-    reply=typeof data?.reply==='string'?data.reply.trim():'';
+    if(!response.ok&&wantsDeep){const r2=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Current user question: '+JSON.stringify(message)+'\n\nMaya instructions:\n'+mayaPrompt}),signal:controller.signal});if(!r2.ok)throw new Error('Request failed');const d2=await r2.json();reply=(d2.reply||'').trim();}else if(!response.ok)throw new Error('Request failed');
+    if(!reply){const data=await response.json();reply=typeof data?.reply==='string'?data.reply.trim():'';}
     if(!reply)throw new Error('Empty reply');
   }catch(e){
     bubble.textContent=controller.signal.aborted?'That took too long. Please try again.':'I couldn’t answer that. Please try again.';
