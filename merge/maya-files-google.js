@@ -322,3 +322,38 @@ window.mayaRouteFilesGoogle=function(message){
  var googleBtn=document.getElementById('googleBtn');
  if(googleBtn)googleBtn.onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaGoogle.connectCard();};
 })();
+
+// --- Maya small browser window inside her message feed ---
+window.mayaBrowser=function(input){
+ var raw=String(input||'').trim();
+ var url=/^https?:\/\//i.test(raw)?raw:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw)?'https://'+raw:'https://duckduckgo.com/?q='+encodeURIComponent(raw||'Maya AI'));
+ var d=window.mayaMiniBrowser('Maya browser',
+  '<div style="display:flex;gap:8px;padding:10px;background:#111"><input id="mbUrl" value="'+url.replace(/"/g,'&quot;')+'" style="flex:1;min-width:0;background:#0d0d0d;border:1px solid #333;color:#fff;border-radius:999px;padding:11px 14px"><button id="mbGo" style="border:0;border-radius:999px;background:#0a84ff;color:#fff;font-weight:900;padding:0 18px">Go</button></div>'+
+  '<iframe id="mbFrame" src="'+url.replace(/"/g,'&quot;')+'" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" style="width:100%;height:340px;border:0;background:#fff;display:block"></iframe>'+
+  '<div style="display:flex;gap:10px;padding:12px;background:#111"><a id="mbOpen" href="'+url.replace(/"/g,'&quot;')+'" target="_blank" style="flex:1;padding:13px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:900;text-align:center;text-decoration:none">Open full</a><button id="mbReload" style="flex:1;padding:13px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Reload</button></div>'+
+  '<p style="color:#aaa;padding:0 14px 12px;margin:0;line-height:1.45">Some sites block small windows. If it stays blank, tap Open full.</p>');
+ function go(){
+  var v=d.querySelector('#mbUrl').value.trim();
+  var next=/^https?:\/\//i.test(v)?v:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v));
+  d.querySelector('#mbUrl').value=next;d.querySelector('#mbFrame').src=next;d.querySelector('#mbOpen').href=next;
+ }
+ d.querySelector('#mbGo').onclick=go;
+ d.querySelector('#mbUrl').onkeydown=function(e){if(e.key==='Enter')go();};
+ d.querySelector('#mbReload').onclick=function(){var f=d.querySelector('#mbFrame');f.src=f.src;};
+ speak('Browser is open in my message feed.');
+ return d;
+};
+(function(){
+ var oldRoute=window.mayaRouteFilesGoogle;
+ window.mayaRouteFilesGoogle=function(message){
+  var m=String(message||'');
+  if(/^(open|show|browse|go to)\s+(the\s+)?(browser|website|site|page)\b/i.test(m)||/^open\s+https?:\/\//i.test(m)||/^browse\s+/i.test(m)){
+   add(m,true);
+   window.mayaBrowser(m.replace(/^(open|show|browse|go to)\s+(the\s+)?(browser|website|site|page)?\s*/i,'').trim());
+   return true;
+  }
+  return oldRoute?oldRoute(message):false;
+ };
+ var b=document.getElementById('browserBtn');
+ if(b)b.onclick=function(){document.getElementById('talkSheet').style.display='none';window.mayaBrowser((q.value||'').trim());};
+})();
