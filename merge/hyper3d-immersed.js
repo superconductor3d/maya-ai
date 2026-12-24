@@ -8,7 +8,7 @@ if(!window.THREE||!THREE.GLTFLoader){setTimeout(init,600);return;}
 var holder=document.getElementById('avatar');if(!holder)return;
 holder.style.background='radial-gradient(circle at 50% 38%,#2b211c 0,#120d0b 58%,#000 100%)';
 var canvas=document.createElement('canvas');
-canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:1';
+canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.10;mix-blend-mode:overlay';
 if(getComputedStyle(holder).position==='static')holder.style.position='relative';
 holder.appendChild(canvas);
 var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
@@ -115,7 +115,7 @@ model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 model.traverse(function(o){if(o.isMesh)o.material=material;});
 group.add(model);window.mayaHyper3D.model=model;
-if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=true;Array.prototype.forEach.call(holder.children,function(el){if(el!==canvas)el.style.opacity='0';});
+if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=true;
 },undefined,function(){canvas.remove();if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=false;});
 var clipImpulse={'turn-left':-1,'turn-right':1,angle:.55,shake:.8,greeting:.35,laugh:.5,nod:.3,wave:.45,surprised:.3,thinking:.25,listening:.15};
 function frame(now){
