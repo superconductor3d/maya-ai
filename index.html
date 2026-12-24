@@ -7,7 +7,7 @@ form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bott
 footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 </style></head><body>
 <header><img src="avatar.jpg" alt=""><b>Nova AI</b></header>
-<canvas id="avatar" width="520" height="300" style="width:min(92vw,420px);margin:8px auto 0;display:block"></canvas><div id="log"><div class="row"><span class="bubble">Hi! I'm Nova AI. Ask me anything — money, trading, your card, or make a photo.</span></div></div>
+<div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script><div id="log"><div class="row"><span class="bubble">Hi! I'm Nova AI. Ask me anything — money, trading, your card, or make a photo.</span></div></div>
 <div class="actions"><button data-a="add">Add Money</button><button data-a="cash">Cash Out</button><button data-a="share">Share &amp; Earn</button><button data-a="photo">Make Photo</button></div>
 <form id="f"><input id="q" placeholder="Ask Nova AI…" autocomplete="off"><button>Send</button></form>
 <footer>No earnings promised · Never share passwords or keys</footer>
@@ -15,19 +15,26 @@ footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 var log=document.getElementById('log'),q=document.getElementById('q'),API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/black-dollar-ai';
 function add(t,me){var d=document.createElement('div');d.className='row'+(me?' me':'');var s=document.createElement('span');s.className='bubble';s.textContent=t;d.appendChild(s);log.appendChild(d);log.scrollTop=log.scrollHeight;return s;}
 
-// Avatar: photo + raw canvas game loop from Syfy Shooter approach
-var av=document.getElementById('avatar'),ctx=av.getContext('2d'),mx=0,my=0,talking=0,last=performance.now(),t0=0,img=new Image();img.src='avatar.jpg';
+// Avatar: her photo wrapped as skin texture on a 3D head model, game loop
+var talking=0,mx=0,my=0;
 addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
-av.onclick=function(){speak('Hi, I am Nova AI. Ask me anything.');};
 function speak(t){talking=Math.max(1200,t.length*55);try{var u=new SpeechSynthesisUtterance(t);u.rate=1.02;var vs=speechSynthesis.getVoices().filter(function(v){return /female|samantha|zira|karen/i.test(v.name)});if(vs[0])u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var holder=document.getElementById('avatar');holder.onclick=function(){speak('Hi, I am Nova. Ask me anything.');};
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,420/340,.1,100);cam.position.z=5.2;
+var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,1.15));var key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
+var tex=new THREE.TextureLoader().load('avatar.jpg');tex.colorSpace=THREE.SRGBColorSpace;
+// head: sphere scaled like a head, her image is the skin
+var head=new THREE.Mesh(new THREE.SphereGeometry(1.25,64,64),new THREE.MeshStandardMaterial({map:tex,roughness:.65}));
+head.scale.set(.88,1.08,.94);head.rotation.y=Math.PI;scene.add(head);
+// neck + shoulders, skin-tone / blazer colors sampled from photo
+var neck=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.7,32),new THREE.MeshStandardMaterial({color:0xe8bfa5,roughness:.7}));neck.position.y=-1.55;scene.add(neck);
+var shoulders=new THREE.Mesh(new THREE.SphereGeometry(1.35,48,32),new THREE.MeshStandardMaterial({color:0xb49a7d,roughness:.9}));shoulders.scale.set(1.25,.55,.75);shoulders.position.y=-2.05;scene.add(shoulders);
+var last=performance.now(),t0=0;
 function frame(now){var dt=Math.min(50,now-last);last=now;t0+=dt;if(talking>0)talking-=dt;
-ctx.clearRect(0,0,520,300);var bob=Math.sin(t0/520)*4,cx=260+mx*5,cy=150+bob;
-ctx.beginPath();ctx.arc(cx,cy,132,0,7);ctx.strokeStyle='rgba(34,197,94,.7)';ctx.lineWidth=4;ctx.stroke();
-ctx.save();ctx.beginPath();ctx.arc(cx,cy,128,0,7);ctx.clip();
-if(img.complete&&img.naturalWidth){var sc=Math.max(256/img.naturalWidth,256/img.naturalHeight)*1.15,w=img.naturalWidth*sc,h=img.naturalHeight*sc;ctx.drawImage(img,cx-w/2,cy-h/2-18,w,h);}
-// talking mouth over photo mouth
-var mh=talking>0?5+Math.abs(Math.sin(t0/60))*11:2;ctx.beginPath();ctx.ellipse(cx,cy+34,25,mh,0,0,7);ctx.fillStyle='rgba(90,20,25,.92)';ctx.fill();
-ctx.restore();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+head.rotation.y=Math.PI+mx*.45+Math.sin(t0/900)*.05;head.rotation.x=my*.22+(talking>0?Math.sin(t0/90)*.035:0);
+head.position.y=Math.sin(t0/520)*.045;neck.position.y=-1.55+head.position.y*.5;
+ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
 try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
 document.querySelectorAll('.actions button').forEach(function(x){x.onclick=async function(){var a=x.dataset.a;
