@@ -76,7 +76,7 @@ function updateAU(dt){
 // talking clip when present. Mesh animation stays underneath as fallback.
 (function(){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
-  var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4',angle:'angle.mp4',laugh:'greeting.mp4'};
+  var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4'};
   var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
@@ -96,7 +96,7 @@ function updateAU(dt){
   function scheduleAngle(){
     clearTimeout(idleTimer);
     idleTimer=setTimeout(function(){
-      if(animState==='idle'&&talking<=0){angleFlip=!angleFlip;playClip(angleFlip?'turn-left':'angle',false);}
+      if(animState==='idle'&&talking<=0){angleFlip=!angleFlip;playClip(angleFlip?'turn-left':(Math.random()<.5?'turn-right':'angle'),false);}
       else scheduleAngle();
     },13000+Math.random()*7000);
   }
