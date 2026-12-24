@@ -253,7 +253,7 @@ if(message&&window.mayaMedia&&/(make|generate|create|draw) (me )?(an? )?(image|p
     var spoken=reply;
 if(followupBox)followupBox.style.display='none';
     speak(spoken);
- 
+  }
   log.scrollTop=log.scrollHeight;
 }
 chatForm.onsubmit=function(event){event.preventDefault();var sheet=document.getElementById('talkSheet');if(sheet)sheet.style.display='none';q.blur();var msg=q.value.trim();if(/build (me )?(a )?website|make (me )?(a )?website|create (a )?website/i.test(msg))window.mayaTools.buildWebsite(msg);else if(/screen control|control my screen|share my screen|see my screen/i.test(msg))window.mayaTools.screenControl();else if(/(make|generate|create) (me )?(an? )?video/i.test(msg))window.mayaMedia.video(msg);else if(/(make|generate|create|draw) (me )?(an? )?(image|picture|photo)/i.test(msg))window.mayaMedia.image(msg);else sendMessage(msg,false);};
