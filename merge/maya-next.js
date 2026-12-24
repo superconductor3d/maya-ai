@@ -7,7 +7,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 function sayAdd(t){add(t);speak(t);}
 function card(title,html){if(window.mayaCard){var d=document.createElement('div');d.style.cssText='padding:14px;line-height:1.5';d.innerHTML=html;return window.mayaCard(title,d);}add(title);}
 /* Buttons in Talk sheet */
-function addButtons(){
+function addButtons(){return; /* no choice buttons: ask Maya anything */
  var sheet=document.getElementById('talkSheet');if(!sheet||document.getElementById('mayaNextBtns'))return;
  var row=document.createElement('div');row.id='mayaNextBtns';
  row.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px';
