@@ -150,3 +150,35 @@ setInterval(saveChat,8000);addEventListener('beforeunload',saveChat);
 addButtons();setTimeout(addButtons,1000);
 return{vision:vision,memory:memoryPanel,reminders:remindersPanel,wake:toggleWake,weather:weather,calc:calc,notes:notesPanel,todo:todoPanel,route:route};
 })();
+
+/* Response-first for EVERY task: brain writes/agrees content before tool runs. */
+window.mayaResponseFirst=(function(){
+ function convo(){var t='';document.querySelectorAll('#log .row .bubble').forEach(function(b){t+=b.textContent+'\n';});
+  try{t+=(JSON.parse(localStorage.getItem('maya_saved_chat')||'[]')).join('\n');}catch(e){}return t.slice(-6000);}
+ function brain(task,request){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:
+   'You are Maya. Write the finished '+task+' content first, using this conversation and what was agreed. Do not repeat the user request as the content.\nUser request: '+request+'\nConversation:\n'+convo()+'\nReturn only the finished content/prompt, plain simple words, complete and ready.'})})
+  .then(function(r){return r.json();}).then(function(j){return (j&&j.reply)||request;}).catch(function(){return request;});
+ }
+ function wrap(obj,name,task,argIndex){
+  if(!obj||!obj[name]||obj[name].__mayaWrapped)return;
+  var orig=obj[name];
+  obj[name]=function(){
+   var args=[].slice.call(arguments),req=String(args[argIndex]||'');
+   if(req.length>600||args.__mayaDone)return orig.apply(obj,args);
+   add('Writing it first, then doing it…');
+   return brain(task,req).then(function(content){
+    args[argIndex]=content;add(content.slice(0,1200));
+    return orig.apply(obj,args);});
+  };
+  obj[name].__mayaWrapped=true;
+ }
+ function install(){
+  wrap(window.mayaTools,'buildWebsite','website brief with full page copy, sections, prices/details agreed',0);
+  if(window.mayaMedia){wrap(window.mayaMedia,'image','detailed image prompt',0);wrap(window.mayaMedia,'video','detailed video scene prompt',0);}
+  if(window.mayaFiles)wrap(window.mayaFiles,'make','file',2);
+  if(window.mayaGoogle){wrap(window.mayaGoogle,'createDoc','Google Doc',1);wrap(window.mayaGoogle,'createSheet','Google Sheet rows',1);wrap(window.mayaGoogle,'sendGmail','email body',2);}
+ }
+ install();setTimeout(install,1500);setTimeout(install,4000);
+ return{brain:brain,install:install};
+})();
