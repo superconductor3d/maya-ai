@@ -117,10 +117,10 @@ return{say:say,voiceId:'Hi9SPYWyvm25a79TQP6q'};})();
 window.mayaAutoVoice=false;
 function originalSpeak(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
 var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
-if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
 u.onend=function(){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
 speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+function speak(t){if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
 window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
@@ -194,7 +194,7 @@ function updateAU(dt){
 (function(){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
   var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4',shake:'shake.mp4',nod:'greeting.mp4',wave:'greeting.mp4',surprised:'greeting.mp4',speaking:'speaking.mp4','speaking-explain':'speaking-explain.mp4','speaking-soft':'speaking-soft.mp4'};
-  function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=600000;
+  function speak(t){if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
 window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
 var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
@@ -216,7 +216,7 @@ var holder=document.getElementById('avatar');
     var p=back.play();if(p&&p.catch)p.catch(function(){});
     back.style.opacity='1';front.style.opacity='0';
     var old=front;front=back;back=old;
-    if(loop===false){front.onended=function(){if(animState==='greeting'||animState==='laugh'){animState='idle';}playClip('thinking',true);};}
+    if(loop===false){front.onended=function(){if(talking<=0){animState='thinking';playClip('thinking',true);}};}
     else front.onended=null;
   }
   function scheduleAngle(){clearTimeout(idleTimer);/* calm thinking face, no idle turns */}
@@ -238,7 +238,7 @@ var holder=document.getElementById('avatar');
     front.style.transform=tr;back.style.transform=tr;
     var bright=(1-b.blink*.06).toFixed(3);front.style.filter='brightness('+bright+')';back.style.filter='brightness('+bright+')';})();
   // If talking clip is missing, fall back to greeting movement
-  front.addEventListener('error',function(){if(current==='talking'){current='';playClip('greeting',true);}},true);
+  front.addEventListener('error',function(){if(current==='talking'){current='';playClip('thinking',true);}},true);
 })();
 // Realistic life animation: natural blinks, gaze saccades, spring head motion,
 // breathing, brow/cheek expression, syllable jaw + lip movement while talking.
@@ -462,4 +462,4 @@ document.getElementById('mic').onclick=function(){if(!SR){add('Voice talk needs 
 window.mayaAutoVoice=!window.mayaAutoVoice;
 if(window.mayaAutoVoice){add('Automatic voice chat on — talk to me, I answer out loud.');speak('Hey! Good to see you. What are we getting into today?');}
 else add('Automatic voice chat off.');};
-setTimeout(function(){speak('Hi, I am Maya. Ask me anything.');},600);addEventListener('pointerdown',function unlock(){try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}removeEventListener('pointerdown',unlock);});addEventListener('pointerdown',function once(){speak('Hi, I am Maya. Ask me anything.');removeEventListener('pointerdown',once);});
+if(window.mayaAnim)mayaAnim('thinking');setTimeout(function(){speak('Hi, I am Maya. Ask me anything.');},1400);addEventListener('pointerdown',function unlock(){try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}removeEventListener('pointerdown',unlock);});addEventListener('pointerdown',function once(){speak('Hi, I am Maya. Ask me anything.');removeEventListener('pointerdown',once);});
