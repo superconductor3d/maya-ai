@@ -8,7 +8,7 @@ form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bott
 footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 </style></head><body>
 <header><img src="avatar.webp" alt=""></header>
-<div id="profileChip" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.85);border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;color:#fff;font-weight:800;cursor:pointer"><span id="profileAvatar" style="width:34px;height:34px;border-radius:50%;background:#0a84ff;display:flex;align-items:center;justify-content:center;overflow:hidden">M</span><span id="profileName">Sign in</span></div><div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script><script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script><script type="module">import{FaceLandmarker,FilesetResolver}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";window.__mp={FaceLandmarker,FilesetResolver};dispatchEvent(new Event("mpready"));</script><div id="log" style="height:180px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+<div id="profileChip" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.85);border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;color:#fff;font-weight:800;cursor:pointer"><span id="profileAvatar" style="width:34px;height:34px;border-radius:50%;background:#0a84ff;display:flex;align-items:center;justify-content:center;overflow:hidden">M</span><span id="profileName">Sign in</span></div><div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script><script src="https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script><script type="module">import{FaceLandmarker,FilesetResolver}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";window.__mp={FaceLandmarker,FilesetResolver};dispatchEvent(new Event("mpready"));</script><div id="log" style="height:180px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
 
 <div style="display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))"><button type="button" id="talkBtn" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:18px 54px;font-size:22px;font-weight:900">Talk</button></div>
 <div id="talkSheet" style="display:none;position:fixed;inset:auto 0 0 0;z-index:50;background:#111;border-top:1px solid #333;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)">
@@ -41,7 +41,7 @@ window.mayaSunoVoice=(function(){
 var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/voice/':'voice/';
 var bits={intro:'intro.mp3',greeting:'greeting.mp3',thinking:'thinking.mp3',organizing:'organizing.mp3',yes:'yes.mp3',laugh:'laugh.mp3',sorry:'sorry.mp3',great:'great.mp3',example:'example.mp3',simpler:'simpler.mp3',deeper:'deeper.mp3',goodbye:'goodbye.mp3'};
 var lines={intro:"Hi, I'm Maya. Fresh start, same me. Ask me anything.",greeting:"Hey! Good to see you. What are we getting into today?",thinking:"Hold on, let me think on that for a second.",organizing:"Let's get your files and email organized, one pile at a time.",yes:"Yes, absolutely. I got you.",laugh:"Ha! Okay, that one got me.",sorry:"My bad. Let me fix that for you.",great:"Great question. Here's the real answer.",example:"Let me give you an example so it clicks.",simpler:"Let me break that down real simple.",deeper:"Alright, let's go deeper on that.",goodbye:"Okay then, talk to you soon. Maya out."};
-var audio=new Audio();audio.preload='auto';
+var audio=new Audio();audio.preload='auto';audio.crossOrigin='anonymous';
 function match(t){var x=(' '+t.toLowerCase()+' ');
 if(/organize|organizing|files and email/.test(x))return'organizing';
 if(/go deeper|deeper/.test(x))return'deeper';
@@ -93,7 +93,7 @@ try{var b=c.createBuffer(1,1,22050);var src=c.createBufferSource();src.buffer=b;
 preload();}
 addEventListener('pointerdown',unlock);
 addEventListener('touchend',unlock);
-function say(text,done){ensureCtx();preload();
+function say(text,done,onStart){ensureCtx();preload();
 var t=text.toLowerCase(),items=[];
 for(var i=0;i<t.length;i++){var ch=t[i];
 if(slices[ch])items.push({ch:ch});
@@ -134,26 +134,27 @@ window.mayaElevenVoice=(function(){
 var base=(location.hostname.indexOf('codepen')>-1?'https://superconductor3d.github.io/maya-ai/':'')+'voice/';
 var ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
 var audio=new Audio();audio.preload='auto';
-function playUrl(url,done){audio.src=url;audio.currentTime=0;
+function playUrl(url,done,onStart){audio.src=url;audio.currentTime=0;audio.onplaying=function(){onStart&&onStart(audio);};
 audio.onended=function(){done&&done(true);};
 audio.onerror=function(){done&&done(false);};
 var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){done&&done(false);});}
 function say(text,done){
-if(/^hi,? i am maya\.? ask me anything\.?$/i.test(text.trim())){playUrl(base+'eleven-intro.mp3',done);return;}
+if(/^hi,? i am maya\.? ask me anything\.?$/i.test(text.trim())){playUrl(base+'eleven-intro.mp3',done,onStart);return;}
 fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
 .then(function(r){if(!r.ok)throw new Error('voice');return r.blob();})
-.then(function(blob){playUrl(URL.createObjectURL(blob),done);})
+.then(function(blob){playUrl(URL.createObjectURL(blob),done,onStart);})
 .catch(function(){done&&done(false);});}
-return{say:say,voiceId:'Hi9SPYWyvm25a79TQP6q'};})();
+return{say:say,audio:audio,voiceId:'Hi9SPYWyvm25a79TQP6q'};})();
 
 window.mayaAutoVoice=false;
 function originalSpeak(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
 var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
-if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
-u.onend=function(){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
+talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaLipSync)mayaLipSync.prepare(t);blip();
+u.onstart=function(){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startEstimated(t);};
+u.onend=function(){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
 speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function speak(t){if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
-window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
+function speak(t){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaLipSync)mayaLipSync.prepare(t);blip();
+window.mayaElevenVoice.say(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -226,8 +227,8 @@ function updateAU(dt){
 (function(){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
   var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4',shake:'shake.mp4',nod:'greeting.mp4',wave:'greeting.mp4',surprised:'greeting.mp4',speaking:'speaking.mp4','speaking-explain':'speaking-explain.mp4','speaking-soft':'speaking-soft.mp4'};
-  function speak(t){if(window.mayaAnim)mayaAnim('talking');blip();talking=600000;
-window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
+  function speak(t){talking=0;if(window.mayaAnim)mayaAnim('thinking');if(window.mayaLipSync)mayaLipSync.prepare(t);blip();
+window.mayaElevenVoice.say(t,function(ok){talking=0;if(window.mayaLipSync)mayaLipSync.stop();if(window.mayaAnim)mayaAnim('thinking');if(ok){if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);},function(audio){talking=600000;if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(t,audio);});}
 var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
@@ -294,7 +295,7 @@ else if(blinkState.phase===3){blink=1-easeOut(Math.min(1,blinkState.t/150));if(b
 else if(blinkState.phase===4){if(blinkState.t>=90){blinkState.phase=1;blinkState.t=0;blinkState.double=false;}}
 // --- Talking jaw: syllable bursts with pauses, smooth attack/release ---
 var jawTarget=0;
-if(isTalking){var syll=Math.sin(t0/86)*.5+Math.sin(t0/47+1.3)*.32+Math.sin(t0/173+.6)*.45;var burst=Math.sin(t0/640)>.25?1:.25;jawTarget=Math.max(0,Math.min(1,(syll*.62+.42)*burst));}
+if(isTalking&&window.mayaLipSync){jawTarget=window.mayaLipSync.update().lip;}
 jawOpen+=(jawTarget-jawOpen)*Math.min(1,dt*(jawTarget>jawOpen?22:13));
 // --- Expression: smile drifts, brows lift for emphasis ---
 smile+=(((isTalking)?.55:.38)+Math.sin(t0/5200)*.14-smile)*Math.min(1,dt*1.6);
@@ -1013,6 +1014,82 @@ document.getElementById('mic').addEventListener('click',function(){window.mayaFa
 document.getElementById('avatar').addEventListener('click',function(){window.mayaFaceTracker.start();});
 
 
+/* Maya precise lip sync: calm closed mouth when silent; while voice plays,
+   words are chopped into visemes and composited into the Hyper3D mouth warp,
+   gated by the real audio amplitude so pauses close her lips. */
+window.mayaLipSync=(function(){
+ var active=false,text='',timeline=[],audio=null,ctx=null,analyser=null,source=null,data=null;
+ var lip=0,viseme=0,word='',startedAt=0,estimatedMs=0,amp=0;
+ var OPEN={0:0,1:0.02,2:1,3:0.55,4:0.35,5:0.28}; // rest closed open round wide teeth
+ function visemeFor(chunk){
+  var c=chunk.toLowerCase();
+  if(/^[mbp]/.test(c))return 1;
+  if(/^(oo|ou|ow|o|u|w)/.test(c))return 3;
+  if(/^(ee|ea|e|i|y)/.test(c))return 4;
+  if(/^[fvsz]/.test(c))return 5;
+  if(/^[aeiou]/.test(c))return 2;
+  if(/^[ltdn]/.test(c))return 5;
+  return 2;
+ }
+ function buildTimeline(t){
+  var words=String(t||'').match(/[A-Za-z']+|[.,!?;:]/g)||[];
+  var total=0,parts=[];
+  words.forEach(function(w){
+   if(/^[.,!?;:]$/.test(w)){parts.push({word:'',viseme:0,weight:/[.!?]/.test(w)?5:3});total+=parts[parts.length-1].weight;return;}
+   var chunks=w.match(/oo|ou|ow|ee|ea|ch|sh|th|[a-z]/gi)||[w];
+   chunks.forEach(function(ch){var weight=/[aeiou]/i.test(ch)?1.25:0.8;parts.push({word:w,viseme:visemeFor(ch),weight:weight});total+=weight;});
+   parts.push({word:w,viseme:0,weight:0.45});total+=0.45;
+  });
+  var at=0;
+  timeline=parts.map(function(p){var start=at/total;at+=p.weight;return{start:start,end:at/total,word:p.word,viseme:p.viseme};});
+  estimatedMs=Math.max(700,String(t||'').length*68);
+ }
+ function prepare(t){text=t||'';buildTimeline(text);active=false;lip=0;viseme=0;word='';amp=0;}
+ function ensureAnalyser(a){
+  try{
+   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+   if(ctx.state==='suspended')ctx.resume();
+   if(source&&source.mediaElement===a)return;
+   if(source)return; // one source per element lifetime
+   source=ctx.createMediaElementSource(a);
+   analyser=ctx.createAnalyser();analyser.fftSize=512;analyser.smoothingTimeConstant=0.35;
+   source.connect(analyser);analyser.connect(ctx.destination);
+   data=new Uint8Array(analyser.fftSize);
+  }catch(e){analyser=null;}
+ }
+ function startAudio(t,a){prepare(t);audio=a||null;active=true;startedAt=performance.now();if(audio)ensureAnalyser(audio);}
+ function startEstimated(t){prepare(t);audio=null;active=true;startedAt=performance.now();}
+ function stop(){active=false;lip=0;viseme=0;word='';amp=0;}
+ function amplitude(){
+  if(!analyser||!data)return null;
+  analyser.getByteTimeDomainData(data);
+  var sum=0;for(var i=0;i<data.length;i++){var v=(data[i]-128)/128;sum+=v*v;}
+  return Math.sqrt(sum/data.length);
+ }
+ function update(){
+  if(!active){lip+=(0-lip)*0.45;if(lip<0.01)lip=0;viseme=0;return{lip:lip,viseme:0,word:'',speaking:false,amp:0};}
+  var frac;
+  if(audio&&audio.duration&&isFinite(audio.duration))frac=Math.min(1,audio.currentTime/audio.duration);
+  else frac=Math.min(1,(performance.now()-startedAt)/estimatedMs);
+  var ev=timeline.find(function(x){return frac>=x.start&&frac<x.end;})||{viseme:0,word:''};
+  viseme=ev.viseme;word=ev.word||'';
+  var raw=amplitude();
+  if(raw!==null){
+   amp+=(raw-amp)*(raw>amp?0.65:0.35);
+   var gate=Math.max(0,Math.min(1,(amp-0.012)*9));
+   var target=OPEN[viseme]*gate;
+   lip+=(target-lip)*(target>lip?0.72:0.55);
+   if(gate<0.04&&lip<0.03)lip=0;
+  }else{
+   var target2=OPEN[viseme]*(0.72+0.28*Math.sin(performance.now()/55));
+   lip+=(target2-lip)*0.55;
+  }
+  return{lip:lip,viseme:viseme,word:word,speaking:true,amp:amp};
+ }
+ return{prepare:prepare,startAudio:startAudio,startEstimated:startEstimated,stop:stop,update:update,
+  state:function(){return{active:active,lip:lip,viseme:viseme,word:word,amp:amp};}};
+})();
+
 /* Hyper3D Maya: animation video is projected INTO the layered 3D model.
    Every clip/AU/tracker motion warps the model vertices in the shader;
    the flat video layer is hidden once the model is ready. */
@@ -1034,7 +1111,7 @@ var group=new THREE.Group();group.position.y=-.08;scene.add(group);
 var uniforms={
  uMap:{value:null},uHasMap:{value:0},uTime:{value:0},uJaw:{value:0},uBlink:{value:0},
  uBrow:{value:0},uCheek:{value:0},uCorner:{value:0},uNose:{value:0},uSquint:{value:0},
- uGaze:{value:new THREE.Vector2(0,0)},uTalk:{value:0},uClip:{value:0}
+ uGaze:{value:new THREE.Vector2(0,0)},uTalk:{value:0},uClip:{value:0},uLip:{value:0},uViseme:{value:0},uSpeaking:{value:0}
 };
 var material=new THREE.ShaderMaterial({
  uniforms:uniforms,side:THREE.DoubleSide,
@@ -1084,7 +1161,7 @@ var material=new THREE.ShaderMaterial({
   '}'
  ].join('\n'),
  fragmentShader:[
-  'uniform sampler2D uMap;uniform float uHasMap,uBlink;',
+  'uniform sampler2D uMap;uniform float uHasMap,uBlink,uLip,uViseme,uSpeaking;',
   'varying vec3 vPos;varying vec3 vNormal;varying vec2 vProj;',
   'void main(){',
   ' vec3 n=normalize(vNormal);',
@@ -1095,7 +1172,17 @@ var material=new THREE.ShaderMaterial({
   ' vec3 base=mix(side,skin,facing*0.55);',
   ' vec3 col=base;',
   ' if(uHasMap>0.5){',
-  '  vec2 uv=clamp(vProj,0.015,0.985);',
+  '  vec2 uv=vProj;',
+  '  vec2 mouthC=vec2(0.5,0.523);',
+  '  vec2 md=(uv-mouthC)/vec2(0.155,0.058);',
+  '  float mouthW=exp(-dot(md,md)*1.65);',
+  '  if(uSpeaking<0.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.14,mouthW*0.92);uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)*0.94,mouthW);}',
+  '  else if(uViseme<0.5||uViseme>0.5&&uViseme<1.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.16,mouthW*0.9);}',
+  '  else if(uViseme>1.5&&uViseme<2.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)/(1.0+uLip*0.95),mouthW);}',
+  '  else if(uViseme>2.5&&uViseme<3.5){uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)*(1.0+uLip*0.85),mouthW);uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)/(1.0+uLip*0.45),mouthW);}',
+  '  else if(uViseme>3.5&&uViseme<4.5){uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)/(1.0+uLip*0.55),mouthW);uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.72,mouthW);}',
+  '  else{uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.58,mouthW);}',
+  '  uv=clamp(uv,0.015,0.985);',
   '  vec3 tex=texture2D(uMap,uv).rgb;',
   '  float inFrame=smoothstep(0.0,0.06,vProj.x)*smoothstep(1.0,0.94,vProj.x)*smoothstep(-0.02,0.08,vProj.y)*smoothstep(1.02,0.94,vProj.y);',
   '  col=mix(base,tex*light,clamp(facing*inFrame*1.25,0.0,1.0));',
@@ -1136,9 +1223,9 @@ if(canvas.width!==Math.round(w*renderer.getPixelRatio())||canvas.height!==Math.r
 bindVideo();
 var b=window.mayaFaceBridge||{},tr=b.tracker||{},head=b.head||{},au=b.au||{};
 uniforms.uTime.value=now;
-uniforms.uJaw.value=(b.jaw!==undefined?b.jaw:(tr.mouthOpen||0));
+var lipState=window.mayaLipSync?window.mayaLipSync.update():{lip:0,viseme:0,speaking:false};uniforms.uLip.value=lipState.lip;uniforms.uViseme.value=lipState.viseme;uniforms.uSpeaking.value=lipState.speaking?1:0;uniforms.uJaw.value=lipState.speaking?lipState.lip:0;
 uniforms.uBlink.value=(b.blink!==undefined?b.blink:(tr.blink||0));
-uniforms.uBrow.value=au.brow||0;uniforms.uCheek.value=au.cheek||0;uniforms.uCorner.value=au.corner||0;
+uniforms.uBrow.value=au.brow||0;uniforms.uCheek.value=(au.cheek||0)*(lipState.speaking?1:0.25);uniforms.uCorner.value=(au.corner||0)*(lipState.speaking?1:0.18);
 uniforms.uNose.value=au.nose||0;uniforms.uSquint.value=au.squint||0;
 uniforms.uGaze.value.set((b.gaze&&b.gaze.x)||0,(b.gaze&&b.gaze.y)||0);
 uniforms.uTalk.value=(typeof talking!=='undefined'&&talking>0)?1:0;
