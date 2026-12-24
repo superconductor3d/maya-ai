@@ -95,12 +95,33 @@ src.start(when,sl[1],dur+0.05);
 when+=dur*0.92;});
 setTimeout(function(){done&&done();},Math.max(300,(when-ctx.currentTime)*1000));});}
 return{say:say,slices:slices,preload:preload};})();
+
+/* Maya ElevenLabs voice plugin (free tier, voice "Maya").
+   Tries ElevenLabs backend first, falls back to original working voice. */
+window.mayaElevenVoice=(function(){
+var base=(location.hostname.indexOf('codepen')>-1?'https://superconductor3d.github.io/maya-ai/':'')+'voice/';
+var ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
+var audio=new Audio();audio.preload='auto';
+function playUrl(url,done){audio.src=url;audio.currentTime=0;
+audio.onended=function(){done&&done(true);};
+audio.onerror=function(){done&&done(false);};
+var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){done&&done(false);});}
+function say(text,done){
+if(/^hi,? i am maya\.? ask me anything\.?$/i.test(text.trim())){playUrl(base+'eleven-intro.mp3',done);return;}
+fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+.then(function(r){if(!r.ok)throw new Error('voice');return r.blob();})
+.then(function(blob){playUrl(URL.createObjectURL(blob),done);})
+.catch(function(){done&&done(false);});}
+return{say:say,voiceId:'Hi9SPYWyvm25a79TQP6q'};})();
+
 window.mayaAutoVoice=false;
-function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
+function originalSpeak(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.97;u.pitch=1.08;u.lang='en-US';
 var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0];if(pick)u.voice=pick;
 if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
 u.onend=function(){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);};
 speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
+window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
 var holder=document.getElementById('avatar');holder.onclick=async function(){speak('Hi, I am Maya. Ask me anything.');try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});var v=document.createElement('video');v.srcObject=st;v.playsInline=true;await v.play();var vision=await window.__mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');var lm2=await window.__mp.FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});(function track(){try{var r=lm2.detectForVideo(v,performance.now());if(r.faceLandmarks[0]){mx=(r.faceLandmarks[0][1].x-.5)*2;my=(r.faceLandmarks[0][1].y-.5)*2;}}catch(e){}requestAnimationFrame(track);})();}catch(e){}};
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,420/340,.1,100);cam.position.z=5.2;
 var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});ren.setSize(420,340);ren.setPixelRatio(Math.min(2,devicePixelRatio));holder.appendChild(ren.domElement);
@@ -173,7 +194,9 @@ function updateAU(dt){
 (function(){
   var base=/codepen/i.test(location.hostname)?'https://superconductor3d.github.io/maya-ai/anim/':'anim/';
   var clips={idle:'idle.mp4',greeting:'greeting.mp4',listening:'listening.mp4',thinking:'listening.mp4',talking:'talking.mp4','turn-left':'turn-left.mp4','turn-right':'turn-right.mp4',angle:'angle.mp4',laugh:'greeting.mp4',shake:'shake.mp4',nod:'greeting.mp4',wave:'greeting.mp4',surprised:'greeting.mp4',speaking:'speaking.mp4','speaking-explain':'speaking-explain.mp4','speaking-soft':'speaking-soft.mp4'};
-  var holder=document.getElementById('avatar');
+  function speak(t){if(window.mayaAnim&&animState!=='greeting')mayaAnim('talking');blip();talking=Math.max(1600,t.length*55);
+window.mayaElevenVoice.say(t,function(ok){if(ok){talking=0;if(window.mayaAutoVoice&&window.mayaListen)setTimeout(window.mayaListen,450);}else originalSpeak(t);});}
+var holder=document.getElementById('avatar');
   holder.style.position='relative';holder.style.overflow='hidden';
   function mkVideo(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none';holder.appendChild(v);return v;}
