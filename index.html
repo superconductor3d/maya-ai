@@ -12,7 +12,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 
 <div style="display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))"><button type="button" id="talkBtn" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:18px 54px;font-size:22px;font-weight:900">Talk</button></div>
 <div id="talkSheet" style="display:none;position:fixed;inset:auto 0 0 0;z-index:50;background:#111;border-top:1px solid #333;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)">
-<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px"><button type="button" id="signInBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Sign in</button><button type="button" id="installBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Install app</button><button type="button" id="buildSiteBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Build website</button><button type="button" id="genMediaBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Image / Video</button><button type="button" id="screenBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800">Screen control</button></div>
+<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px"><button type="button" id="signInBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800">Sign in</button><button type="button" id="installBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800">Install app</button><button type="button" id="buildSiteBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800">Build website</button><button type="button" id="genMediaBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800">Image / Video</button><button type="button" id="screenBtn" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800">Screen control</button></div>
 <form id="f" style="padding:0;max-width:760px"><button type="button" id="mic" aria-label="Talk" style="background:#1c1c1c;font-size:24px">🎙</button><input id="q" placeholder="Ask Maya…" autocomplete="off"><button type="submit" aria-label="Send">↑</button></form>
 </div>
 
@@ -1109,7 +1109,7 @@ var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.02,4.15);
-var group=new THREE.Group();group.position.y=-.16;scene.add(group);
+var group=new THREE.Group();group.position.y=-.24;scene.add(group);
 var uniforms={
  uMap:{value:null},uHasMap:{value:0},uTime:{value:0},uJaw:{value:0},uBlink:{value:0},
  uBrow:{value:0},uCheek:{value:0},uCorner:{value:0},uNose:{value:0},uSquint:{value:0},
@@ -1177,7 +1177,7 @@ var material=new THREE.ShaderMaterial({
   ' if(uHasMap>0.5){',
   '  vec2 uv=vProj;',
   '  vec2 mouthC=vec2(0.5,0.415);',
-  '  vec2 md=(uv-mouthC)/vec2(0.135,0.060);',
+  '  vec2 md=(uv-mouthC)/vec2(0.092,0.046);',
   '  float mouthW=exp(-dot(md,md)*1.65);',
   '  if(uSpeaking<0.5){uv.x=mix(uv.x,mouthC.x+(uv.x-mouthC.x)*0.97,mouthW);}',
   '  else if(uViseme<0.5||uViseme>0.5&&uViseme<1.5){uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.16,mouthW*0.9);}',
@@ -1187,10 +1187,10 @@ var material=new THREE.ShaderMaterial({
   '  else{uv.y=mix(uv.y,mouthC.y+(uv.y-mouthC.y)*0.58,mouthW);}',
   '  uv=clamp(uv,0.015,0.985);',
   '  vec3 tex=texture2D(uMap,uv).rgb;',
-  '  if(tex.r>0.58&&abs(tex.r-tex.b)<0.18&&(abs(vPos.x)>0.38||vPos.y>1.36))discard;',
+  '  if(tex.r>0.62&&abs(tex.r-tex.b)<0.15&&(abs(vPos.x)>0.52||vPos.y>1.50))discard;',
   '  float inFrame=smoothstep(0.0,0.06,vProj.x)*smoothstep(1.0,0.94,vProj.x)*smoothstep(-0.02,0.08,vProj.y)*smoothstep(1.02,0.94,vProj.y);',
   '  col=mix(base,tex*light,clamp(facing*inFrame*1.25,0.0,1.0));',
-  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.85);}',
+  '  if(uSpeaking<0.5){float lipLine=smoothstep(0.010,0.002,abs(vProj.y-mouthC.y));vec3 closedLip=mix(vec3(0.55,0.32,0.29),vec3(0.30,0.15,0.14),lipLine);col=mix(col,closedLip*light,mouthW*0.55);}',
   ' }else{col=base*light;}',
   ' gl_FragColor=vec4(col,1.0);',
   '}'
@@ -1214,7 +1214,7 @@ new THREE.GLTFLoader().load(base,function(gltf){
 var model=gltf.scene;
 var box=new THREE.Box3().setFromObject(model);
 var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-var scale=1.90/Math.max(size.x,size.y,size.z);
+var scale=2.05/Math.max(size.x,size.y,size.z);
 model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 model.traverse(function(o){if(o.isMesh)o.material=material;});
@@ -1244,7 +1244,7 @@ group.rotation.y+=((tx*0.52+shake)-group.rotation.y)*.10;
 group.rotation.x+=((ty*0.34+nod)-group.rotation.x)*.10;
 group.rotation.z+=(((tr.roll||0)*0.7+(head.z||0)*2.4+tilt)-group.rotation.z)*.10;
 group.position.x=((b.gaze&&b.gaze.x)||0)*0.045;
-group.position.y=-.16+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
+group.position.y=-.24+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
 var breathe=1+Math.sin(now*.0016)*.009+uniforms.uJaw.value*.012;
 group.scale.setScalar(breathe);
 renderer.render(scene,camera);}
