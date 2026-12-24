@@ -52,7 +52,7 @@ pos.needsUpdate=true;
 face.rotation.y=0;face.rotation.x=talking>0?Math.sin(t0/95)*.035:0;face.position.y=0;}
 var blink=(t0%3400)<140?Math.sin((t0%3400)/140*Math.PI):0;if(face){var p2=face.geometry.attributes.position;for(var k=0;k<p2.count;k++){var yy=baseY[k*3+1];if(yy>mn+(mx2-mn)*.62&&yy<mn+(mx2-mn)*.78)p2.setY(k,yy-blink*.035);}p2.needsUpdate=true;}var sway=Math.sin(t0/1400)*.012,breath=Math.sin(t0/900)*.006;scene.position.x=sway+mx*.05;scene.position.y=breath;scene.rotation.z=Math.sin(t0/1700)*.004;ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value='';add(v,1);var b=add('Thinking…');
-try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
+try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'You are Mei, super smart, know everything, funny with light jokes, simple clear answers. User: '+v})});var d=await r.json();b.textContent=d.reply||'Try again.';if(d.reply)speak(d.reply);}catch(x){b.textContent='Try again.';}log.scrollTop=log.scrollHeight;};
 document.querySelectorAll('.actions button').forEach(function(x){x.onclick=async function(){var a=x.dataset.a;
 if(a==='add'||a==='cash'){add('Ask me and I will walk you through it.');}
 if(a==='share'){var link=location.href;try{await navigator.clipboard.writeText(link);add('Share link copied: '+link);}catch(e){add(link);}}
