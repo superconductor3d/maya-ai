@@ -52,6 +52,8 @@ window.mayaLipSync=(function(){
  }
  function update(){
   if(!active){lip+=(0-lip)*0.45;if(lip<0.01)lip=0;viseme=0;return{lip:lip,viseme:0,word:'',speaking:false,amp:0};}
+  if(audio&&(audio.ended||(audio.paused&&performance.now()-startedAt>350))){stop();return{lip:0,viseme:0,word:'',speaking:false,amp:0};}
+  if(!audio&&performance.now()-startedAt>estimatedMs+400){stop();return{lip:0,viseme:0,word:'',speaking:false,amp:0};}
   var frac;
   if(audio&&audio.duration&&isFinite(audio.duration))frac=Math.min(1,audio.currentTime/audio.duration);
   else frac=Math.min(1,(performance.now()-startedAt)/estimatedMs);
