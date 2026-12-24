@@ -14,8 +14,8 @@ holder.appendChild(canvas);
 var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 var scene=new THREE.Scene();
-var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.05,3.9);
-var group=new THREE.Group();group.position.y=-.08;scene.add(group);
+var camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,.02,4.15);
+var group=new THREE.Group();group.position.y=.10;scene.add(group);
 var uniforms={
  uMap:{value:null},uHasMap:{value:0},uTime:{value:0},uJaw:{value:0},uBlink:{value:0},
  uBrow:{value:0},uCheek:{value:0},uCorner:{value:0},uNose:{value:0},uSquint:{value:0},
@@ -65,7 +65,7 @@ var material=new THREE.ShaderMaterial({
   // Clip impulses bend the whole head layer
   ' p.x+=uClip*0.035*headW*headW;',
   ' vPos=p;vNormal=normal;',
-  ' vProj=vec2(0.5+p.x*0.58+uGaze.x*0.012,0.075+p.y*0.515+uGaze.y*0.008);',
+  ' vProj=vec2(0.5+p.x*0.74+uGaze.x*0.012,0.015+p.y*0.615+uGaze.y*0.008);',
   ' gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);',
   '}'
  ].join('\n'),
@@ -74,8 +74,8 @@ var material=new THREE.ShaderMaterial({
   'varying vec3 vPos;varying vec3 vNormal;varying vec2 vProj;',
   'void main(){',
   ' vec3 n=normalize(vNormal);',
-  ' float facing=smoothstep(-0.25,0.55,n.z);',
-  ' float light=0.72+0.38*max(n.z,0.0)+0.16*max(n.y,0.0);',
+  ' float facing=smoothstep(-0.65,0.22,n.z);',
+  ' float light=0.90+0.16*max(n.z,0.0)+0.06*max(n.y,0.0);',
   ' vec3 side=vec3(0.13,0.09,0.07);',
   ' vec3 skin=vec3(0.72,0.52,0.40);',
   ' vec3 base=mix(side,skin,facing*0.55);',
@@ -108,12 +108,12 @@ new THREE.GLTFLoader().load(base,function(gltf){
 var model=gltf.scene;
 var box=new THREE.Box3().setFromObject(model);
 var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-var scale=2.02/Math.max(size.x,size.y,size.z);
+var scale=1.58/Math.max(size.x,size.y,size.z);
 model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 model.traverse(function(o){if(o.isMesh)o.material=material;});
 group.add(model);window.mayaHyper3D.model=model;
-if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=true;
+if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=true;Array.prototype.forEach.call(holder.children,function(el){if(el!==canvas)el.style.opacity='0';});
 },undefined,function(){canvas.remove();if(window.mayaFaceBridge)window.mayaFaceBridge.hyperReady=false;});
 var clipImpulse={'turn-left':-1,'turn-right':1,angle:.55,shake:.8,greeting:.35,laugh:.5,nod:.3,wave:.45,surprised:.3,thinking:.25,listening:.15};
 function frame(now){
@@ -138,7 +138,7 @@ group.rotation.y+=((tx*0.52+shake)-group.rotation.y)*.10;
 group.rotation.x+=((ty*0.34+nod)-group.rotation.x)*.10;
 group.rotation.z+=(((tr.roll||0)*0.7+(head.z||0)*2.4+tilt)-group.rotation.z)*.10;
 group.position.x=((b.gaze&&b.gaze.x)||0)*0.045;
-group.position.y=-.08+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
+group.position.y=.10+Math.sin(now*.0016)*.012-((b.blink||0)*.008);
 var breathe=1+Math.sin(now*.0016)*.009+uniforms.uJaw.value*.012;
 group.scale.setScalar(breathe);
 renderer.render(scene,camera);}
