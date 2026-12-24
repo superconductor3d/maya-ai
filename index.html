@@ -8,7 +8,7 @@ form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bott
 footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 </style></head><body>
 <header><img src="avatar.webp" alt=""></header>
-<div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script><script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script><script type="module">import{FaceLandmarker,FilesetResolver}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";window.__mp={FaceLandmarker,FilesetResolver};dispatchEvent(new Event("mpready"));</script><div id="log" style="display:none"></div>
+<div id="avatar" style="width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"></div><script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script><script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script><script type="module">import{FaceLandmarker,FilesetResolver}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";window.__mp={FaceLandmarker,FilesetResolver};dispatchEvent(new Event("mpready"));</script><div id="log" style="height:180px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
 
 <div style="display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))"><button type="button" id="talkBtn" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:18px 54px;font-size:22px;font-weight:900">Talk</button></div>
 <div id="talkSheet" style="display:none;position:fixed;inset:auto 0 0 0;z-index:50;background:#111;border-top:1px solid #333;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)">
@@ -18,6 +18,19 @@ footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}
 
 <script>
 var log=document.getElementById('log'),q=document.getElementById('q'),API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai';
+
+// --- Mini browser cards inside the chat window ---
+window.mayaCard=function(html){
+ var row=document.createElement('div');row.className='row';
+ var card=document.createElement('div');
+ card.style.cssText='background:#161616;border:1px solid #333;border-radius:20px;overflow:hidden;max-width:96%';
+ card.innerHTML=html;row.appendChild(card);log.appendChild(row);
+ log.scrollTop=log.scrollHeight;return card;
+};
+window.mayaMiniBrowser=function(title,bodyHtml){
+ return window.mayaCard('<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1c1c1c;color:#fff;font-weight:800"><span style="width:10px;height:10px;border-radius:50%;background:#ff453a;display:inline-block"></span><span style="width:10px;height:10px;border-radius:50%;background:#ffd60a;display:inline-block"></span><span style="width:10px;height:10px;border-radius:50%;background:#32d74b;display:inline-block"></span><span style="margin-left:6px">'+title+'</span></div>'+bodyHtml);
+};
+
 function add(t,me){var d=document.createElement('div');d.className='row'+(me?' me':'');var s=document.createElement('span');s.className='bubble';s.textContent=t;d.appendChild(s);log.appendChild(d);log.scrollTop=log.scrollHeight;return s;}
 
 // Avatar: MediaPipe 468-point 3D face mapper (MyAIAvatar approach, MIT) + Three.js, her photo as skin
@@ -403,13 +416,13 @@ window.mayaTools=(function(){
    try{var r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
    var j=await r.json();siteHtml=(j.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var hi=siteHtml.search(/<!doctype html|<html/i);if(hi>0)siteHtml=siteHtml.slice(hi);
    if(!/<html/i.test(siteHtml))siteHtml='<!doctype html><html><body style="font-family:system-ui;padding:24px">'+siteHtml+'</body></html>';
-   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><button id="mtDl" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Download site</button></div><iframe id="mtFrame" style="flex:1;border:0;background:#fff"></iframe>');
+   var d=window.mayaMiniBrowser('Maya website','<iframe id="mtFrame" style="width:100%;height:320px;border:0;background:#fff;display:block"></iframe><div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><button id="mtDl" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Download site</button></div><iframe id="mtFrame" style="flex:1;border:0;background:#fff"></iframe>');
    d.querySelector('#mtFrame').srcdoc=siteHtml;
    d.querySelector('#mtClose').onclick=closeSheet;
    d.querySelector('#mtDl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([siteHtml],{type:'text/html'}));a.download='maya-website.html';a.click();};
    speak('Your website is built. Tap Download site to save it, or Done to come back to me.');
    }catch(e){siteHtml='<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>'+prompt+'</title><style>body{font-family:system-ui;margin:0;background:#0b0b0f;color:#fff}main{max-width:760px;margin:auto;padding:48px 24px}h1{font-size:44px}a{display:inline-block;background:#0a84ff;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:900}</style></head><body><main><h1>'+prompt+'</h1><p>Welcome. This website was built by Maya.</p><a href="#">Get started</a></main></body></html>';
-   var d2=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><button id="mtDl" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Download site</button></div><iframe id="mtFrame" style="flex:1;border:0;background:#fff"></iframe>');
+   var d2=window.mayaMiniBrowser('Maya website','<iframe id="mtFrame" style="width:100%;height:320px;border:0;background:#fff;display:block"></iframe><div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><button id="mtDl" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Download site</button></div><iframe id="mtFrame" style="flex:1;border:0;background:#fff"></iframe>');
    d2.querySelector('#mtFrame').srcdoc=siteHtml;d2.querySelector('#mtClose').onclick=closeSheet;
    d2.querySelector('#mtDl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([siteHtml],{type:'text/html'}));a.download='maya-website.html';a.click();};
    speak('Your website is built.');}
@@ -417,7 +430,7 @@ window.mayaTools=(function(){
  async function screenControl(){
    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){speak('Screen control needs a computer browser. On this phone I cannot take over your screen. Open me on a computer and tap Screen control.');return;}
    try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
-   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtStop" style="flex:1;padding:14px;border-radius:999px;border:0;background:#ff453a;color:#fff;font-weight:900">Stop screen control</button></div><div style="position:relative;flex:1;background:#000"><video id="mtVid" autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video><div id="mtCursor" style="position:absolute;width:22px;height:22px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;left:50%;top:50%"></div></div><p style="color:#fff;text-align:center;padding:10px;margin:0">Maya can see this screen now. Tell her what to do. Tap Stop anytime.</p>');
+   var d=window.mayaMiniBrowser('Screen control','<div style="position:relative;background:#000"><video id="mtVid" autoplay playsinline style="width:100%;height:260px;object-fit:contain;display:block"></video><div id="mtCursor" style="position:absolute;width:22px;height:22px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;left:50%;top:50%"></div></div><div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mtStop" style="flex:1;padding:14px;border-radius:999px;border:0;background:#ff453a;color:#fff;font-weight:900">Stop screen control</button></div><div style="position:relative;flex:1;background:#000"><video id="mtVid" autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video><div id="mtCursor" style="position:absolute;width:22px;height:22px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;left:50%;top:50%"></div></div><p style="color:#fff;text-align:center;padding:10px;margin:0">Maya can see this screen now. Tell her what to do. Tap Stop anytime.</p>');
    var v=d.querySelector('#mtVid');v.srcObject=stream;
    var cur=d.querySelector('#mtCursor');
    v.parentElement.addEventListener('pointermove',function(e){var r=v.parentElement.getBoundingClientRect();cur.style.left=(e.clientX-r.left-11)+'px';cur.style.top=(e.clientY-r.top-11)+'px';window.mayaFaceBridge&&(window.mayaFaceBridge.screen={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});});
@@ -440,11 +453,10 @@ window.mayaMedia=(function(){
  function image(prompt){
    speak('Making your image now.');
    var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*999999);
-   var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mmClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><a id="mmDl" href="'+url+'" download="maya-image.jpg" target="_blank" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download image</a><button id="mmVid" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Make video</button></div><img id="mmImg" crossorigin="anonymous" style="flex:1;object-fit:contain;background:#000;min-height:0">');
+   var d=window.mayaMiniBrowser('Maya image','<img id="mmImg" crossorigin="anonymous" style="width:100%;display:block;background:#000"><div style="display:flex;gap:10px;padding:12px;background:#111"><a href="'+url+'" download="maya-image.jpg" target="_blank" style="flex:1;padding:12px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download</a><button id="mmVid" style="flex:1;padding:12px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900">Make video</button></div>');
    var img=d.querySelector('#mmImg');img.src=url;
    img.onload=function(){speak('Your image is ready.');};
    img.onerror=function(){speak('That image did not load. Try again.');};
-   d.querySelector('#mmClose').onclick=closeSheet;
    d.querySelector('#mmVid').onclick=function(){video(prompt,url);};
  }
  function video(prompt,imgUrl){
@@ -456,8 +468,7 @@ window.mayaMedia=(function(){
      var stream=c.captureStream(30);var rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){rec=new MediaRecorder(stream);}
      var chunks=[];rec.ondataavailable=function(e){chunks.push(e.data);};
      rec.onstop=function(){var blob=new Blob(chunks,{type:'video/webm'});var vurl=URL.createObjectURL(blob);
-       var d=sheet('<div style="display:flex;gap:10px;padding:12px;background:#111"><button id="mmClose" style="flex:1;padding:14px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900">Done</button><a href="'+vurl+'" download="maya-video.webm" style="flex:1;padding:14px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download video</a></div><video src="'+vurl+'" autoplay loop controls playsinline style="flex:1;object-fit:contain;background:#000;min-height:0"></video>');
-       d.querySelector('#mmClose').onclick=closeSheet;speak('Your video is ready.');};
+       var d=window.mayaMiniBrowser('Maya video','<video src="'+vurl+'" autoplay loop controls playsinline style="width:100%;display:block;background:#000"></video><div style="padding:12px;background:#111"><a href="'+vurl+'" download="maya-video.webm" style="display:block;padding:12px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:900;text-align:center;text-decoration:none">Download video</a></div>');speak('Your video is ready.');};
      rec.start();var t0=performance.now();
      (function draw(){var t=(performance.now()-t0)/6000;if(t>=1){rec.stop();return;}
        var scale=1+t*.18,pan=Math.sin(t*Math.PI)*24;
