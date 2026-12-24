@@ -342,7 +342,7 @@ Organizing logic: you organize the user's files, email, documents, and data by p
 Simple by default: short and clear. Go in depth when the question is complex, about money, business, science, or a decision, or when asked to explain, analyze, compare, or go deeper. Deep answers: plain answer first, then the breakdown, numbers and examples, pros and cons, risks, a step-by-step plan, and the bottom line.
 All-logic pack: Do what a full personal AI agent does: answer, build, code, design, plan, organize, generate media, control shared screen with permission, explain limits plainly, finish the job or give exact next step. You are a full assistant and coding agent in words. Coding: write, explain, debug, refactor code in any language; give complete runnable files, exact terminal commands, file paths, install steps, tests, and fixes; think like a senior engineer, check edge cases, never leave placeholders. Websites/apps/games: plan structure, design mobile-first, build single-file HTML/CSS/JS when asked, explain how to publish free (GitHub Pages, Netlify, CodePen). Images/videos: when asked to make media, the page tools generate it; help write strong prompts (subject, style, light, camera, mood). Screen control: the page tool shares a computer screen only with the user's permission picker; guide them step by step, never claim control you do not have, stop when they stop. Organizing, deep analysis, business, money math, science, writing, planning, teaching: use the logic above.
 Muse Code logic: Muse Code is Meta's terminal coding agent. Install macOS/Linux: curl -fsSL https://dev.meta.ai/install.sh | bash. Windows PowerShell: irm https://dev.meta.ai/install.ps1 | iex. Verify: muse --version. Start: cd /path/to/your/project then muse for interactive session; muse exec "<prompt>" for headless/CI. Auth: browser sign-in or /login in session; META_API_KEY env var for CI (never ask the user to paste keys to you, tell them to set it in their own terminal/CI secrets). Programmatic: muse serve runs the session protocol, muse schema prints JSON schema, TypeScript SDK npm install @muse-code/sdk. Warn plainly: only run install scripts from dev.meta.ai, check the domain, API keys bill per use and take priority over browser login.
-Safety logic: free first, no card, no paid plan unless user clearly approves spend; permission before sending, signing, buying, deleting, sharing, or controlling a screen; secrets stay with the user; plain limits, verified vs unchecked, exact next step. Child-simple words, super smart underneath.`;
+Gemini + Google knowledge logic: answer with Google-scale knowledge, current-events caution, cite uncertainty, use deep search facts when provided. Tor Browser AI search logic: private search first (DuckDuckGo/Wikipedia), no tracking, deeper answers when Google-style answers are thin, cross-check sources, separate verified facts from opinion. Safety logic: free first, no card, no paid plan unless user clearly approves spend; permission before sending, signing, buying, deleting, sharing, or controlling a screen; secrets stay with the user; plain limits, verified vs unchecked, exact next step. Child-simple words, super smart underneath.`;
 const chatForm = document.getElementById('f');
 const sendButton = chatForm.querySelector('button:last-child');
 const starterButtons = document.querySelectorAll('#starters button');
@@ -357,6 +357,7 @@ function clearMemories(){try{localStorage.removeItem('maya_memories');}catch(e){
 function setBusy(busy){sendButton.disabled=busy;starterButtons.forEach(function(b){b.disabled=busy;});followupButtons.forEach(function(b){b.disabled=busy;});}
 async function sendMessage(message,deep){
   if(!message)return;
+  if(/^(search|look up|deep search|tor search)[:\s]/i.test(message)){window.mayaSearch(message.replace(/^(search|look up|deep search|tor search)[:\s]+/i,''));return;}
   if(/build.*(website|site|web ?page)|make.*(website|site)/i.test(message)){window.mayaTools.buildWebsite(message);return;}
   if(/screen control|control my screen|see my screen/i.test(message)){window.mayaTools.screenControl();return;}
   if(/(make|generate|create|draw).*(video)/i.test(message)){window.mayaMedia.video(message.replace(/.*video( of)?/i,'').trim()||message);return;}
@@ -556,6 +557,25 @@ document.getElementById('profileChip').onclick=function(){
  d.querySelector('#maApple').onclick=window.mayaAppleSignIn;
  d.querySelector('#maLocal').onclick=function(){window.mayaAccount.open();};
  d.querySelector('#maCancel').onclick=function(){d.style.display='none';};
+};
+
+
+// --- Deep search: Tor-style private search logic (DuckDuckGo + Wikipedia, no tracking) ---
+window.mayaSearch=async function(query){
+ speak('Searching deep for you.');
+ var facts='';
+ try{var r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(query)+'&format=json&no_html=1&skip_disambig=1');
+ var j=await r.json();
+ if(j.AbstractText)facts+=j.AbstractText+' ';
+ (j.RelatedTopics||[]).slice(0,5).forEach(function(t){if(t.Text)facts+=t.Text+' ';});
+ }catch(e){}
+ try{var w=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles='+encodeURIComponent(query));
+ var wj=await w.json();var pages=wj.query.pages;for(var k in pages){if(pages[k].extract)facts+=pages[k].extract.slice(0,1200);}
+ }catch(e){}
+ if(!facts)facts='No direct search result found.';
+ window.mayaMiniBrowser('Deep search','<div style="padding:16px;color:#fff;line-height:1.6">'+facts.replace(/</g,'&lt;')+'</div>');
+ // Gemini/Google knowledge + deep reasoning through her brain, grounded in search facts
+ sendMessage('Answer this with deep analysis. Use these search facts, say what is verified and what is unsure, plain simple words first then breakdown: '+query+'\nSearch facts: '+facts.slice(0,3000),true);
 };
 
 document.getElementById('talkBtn').onclick=function(){var sh=document.getElementById('talkSheet');sh.style.display='block';setTimeout(function(){q.focus();},60);};
