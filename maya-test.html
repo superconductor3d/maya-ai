@@ -1176,12 +1176,12 @@ window.mayaBrowserSound=(function(){
 (function(){
  var frames=[];
  ['pause','closed','teeth','tongue','hiss','round','wide','back'].forEach(function(name){
-  for(var level=0;level<=21;level++)frames.push({name:name,level:level,jaw:level/21});
+  for(var level=0;level<125;level++)frames.push({name:name,level:level,jaw:level/124});
  });
  window.mayaWaveFrames=frames;
  setInterval(function(){
   var b=window.mayaFaceBridge||{};
-  var level=Math.round((b.jaw||0)*21);
+  var level=Math.round((b.jaw||0)*124);
   b.frame=(b.viseme||'pause')+'-'+level;
   var avatar=document.getElementById('avatar');
   if(avatar)avatar.style.filter='brightness('+(1+(b.jaw||0)*.04)+') saturate('+(1+(b.jaw||0)*.08)+')';
