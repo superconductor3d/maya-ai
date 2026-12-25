@@ -236,8 +236,11 @@ h2{font-size:26px;letter-spacing:-.03em}
 </section>
 
 <section id="model">
-<h2>Hyper3D + SketchUp — accurate modeling, realistic look</h2>
-<p class="sub">Describe a model and generate it, or upload a photo and map it onto a 3D head, sphere, cube or relief. Drag to orbit, pinch/scroll to zoom.</p>
+<h2>Hyper3D — type it, built accurate</h2>
+<p class="sub">No buttons. Type what to build with real dimensions. Game mapping + CAD code builds it exact — SketchUp made simple.</p>
+<div class="card"><label>Type to build — Enter</label>
+<input type="text" id="cadType" placeholder="14x12 house, 9 feet tall, wood" style="font-size:19px;padding:18px">
+<div class="status" id="cadTypeStatus">Examples: "20x16 room 10 feet tall concrete" · "6 foot gate metal" · "stairs 4 feet wide 8 feet tall"</div></div>
 <div class="card"><div id="gl"></div><div class="status" id="glStatus">3D engine loads when you open this tab.</div>
 <label>Model prompt</label><input type="text" id="mPrompt" value="gold robot with blue eyes">
 <div class="row" style="margin-top:8px">
@@ -1666,6 +1669,7 @@ hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
 <script>showTab('home');
+document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
 document.getElementById('meshCheck').onclick=async()=>{const st=document.getElementById('meshStatus'),list=document.getElementById('meshList');st.textContent='Pinging every server…';const P=await CloudMesh.checkAll();list.innerHTML='';let live=0,total=0;Object.keys(P).forEach(name=>{const d=document.createElement('div');d.className='card';let h='<h3>'+name+'</h3>';P[name].forEach(x=>{total++;if(x.live)live++;h+='<div class="kv"><span>'+(x.live?'🟢':'🔴')+' '+x.host+' · '+x.role+'</span><b>'+(x.live?x.ms+' ms':'down')+'</b></div>';});const f=CloudMesh.fastest(name);h+='<div class="row" style="margin-top:10px"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="'+f.url+'">Open fastest: '+f.host+'</a></div>';d.innerHTML=h;list.appendChild(d);});st.textContent=live+' of '+total+' server copies live. Fastest copy picked per project.';};
 </script>
 <script>
