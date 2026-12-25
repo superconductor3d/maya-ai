@@ -1332,6 +1332,20 @@ window.TorVoice={normalize:normalizeText,chunks:chunks,emma:Emma,speak:function(
   settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-6-mapped'};
 })();
 
+/* PerfectVoice — one function. ElevenLabs x Hyper3D combo:
+   Speechify accuracy + Emma pipeline + robot timing mesh +
+   sound mapping + Suno FX + Hyper3D face mapping (lip-sync). */
+function PerfectVoice(text,voice,done){
+  if(typeof voice==='function'){done=voice;voice='emma';}
+  var clean=TorVoice.normalize(text);
+  var plan=TorVoice.emma.prosody(clean);
+  TorVoice.set({voice:voice||'emma'});
+  if(window.HyperVoiceFace)HyperVoiceFace.map(plan);
+  TorVoice.speak(clean,done);
+  return {text:clean,voice:voice||'emma',phonemes:plan.length};
+}
+window.PerfectVoice=PerfectVoice;
+
 /* Tor CodePen workshop: Maya voice fix.
    One queue. Calm thinking face silent first. Talking only while audio
    actually plays. Tor CodePen generated voice only,
