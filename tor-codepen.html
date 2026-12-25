@@ -99,6 +99,15 @@ a{color:#0a84ff;font-weight:700}
 <div class="ide-console" id="ideTermOut"></div>
 <input type="text" id="ideTermIn" placeholder="$ type help, ls, cat app.py, run, python…" autocapitalize="off" autocomplete="off">
 </div>
+<div class="card"><h3>Free demos recreated exactly + existing files</h3>
+<p class="sub">Free/open-source demo engines recreated to match their official demos: Monaco Editor (VS Code core), Three.js, Pyodide Python, Chart.js, p5.js. And only existing repository files fill this application — load any of them into the IDE and run/edit for real.</p>
+<div class="row"><button class="btn blue fit" id="demoMonaco">Monaco editor: OFF</button></div>
+<div id="monacoWrap" style="display:none;height:420px;border-radius:14px;overflow:hidden;margin-top:10px"></div>
+<label>Free demos — recreated in the IDE</label><div class="row" id="demoButtons"></div>
+<label>Existing files — load into IDE</label>
+<div class="row"><select id="demoExisting" style="flex:1;min-width:200px;padding:12px;border-radius:12px;background:#17171e;color:#fff;border:1px solid #2a2a33"></select>
+<button class="btn dark fit" id="demoLoadExisting">Load file</button></div>
+<div class="status" id="demoStatus"></div></div>
 <div class="card"><h3>Templates</h3><div class="row" id="ideTemplates"></div>
 <h3 style="margin-top:16px">Packages — add to index.html</h3><div class="row" id="idePackages"></div>
 <h3 style="margin-top:16px">GitHub — load a file into the IDE</h3>
@@ -1636,5 +1645,5 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
-<script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script>
+<script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
 </body></html>

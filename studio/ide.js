@@ -211,6 +211,9 @@ else if(c==='date')tlog(new Date().toString());
 else if(c==='whoami')tlog('Jawanza — Tor CodePen IDE');
 else if(c==='clear')term.innerHTML='';
 else if(cmd)tlog('unknown command: '+c+' (type help)');});
+window.IDE={openContent:function(name,content){files[name]=content;openFile(name);},
+getFiles:function(){files[current]=ed.value;return files;},
+run:run,log:log,current:function(){return current;}};
 renderEditor();save();
 log('IDE ready. Run = live preview. Open app.py and Run for real Python.');
 })();
