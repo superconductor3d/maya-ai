@@ -169,7 +169,7 @@ a{color:#0a84ff;font-weight:700}
 <div class="kv"><span>Characters</span><b id="vCount">0 / 900</b></div>
 <label>Voice route</label>
 <div class="row" id="vRoute">
-<button class="chip on" data-v="combined">Combined: Suno + ElevenLabs + AI fallback</button>
+<button class="chip on" data-v="tor">Tor Voice: generated here, no credits</button><button class="chip" data-v="combined">Combined: Suno + ElevenLabs + AI fallback</button>
 <button class="chip" data-v="eleven">ElevenLabs only</button>
 <button class="chip" data-v="suno">Suno clips + own voice</button>
 <button class="chip" data-v="own">Own voice (device)</button>
@@ -570,7 +570,8 @@ if(window.speechSynthesis&&guardOrig)speechSynthesis.cancel();$('vStatus').textC
 $('vGo').onclick=async()=>{const text=$('vText').value.trim();if(!text)return;
 const route=getRoute(),st=$('vStatus');$('vGo').disabled=true;st.textContent='Generating voice…';
 try{let url=null;
-if(route==='own'){await new Promise(r=>OwnVoice.speak(text,r));st.textContent='Own device voice spoke it.';}
+if(route==='tor'){LipSync.start(text,null);await new Promise(r=>TorVoice.speak(text,r));LipSync.stop();st.textContent='Tor Voice generated it here — no credits.';}
+else if(route==='own'){await new Promise(r=>OwnVoice.speak(text,r));st.textContent='Own device voice spoke it.';}
 else if(route==='suno'){await new Promise(r=>SunoVoice.speak(text,r));st.textContent='Suno clips + own voice spoke it.';}
 else if(route==='eleven'){url=await VoiceClean.fetchAudio(text.slice(0,900));
 await new Promise(r=>playStudioAudio(url,text,r));st.textContent='ElevenLabs backend voice spoke it.';}
@@ -1666,7 +1667,7 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
-<script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
+<script src="studio/tor-voice.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
 <script>
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 showTab(b.dataset.go);

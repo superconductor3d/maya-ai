@@ -1,0 +1,161 @@
+/* Tor Voice — Suno-style generated voice engine, ours, no credits.
+   Song synth turned to speech: glottal source + formant filters +
+   noise fricatives + plosive bursts, phoneme timing, sentence prosody,
+   stress, breath, vibrato. Chicago female tuning. */
+(function(){
+'use strict';
+var F={ // phoneme: [F1,F2,F3, dur ms, voiced, type]
+ i:[270,2290,3010,90,1,'v'],I:[390,1990,2550,80,1,'v'],e:[530,1840,2480,95,1,'v'],
+ ae:[660,1720,2410,110,1,'v'],a:[730,1090,2440,110,1,'v'],o:[570,840,2410,105,1,'v'],
+ u:[300,870,2240,95,1,'v'],U:[440,1020,2240,85,1,'v'],uh:[640,1190,2390,80,1,'v'],
+ er:[490,1350,1690,100,1,'v'],ai:[660,1720,2410,150,1,'d'],au:[730,1090,2440,150,1,'d'],
+ oi:[570,840,2410,150,1,'d'],ei:[530,1840,2480,140,1,'d'],ou:[570,840,2410,140,1,'d'],
+ m:[250,1000,2200,80,1,'n'],n:[250,1400,2400,75,1,'n'],ng:[250,1200,2300,85,1,'n'],
+ l:[360,1300,2600,75,1,'l'],r:[470,1200,1700,75,1,'l'],w:[300,700,2100,70,1,'l'],
+ y:[270,2100,2900,65,1,'l'],b:[200,900,2200,55,1,'p'],d:[200,1400,2500,55,1,'p'],
+ g:[200,1100,2400,60,1,'p'],p:[200,900,2200,70,0,'p'],t:[200,1500,2600,70,0,'p'],
+ k:[200,1200,2500,75,0,'p'],v:[300,1100,2400,80,1,'f'],z:[300,1400,2600,85,1,'f'],
+ zh:[300,1600,2700,90,1,'f'],dh:[300,1300,2500,70,1,'f'],f:[400,1400,2600,95,0,'f'],
+ s:[400,1800,3000,105,0,'f'],sh:[400,1600,2800,110,0,'f'],th:[400,1400,2600,85,0,'f'],
+ h:[500,1400,2500,70,0,'f'],ch:[400,1600,2800,110,0,'a'],j:[300,1500,2600,100,1,'a'],
+ sil:[0,0,0,60,0,'s']};
+var DICT={maya:'m ai uh',hi:'h ai',hello:'h uh l ou',hey:'h ei',i:'ai',am:'ae m',
+ ask:'ae s k',me:'m i',anything:'e n i th I ng',the:'dh uh',a:'uh',to:'t u',you:'y u',
+ your:'y o r',what:'w uh t',is:'I z',are:'a r',how:'h au',can:'k ae n',help:'h e l p',
+ thanks:'th ae ng k s',thank:'th ae ng k',yes:'y e s',no:'n ou',okay:'ou k ei',ok:'ou k ei',
+ good:'g U d',great:'g r ei t',love:'l uh v',talk:'t o k',speak:'s p i k',voice:'v oi s',
+ tor:'t o r',codepen:'k ou d p e n',generated:'j e n er ei t I d',only:'ou n l i',
+ chicago:'sh I k a g ou',black:'b l ae k',girl:'g er l',woman:'w U m uh n',man:'m ae n',
+ today:'t uh d ei',now:'n au',ready:'r e d i',sure:'sh U r',right:'r ai t',know:'n ou',
+ think:'th I ng k',see:'s i',look:'l U k',make:'m ei k',build:'b I l d',website:'w e b s ai t',
+ image:'I m I j',picture:'p I k ch er',video:'v I d i ou',song:'s o ng',music:'m y u z I k',
+ one:'w uh n',two:'t u',three:'th r i',four:'f o r',five:'f ai v',six:'s I k s',
+ seven:'s e v uh n',eight:'ei t',nine:'n ai n',ten:'t e n',time:'t ai m',day:'d ei',
+ night:'n ai t',morning:'m o r n I ng',please:'p l i z',wait:'w ei t',listen:'l I s uh n',
+ listening:'l I s uh n I ng',thinking:'th I ng k I ng',done:'d uh n',working:'w er k I ng'};
+function wordPhones(w){
+  if(DICT[w]) return DICT[w].split(' ');
+  var s=w.replace(/[^a-z]/g,''),out=[],i=0;
+  var rules=[['tion','sh uh n'],['sion','zh uh n'],['ture','ch er'],['ough','uh f'],
+   ['augh','o'],['eigh','ei'],['igh','ai'],['ough','ou'],['ch','ch'],['sh','sh'],
+   ['th','th'],['ph','f'],['wh','w'],['ck','k'],['ng','ng'],['qu','k w'],['x','k s'],
+   ['ai','ei'],['ay','ei'],['ea','i'],['ee','i'],['ei','ei'],['ey','ei'],['ie','i'],
+   ['oa','ou'],['oo','u'],['ou','au'],['ow','ou'],['oi','oi'],['oy','oi'],['au','o'],
+   ['aw','o'],['er','er'],['ir','er'],['ur','er'],['ar','a r'],['or','o r'],
+   ['a','ae'],['e','e'],['i','I'],['o','o'],['u','uh'],['y','i'],['b','b'],['c','k'],
+   ['d','d'],['f','f'],['g','g'],['h','h'],['j','j'],['k','k'],['l','l'],['m','m'],
+   ['n','n'],['p','p'],['r','r'],['s','s'],['t','t'],['v','v'],['w','w'],['z','z']];
+  while(i<s.length){
+    if(s[i]==='e'&&i===s.length-1&&out.length){i++;continue;}
+    var hit=false;
+    for(var r=0;r<rules.length;r++){
+      if(s.substr(i,rules[r][0].length)===rules[r][0]){
+        out.push.apply(out,rules[r][1].split(' ')); i+=rules[r][0].length; hit=true; break;
+      }
+    }
+    if(!hit)i++;
+  }
+  return out.length?out:['uh'];
+}
+function plan(text){
+  var clean=String(text||'').replace(/\s+/g,' ').trim();
+  var sentences=clean.match(/[^.!?]+[.!?]?/g)||[clean],seq=[];
+  sentences.forEach(function(sent,si){
+    var q=/\?$/.test(sent.trim()), words=sent.toLowerCase().match(/[a-z']+/g)||[];
+    words.forEach(function(w,wi){
+      var ph=wordPhones(w);
+      ph.forEach(function(p,pi){
+        var stress=(pi===0&&w.length>3)?1.15:1;
+        seq.push({p:p,stress:stress,
+          pitch:1+ (q? (wi/words.length)*0.18 : 0.08-(wi/words.length)*0.14)
+                + (pi===0?0.03:0)});
+      });
+      seq.push({p:'sil',stress:0.4,pitch:1});
+    });
+    seq.push({p:'sil',stress:2.2,pitch:1});
+  });
+  return seq;
+}
+var ctx=null,master=null,playing=false,queue=[],onState=null;
+function ensure(){
+  if(ctx) { if(ctx.state==='suspended')ctx.resume(); return ctx; }
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain(); master.gain.value=0.9;
+  var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18; comp.ratio.value=4;
+  master.connect(comp); comp.connect(ctx.destination);
+  return ctx;
+}
+function noiseBuffer(){
+  var b=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate),d=b.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return b;
+}
+var NB=null;
+function renderPhone(item,t0,basePitch){
+  var spec=F[item.p]||F.uh, dur=spec[3]/1000*item.stress;
+  if(item.p==='sil') return dur;
+  var out=ctx.createGain(); out.gain.value=0; out.connect(master);
+  var peak=spec[5]==='v'||spec[5]==='d'?0.5:spec[5]==='f'?0.22:0.34;
+  out.gain.setValueAtTime(0,t0);
+  out.gain.linearRampToValueAtTime(peak,t0+Math.min(0.03,dur*0.3));
+  out.gain.setValueAtTime(peak,t0+Math.max(0.03,dur-0.03));
+  out.gain.linearRampToValueAtTime(0,t0+dur);
+  if(spec[4]){ // voiced glottal source through 3 formants
+    var osc=ctx.createOscillator(); osc.type='sawtooth';
+    var f0=basePitch*item.pitch;
+    osc.frequency.setValueAtTime(f0*1.04,t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(60,f0*0.96),t0+dur);
+    var vib=ctx.createOscillator(); vib.frequency.value=5.2;
+    var vibG=ctx.createGain(); vibG.gain.value=f0*0.012;
+    vib.connect(vibG); vibG.connect(osc.frequency);
+    var srcGain=ctx.createGain(); srcGain.gain.value=0.9;
+    osc.connect(srcGain);
+    [0,1,2].forEach(function(k){
+      var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+      bp.frequency.value=spec[k]; bp.Q.value=k===0?6:9;
+      var g=ctx.createGain(); g.gain.value=[1,0.55,0.28][k];
+      srcGain.connect(bp); bp.connect(g); g.connect(out);
+    });
+    var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3800;
+    srcGain.connect(lp); lp.connect(out);
+    osc.start(t0); osc.stop(t0+dur+0.02);
+    vib.start(t0); vib.stop(t0+dur+0.02);
+  }
+  if(spec[5]==='f'||spec[5]==='a'||spec[5]==='p'){ // noise: fricative / burst
+    if(!NB)NB=noiseBuffer();
+    var ns=ctx.createBufferSource(); ns.buffer=NB; ns.loop=true;
+    var hp=ctx.createBiquadFilter(); hp.type='highpass';
+    hp.frequency.value=item.p==='s'?5200:item.p==='sh'||item.p==='ch'?3200:2400;
+    var bp2=ctx.createBiquadFilter(); bp2.type='bandpass';
+    bp2.frequency.value=spec[1]||2000; bp2.Q.value=1.2;
+    ns.connect(hp); hp.connect(bp2); bp2.connect(out);
+    var nd=spec[5]==='p'?Math.min(dur,0.035):dur;
+    ns.start(t0+ (spec[5]==='p'?dur*0.55:0)); ns.stop(t0+dur+0.02);
+  }
+  return dur;
+}
+function speakNow(text,done){
+  ensure();
+  var seq=plan(text), t=ctx.currentTime+0.06, base=196; // Chicago female ~G3
+  // breath before speaking
+  seq.forEach(function(item){ t+=renderPhone(item,t,base)*0.92; });
+  var total=(t-ctx.currentTime)*1000;
+  if(onState)onState(true,text);
+  setTimeout(function(){ if(onState)onState(false,text); done&&done(true); },total);
+  return total;
+}
+function speak(text,done){
+  var clean=String(text||'').trim(); if(!clean){done&&done(false);return;}
+  queue.push({text:clean,done:done});
+  if(playing)return; playing=true;
+  (function next(){
+    var job=queue.shift();
+    if(!job){playing=false;return;}
+    speakNow(job.text,function(ok){ job.done&&job.done(ok); next(); });
+  })();
+}
+window.TorVoice={speak:speak,plan:plan,wordPhones:wordPhones,
+  setStateHandler:function(fn){onState=fn;},unlock:ensure,
+  version:'tor-voice-1'};
+})();
