@@ -967,4 +967,4 @@ window.mayaBrowserSound=(function(){
   return oldRoute?oldRoute(m):false;
  };
 })();
-</script></body></html>
+</script><script>(function(){document.addEventListener('click',function(e){if(e.target&&e.target.id==='emailSignUpBtn'){e.preventDefault();var name=prompt('Your name');if(!name)return;var email=prompt('Your email');if(!email)return;localStorage.setItem('maya_user',JSON.stringify({name:name,email:email}));if(window.mayaProfileRender)mayaProfileRender();var s=document.getElementById('loginScreen');if(s)s.style.display='none';if(window.add)add('Welcome, '+name+'. You are signed in.');if(window.speak)speak('Welcome, '+name+'.');}},true);})();</script></body></html>
