@@ -1030,4 +1030,23 @@ window.mayaBrowserSound=(function(){
   if(oldSpeak)oldSpeak(text);
  };
 })();
+</script><script>
+/* Maya Test dramatic animation layer, light. */
+(function(){
+ var clips=['anim/talking.mp4','anim/speaking.mp4','anim/speaking-explain.mp4','anim/speaking-soft.mp4','anim/greeting.mp4','anim/angle.mp4'];
+ var idx=0,last=0;
+ setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  var avatar=document.getElementById('avatar');
+  if(avatar){
+   var jaw=b.jaw||0;
+   avatar.style.transform='translateY('+(jaw*4)+'px) rotate('+((b.headSway||0)*18+jaw*1.2)+'deg) scale('+(1+jaw*.018)+')';
+   avatar.style.transition='transform 90ms linear';
+  }
+  if(b.talking&&Date.now()-last>4000){
+   last=Date.now();idx=(idx+1)%clips.length;
+   if(window.playClip)playClip(clips[idx]);
+  }
+ },90);
+})();
 </script></body></html>
