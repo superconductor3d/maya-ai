@@ -16,6 +16,6 @@ window.mayaVisualFill=(function(){
   img.onerror=function(){busy=false;};
   img.src=src;
  }
- setInterval(fill,2000);
+ /* visual fill paused for touch */
  return{fill:fill,overlay:overlay};
 })();

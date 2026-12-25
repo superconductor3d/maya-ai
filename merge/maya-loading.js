@@ -30,13 +30,13 @@ window.mayaLoading=(function(){
    setTimeout(function(){overlay.remove();
     var sheet=document.getElementById('talkSheet');
     if(sheet)sheet.style.display='block';
-    if(window.speak)speak('Hi, I am Maya. Ask me anything.');
+    document.addEventListener('pointerdown',function introTap(){document.removeEventListener('pointerdown',introTap);if(window.speak)speak('Hi, I am Maya. Ask me anything.');},{once:true});
    },520);
   },350);
  }
  assets.forEach(function(src){
   fetch(src).then(function(r){return r.blob();}).then(tick).catch(tick);
  });
- setTimeout(function(){if(document.getElementById('mayaLoading')){loaded=assets.length;finish();}},6000);
+ setTimeout(function(){if(document.getElementById('mayaLoading')){loaded=assets.length;finish();}},2500);
  return{overlay:overlay};
 })();
