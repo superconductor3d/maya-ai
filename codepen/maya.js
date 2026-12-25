@@ -615,7 +615,7 @@ window.mayaUnblock=(function(){
  }
  var oldRoute=window.mayaRoute;
  window.mayaRoute=function(m){
-  if(m&&/read (it|that|this|the|my)? ?(essay|file|pdf|document|response|answer)? ?(out loud|aloud|to me)|read aloud/i.test(m)){
+  if(m&&/(read|speak|say).*(out ?loud|aloud|anything)|read aloud|speak anything/i.test(m)){
    var bubbles=[].slice.call(document.querySelectorAll('#log .row .bubble'));
    var texts=bubbles.map(function(b){return b.textContent.trim();}).filter(function(t){return t.length>120&&!/read.*aloud/i.test(t);});
    var essay=texts.sort(function(a,b){return b.length-a.length;})[0]||'';
