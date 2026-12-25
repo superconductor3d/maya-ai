@@ -19,8 +19,8 @@ window.mayaVoiceCombined=(function(){
     a.onplaying=function(){if(window.mayaAnim)window.mayaAnim('talking');};
     a.onended=a.onerror=next;a.play().catch(next);})
    .catch(function(){
-    if(window.mayaOwnVoice)window.mayaOwnVoice.speak(part);
-    setTimeout(next,Math.max(1200,part.length*55));});
+    if(part.length>80){parts.splice(i,0,part.slice(0,80),part.slice(80));}
+    setTimeout(next,600);});
   }
   next();
  }
