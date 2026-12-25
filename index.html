@@ -1373,13 +1373,13 @@ window.PerfectVoice=PerfectVoice;
   function generated(part){
     return new Promise(function(resolve){
       if(window.mayaLipSync) mayaLipSync.start(part,.97);
-      TorVoice.speak(part,function(){ setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){} resolve(); });
+      TorVoice.speak(part,function(){ setTalking(false); resolve(); });
       setTalking(true);
     });
   }
   function next(){
     var part=queue.shift();
-    if(!part){ playing=false; setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
+    if(!part){ playing=false; setTalking(false);
       if(window.mayaAutoVoice && window.mayaListen) setTimeout(window.mayaListen,450);
       return; }
     generated(part).then(next);
@@ -1389,7 +1389,7 @@ window.PerfectVoice=PerfectVoice;
     if(/hi,? i am maya/i.test(clean)){
       if(greeted) return; greeted=true;
     }
-    setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
+    setTalking(false);
     queue.push.apply(queue, chunks(clean));
     if(!playing){ playing=true; next(); }
   }
@@ -1398,7 +1398,7 @@ window.PerfectVoice=PerfectVoice;
   window.mayaFix={speak:speak,chunks:chunks,setTalking:setTalking};
   /* Calm face first, silent. Greet once, only after first tap
      (autoplay rules), never twice. */
-  setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
+  setTalking(false);
   addEventListener('pointerdown', function once(){
     removeEventListener('pointerdown', once);
     try{ if(window.TorVoice) TorVoice.unlock(); }catch(e){}
@@ -1436,8 +1436,8 @@ document.body.appendChild(o);
 var pct=5,bar=o.querySelector('#emmaDlBar'),txt=o.querySelector('#emmaDlTxt');
 var iv=setInterval(function(){pct=Math.min(92,pct+Math.random()*7);bar.style.width=pct+'%';},600);
 function done(msg){clearInterval(iv);bar.style.width='100%';txt.textContent=msg;setTimeout(function(){o.remove();},700);}
-try{TorVoice.emma.decode('Hi').then(function(){done('Ready');}).catch(function(){done('Ready');});}
+setTimeout(function(){done('Ready');},6000);
 catch(e){done('Ready');}
-setTimeout(function(){if(document.body.contains(o))done('Ready');},40000);
+setTimeout(function(){if(document.body.contains(o))done('Ready');},8000);
 })();</script>
 </body></html>
