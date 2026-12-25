@@ -1049,4 +1049,46 @@ window.mayaBrowserSound=(function(){
   }
  },90);
 })();
+</script><script>
+/* Maya Test dictionary viseme animation chopping. */
+(function(){
+ var groups={
+  closed:'mbp',teeth:'fv',tongue:'tdnl',hiss:'sz',round:'ouwq',wide:'aeiy',open:'a',velar:'kg',pause:'.,!?;:'
+ };
+ function viseme(ch){
+  ch=(ch||'').toLowerCase();
+  if(groups.pause.includes(ch)||ch===' ')return{name:'pause',jaw:0,wide:1};
+  if(groups.closed.includes(ch))return{name:'closed',jaw:.05,wide:1};
+  if(groups.teeth.includes(ch))return{name:'teeth',jaw:.35,wide:1.25};
+  if(groups.tongue.includes(ch))return{name:'tongue',jaw:.45,wide:1.1};
+  if(groups.hiss.includes(ch))return{name:'hiss',jaw:.28,wide:1.35};
+  if(groups.round.includes(ch))return{name:'round',jaw:.75,wide:.72};
+  if(groups.wide.includes(ch))return{name:'wide',jaw:.9,wide:1.45};
+  if(groups.velar.includes(ch))return{name:'velar',jaw:.62,wide:1};
+  return{name:'open',jaw:.65,wide:1.08};
+ }
+ window.mayaViseme=viseme;
+ var mouth=document.querySelector('div[style*="radial-gradient(ellipse at center"]');
+ var oldSpeak=window.speak;
+ window.speak=function(text){
+  var chars=String(text||'').split('');
+  var total=Math.max(900,String(text||'').split(/\s+/).filter(Boolean).length*360);
+  var start=Date.now();
+  var timer=setInterval(function(){
+   var p=(Date.now()-start)/total;
+   var b=window.mayaFaceBridge||(window.mayaFaceBridge={});
+   if(p>=1){
+    clearInterval(timer);b.jaw=0;b.talking=false;b.viseme='pause';
+    if(mouth)mouth.style.transform='translate(-50%,-50%) scaleY(.18) scaleX(1)';
+    return;
+   }
+   var v=viseme(chars[Math.floor(p*chars.length)]||' ');
+   b.jaw=v.jaw;b.viseme=v.name;b.talking=v.name!=='pause';
+   b.brow=v.name==='pause'?.05:.2+v.jaw*.35;
+   b.cheek=v.name==='pause'?.05:.15+v.jaw*.4;
+   if(mouth)mouth.style.transform='translate(-50%,-50%) scaleY('+(.18+v.jaw)+') scaleX('+v.wide+')';
+  },45);
+  if(oldSpeak)oldSpeak(text);
+ };
+})();
 </script></body></html>
