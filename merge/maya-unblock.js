@@ -46,6 +46,14 @@ window.mayaUnblock=(function(){
  }
  var oldRoute=window.mayaRoute;
  window.mayaRoute=function(m){
+  if(m&&/read (it|that|this|the|my)? ?(essay|file|pdf|document|response|answer)? ?(out loud|aloud|to me)|read aloud/i.test(m)){
+   var bubbles=[].slice.call(document.querySelectorAll('#log .row .bubble'));
+   var texts=bubbles.map(function(b){return b.textContent.trim();}).filter(function(t){return t.length>120&&!/read.*aloud/i.test(t);});
+   var essay=texts.sort(function(a,b){return b.length-a.length;})[0]||'';
+   if(!essay){try{essay=(JSON.parse(localStorage.getItem('maya_saved_chat')||'[]')).sort(function(a,b){return b.length-a.length;})[0]||'';}catch(e){}}
+   if(essay){add('Reading it out loud now.');speak(essay);}
+   else add('Send me the essay or ask me to write it first, then say read it out loud.');
+   return true;}
   if(m&&/duckduckgo ai|duck ai|use duck/i.test(m)){duckAI(m.replace(/.*(duckduckgo ai|duck ai|use duck)\s*(to|for)?/i,''));return true;}
   return oldRoute?oldRoute(m):false;
  };
