@@ -192,7 +192,7 @@ function loadNeural(){
 function speakNeural(text,done){
   ensure();
   return loadNeural().then(function(tts){
-    return tts.generate(text,{voice:'bf_emma',speed:SET.rate});
+    return tts.generate(text,{voice:'bf_emma',voices:{emma:'bf_emma',maya:'af_bella',warm:'af_heart',bright:'af_sky',deep:'am_onyx',radio:'am_michael',nicole:'af_nicole',sarah:'af_sarah',george:'bm_george',alice:'bf_alice'},speed:SET.rate});
   }).then(function(audio){
     var blob=audio.toBlob?audio.toBlob():null;
     if(!blob)throw new Error('no audio');
@@ -216,7 +216,7 @@ function speakMapped(text,done){
   var seq=plan(text);
   var robotMs=seq.reduce(function(a,it){return a+(F[it.p]?F[it.p][3]*it.stress:60);},0);
   return loadNeural().then(function(tts){
-    return tts.generate(text,{voice:'bf_emma',speed:SET.rate});
+    return tts.generate(text,{voice:'bf_emma',voices:{emma:'bf_emma',maya:'af_bella',warm:'af_heart',bright:'af_sky',deep:'am_onyx',radio:'am_michael',nicole:'af_nicole',sarah:'af_sarah',george:'bm_george',alice:'bf_alice'},speed:SET.rate});
   }).then(function(audio){
     var blob=audio.toBlob?audio.toBlob():null;
     if(!blob)throw new Error('no audio');
@@ -253,7 +253,7 @@ function speakMapped(text,done){
    5 Sound mapping (decoder output mapped over robot timing mesh)
    6 Suno FX (presence, room, compression) */
 var Emma={
-  voice:'bf_emma',
+  voice:'bf_emma',voices:{emma:'bf_emma',maya:'af_bella',warm:'af_heart',bright:'af_sky',deep:'am_onyx',radio:'am_michael',nicole:'af_nicole',sarah:'af_sarah',george:'bm_george',alice:'bf_alice'},
   phonemize:function(text){return plan(text).map(function(x){return x.p;});},
   style:function(){return {voice:this.voice,pitch:SET.pitch,rate:SET.rate,
     stability:SET.stability,clarity:SET.clarity,style:SET.style};},
@@ -261,7 +261,7 @@ var Emma={
     return {phoneme:x.p,duration:(F[x.p]?F[x.p][3]:60)*x.stress,
             pitch:x.pitch,energy:x.stress};});},
   decode:function(text){return loadNeural().then(function(tts){
-    return tts.generate(text,{voice:Emma.voice,speed:SET.rate});});},
+    return tts.generate(text,{voice:Emma.voices[SET.voice]||Emma.voice,speed:SET.rate});});},
   speak:function(text,done){return speakMapped(text,done);}
 };
 

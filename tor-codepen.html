@@ -582,7 +582,7 @@ if(on&&window.speechSynthesis&&!guardOrig){guardOrig=speechSynthesis.speak.bind(
 speechSynthesis.speak=u=>{speechSynthesis.cancel();speakCombined(u.text,$('vStatus'));};}}
 $('guardBtn').onclick=()=>setGuard(!guardOn);
 const VOICES={emma:[172,'Emma selected — recreated in Tor Voice, mapped over robot timing.'],maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
-$$('#vLib .chip').forEach(b=>b.onclick=()=>{$$('#vLib .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VOICES[b.dataset.voice];$('vPitch').value=(v[0]/196).toFixed(2);syncVoiceLabels();$('vLibNote').textContent=v[1];TorVoice.set({pitch:v[0]});TorVoice.speak('Hi, I am '+b.textContent.replace('▶ ','').split(' —')[0]+'.');});
+$$('#vLib .chip').forEach(b=>b.onclick=()=>{$$('#vLib .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VOICES[b.dataset.voice];$('vPitch').value=(v[0]/196).toFixed(2);syncVoiceLabels();$('vLibNote').textContent=v[1];TorVoice.set({pitch:v[0],voice:b.dataset.voice});TorVoice.speak('Hi, I am '+b.textContent.replace('▶ ','').split(' —')[0]+'.');});
 [['vStab','vStabVal'],['vClar','vClarVal'],['vStyle','vStyleVal']].forEach(([a,b])=>{$(a).addEventListener('input',()=>$(b).textContent=Math.round($(a).value*100)+'%');});
 $('vBoost').onclick=()=>{const on=!$('vBoost').classList.contains('on');$('vBoost').classList.toggle('on',on);$('vBoost').textContent=on?'Boost ON':'Boost OFF';};
 
