@@ -790,3 +790,14 @@ window.mayaVoiceCombined=(function(){
  return{speak:speak};
 })();
 
+/* Tor-style private route: DuckDuckGo + Wikipedia facts, combined voice speaks. */
+window.mayaTorVoice=function(question){
+ var ask=String(question||'').replace(/.*(tor|duckduckgo)\s*(search|ai)?\s*(for|to)?/i,'').trim()||question;
+ if(window.mayaUnblock){
+  return Promise.all([window.mayaUnblock.ddg(ask),window.mayaUnblock.wiki(ask)])
+  .then(function(x){var text=(x[0]+'\n'+x[1]).trim()||'I could not find that in the private search route.';
+   add(text);window.speak(text);return text;});
+ }
+ add(ask);window.speak(ask);
+};
+
