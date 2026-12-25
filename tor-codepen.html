@@ -131,7 +131,7 @@ a{color:#0a84ff;font-weight:700}
 </div>
 <div class="row" style="margin-top:14px"><button class="btn blue" id="mGo">Generate 3D model</button><button class="btn dark fit" id="mTex">AI texture it</button></div>
 <label>Upload photo / model — map it in 3D</label>
-<input type="file" id="mFile" accept="image/*,.glb,.gltf,.obj" style="color:#fff">
+<input type="file" id="mFile" accept="image/*,.glb,.gltf,.obj,.stl,.skp" style="color:#fff">
 <label>Map photo onto</label><div class="row" id="mShape">
 <button class="chip on" data-v="relief">Relief (depth)</button><button class="chip" data-v="head">Head / bust</button><button class="chip" data-v="sphere">Sphere</button><button class="chip" data-v="cube">Cube</button>
 </div>
@@ -142,7 +142,33 @@ a{color:#0a84ff;font-weight:700}
 <button class="chip" id="mSpin">Auto-rotate: ON</button><button class="chip" id="mWire">Wireframe</button><button class="chip" id="mSample">Load sample GLB model</button>
 </div>
 <div class="row" style="margin-top:12px"><button class="btn dark" id="mPng">Download PNG</button><button class="btn dark" id="mGlb">Download GLB</button></div>
-</div></section>
+</div>
+<div class="card"><h3>SketchUp code → Hyper3D accuracy — push / pull</h3>
+<p class="sub">Google SketchUp techniques making Hyper3D more accurate: typed real dimensions in feet (typed numbers win), inference snapping, push/pull to exact height, clean edges on every face, triangle/measure checks, and STL export for 3D printing or SketchUp. SKP itself is Trimble proprietary, so use STL / OBJ / GLB between SketchUp and here.</p>
+<label>Shape</label><div class="row" id="suShape">
+<button class="chip on" data-v="house">House</button><button class="chip" data-v="room">Room / walls</button><button class="chip" data-v="gate">Gate / fence</button><button class="chip" data-v="stairs">Stairs</button><button class="chip" data-v="table">Table</button><button class="chip" data-v="box">Box push/pull</button><button class="chip" data-v="cylinder">Cylinder</button>
+</div>
+<div class="row">
+<div><label>Width (ft)</label><input type="text" id="suW" value="12" inputmode="decimal"></div>
+<div><label>Depth (ft)</label><input type="text" id="suD" value="10" inputmode="decimal"></div>
+<div><label>Height (ft)</label><input type="text" id="suH" value="8" inputmode="decimal"></div>
+</div>
+<label>Push / pull height <span id="suPullVal">8 ft</span></label><input type="range" id="suPull" min="1" max="30" step="0.5" value="8">
+<div class="row" style="margin-top:12px"><button class="btn blue" id="suBuild">Build model</button><button class="btn dark" id="suStl">Download STL</button></div>
+<label>AI build — MCP style prompt to geometry</label>
+<input type="text" id="suPrompt" value="build a 14x12 house, 9 feet tall">
+<div class="row" style="margin-top:10px"><button class="btn dark" id="suAi">AI build it</button></div>
+<div class="row" style="margin-top:10px"><button class="chip on" id="suEdges">Edges: ON</button><button class="chip on" id="suSnap">Snap ½ ft: ON</button><button class="chip" id="suMeasure">Measure model</button></div>
+<div class="status" id="suStatus"></div>
+<label>Official SketchUp code</label>
+<div class="row">
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/SketchUp/sketchup-ruby-api-tutorials">Ruby API tutorials</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/orgs/SketchUp/repositories?type=all">All 43 SketchUp repos</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/topics/sketchup">Community + MCP projects</a>
+</div>
+<p class="small">In the official org: sketchup-js-api-tutorials (Web extensions), sketchup-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and sketchup-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
+</div>
+</section>
 
 <section id="ai">
 <h2>AI — OpenAI + Gemini + private search</h2>
@@ -746,6 +772,8 @@ else if(/\.obj$/i.test(f.name)){if(!Studio3D.ready)return;$('glStatus').textCont
 new THREE.OBJLoader().load(url,o=>{Studio3D.clear();Studio3D.group.add(o);
 o.traverse(m=>{if(m.isMesh)m.material=Studio3D.mat(0x9aa3b2);});Studio3D.frame();
 $('glStatus').textContent=f.name+' loaded in 3D.';});}
+else if(/\.stl$/i.test(f.name)){if(window.loadSTLFile)window.loadSTLFile(f);}
+else if(/\.skp$/i.test(f.name)){$('glStatus').textContent='SKP is Trimble proprietary — a browser cannot open it directly. In SketchUp export STL, OBJ or GLB, then upload that here.';}
 else{const img=new Image();img.onload=()=>Studio3D.mapPhoto(img);img.src=url;}});
 $('mShape').addEventListener('click',()=>{if(Studio3D.lastImage)setTimeout(()=>Studio3D.mapPhoto(Studio3D.lastImage),30);});
 $('mDepth').addEventListener('input',()=>{$('mDepthVal').textContent=parseFloat($('mDepth').value).toFixed(2);
@@ -946,7 +974,7 @@ $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')browserGo();});
 const TILES=[
 ['voice','🎙 Voice','ElevenLabs-style speech, Suno clips, own voice, combined route, speech guard, lip-sync face'],
 ['sound','🎵 Sound','Suno-style song + sound-effect generator, studio voice over the beat, WAV download'],
-['model','🧊 3D Model','Hyper3D-style model generation, photo mapping, AI textures, GLB/PNG export'],
+['model','🧊 3D Model','Hyper3D-style model generation, SketchUp push/pull modeling, photo mapping, AI textures, STL/GLB export'],
 ['ai','🤖 AI Chat','OpenAI + Gemini + DuckDuckGo/Wikipedia, memory, reminders, notes, vision, mic'],
 ['media','🎨 Image / Video','AI image generator mapped into 3D, HQ video from generated scenes'],
 ['browser','🧅 Browser','Tor / DuckDuckGo private search and browsing inside the studio'],
@@ -963,6 +991,7 @@ const MODULES=[
 ['Lip sync','Viseme timeline gated by real audio amplitude; calm closed mouth when silent','voice'],
 ['Hyper3D animation layers','Breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking','model'],
 ['Hyper3D model + mapping','Generate models, map photos to head/sphere/cube/relief, AI texture, GLB export','model'],
+['SketchUp modeling','Push/pull builder with typed feet dimensions, edges, STL import/export, Ruby/JS extension code, MCP-style AI build','model'],
 ['AI visual fill','Generated frames guided by jaw/viseme/gaze/blink data while speaking','media'],
 ['OpenAI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
 ['Gemini vision','Photo upload described in plain words','ai'],
@@ -992,6 +1021,9 @@ const PROJECTS=[
 ['Charlie Design Studio','Scanner: one photo, one user-chosen design, editable measurements, 3D overlay','https://charlieornamental.github.io/design.html','https://github.com/charlieornamental/charlieornamental.github.io/blob/main/design.html'],
 ['Syfy Shooter (OpenRW)','Web game, 26 worlds, crawler/droid waves, rotating giant boss, Suno audio','https://superconductor3d.github.io/openrw/','https://github.com/charlieornamental/openrw'],
 ['Arbitrage Scanner','Paper scanner, Kalshi locked-edge checks, auto-refresh (trading paused)','https://superconductor3d.github.io/arb-scanner/','https://github.com/superconductor3d/arb-scanner'],
+['SketchUp Ruby API Tutorials','Official Ruby extension examples for desktop SketchUp','https://github.com/SketchUp/sketchup-ruby-api-tutorials','https://github.com/SketchUp/sketchup-ruby-api-tutorials'],
+['SketchUp Official Repositories','43 repos: JS API tutorials, VS Code boilerplate, C/C++ SDK, STL extension','https://github.com/orgs/SketchUp/repositories?type=all','https://github.com/orgs/SketchUp/repositories?type=all'],
+['SketchUp Community + MCP','AI/MCP modeling, legacy Ruby plugins and toolbars','https://github.com/topics/sketchup','https://github.com/topics/sketchup'],
 ['Maya CodePen Pen','Original CodePen panels: HTML / CSS / JS','https://codepen.io/Jah-Blakk/pen/zxwgjNq','https://github.com/superconductor3d/maya-ai/tree/main/codepen']];
 $('libList').innerHTML=PROJECTS.map((p,i)=>'<div class="card"><h3>'+esc(p[0])+'</h3><p class="sub" style="margin:0 0 10px">'+esc(p[1])+'</p><div class="row"><button class="btn blue" data-run="'+i+'">▶ Run here</button><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[2]+'">Open live</a><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[3]+'">View code</a></div></div>').join('');
 $$('#libList [data-run]').forEach(b=>b.onclick=()=>{const p=PROJECTS[+b.dataset.run];
@@ -1011,11 +1043,166 @@ const CODE={
 'OpenAI brain':"// OpenAI -> Gemini -> DuckDuckGo + Wikipedia fallbacks\nasync function brain(message){\n  try{ return (await post(BRAIN_API,{message})).reply; }\n  catch(e){ try{ return (await post(GEMINI_API,{message})).reply; }\n  catch(e2){ return await ddg(message)+'\\n'+await wiki(message); } }\n}",
 'AI generator':"// AI image generator -> map into 3D / HQ video scenes\nconst src='https://image.pollinations.ai/prompt/'+\n  encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now();\n// video: brain writes 4 scenes -> AI frames -> canvas WebM",
 'Lip sync + layers':"// Viseme timeline gated by real audio amplitude\nFace.jaw += (OPEN[viseme]*gate - Face.jaw)*0.72;\n// 10 layers: breathing blink gaze brow cheek jaw\n// head-sway smile idle talking — locked to audio timing",
+'SketchUp Ruby':"# SketchUp Ruby extension (recreated) — face + push/pull\nrequire 'sketchup.rb'\nmodule StudioBuild\n  def self.house(w=12.feet, d=10.feet, h=8.feet)\n    model = Sketchup.active_model\n    model.start_operation('Studio House', true)\n    pts = [[0,0,0],[w,0,0],[w,d,0],[0,d,0]]\n    face = model.entities.add_face(pts)\n    face.pushpull(h) # SketchUp push/pull\n    model.commit_operation\n  end\n  unless file_loaded?(__FILE__)\n    UI.menu('Extensions').add_item('Studio House') { house }\n    file_loaded(__FILE__)\n  end\nend",
+'SketchUp JS + MCP':"// SketchUp Web JS extension + MCP-style AI build (recreated)\n// AI prompt -> typed dimensions -> geometry, same as this studio\nconst tool = { name:'build_model',\n  input:{ shape:'house', width_ft:14, depth_ft:12, height_ft:9 } };\nfunction aiBuild(prompt){\n  const m = prompt.match(/(\d+)\s*x\s*(\d+)/);\n  const shape = /gate|fence/.test(prompt) ? 'gate'\n    : /stair/.test(prompt) ? 'stairs' : 'house';\n  return build({ shape, width:+m[1], depth:+m[2] });\n}\n// STL export: triangles -> ascii STL for print / SketchUp import",
 'Tor browser':"// Private route: DuckDuckGo + Wikipedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
 $('modBtns').innerHTML=Object.keys(CODE).map(k=>'<button class="chip" data-mod="'+esc(k)+'">'+esc(k)+'</button>').join('');
 $$('#modBtns .chip').forEach(b=>b.onclick=()=>{$$('#modBtns .chip').forEach(c=>c.classList.remove('on'));
 b.classList.add('on');$('modCode').textContent=CODE[b.dataset.mod];});
 $('modCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('modCode').textContent);
 $('modStatus').textContent='Code copied.';}catch(e){$('modStatus').textContent='Copy blocked — long-press the code to copy.';}};
+</script>
+<script>
+'use strict';
+/* ===== SketchUp code -> Hyper3D accuracy (recreated) =====
+   Typed dimensions win, inference snap, push/pull exact height,
+   clean edges, measure/triangle check, STL import/export. */
+const getSuShape=chipGroup('suShape');
+let suEdgesOn=true,suSnapOn=true;
+function suNum(id,def){const v=parseFloat($(id).value);let n=isFinite(v)&&v>0?v:def;
+if(suSnapOn)n=Math.max(.5,Math.round(n*2)/2);return n;}
+function suSync(){$('suPullVal').textContent=$('suPull').value+' ft';}
+$('suPull').addEventListener('input',()=>{$('suH').value=$('suPull').value;suSync();
+if(Studio3D.ready&&Studio3D.group.children.length)suBuild(false);});
+$('suH').addEventListener('input',()=>{const v=parseFloat($('suH').value);
+if(isFinite(v)){$('suPull').value=Math.min(30,Math.max(1,v));suSync();}});suSync();
+$('suEdges').onclick=()=>{suEdgesOn=!suEdgesOn;
+$('suEdges').textContent='Edges: '+(suEdgesOn?'ON':'OFF');
+$('suEdges').classList.toggle('on',suEdgesOn);
+if(Studio3D.group)Studio3D.group.traverse(o=>{if(o.isLineSegments)o.visible=suEdgesOn;});};
+$('suSnap').onclick=()=>{suSnapOn=!suSnapOn;
+$('suSnap').textContent='Snap ½ ft: '+(suSnapOn?'ON':'OFF');
+$('suSnap').classList.toggle('on',suSnapOn);};
+function suAdd(mesh,x,y,z,rx,ry,rz){Studio3D.add(mesh,x,y,z,rx,ry,rz);
+if(mesh.isMesh){const e=new THREE.LineSegments(
+new THREE.EdgesGeometry(mesh.geometry,18),
+new THREE.LineBasicMaterial({color:0x14141a}));
+e.visible=suEdgesOn;mesh.add(e);}return mesh;}
+function suBox(w,h,d,color,x,y,z){return suAdd(Studio3D.box(w,h,d,color),x,y,z);}
+function suBuild(announce=true){
+if(!Studio3D.ready){Studio3D.init();$('suStatus').textContent='3D engine loading — tap Build again in a second.';return;}
+const shape=getSuShape()||'house';
+const W=suNum('suW',12),D=suNum('suD',10),H=suNum('suH',8);
+$('suW').value=W;$('suD').value=D;$('suH').value=H;
+const u=1/4,w=W*u,d=D*u,h=H*u;Studio3D.clear();
+const wall=0xe8dcc8,roofC=0x9c3d2e,dark=0x2b2b33,wood=0x7a4a2b,glass=0x9fd8ef,metal=0x22222a;
+if(shape==='house'){
+suBox(w,h,d,wall,0,0,0);
+const roof=Studio3D.cone(Math.max(w,d)*.74,h*.42,roofC);
+roof.geometry=new THREE.ConeGeometry(Math.max(w,d)*.74,h*.42,4);
+const r=suAdd(roof,0,h/2+h*.21,0);r.rotation.y=Math.PI/4;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));
+suBox(w*.16,h*.52,.05,wood,-w*.22,-h*.24,d/2+.03);
+suBox(w*.2,h*.28,.05,glass,w*.24,h*.08,d/2+.03);
+suBox(w*.2,h*.28,.05,glass,-w*.3,h*.12,d/2+.03);
+suBox(w*1.04,.12,d*1.04,0x8a8a8a,0,-h/2-.06,0);}
+else if(shape==='room'){const t=.14;
+suBox(w,.12,d,0xb9a888,0,-h/2,0);
+suBox(w,h,t,wall,0,0,-d/2);suBox(t,h,d,wall,-w/2,0,0);suBox(t,h,d,wall,w/2,0,0);
+suBox(w*.22,h*.55,.05,wood,0,-h*.22,-d/2+.1);
+suBox(w*.26,h*.3,.05,glass,-w*.28,h*.1,-d/2+.1);}
+else if(shape==='gate'){const posts=Math.max(2,Math.round(W/4)+1);
+for(let i=0;i<posts;i++){const x=-w/2+(w/(posts-1))*i;
+suBox(.16,h,.16,metal,x,0,0);
+suAdd(Studio3D.sph(.13,0xd4af37),x,h/2+.14,0);}
+suBox(w,.11,.09,metal,0,h*.32,0);suBox(w,.11,.09,metal,0,-h*.32,0);
+const pickets=Math.max(5,Math.round(W*1.6));
+for(let i=0;i<pickets;i++){const x=-w/2+(w/(pickets-1))*i;
+suBox(.07,h*.86,.07,metal,x,0,0);}
+for(let i=0;i<Math.max(2,Math.round(W/3));i++){
+const x=-w/2+(w/Math.max(2,Math.round(W/3)))*(i+.5);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(h*.13,.035,10,36),Studio3D.mat(metal));
+suAdd(ring,x,0,.06);}}
+else if(shape==='stairs'){const steps=Math.max(3,Math.round(H*1.4));
+for(let i=0;i<steps;i++){const sh=h/steps*(i+1);
+suBox(w,sh,d/steps,0xcfc8ba,0,-h/2+sh/2,-d/2+(d/steps)*(i+.5));}
+suBox(.09,h,d,metal,-w/2,0,0);suBox(.09,h,d,metal,w/2,0,0);}
+else if(shape==='table'){
+suBox(w,.16,d,wood,0,h/2,0);
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(c=>
+suBox(.16,h,.16,dark,c[0]*(w/2-.18),0,c[1]*(d/2-.18)));}
+else if(shape==='cylinder'){
+suAdd(Studio3D.cyl(w/2,w/2,h,0x8a93a6,48),0,0,0);
+suAdd(Studio3D.cyl(w/2+.04,w/2+.04,.1,dark,48),0,h/2,0);
+suAdd(Studio3D.cyl(w/2+.04,w/2+.04,.1,dark,48),0,-h/2,0);}
+else{suBox(w,h,d,0xd9c9a3,0,0,0);
+suBox(w*1.02,.1,d*1.02,dark,0,h/2+.05,0);}
+Studio3D.frame();
+const vol=(W*D*H).toLocaleString();
+$('suStatus').textContent='Built '+shape+' — exact '+W+' × '+D+' × '+H+' ft'+
+(suSnapOn?' (snapped to ½ ft)':'')+', push/pull height '+H+' ft, bounding volume '+vol+' ft³. '+
+'Measure checks triangles and size; Download STL for SketchUp / 3D printing.';
+if(announce)$('gl').scrollIntoView({behavior:'smooth',block:'center'});}
+$('suBuild').onclick=()=>suBuild(true);
+$('suAi').onclick=()=>{const p=$('suPrompt').value.toLowerCase();
+const dims=p.match(/(\d+(?:\.\d+)?)\s*(?:x|by)\s*(\d+(?:\.\d+)?)/);
+if(dims){$('suW').value=dims[1];$('suD').value=dims[2];}
+const hm=p.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*(?:tall|high)?/);
+if(hm&&(!dims||hm[0].indexOf('tall')>-1||hm[0].indexOf('high')>-1))$('suH').value=hm[1];
+const shape=/gate|fence/.test(p)?'gate':/stair/.test(p)?'stairs':
+/room|wall/.test(p)?'room':/table/.test(p)?'table':
+/cylinder|tank|column/.test(p)?'cylinder':/box|cube/.test(p)?'box':'house';
+$$('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===shape));
+$('suPull').value=Math.min(30,Math.max(1,parseFloat($('suH').value)||8));suSync();
+suBuild(true);};
+/* Measure: bounding box + triangle count + edge check, SketchUp style */
+function suMeasure(){if(!Studio3D.ready||!Studio3D.group.children.length){
+$('suStatus').textContent='Build or generate a model first, then measure it.';return;}
+Studio3D.group.updateMatrixWorld(true);
+const box=new THREE.Box3().setFromObject(Studio3D.group);
+const size=box.getSize(new THREE.Vector3());let tris=0,meshes=0;
+Studio3D.group.traverse(o=>{if(o.isMesh){meshes++;
+const g=o.geometry;tris+=g.index?g.index.count/3:(g.attributes.position?g.attributes.position.count/3:0);}});
+const ft=v=>(v*4).toFixed(2);
+$('suStatus').textContent='Measure — bounding box '+ft(size.x)+' × '+ft(size.y)+' × '+ft(size.z)+
+' ft (at studio scale 1 unit = 4 ft), '+meshes+' parts, '+Math.round(tris).toLocaleString()+
+' triangles. Typed dimensions in the builder are the exact authority.';}
+$('suMeasure').onclick=suMeasure;
+/* STL export — ascii triangles, SketchUp/3D-print ready */
+$('suStl').onclick=()=>{if(!Studio3D.ready||!Studio3D.group.children.length){
+$('suStatus').textContent='Build a model first, then download its STL.';return;}
+Studio3D.group.updateMatrixWorld(true);
+let out='solid tor-studio\n',count=0;
+const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3(),
+cb=new THREE.Vector3(),ab=new THREE.Vector3();
+Studio3D.group.traverse(o=>{if(!o.isMesh)return;
+const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+const pos=g.attributes.position;if(!pos)return;
+for(let i=0;i<pos.count;i+=3){
+va.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+vb.fromBufferAttribute(pos,i+1).applyMatrix4(o.matrixWorld);
+vc.fromBufferAttribute(pos,i+2).applyMatrix4(o.matrixWorld);
+cb.subVectors(vc,vb);ab.subVectors(va,vb);cb.cross(ab).normalize();
+out+=' facet normal '+cb.x+' '+cb.y+' '+cb.z+'\n  outer loop\n';
+[va,vb,vc].forEach(v=>{out+='   vertex '+(v.x*4)+' '+(v.y*4)+' '+(v.z*4)+'\n';});
+out+='  endloop\n endfacet\n';count++;}});
+out+='endsolid tor-studio\n';
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([out],{type:'model/stl'}));
+a.download='tor-studio-model.stl';a.click();
+$('suStatus').textContent='STL downloaded — '+count.toLocaleString()+
+' triangles, units in feet. Import it into SketchUp or a 3D-print slicer.';};
+/* STL import — binary or ascii */
+window.loadSTLFile=async function(file){
+if(!Studio3D.ready){await Studio3D.init();}
+try{const buf=await file.arrayBuffer();const view=new DataView(buf);
+let verts=[];
+const isBinary=buf.byteLength>84&&(84+view.getUint32(80,true)*50===buf.byteLength);
+if(isBinary){const n=view.getUint32(80,true);let o=84;
+for(let i=0;i<n;i++){o+=12;for(let v=0;v<3;v++){
+verts.push(view.getFloat32(o,true),view.getFloat32(o+4,true),view.getFloat32(o+8,true));o+=12;}o+=2;}}
+else{const text=new TextDecoder().decode(buf);
+const re=/vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;let m;
+while((m=re.exec(text)))verts.push(+m[1],+m[2],+m[3]);}
+if(!verts.length)throw new Error('no triangles');
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+geo.computeVertexNormals();
+Studio3D.clear();
+const mesh=new THREE.Mesh(geo,Studio3D.mat(0x9aa3b2));
+suAdd(mesh,0,0,0);Studio3D.frame();
+$('glStatus').textContent=file.name+' imported — '+(verts.length/9).toLocaleString()+
+' STL triangles, edges on. Measure it or download GLB.';
+$('suStatus').textContent='STL imported accurately: '+(verts.length/9).toLocaleString()+' triangles.';
+}catch(e){$('glStatus').textContent='That STL could not be read. Try exporting it again from SketchUp.';}};
 </script>
 </body></html>
