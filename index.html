@@ -707,6 +707,15 @@ window.mayaVoiceClean=(function(){
  return{speak:speak,chunks:chunks,cache:cache};
 })();
 
+/* DuckDuckGo route: facts through DuckDuckGo, voice through ElevenLabs. */
+window.mayaDuckVoice=function(question){
+ if(window.mayaUnblock&&window.mayaUnblock.ddg){
+  return window.mayaUnblock.ddg(question).then(function(facts){
+   var text=facts||question;add(text);window.speak(text);return text;});
+ }
+ add(question);window.speak(question);
+};
+
 </script>
 <script>(function(){var B='2026-12-24-codepen-site';if(localStorage.getItem('maya_build')!==B){localStorage.setItem('maya_build',B);if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);});else setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);}else if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=2').catch(function(){});}})();</script>
 </body></html>

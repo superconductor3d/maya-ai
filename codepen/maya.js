@@ -683,4 +683,12 @@ window.mayaVoiceClean=(function(){
  window.speak=speak;
  return{speak:speak,chunks:chunks,cache:cache};
 })();
+/* DuckDuckGo route: facts through DuckDuckGo, voice through ElevenLabs. */
+window.mayaDuckVoice=function(question){
+ if(window.mayaUnblock&&window.mayaUnblock.ddg){
+  return window.mayaUnblock.ddg(question).then(function(facts){
+   var text=facts||question;add(text);window.speak(text);return text;});
+ }
+ add(question);window.speak(question);
+};
 
