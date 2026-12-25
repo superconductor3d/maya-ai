@@ -149,6 +149,11 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="tile" data-go="notebook"><b>Notebook</b><span>Python, JavaScript and markdown cells. Real code, running here.</span></button>
 <button class="tile" data-go="cloud"><b>Cloud Mesh</b><span>Every project, all servers at once, fastest live copy.</span></button>
 </div>
+<div class="card"><h3>Projects — cloud saving</h3>
+<div class="row"><input type="text" id="projName" placeholder="Project name" style="flex:1">
+<button class="btn blue" id="projSave">Save</button></div>
+<div id="projList" style="margin-top:10px"></div>
+<div class="status" id="projStatus"></div></div>
 <div class="card"><h3>More</h3><div class="row">
 <button class="chip" data-go="ide">IDE</button><button class="chip" data-go="sound">Sound Sound</button><button class="chip" data-go="ai">AI Chat</button><button class="chip" data-go="media">Image / Video</button><button class="chip" data-go="browser">Browser</button><button class="chip" data-go="code">Code Library</button>
 </div></div>
@@ -1674,6 +1679,11 @@ let spTimer=null;
 $('spRate').oninput=e=>$('spRateVal').textContent=(+e.target.value).toFixed(1)+'×';
 $('spRead').onclick=()=>{const t=$('spText').value.trim();if(!t)return;const words=t.split(/\s+/);$('spHighlight').innerHTML=words.map((w,i)=>'<span id="spw'+i+'">'+esc(w)+'</span>').join(' ');TorVoice.set({rate:+$('spRate').value,voice:'studio-voice'});TorVoice.speak(t);let i=0;clearInterval(spTimer);spTimer=setInterval(()=>{words.forEach((w,j)=>{const el=document.getElementById('spw'+j);if(el)el.style.background=j===i?'#2563eb':'transparent';});i++;if(i>words.length)clearInterval(spTimer);},320/+$('spRate').value);$('spStatus').textContent='Studio Voice reading — Reader style highlighting on.';};
 $('spStop').onclick=()=>{clearInterval(spTimer);Reader.stop();$('spStatus').textContent='Stopped.';};$('spFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image')){$('spStatus').textContent='OCR reading photo...';Reader.ocr(f);}else f.text().then(t=>{Reader.add(f.name,t);$('spText').value=t;});};
+
+
+function renderProjects(){const all=CloudSave.list();$('projList').innerHTML=Object.keys(all).map(n=>'<div class="kv"><span>'+esc(n)+'</span><span class="small">'+new Date(all[n].at).toLocaleString()+'</span></div>').join('')||'<p class="small">No saved projects yet.</p>';}
+$('projSave').onclick=()=>{const n=$('projName').value.trim()||'Untitled';const link=CloudSave.save(n,{voice:document.getElementById('vText')?$('vText').value:'',saved:Date.now()});renderProjects();$('projStatus').innerHTML='Saved. Share link: <a href="'+link+'" style="color:#60a5fa">open project</a>';};
+renderProjects();
 
 showTab('home');
 document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
