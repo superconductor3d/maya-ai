@@ -1218,4 +1218,17 @@ window.mayaBrowserSound=(function(){
   b.breath=f.breath;b.blink=f.blink;b.gazeX=f.gazeX;b.gazeY=f.gazeY;b.jaw=0;b.calmFrame=state+'-'+f.frame;
  },80);
 })();
+</script><script>
+/* Maya Test waveform gates video lips. */
+(function(){
+ setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  var audio=window.mayaWaveAudio;
+  var speaking=audio&&!audio.paused&&(b.waveform||0)>.015;
+  document.querySelectorAll('#avatar video').forEach(function(v){
+   if(speaking){if(v.paused)v.play().catch(function(){});}
+   else if(!v.paused)v.pause();
+  });
+ },40);
+})();
 </script></body></html>
