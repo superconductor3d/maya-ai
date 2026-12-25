@@ -185,7 +185,7 @@ function loadNeural(){
   if(neuralLoading)return neuralLoading;
   neuralLoading=import('https://cdn.jsdelivr.net/npm/kokoro-js/+esm')
    .then(function(m){return m.KokoroTTS.from_pretrained(
-     'onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});})
+     'onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q4',device:'wasm'});})
    .then(function(tts){neuralTTS=tts;return tts;});
   return neuralLoading;
 }
@@ -245,7 +245,7 @@ function speakMapped(text,done){
 }
 
 window.TorVoice={speak:function(text,done){
-  speakMapped(text,done).catch(function(){speak(text,done);});
+  Promise.race([speakMapped(text,done),new Promise(function(_,rej){setTimeout(rej,45000);})]).catch(function(){speak(text,done);});
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
   settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-6-mapped'};
