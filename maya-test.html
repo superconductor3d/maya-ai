@@ -1124,4 +1124,23 @@ window.mayaBrowserSound=(function(){
   if(oldSpeak)oldSpeak(text);
  };
 })();
+</script><script>
+/* Maya Test smooth exact viseme interpolation. */
+(function(){
+ var mouth=document.querySelector('div[style*="radial-gradient(ellipse at center"]');
+ if(!mouth)return;
+ mouth.style.transition='none';
+ var targetJaw=.18,targetWide=1,currentJaw=.18,currentWide=1;
+ (function loop(){
+  requestAnimationFrame(loop);
+  currentJaw+=(targetJaw-currentJaw)*.28;
+  currentWide+=(targetWide-currentWide)*.28;
+  mouth.style.transform='translate(-50%,-50%) scaleY('+currentJaw+') scaleX('+currentWide+')';
+ })();
+ var observer=setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  targetJaw=.18+(b.jaw||0);
+  targetWide=b.viseme==='round'?.72:b.viseme==='wide'?1.45:b.viseme==='teeth'?1.25:1;
+ },16);
+})();
 </script></body></html>
