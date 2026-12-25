@@ -490,7 +490,7 @@ const blob=wavBlob(buf),url=URL.createObjectURL(blob);
 $('sAudio').src=url;$('sAudio').load();$('sDl').href=url;$('sDl').style.display='block';
 drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
 st.textContent='Song ready — '+style+', '+bpm+' BPM, '+secs+'s'+(voiceBuf?', studio voice on top':'')+'. Download the WAV to keep it.';
-}catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sAudio').load();$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV.';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
+}catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sAudio').load();$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV. (Full render note: '+(e&&e.message?e.message:e)+')';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
 $('sGo').disabled=false;};
 /* Sound effects: keyword recipes, synthesized realistic */
 async function renderFx(prompt){const p=prompt.toLowerCase(),sr=22050,secs=12,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw new Error('audio engine not supported in this browser');
