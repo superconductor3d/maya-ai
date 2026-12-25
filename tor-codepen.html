@@ -164,7 +164,7 @@ a{color:#0a84ff;font-weight:700}
 <h2>Tor Voice — text to speech studio</h2>
 <p class="sub">ElevenLabs-style studio, our engine: Suno song synth turned into a generated voice. Phonemes, formants, prosody, breath and vibrato — generated here, no credits, lip-sync face.</p>
 <div class="card"><h3>Voice library</h3><div class="row" id="vLib">
-<button class="chip on" data-voice="maya">▶ Maya — Chicago female</button>
+<button class="chip on" data-voice="emma">▶ Emma — Tor Voice</button><button class="chip" data-voice="maya">▶ Maya — Chicago female</button>
 <button class="chip" data-voice="warm">▶ Warm narrator</button>
 <button class="chip" data-voice="bright">▶ Bright young</button>
 <button class="chip" data-voice="deep">▶ Deep calm</button>
@@ -572,7 +572,7 @@ $('guardBtn').classList.toggle('on',on);
 if(on&&window.speechSynthesis&&!guardOrig){guardOrig=speechSynthesis.speak.bind(speechSynthesis);
 speechSynthesis.speak=u=>{speechSynthesis.cancel();speakCombined(u.text,$('vStatus'));};}}
 $('guardBtn').onclick=()=>setGuard(!guardOn);
-const VOICES={maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
+const VOICES={emma:[172,'Emma selected — recreated in Tor Voice, mapped over robot timing.'],maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
 $$('#vLib .chip').forEach(b=>b.onclick=()=>{$$('#vLib .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VOICES[b.dataset.voice];$('vPitch').value=(v[0]/196).toFixed(2);syncVoiceLabels();$('vLibNote').textContent=v[1];TorVoice.set({pitch:v[0]});TorVoice.speak('Hi, I am '+b.textContent.replace('▶ ','').split(' —')[0]+'.');});
 [['vStab','vStabVal'],['vClar','vClarVal'],['vStyle','vStyleVal']].forEach(([a,b])=>{$(a).addEventListener('input',()=>$(b).textContent=Math.round($(a).value*100)+'%');});
 $('vBoost').onclick=()=>{const on=!$('vBoost').classList.contains('on');$('vBoost').classList.toggle('on',on);$('vBoost').textContent=on?'Boost ON':'Boost OFF';};

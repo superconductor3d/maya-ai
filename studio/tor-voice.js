@@ -244,7 +244,28 @@ function speakMapped(text,done){
   });
 }
 
-window.TorVoice={speak:function(text,done){
+
+/* Emma recreated in Tor Voice: the pipeline that makes Emma possible.
+   1 Phonemizer (text -> phonemes, robot plan)
+   2 Style vector (Emma voice identity, bf_emma)
+   3 Duration + pitch + energy prediction (prosody plan)
+   4 Neural decoder (open Emma model weights, runs in browser)
+   5 Sound mapping (decoder output mapped over robot timing mesh)
+   6 Suno FX (presence, room, compression) */
+var Emma={
+  voice:'bf_emma',
+  phonemize:function(text){return plan(text).map(function(x){return x.p;});},
+  style:function(){return {voice:this.voice,pitch:SET.pitch,rate:SET.rate,
+    stability:SET.stability,clarity:SET.clarity,style:SET.style};},
+  prosody:function(text){return plan(text).map(function(x){
+    return {phoneme:x.p,duration:(F[x.p]?F[x.p][3]:60)*x.stress,
+            pitch:x.pitch,energy:x.stress};});},
+  decode:function(text){return loadNeural().then(function(tts){
+    return tts.generate(text,{voice:Emma.voice,speed:SET.rate});});},
+  speak:function(text,done){return speakMapped(text,done);}
+};
+
+window.TorVoice={emma:Emma,speak:function(text,done){
   Promise.race([speakMapped(text,done),new Promise(function(_,rej){setTimeout(rej,45000);})]).catch(function(){speak(text,done);});
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
