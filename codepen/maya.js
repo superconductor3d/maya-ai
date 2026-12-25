@@ -1016,7 +1016,7 @@ window.mayaUpload=(function(){
  '#talkBtn{display:none!important}'+
  '#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(10,10,10,.92);backdrop-filter:blur(18px);border-top:1px solid #222;border-radius:24px 24px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}'+
  '#f{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}'+
- '#q{flex:1;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
+ '#q{flex:1;min-width:0;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
  '#log{scrollbar-width:none}'+
  '.bubble{border-radius:22px!important}';
  document.head.appendChild(css);
@@ -1045,9 +1045,9 @@ window.mayaHyperLayers=(function(){
   b.smile=b.talking?0.45:0.22;
   b.layers=layers;
   if(window.mayaAnim&&!b.talking&&Math.random()<0.002)window.mayaAnim('thinking');
-  requestAnimationFrame(frame);
+  setTimeout(frame,250);
  }
- requestAnimationFrame(frame);
+ frame();
  return{layers:layers};
 })();
 /* Speech lock: ElevenLabs + Suno CodePen rip only, through browser.
@@ -1076,7 +1076,7 @@ window.mayaVisualFill=(function(){
  function fill(){
   var b=window.mayaFaceBridge;
   if(!b||!b.talking){overlay.style.opacity='0';return;}
-  if(busy||Date.now()-last<3500)return;
+  if(busy||Date.now()-last<9000)return;
   busy=true;last=Date.now();
   var prompt='photorealistic Black woman mid 30s long black hair pearl earrings tan blazer cream top, Hyper3D mapped face, jaw '+(b.jaw||0).toFixed(2)+', viseme '+(b.viseme||0)+', gaze '+(b.gazeX||0).toFixed(2)+','+(b.gazeY||0).toFixed(2)+', blink '+(b.blink||0)+', head sway '+(b.headSway||0).toFixed(3)+', mouth '+(b.jaw>0.55?'open':'slightly open')+', animation guide clip '+(b.clip||'talking')+', expression smile '+(b.smile||0).toFixed(2)+' brow '+(b.brow||0).toFixed(2)+' cheek '+(b.cheek||0).toFixed(2)+' breath '+(b.breath||0).toFixed(2)+', natural facial expression automation, correct face anatomy, studio portrait';
   var src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now()+'&nologo=true';
@@ -1085,7 +1085,7 @@ window.mayaVisualFill=(function(){
   img.onerror=function(){busy=false;};
   img.src=src;
  }
- setInterval(fill,700);
+ setInterval(fill,2000);
  return{fill:fill,overlay:overlay};
 })();
 

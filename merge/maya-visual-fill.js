@@ -7,7 +7,7 @@ window.mayaVisualFill=(function(){
  function fill(){
   var b=window.mayaFaceBridge;
   if(!b||!b.talking){overlay.style.opacity='0';return;}
-  if(busy||Date.now()-last<3500)return;
+  if(busy||Date.now()-last<9000)return;
   busy=true;last=Date.now();
   var prompt='photorealistic Black woman mid 30s long black hair pearl earrings tan blazer cream top, Hyper3D mapped face, jaw '+(b.jaw||0).toFixed(2)+', viseme '+(b.viseme||0)+', gaze '+(b.gazeX||0).toFixed(2)+','+(b.gazeY||0).toFixed(2)+', blink '+(b.blink||0)+', head sway '+(b.headSway||0).toFixed(3)+', mouth '+(b.jaw>0.55?'open':'slightly open')+', animation guide clip '+(b.clip||'talking')+', expression smile '+(b.smile||0).toFixed(2)+' brow '+(b.brow||0).toFixed(2)+' cheek '+(b.cheek||0).toFixed(2)+' breath '+(b.breath||0).toFixed(2)+', natural facial expression automation, correct face anatomy, studio portrait';
   var src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now()+'&nologo=true';
@@ -16,6 +16,6 @@ window.mayaVisualFill=(function(){
   img.onerror=function(){busy=false;};
   img.src=src;
  }
- setInterval(fill,700);
+ setInterval(fill,2000);
  return{fill:fill,overlay:overlay};
 })();

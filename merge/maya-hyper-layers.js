@@ -17,8 +17,8 @@ window.mayaHyperLayers=(function(){
   b.smile=b.talking?0.45:0.22;
   b.layers=layers;
   if(window.mayaAnim&&!b.talking&&Math.random()<0.002)window.mayaAnim('thinking');
-  requestAnimationFrame(frame);
+  setTimeout(frame,250);
  }
- requestAnimationFrame(frame);
+ frame();
  return{layers:layers};
 })();
