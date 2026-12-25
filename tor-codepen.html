@@ -218,17 +218,32 @@ a{color:#0a84ff;font-weight:700}
 </section>
 
 <section id="browser">
-<h2>Browser — Tor / DuckDuckGo private route</h2>
-<p class="sub">Private search and browsing inside the studio. For the real Tor network, open this page in Tor Browser or Onion Browser.</p>
-<div class="card"><div class="row"><input type="text" id="bQ" placeholder="Search privately or type a website…"><button class="btn blue fit" id="bGo">Go</button></div>
+<h2>Browser — the site inside the browser</h2>
+<p class="sub">Like Maya: the whole studio mirrored inside this browser panel. Browse your sites, search privately with DuckDuckGo, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
+<div class="card">
+<div class="row" style="align-items:center">
+<button class="chip" id="bHome">⌂ Studio</button>
+<button class="chip" id="bReload">↻ Reload</button>
+<button class="chip" id="bBack">← Back</button>
+</div>
+<div class="row" style="margin-top:10px"><input type="text" id="bQ" placeholder="Search privately or type a website…"><button class="btn blue fit" id="bGo">Go</button></div>
+<div class="row" style="margin-top:10px" id="bSites">
+<button class="chip" data-url="SELF">Tor CodePen Studio</button>
+<button class="chip" data-url="https://superconductor3d.github.io/maya-ai/">Maya</button>
+<button class="chip" data-url="https://superconductor3d.github.io/black-dollar/">Black Dollar</button>
+<button class="chip" data-url="https://superconductor3d.github.io/black-star/">Black Star</button>
+<button class="chip" data-url="https://charlieornamental.github.io/">Charlie Ornamental</button>
+<button class="chip" data-url="https://superconductor3d.github.io/openrw/">Syfy Shooter</button>
+</div>
 <div class="row" style="margin-top:10px">
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">DuckDuckGo AI</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.torproject.org/download/">Get Tor Browser</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/onion-browser/id519296448">Onion Browser (iPhone)</a>
+<button class="chip" id="bExternal">Open current full screen ↗</button>
 </div>
 <div id="bFacts" class="status"></div>
-<iframe class="run" id="bFrame" title="Private browser" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-<p class="small">Some sites block being shown inside another page — if the frame stays blank, use DuckDuckGo AI / Tor above, or open the site full screen from the Code Library.</p></div>
+<iframe class="run" id="bFrame" title="Embedded browser — studio inside" style="height:72vh" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
+<p class="small">Some sites block being shown inside another page — if the frame stays blank, use Open full screen, DuckDuckGo AI, or Tor above. Real Tor routing happens when this page is opened inside Tor Browser / Onion Browser.</p></div>
 </section>
 
 <section id="code">
@@ -1466,4 +1481,40 @@ hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
 <script>showTab('model');</script>
+<script>
+'use strict';
+/* ===== Site inside the browser, like Maya =====
+   The studio mirrored in the embedded browser panel; embed mode
+   prevents infinite nesting. */
+(function(){
+const embedded=/[?&]embed=1/.test(location.search);
+const selfUrl=location.origin+location.pathname+'?embed=1';
+let current=selfUrl;
+function load(url,label){current=url;$('bFrame').src=url;
+$('bQ').value=label||url;
+$('bFacts').textContent='Inside the browser: '+(label||url);}
+if(embedded){
+const btn=document.querySelector('[data-t="browser"]');
+if(btn)btn.style.display='none';
+}else{
+load(selfUrl,'Tor CodePen Studio (this site, inside the browser)');
+}
+$('bHome').onclick=()=>load(selfUrl,'Tor CodePen Studio (this site, inside the browser)');
+$('bReload').onclick=()=>{const f=$('bFrame');f.src='about:blank';
+setTimeout(()=>f.src=current,60);$('bFacts').textContent='Reloading inside the browser…';};
+$('bBack').onclick=()=>{try{$('bFrame').contentWindow.history.back();}catch(e){}
+$('bFacts').textContent='Back inside the browser.';};
+$('bExternal').onclick=()=>window.open(current.replace('?embed=1',''),'_blank','noopener');
+$$('#bSites .chip').forEach(c=>c.onclick=()=>{
+const u=c.dataset.url==='SELF'?selfUrl:c.dataset.url;
+load(u,c.textContent);});
+const origGo=$('bGo').onclick;
+$('bGo').onclick=()=>{const v=$('bQ').value.trim();
+if(/^(https?:\/\/|[\w-]+\.[\w.-]+)/i.test(v)&&!/\s/.test(v)){
+load(/^https?:\/\//i.test(v)?v:'https://'+v,v);return;}
+if(origGo)origGo();
+setTimeout(()=>{current=$('bFrame').src;},300);};
+$('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
+})();
+</script>
 </body></html>
