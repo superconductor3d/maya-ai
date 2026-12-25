@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tor CodePen — Emma Voice · Hyper3D · Notebook</title>
-<meta name="description" content="All code from our previous conversations recreated in one studio: ElevenLabs-style voice, Suno-style sound, Hyper3D-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
+<title>Voice 3D Studio — Studio Voice Voice · 3D Modeling · Notebook</title>
+<meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:relative;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
@@ -71,15 +71,15 @@ header{background:#0b0d10;border-bottom:1px solid #1e242c}
 h2{font-size:26px;letter-spacing:-.03em}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
-<header><b>Tor CodePen</b><span>Emma Voice · Hyper3D · Notebook — developer studio</span></header>
+<header><b>Voice 3D Studio</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
 <nav id="tabs">
-<button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 Hyper3D + SketchUp</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="cloud">☁️ Cloud Mesh</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
+<button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 3D Modeling + CAD</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="cloud">☁️ Cloud Mesh</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
 </nav>
 <main>
 
 <section id="ide">
 <h2>IDE — playground + cloud workspace + inline coding</h2>
-<p class="sub">CodePen-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, GitHub load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
+<p class="sub">Playground-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, GitHub load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
 <div class="card">
 <div class="row" style="align-items:center">
 <button class="btn blue fit" id="ideRun">▶ Run</button>
@@ -141,16 +141,16 @@ h2{font-size:26px;letter-spacing:-.03em}
 <div id="nbCells"></div>
 </section>
 <section id="home" class="on">
-<h2>PerfectVoice — ElevenLabs × Hyper3D</h2>
+<h2>StudioVoice — Voice × 3D</h2>
 <p class="sub">The three core systems. Everything else is still here, under More.</p>
 <div class="grid">
-<button class="tile" data-go="voice"><b>Emma — Tor Voice</b><span>Phonemizer, style, prosody, neural decoder, sound mapping, Suno FX. No credits.</span></button>
-<button class="tile" data-go="model"><b>Hyper3D</b><span>Model generation, photo mapping, SketchUp-accurate building, STL.</span></button>
+<button class="tile" data-go="voice"><b>Studio Voice — Tor Voice</b><span>Phonemizer, style, prosody, neural decoder, sound mapping, Sound FX. No credits.</span></button>
+<button class="tile" data-go="model"><b>3D Modeling</b><span>Model generation, photo mapping, CAD-accurate building, STL.</span></button>
 <button class="tile" data-go="notebook"><b>Notebook</b><span>Python, JavaScript and markdown cells. Real code, running here.</span></button>
 <button class="tile" data-go="cloud"><b>Cloud Mesh</b><span>Every project, all servers at once, fastest live copy.</span></button>
 </div>
 <div class="card"><h3>More</h3><div class="row">
-<button class="chip" data-go="ide">IDE</button><button class="chip" data-go="sound">Suno Sound</button><button class="chip" data-go="ai">AI Chat</button><button class="chip" data-go="media">Image / Video</button><button class="chip" data-go="browser">Browser</button><button class="chip" data-go="code">Code Library</button>
+<button class="chip" data-go="ide">IDE</button><button class="chip" data-go="sound">Sound Sound</button><button class="chip" data-go="ai">AI Chat</button><button class="chip" data-go="media">Image / Video</button><button class="chip" data-go="browser">Browser</button><button class="chip" data-go="code">Code Library</button>
 </div></div>
 <div class="card"><h3>Free cloud server + Tor onion service</h3>
 <p class="sub"><b>Oracle Cloud Always Free</b> — real Linux server, free forever: 2 cores, 12 GB RAM, 200 GB disk. Card needed for identity check only, Always Free is not billed. Tor works on it: nginx on localhost + onion service, visitors use your .onion address in Tor Browser and never see the server IP. Deploy pack is ready in the repo under <span class="mono">server/</span> — sign up, create the Ubuntu VM, paste one install command.</p>
@@ -163,14 +163,14 @@ h2{font-size:26px;letter-spacing:-.03em}
 <p class="small">Current host GitHub Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
 <div class="grid" id="homeGrid"></div>
 <div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
-<p class="small">Tor Voice is generated in your browser — no ElevenLabs credits. ElevenLabs route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like Hyper3D, not on Hyper3D's cloud. Music and sound are generated in your browser from your prompt like Suno, not on Suno's cloud. A web page cannot be the Tor network by itself.</p></div>
+<p class="small">Tor Voice is generated in your browser — no Voice Engine credits. Voice Engine route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like 3D Modeling, not on 3D Modeling's cloud. Music and sound are generated in your browser from your prompt like Sound, not on Sound's cloud. A web page cannot be the Tor network by itself.</p></div>
 </section>
 
 <section id="voice">
 <h2>Tor Voice — text to speech studio</h2>
-<p class="sub">ElevenLabs-style studio, our engine: Suno song synth turned into a generated voice. Phonemes, formants, prosody, breath and vibrato — generated here, no credits, lip-sync face.</p>
+<p class="sub">Voice Engine-style studio, our engine: Sound song synth turned into a generated voice. Phonemes, formants, prosody, breath and vibrato — generated here, no credits, lip-sync face.</p>
 <div class="card"><h3>Voice library</h3><div class="row" id="vLib">
-<button class="chip on" data-voice="emma">▶ Emma — Tor Voice</button><button class="chip" data-voice="maya">▶ Maya — Chicago female</button>
+<button class="chip on" data-voice="studio-voice">▶ Studio Voice — Tor Voice</button><button class="chip" data-voice="maya">▶ Maya — Chicago female</button>
 <button class="chip" data-voice="warm">▶ Warm narrator</button>
 <button class="chip" data-voice="bright">▶ Bright young</button>
 <button class="chip" data-voice="deep">▶ Deep calm</button>
@@ -183,9 +183,9 @@ h2{font-size:26px;letter-spacing:-.03em}
 <div class="kv"><span>Characters</span><b id="vCount">0 / 900</b></div>
 <label>Voice route</label>
 <div class="row" id="vRoute">
-<button class="chip on" data-v="tor">Tor Voice: generated here, no credits</button><button class="chip" data-v="combined">Combined: Suno + ElevenLabs + AI fallback</button>
-<button class="chip" data-v="eleven">ElevenLabs only</button>
-<button class="chip" data-v="suno">Suno clips + own voice</button>
+<button class="chip on" data-v="tor">Tor Voice: generated here, no credits</button><button class="chip" data-v="combined">Combined: Sound + Voice Engine + AI fallback</button>
+<button class="chip" data-v="eleven">Voice Engine only</button>
+<button class="chip" data-v="sound">Sound clips + own voice</button>
 <button class="chip" data-v="own">Own voice (device)</button>
 </div>
 <label>Stability <span id="vStabVal">50%</span></label><input type="range" id="vStab" min="0" max="1" step="0.05" value="0.5">
@@ -203,13 +203,13 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="chip" data-preset="natural">Natural</button><button class="chip" data-preset="deep">Deep</button><button class="chip" data-preset="bright">Bright</button><button class="chip" data-preset="radio">Radio</button><button class="chip" data-preset="cave">Cave</button>
 </div>
 <label>Speech guard</label>
-<div class="row"><button class="chip" id="guardBtn">Speech guard: OFF — tap to lock all speech to ElevenLabs + Suno</button></div>
+<div class="row"><button class="chip" id="guardBtn">Speech guard: OFF — tap to lock all speech to Voice Engine + Sound</button></div>
 </div>
 <div class="card"><h3>History</h3><div id="vHistory"><p class="small">Generated lines will list here.</p></div></div>
 </section>
 
 <section id="sound">
-<h2>Sound — Suno style</h2>
+<h2>Sound — Sound style</h2>
 <p class="sub">Describe a song or a sound. The AI generator builds realistic music and effects in your browser — drums, bass, chords, melody — then you can put the studio voice on top and download the WAV.</p>
 <div class="card"><h3>Generate music</h3>
 <label>Song prompt</label><textarea id="sPrompt">Chicago jazz metal, heavy groove, confident, night drive energy</textarea>
@@ -236,8 +236,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 </section>
 
 <section id="model">
-<h2>Hyper3D — type it, built accurate</h2>
-<p class="sub">No buttons. Type what to build with real dimensions. Game mapping + CAD code builds it exact — SketchUp made simple.</p>
+<h2>3D Modeling — type it, built accurate</h2>
+<p class="sub">No buttons. Type what to build with real dimensions. Game mapping + CAD code builds it exact — CAD made simple.</p>
 <div class="card"><label>Type to build — Enter</label>
 <input type="text" id="cadType" placeholder="14x12 house, 9 feet tall, wood" style="font-size:19px;padding:18px">
 <div class="status" id="cadTypeStatus">Examples: "20x16 room 10 feet tall concrete" · "6 foot gate metal" · "stairs 4 feet wide 8 feet tall"</div></div>
@@ -260,8 +260,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 </div>
 <div class="row" style="margin-top:12px"><button class="btn dark" id="mPng">Download PNG</button><button class="btn dark" id="mGlb">Download GLB</button></div>
 </div>
-<div class="card"><h3>SketchUp code → Hyper3D accuracy — push / pull</h3>
-<p class="sub">Google SketchUp techniques making Hyper3D more accurate: typed real dimensions in feet (typed numbers win), inference snapping, push/pull to exact height, clean edges on every face, triangle/measure checks, and STL export for 3D printing or SketchUp. SKP itself is Trimble proprietary, so use STL / OBJ / GLB between SketchUp and here.</p>
+<div class="card"><h3>CAD code → 3D Modeling accuracy — push / pull</h3>
+<p class="sub">Google CAD techniques making 3D Modeling more accurate: typed real dimensions in feet (typed numbers win), inference snapping, push/pull to exact height, clean edges on every face, triangle/measure checks, and STL export for 3D printing or CAD. SKP itself is Trimble proprietary, so use STL / OBJ / GLB between CAD and here.</p>
 <label>Shape</label><div class="row" id="suShape">
 <button class="chip on" data-v="house">House</button><button class="chip" data-v="room">Room / walls</button><button class="chip" data-v="gate">Gate / fence</button><button class="chip" data-v="stairs">Stairs</button><button class="chip" data-v="table">Table</button><button class="chip" data-v="box">Box push/pull</button><button class="chip" data-v="cylinder">Cylinder</button>
 </div>
@@ -275,22 +275,22 @@ h2{font-size:26px;letter-spacing:-.03em}
 <label>AI build — MCP style prompt to geometry</label>
 <input type="text" id="suPrompt" value="build a 14x12 house, 9 feet tall">
 <div class="row" style="margin-top:10px"><button class="btn dark" id="suAi">AI build it</button></div>
-<label>Hyper3D look — realistic material mapped around the model</label><div class="row" id="suMaterial">
+<label>3D Modeling look — realistic material mapped around the model</label><div class="row" id="suMaterial">
 <button class="chip on" data-v="realistic">Realistic</button><button class="chip" data-v="wood">Wood</button><button class="chip" data-v="metal">Metal</button><button class="chip" data-v="glass">Glass</button><button class="chip" data-v="concrete">Concrete</button><button class="chip" data-v="marble">Marble</button><button class="chip" data-v="ai">AI texture</button>
 </div>
-<div class="row" style="margin-top:10px"><button class="chip on" id="hyperLook">Hyper3D look: ON</button><button class="chip on" id="suEdges">Edges: ON</button><button class="chip on" id="suSnap">Snap ½ ft: ON</button><button class="chip" id="suMeasure">Measure model</button></div>
+<div class="row" style="margin-top:10px"><button class="chip on" id="hyperLook">3D Modeling look: ON</button><button class="chip on" id="suEdges">Edges: ON</button><button class="chip on" id="suSnap">Snap ½ ft: ON</button><button class="chip" id="suMeasure">Measure model</button></div>
 <div class="status" id="suStatus"></div>
-<label>Official SketchUp code</label>
+<label>Official CAD code</label>
 <div class="row">
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/SketchUp/sketchup-ruby-api-tutorials">Ruby API tutorials</a>
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/orgs/SketchUp/repositories?type=all">All 43 SketchUp repos</a>
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/topics/sketchup">Community + MCP projects</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/CAD/cad-ruby-api-tutorials">Ruby API tutorials</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/orgs/CAD/repositories?type=all">All 43 CAD repos</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/topics/cad">Community + MCP projects</a>
 </div>
-<p class="small">In the official org: sketchup-js-api-tutorials (Web extensions), sketchup-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and sketchup-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
+<p class="small">In the official org: cad-js-api-tutorials (Web extensions), cad-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and cad-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
 </div>
 
 <div class="card"><h3>CAD — Blender-style modeling</h3>
-<p class="sub">Outliner, add mesh, transform XYZ, modifiers, camera views, sculpt brush, keyframe animation, render and OBJ export — on top of the SketchUp accuracy builder above.</p>
+<p class="sub">Outliner, add mesh, transform XYZ, modifiers, camera views, sculpt brush, keyframe animation, render and OBJ export — on top of the CAD accuracy builder above.</p>
 <label>Add mesh</label><div class="row">
 <button class="chip" data-mesh="cube">Cube</button><button class="chip" data-mesh="sphere">Sphere</button><button class="chip" data-mesh="cylinder">Cylinder</button><button class="chip" data-mesh="cone">Cone</button><button class="chip" data-mesh="torus">Torus</button><button class="chip" data-mesh="plane">Plane</button>
 </div>
@@ -334,8 +334,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="btn dark" id="cadObj">Download OBJ</button>
 </div>
 <div class="status" id="cadStatus"></div></div>
-<div class="card"><h3>Hyper3D code files — all recreated</h3>
-<p class="sub">Every Hyper3D code file we have, recreated clean. Tap Run to execute that file right here, View code to read it. Model: maya-hyper3d.glb · texture: avatar.webp · clips: anim/*.mp4</p>
+<div class="card"><h3>3D Modeling code files — all recreated</h3>
+<p class="sub">Every 3D Modeling code file we have, recreated clean. Tap Run to execute that file right here, View code to read it. Model: maya-3d-modeling.glb · texture: avatar.webp · clips: anim/*.mp4</p>
 <div id="hyperFiles"></div>
 <div style="position:relative;height:220px;border-radius:16px;overflow:hidden;background:#000;margin-top:10px" id="hyperStage"></div>
 <img class="out" id="hyperImg" alt="" style="display:none">
@@ -397,7 +397,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 </div>
 <div class="row" style="margin-top:10px"><input type="text" id="bQ" placeholder="Search privately or type a website…"><button class="btn blue fit" id="bGo">Go</button></div>
 <div class="row" style="margin-top:10px" id="bSites">
-<button class="chip" data-url="SELF">Tor CodePen Studio</button>
+<button class="chip" data-url="SELF">Voice 3D Studio Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/maya-ai/">Maya</button>
 <button class="chip" data-url="https://superconductor3d.github.io/black-dollar/">Black Dollar</button>
 <button class="chip" data-url="https://superconductor3d.github.io/black-star/">Black Star</button>
@@ -406,9 +406,9 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="chip" data-url="https://superconductor3d.github.io/black-star-outreach/">Black Star Outreach</button>
 <button class="chip" data-url="https://charlieornamental.github.io/design.html">Charlie Design Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/arb-scanner/">Arb Scanner</button>
-<button class="chip" data-url="https://codepen.io/Jah-Blakk/pen/zxwgjNq">CodePen Pen</button>
-<button class="chip" data-url="https://tor-codepen.pages.dev/">Tor · Cloudflare</button>
-<button class="chip" data-url="https://tor-codepen-production.up.railway.app/">Tor · Railway</button>
+<button class="chip" data-url="https://playground.io/Jah-Blakk/pen/zxwgjNq">Playground Pen</button>
+<button class="chip" data-url="https://voice-3d-studio.pages.dev/">Tor · Cloudflare</button>
+<button class="chip" data-url="https://voice-3d-studio-production.up.railway.app/">Tor · Railway</button>
 <button class="chip" data-url="https://maya-ai-chl.pages.dev/">Maya · Cloudflare</button>
 <button class="chip" data-url="https://black-dollar.pages.dev/">Black Dollar · Cloudflare</button>
 </div>
@@ -425,10 +425,10 @@ h2{font-size:26px;letter-spacing:-.03em}
 
 <section id="code">
 <h2>Code Library — every project, runnable</h2>
-<p class="sub">All code from our previous conversations, found and recreated here. Run any project inside this page, open it live, or view its code. Below that: the CodePen-style editor and the recreated module code.</p>
+<p class="sub">All code from our previous conversations, found and recreated here. Run any project inside this page, open it live, or view its code. Below that: the Playground-style editor and the recreated module code.</p>
 <div id="libList"></div>
 <div class="card"><h3>Run preview</h3><div class="status" id="libStatus">Tap Run on any project.</div><iframe class="run" id="libFrame" title="Project preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe></div>
-<div class="card"><h3>CodePen editor — write code, tap Run</h3>
+<div class="card"><h3>Playground editor — write code, tap Run</h3>
 <label>HTML</label><textarea id="cpHtml" class="mono">&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Write code here, tap Run.&lt;/p&gt;</textarea>
 <label>CSS</label><textarea id="cpCss" class="mono" style="min-height:64px">body{font-family:system-ui;padding:24px;background:#111;color:#fff}</textarea>
 <label>JavaScript</label><textarea id="cpJs" class="mono" style="min-height:64px">document.body.insertAdjacentHTML('beforeend','&lt;p&gt;JavaScript running ✓&lt;/p&gt;');</textarea>
@@ -462,7 +462,7 @@ function chipGroup(id){const g=$(id);g.addEventListener('click',e=>{const b=e.ta
 $$('.chip',g).forEach(c=>c.classList.remove('on'));b.classList.add('on');});return()=>{const b=g.querySelector('.chip.on');return b?b.dataset.v:'';};}
 const getRoute=chipGroup('vRoute'),getStyle=chipGroup('sStyle'),getLen=chipGroup('sLen'),getShape=chipGroup('mShape'),getImgStyle=chipGroup('iStyle');
 
-/* ===== Face bridge + Hyper3D animation layers (recreated) =====
+/* ===== Face bridge + 3D Modeling animation layers (recreated) =====
    breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking */
 const Face={jaw:0,viseme:0,talking:false,breath:0,blink:0,gazeX:0,gazeY:0,brow:0,cheek:0,headSway:0,smile:.22,
 layers:['breathing','blink','gaze','brow','cheek','jaw','head-sway','smile','idle','talking']};
@@ -531,7 +531,7 @@ const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=this.pick();u.la
 u.rate=.97*parseFloat($('vSpeed').value);u.pitch=1.08*parseFloat($('vPitch').value);
 u.onend=u.onerror=next;speechSynthesis.speak(u);};next();}};
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>OwnVoice.pick();
-const SunoVoice={clips:[{match:/ask me anything|i'?m maya|hi,? i am/i,src:BASE+'voice/eleven-intro.mp3'},
+const SoundVoice={clips:[{match:/ask me anything|i'?m maya|hi,? i am/i,src:BASE+'voice/eleven-intro.mp3'},
 {match:/^(hi|hey|hello)\b/i,src:BASE+'voice/greeting.mp3'}],
 speak(text,done){const clean=String(text||'').trim();
 for(const c of this.clips)if(c.match.test(clean)){const rest=clean.replace(/^[^.!?]*[.!?]\s*/,'');
@@ -561,27 +561,27 @@ applyFx(a);LipSync.start(text,a);
 a.onended=()=>{LipSync.stop();done&&done(true);};a.onerror=()=>{LipSync.stop();done&&done(false);};
 a.play().catch(()=>{LipSync.stop();done&&done(false);});}
 
-/* Combined voice: Suno signature + ElevenLabs (parallel chunks) + AI/own fallback.
+/* Combined voice: Sound signature + Voice Engine (parallel chunks) + AI/own fallback.
    Long answers never stay on screen: every chunk is fetched in parallel up front. */
 async function speakCombined(text,statusEl){
 const clean=String(text||'').trim();if(!clean)return null;
-if(/ask me anything|i'?m maya/i.test(clean)){SunoVoice.speak(clean);return null;}
+if(/ask me anything|i'?m maya/i.test(clean)){SoundVoice.speak(clean);return null;}
 const parts=VoiceClean.chunks(clean);
 const jobs=parts.map(p=>VoiceClean.fetchAudio(p).then(u=>({ok:true,u})).catch(()=>({ok:false})));
 let lastUrl=null;
 for(let i=0;i<parts.length;i++){const r=await jobs[i];
-if(r.ok){lastUrl=r.u;if(statusEl)statusEl.textContent='Speaking chunk '+(i+1)+' of '+parts.length+' — ElevenLabs / AI voice, lip-sync locked.';
+if(r.ok){lastUrl=r.u;if(statusEl)statusEl.textContent='Speaking chunk '+(i+1)+' of '+parts.length+' — Voice Engine / AI voice, lip-sync locked.';
 await new Promise(res=>playStudioAudio(r.u,parts[i],res));}
 else{if(statusEl)statusEl.textContent='Voice backend busy — own voice speaking chunk '+(i+1)+' so nothing stays silent.';
 await new Promise(res=>OwnVoice.speak(parts[i],res));}}
 return lastUrl;}
 let guardOn=false,guardOrig=null;
-function setGuard(on){guardOn=on;$('guardBtn').textContent='Speech guard: '+(on?'ON — all speech locked to ElevenLabs + Suno':'OFF — tap to lock all speech to ElevenLabs + Suno');
+function setGuard(on){guardOn=on;$('guardBtn').textContent='Speech guard: '+(on?'ON — all speech locked to Voice Engine + Sound':'OFF — tap to lock all speech to Voice Engine + Sound');
 $('guardBtn').classList.toggle('on',on);
 if(on&&window.speechSynthesis&&!guardOrig){guardOrig=speechSynthesis.speak.bind(speechSynthesis);
 speechSynthesis.speak=u=>{speechSynthesis.cancel();speakCombined(u.text,$('vStatus'));};}}
 $('guardBtn').onclick=()=>setGuard(!guardOn);
-const VOICES={emma:[172,'Emma selected — recreated in Tor Voice, mapped over robot timing.'],maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
+const VOICES={studio-voice:[172,'Studio Voice selected — recreated in Tor Voice, mapped over robot timing.'],maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
 $$('#vLib .chip').forEach(b=>b.onclick=()=>{$$('#vLib .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VOICES[b.dataset.voice];$('vPitch').value=(v[0]/196).toFixed(2);syncVoiceLabels();$('vLibNote').textContent=v[1];TorVoice.set({pitch:v[0],voice:b.dataset.voice});TorVoice.speak('Hi, I am '+b.textContent.replace('▶ ','').split(' —')[0]+'.');});
 [['vStab','vStabVal'],['vClar','vClarVal'],['vStyle','vStyleVal']].forEach(([a,b])=>{$(a).addEventListener('input',()=>$(b).textContent=Math.round($(a).value*100)+'%');});
 $('vBoost').onclick=()=>{const on=!$('vBoost').classList.contains('on');$('vBoost').classList.toggle('on',on);$('vBoost').textContent=on?'Boost ON':'Boost OFF';};
@@ -604,10 +604,10 @@ const route=getRoute(),st=$('vStatus');$('vGo').disabled=true;st.textContent='Ge
 try{let url=null;
 if(route==='tor'){TorVoice.set({rate:parseFloat($('vSpeed').value),pitch:196*parseFloat($('vPitch').value),stability:parseFloat($('vStab').value),clarity:parseFloat($('vClar').value),style:parseFloat($('vStyle').value),boost:$('vBoost').classList.contains('on')});$('vPhones').textContent=TorVoice.plan(text).map(x=>x.p).join(' ');LipSync.start(text,null);await new Promise(r=>TorVoice.speak(text,r));LipSync.stop();st.textContent='Tor Voice generated it here — no credits.';}
 else if(route==='own'){await new Promise(r=>OwnVoice.speak(text,r));st.textContent='Own device voice spoke it.';}
-else if(route==='suno'){await new Promise(r=>SunoVoice.speak(text,r));st.textContent='Suno clips + own voice spoke it.';}
+else if(route==='sound'){await new Promise(r=>SoundVoice.speak(text,r));st.textContent='Sound clips + own voice spoke it.';}
 else if(route==='eleven'){url=await VoiceClean.fetchAudio(text.slice(0,900));
-await new Promise(r=>playStudioAudio(url,text,r));st.textContent='ElevenLabs backend voice spoke it.';}
-else{url=await speakCombined(text,st);st.textContent='Done — combined Suno + ElevenLabs + AI fallback voice.';}
+await new Promise(r=>playStudioAudio(url,text,r));st.textContent='Voice Engine backend voice spoke it.';}
+else{url=await speakCombined(text,st);st.textContent='Done — combined Sound + Voice Engine + AI fallback voice.';}
 if(url){$('vDl').href=url;$('vDl').style.display='block';}
 addHistory(text,url);
 }catch(e){st.textContent='Voice backend did not answer — own voice speaking instead.';
@@ -616,7 +616,7 @@ $('vGo').disabled=false;};
 </script>
 <script>
 'use strict';
-/* ===== Sound generator (recreated Suno-style: prompt -> realistic music/FX) ===== */
+/* ===== Sound generator (recreated Sound-style: prompt -> realistic music/FX) ===== */
 function seedFrom(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
@@ -783,7 +783,7 @@ $('fxGo').disabled=false;};
 </script>
 <script>
 'use strict';
-/* ===== 3D studio (recreated Hyper3D-style: generate, map, texture, export) ===== */
+/* ===== 3D studio (recreated 3D Modeling-style: generate, map, texture, export) ===== */
 const Studio3D={ready:false,loading:false,spin:true,group:null,tex:null,lastImage:null,
 loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});},
 async init(){if(this.ready||this.loading)return;this.loading=true;
@@ -1001,7 +1001,7 @@ new THREE.OBJLoader().load(url,o=>{Studio3D.clear();Studio3D.group.add(o);
 o.traverse(m=>{if(m.isMesh)m.material=Studio3D.mat(0x9aa3b2);});Studio3D.frame();
 $('glStatus').textContent=f.name+' loaded in 3D.';});}
 else if(/\.stl$/i.test(f.name)){if(window.loadSTLFile)window.loadSTLFile(f);}
-else if(/\.skp$/i.test(f.name)){$('glStatus').textContent='SKP is Trimble proprietary — a browser cannot open it directly. In SketchUp export STL, OBJ or GLB, then upload that here.';}
+else if(/\.skp$/i.test(f.name)){$('glStatus').textContent='SKP is Trimble proprietary — a browser cannot open it directly. In CAD export STL, OBJ or GLB, then upload that here.';}
 else{const img=new Image();img.onload=()=>Studio3D.mapPhoto(img);img.src=url;}});
 $('mShape').addEventListener('click',()=>{if(Studio3D.lastImage)setTimeout(()=>Studio3D.mapPhoto(Studio3D.lastImage),30);});
 $('mDepth').addEventListener('input',()=>{$('mDepthVal').textContent=parseFloat($('mDepth').value).toFixed(2);
@@ -1014,7 +1014,7 @@ $('mSpin').onclick=()=>{Studio3D.spin=!Studio3D.spin;$('mSpin').textContent='Aut
 $('mSpin').classList.toggle('on',Studio3D.spin);};$('mSpin').classList.add('on');
 $('mWire').onclick=()=>{const on=$('mWire').classList.toggle('on');
 if(Studio3D.group)Studio3D.group.traverse(o=>{if(o.isMesh)o.material.wireframe=on;});};
-$('mSample').onclick=()=>Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Sample Hyper3D GLB');
+$('mSample').onclick=()=>Studio3D.loadGLB(BASE+'model/maya-3d-modeling.glb','Sample 3D Modeling GLB');
 $('mPng').onclick=()=>{if(!Studio3D.ready)return;Studio3D.renderer.render(Studio3D.scene,Studio3D.camera);
 const a=document.createElement('a');a.href=Studio3D.renderer.domElement.toDataURL('image/png');
 a.download='studio-model.png';a.click();};
@@ -1200,27 +1200,27 @@ $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')browserGo();});
 'use strict';
 /* ===== Home + module inventory (all code found in previous conversations) ===== */
 const TILES=[
-['voice','🎙 Voice','ElevenLabs-style speech, Suno clips, own voice, combined route, speech guard, lip-sync face'],
-['sound','🎵 Sound','Suno-style song + sound-effect generator, studio voice over the beat, WAV download'],
-['model','🧊 3D Model','Hyper3D-style model generation, SketchUp push/pull modeling, photo mapping, AI textures, STL/GLB export'],
+['voice','🎙 Voice','Voice Engine-style speech, Sound clips, own voice, combined route, speech guard, lip-sync face'],
+['sound','🎵 Sound','Sound-style song + sound-effect generator, studio voice over the beat, WAV download'],
+['model','🧊 3D Model','3D Modeling-style model generation, CAD push/pull modeling, photo mapping, AI textures, STL/GLB export'],
 ['ai','🤖 AI Chat','OpenAI + Gemini + DuckDuckGo/Wikipedia, memory, reminders, notes, vision, mic'],
 ['media','🎨 Image / Video','AI image generator mapped into 3D, HQ video from generated scenes'],
 ['browser','🧅 Browser','Tor / DuckDuckGo private search and browsing inside the studio'],
-['code','💻 Code Library','Every project from our conversations, runnable here, plus the CodePen editor']];
+['code','💻 Code Library','Every project from our conversations, runnable here, plus the Playground editor']];
 $('homeGrid').innerHTML=TILES.map(t=>'<button class="tile" data-go="'+t[0]+'"><i>● RECREATED · RUNNING</i><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('');
 $$('#homeGrid .tile').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 const MODULES=[
-['ElevenLabs voice plugin','Page → Supabase maya-voice (key server-side) → MP3, AI fallback when credits out','voice'],
+['Voice Engine voice plugin','Page → Supabase maya-voice (key server-side) → MP3, AI fallback when credits out','voice'],
 ['Clean voice remake','Chunk, cache, queue, prefetch in parallel — long answers never stay on screen','voice'],
-['Suno voice code','Signature intro/greeting clips + own tuned voice for everything else','voice'],
-['Own voice engine','US English female, Chicago tuning, sentence queue, no ElevenLabs needed','voice'],
-['Combined voice','Suno signature + ElevenLabs clone + AI/own fallback in one route','voice'],
-['Speech guard','Locks all speech to ElevenLabs + Suno; robot voice rerouted immediately','voice'],
+['Sound voice code','Signature intro/greeting clips + own tuned voice for everything else','voice'],
+['Own voice engine','US English female, Chicago tuning, sentence queue, no Voice Engine needed','voice'],
+['Combined voice','Sound signature + Voice Engine clone + AI/own fallback in one route','voice'],
+['Speech guard','Locks all speech to Voice Engine + Sound; robot voice rerouted immediately','voice'],
 ['Lip sync','Viseme timeline gated by real audio amplitude; calm closed mouth when silent','voice'],
-['Hyper3D animation layers','Breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking','model'],
-['Hyper3D model + mapping','Generate models, map photos to head/sphere/cube/relief, AI texture, GLB export','model'],
-['Hyper3D code files','All 12 recreated files runnable in the 3D tab: immersed, model layer, layers, voice-hyper, visual fill, lip-sync, face features, realistic/game/video animation, tracker, bridge','model'],
-['SketchUp modeling','Push/pull builder with typed feet dimensions, edges, STL import/export, Ruby/JS extension code, MCP-style AI build','model'],
+['3D Modeling animation layers','Breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking','model'],
+['3D Modeling model + mapping','Generate models, map photos to head/sphere/cube/relief, AI texture, GLB export','model'],
+['3D Modeling code files','All 12 recreated files runnable in the 3D tab: immersed, model layer, layers, voice-hyper, visual fill, lip-sync, face features, realistic/game/video animation, tracker, bridge','model'],
+['CAD modeling','Push/pull builder with typed feet dimensions, edges, STL import/export, Ruby/JS extension code, MCP-style AI build','model'],
 ['AI visual fill','Generated frames guided by jaw/viseme/gaze/blink data while speaking','media'],
 ['OpenAI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
 ['Gemini vision','Photo upload described in plain words','ai'],
@@ -1235,31 +1235,31 @@ const MODULES=[
 ['Loading screen','Game-style download bar that always releases touch','home'],
 ['Working chat / mobile app','Composer always visible and touchable, intro on first tap','ai'],
 ['Face features / realistic animation','Expression automation guided by the animation layers','model'],
-['CodePen panels','HTML / CSS / JS editor with Run preview, like CodePen','code']];
+['Playground panels','HTML / CSS / JS editor with Run preview, like Playground','code']];
 $('moduleList').innerHTML=MODULES.map(m=>'<div class="kv"><span>'+esc(m[0])+'<br><span class="small">'+esc(m[1])+'</span></span><button class="chip" data-go="'+m[2]+'">Open</button></div>').join('');
 $$('#moduleList [data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 
 /* ===== Code Library: every project from previous conversations ===== */
 const PROJECTS=[
-['Tor Studio (this site)','ElevenLabs + Hyper3D + Suno + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/tor-codepen.html','https://github.com/superconductor3d/maya-ai/blob/main/tor-codepen.html'],
-['Maya AI Assistant','Avatar assistant, Talk chat, Hyper3D face, ElevenLabs/Suno voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
+['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voice-3d-studio.html','https://github.com/superconductor3d/maya-ai/blob/main/voice-3d-studio.html'],
+['Maya AI Assistant','Avatar assistant, Talk chat, 3D Modeling face, Voice Engine/Sound voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
 ['Black Dollar','Card, BDC coin, balance, Ask Black Dollar AI, Stripe payments','https://superconductor3d.github.io/black-dollar/','https://github.com/superconductor3d/black-dollar'],
 ['Black Star','Generator/battery site, Rodin PCB Coil, blueprints, one-pager, GoFundMe','https://superconductor3d.github.io/black-star/','https://github.com/superconductor3d/black-star'],
 ['Black Star Outreach Tracker','88 school/lab contacts, Brookhaven + Michigan State replies','https://superconductor3d.github.io/black-star-outreach/','https://github.com/superconductor3d/black-star-outreach'],
 ['Charlie Ornamental','Family business site, Mr. Charles prices, gallery','https://charlieornamental.github.io/','https://github.com/charlieornamental/charlieornamental.github.io'],
 ['Charlie Design Studio','Scanner: one photo, one user-chosen design, editable measurements, 3D overlay','https://charlieornamental.github.io/design.html','https://github.com/charlieornamental/charlieornamental.github.io/blob/main/design.html'],
-['Syfy Shooter (OpenRW)','Web game, 26 worlds, crawler/droid waves, rotating giant boss, Suno audio','https://superconductor3d.github.io/openrw/','https://github.com/charlieornamental/openrw'],
+['Syfy Shooter (OpenRW)','Web game, 26 worlds, crawler/droid waves, rotating giant boss, Sound audio','https://superconductor3d.github.io/openrw/','https://github.com/charlieornamental/openrw'],
 ['Arbitrage Scanner','Paper scanner, Kalshi locked-edge checks, auto-refresh (trading paused)','https://superconductor3d.github.io/arb-scanner/','https://github.com/superconductor3d/arb-scanner'],
-['SketchUp Ruby API Tutorials','Official Ruby extension examples for desktop SketchUp','https://github.com/SketchUp/sketchup-ruby-api-tutorials','https://github.com/SketchUp/sketchup-ruby-api-tutorials'],
-['SketchUp Official Repositories','43 repos: JS API tutorials, VS Code boilerplate, C/C++ SDK, STL extension','https://github.com/orgs/SketchUp/repositories?type=all','https://github.com/orgs/SketchUp/repositories?type=all'],
-['SketchUp Community + MCP','AI/MCP modeling, legacy Ruby plugins and toolbars','https://github.com/topics/sketchup','https://github.com/topics/sketchup'],
-['Maya CodePen Pen','Original CodePen panels: HTML / CSS / JS','https://codepen.io/Jah-Blakk/pen/zxwgjNq','https://github.com/superconductor3d/maya-ai/tree/main/codepen']];
+['CAD Ruby API Tutorials','Official Ruby extension examples for desktop CAD','https://github.com/CAD/cad-ruby-api-tutorials','https://github.com/CAD/cad-ruby-api-tutorials'],
+['CAD Official Repositories','43 repos: JS API tutorials, VS Code boilerplate, C/C++ SDK, STL extension','https://github.com/orgs/CAD/repositories?type=all','https://github.com/orgs/CAD/repositories?type=all'],
+['CAD Community + MCP','AI/MCP modeling, legacy Ruby plugins and toolbars','https://github.com/topics/cad','https://github.com/topics/cad'],
+['Maya Playground Pen','Original Playground panels: HTML / CSS / JS','https://playground.io/Jah-Blakk/pen/zxwgjNq','https://github.com/superconductor3d/maya-ai/tree/main/playground']];
 $('libList').innerHTML=PROJECTS.map((p,i)=>'<div class="card"><h3>'+esc(p[0])+'</h3><p class="sub" style="margin:0 0 10px">'+esc(p[1])+'</p><div class="row"><button class="btn blue" data-run="'+i+'">▶ Run here</button><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[2]+'">Open live</a><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[3]+'">View code</a></div></div>').join('');
 $$('#libList [data-run]').forEach(b=>b.onclick=()=>{const p=PROJECTS[+b.dataset.run];
 $('libFrame').src=p[2];$('libStatus').textContent='Running '+p[0]+' inside Tor Studio. If a site blocks the frame, tap Open live.';
 $('libFrame').scrollIntoView({behavior:'smooth'});});
 
-/* ===== CodePen editor (recreated) ===== */
+/* ===== Playground editor (recreated) ===== */
 $('cpRun').onclick=()=>{$('cpFrame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+$('cpCss').value+'header{background:#0b0d10;border-bottom:1px solid #1e242c}
 .tile{border-radius:14px;background:#10141a;border-color:#1e242c;padding:22px}
 .tile b{font-size:20px}.tile span{font-size:14px}
@@ -1271,15 +1271,15 @@ $('cpRun').click();
 
 /* ===== Recreated module code viewer ===== */
 const CODE={
-'ElevenLabs voice':"// ElevenLabs voice plugin — key stays server-side\nconst VOICE_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';\nasync function elevenSpeak(text){\n  const r=await fetch(VOICE_API,{method:'POST',\n    headers:{'Content-Type':'application/json'},\n    body:JSON.stringify({text})});\n  if(!r.ok) throw new Error('voice '+r.status);\n  const url=URL.createObjectURL(await r.blob());\n  const a=new Audio(url); a.play(); return url;\n}",
-'Combined voice':"// Suno signature + ElevenLabs chunks in parallel + fallback\nasync function speakCombined(text){\n  if(/ask me anything/i.test(text)) return sunoClip();\n  const parts=chunks(text); // 700-char sentence chunks\n  const jobs=parts.map(p=>fetchAudio(p)); // all at once, no delay\n  for(let i=0;i<parts.length;i++){\n    try{ await play(await jobs[i],parts[i]); }\n    catch(e){ await ownVoice(parts[i]); } // never silent\n  }\n}",
-'Suno sound':"// Suno-style: prompt -> seeded drums/bass/chords/melody -> WAV\nconst buf=await renderSong(prompt,style,bpm,seconds,voiceBuf);\n// OfflineAudioContext: kick, snare, hats, bass, pads,\n// pentatonic melody walk, reverb, compressor\nconst url=URL.createObjectURL(wavBlob(buf));",
-'Hyper3D mapping':"// Hyper3D-style: photo -> 3D relief/head/sphere/cube\nconst tex=new THREE.Texture(img); tex.needsUpdate=true;\nconst geo=new THREE.PlaneGeometry(2.7,2.7,110,110);\n// displace vertices by photo brightness = real depth\npos.setZ(i,brightness*depth); geo.computeVertexNormals();\nnew THREE.GLTFExporter().parse(group,saveGLB,{binary:true});",
+'Voice Engine voice':"// Voice Engine voice plugin — key stays server-side\nconst VOICE_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';\nasync function elevenSpeak(text){\n  const r=await fetch(VOICE_API,{method:'POST',\n    headers:{'Content-Type':'application/json'},\n    body:JSON.stringify({text})});\n  if(!r.ok) throw new Error('voice '+r.status);\n  const url=URL.createObjectURL(await r.blob());\n  const a=new Audio(url); a.play(); return url;\n}",
+'Combined voice':"// Sound signature + Voice Engine chunks in parallel + fallback\nasync function speakCombined(text){\n  if(/ask me anything/i.test(text)) return soundClip();\n  const parts=chunks(text); // 700-char sentence chunks\n  const jobs=parts.map(p=>fetchAudio(p)); // all at once, no delay\n  for(let i=0;i<parts.length;i++){\n    try{ await play(await jobs[i],parts[i]); }\n    catch(e){ await ownVoice(parts[i]); } // never silent\n  }\n}",
+'Sound sound':"// Sound-style: prompt -> seeded drums/bass/chords/melody -> WAV\nconst buf=await renderSong(prompt,style,bpm,seconds,voiceBuf);\n// OfflineAudioContext: kick, snare, hats, bass, pads,\n// pentatonic melody walk, reverb, compressor\nconst url=URL.createObjectURL(wavBlob(buf));",
+'3D Modeling mapping':"// 3D Modeling-style: photo -> 3D relief/head/sphere/cube\nconst tex=new THREE.Texture(img); tex.needsUpdate=true;\nconst geo=new THREE.PlaneGeometry(2.7,2.7,110,110);\n// displace vertices by photo brightness = real depth\npos.setZ(i,brightness*depth); geo.computeVertexNormals();\nnew THREE.GLTFExporter().parse(group,saveGLB,{binary:true});",
 'OpenAI brain':"// OpenAI -> Gemini -> DuckDuckGo + Wikipedia fallbacks\nasync function brain(message){\n  try{ return (await post(BRAIN_API,{message})).reply; }\n  catch(e){ try{ return (await post(GEMINI_API,{message})).reply; }\n  catch(e2){ return await ddg(message)+'\\n'+await wiki(message); } }\n}",
 'AI generator':"// AI image generator -> map into 3D / HQ video scenes\nconst src='https://image.pollinations.ai/prompt/'+\n  encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now();\n// video: brain writes 4 scenes -> AI frames -> canvas WebM",
 'Lip sync + layers':"// Viseme timeline gated by real audio amplitude\nFace.jaw += (OPEN[viseme]*gate - Face.jaw)*0.72;\n// 10 layers: breathing blink gaze brow cheek jaw\n// head-sway smile idle talking — locked to audio timing",
-'SketchUp Ruby':"# SketchUp Ruby extension (recreated) — face + push/pull\nrequire 'sketchup.rb'\nmodule StudioBuild\n  def self.house(w=12.feet, d=10.feet, h=8.feet)\n    model = Sketchup.active_model\n    model.start_operation('Studio House', true)\n    pts = [[0,0,0],[w,0,0],[w,d,0],[0,d,0]]\n    face = model.entities.add_face(pts)\n    face.pushpull(h) # SketchUp push/pull\n    model.commit_operation\n  end\n  unless file_loaded?(__FILE__)\n    UI.menu('Extensions').add_item('Studio House') { house }\n    file_loaded(__FILE__)\n  end\nend",
-'SketchUp JS + MCP':"// SketchUp Web JS extension + MCP-style AI build (recreated)\n// AI prompt -> typed dimensions -> geometry, same as this studio\nconst tool = { name:'build_model',\n  input:{ shape:'house', width_ft:14, depth_ft:12, height_ft:9 } };\nfunction aiBuild(prompt){\n  const m = prompt.match(/(\d+)\s*x\s*(\d+)/);\n  const shape = /gate|fence/.test(prompt) ? 'gate'\n    : /stair/.test(prompt) ? 'stairs' : 'house';\n  return build({ shape, width:+m[1], depth:+m[2] });\n}\n// STL export: triangles -> ascii STL for print / SketchUp import",
+'CAD Ruby':"# CAD Ruby extension (recreated) — face + push/pull\nrequire 'cad.rb'\nmodule StudioBuild\n  def self.house(w=12.feet, d=10.feet, h=8.feet)\n    model = Sketchup.active_model\n    model.start_operation('Studio House', true)\n    pts = [[0,0,0],[w,0,0],[w,d,0],[0,d,0]]\n    face = model.entities.add_face(pts)\n    face.pushpull(h) # CAD push/pull\n    model.commit_operation\n  end\n  unless file_loaded?(__FILE__)\n    UI.menu('Extensions').add_item('Studio House') { house }\n    file_loaded(__FILE__)\n  end\nend",
+'CAD JS + MCP':"// CAD Web JS extension + MCP-style AI build (recreated)\n// AI prompt -> typed dimensions -> geometry, same as this studio\nconst tool = { name:'build_model',\n  input:{ shape:'house', width_ft:14, depth_ft:12, height_ft:9 } };\nfunction aiBuild(prompt){\n  const m = prompt.match(/(\d+)\s*x\s*(\d+)/);\n  const shape = /gate|fence/.test(prompt) ? 'gate'\n    : /stair/.test(prompt) ? 'stairs' : 'house';\n  return build({ shape, width:+m[1], depth:+m[2] });\n}\n// STL export: triangles -> ascii STL for print / CAD import",
 'Tor browser':"// Private route: DuckDuckGo + Wikipedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
 $('modBtns').innerHTML=Object.keys(CODE).map(k=>'<button class="chip" data-mod="'+esc(k)+'">'+esc(k)+'</button>').join('');
 $$('#modBtns .chip').forEach(b=>b.onclick=()=>{$$('#modBtns .chip').forEach(c=>c.classList.remove('on'));
@@ -1289,7 +1289,7 @@ $('modStatus').textContent='Code copied.';}catch(e){$('modStatus').textContent='
 </script>
 <script>
 'use strict';
-/* ===== SketchUp code -> Hyper3D accuracy (recreated) =====
+/* ===== CAD code -> 3D Modeling accuracy (recreated) =====
    Typed dimensions win, inference snap, push/pull exact height,
    clean edges, measure/triangle check, STL import/export. */
 const getSuShape=chipGroup('suShape');
@@ -1365,7 +1365,7 @@ Studio3D.frame();
 const vol=(W*D*H).toLocaleString();
 $('suStatus').textContent='Built '+shape+' — exact '+W+' × '+D+' × '+H+' ft'+
 (suSnapOn?' (snapped to ½ ft)':'')+', push/pull height '+H+' ft, bounding volume '+vol+' ft³. '+
-'Measure checks triangles and size; Download STL for SketchUp / 3D printing.';
+'Measure checks triangles and size; Download STL for CAD / 3D printing.';
 if(announce)$('gl').scrollIntoView({behavior:'smooth',block:'center'});}
 $('suBuild').onclick=()=>suBuild(true);
 $('suAi').onclick=()=>{const p=$('suPrompt').value.toLowerCase();
@@ -1379,7 +1379,7 @@ const shape=/gate|fence/.test(p)?'gate':/stair/.test(p)?'stairs':
 $$('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===shape));
 $('suPull').value=Math.min(30,Math.max(1,parseFloat($('suH').value)||8));suSync();
 suBuild(true);};
-/* Measure: bounding box + triangle count + edge check, SketchUp style */
+/* Measure: bounding box + triangle count + edge check, CAD style */
 function suMeasure(){if(!Studio3D.ready||!Studio3D.group.children.length){
 $('suStatus').textContent='Build or generate a model first, then measure it.';return;}
 Studio3D.group.updateMatrixWorld(true);
@@ -1392,7 +1392,7 @@ $('suStatus').textContent='Measure — bounding box '+ft(size.x)+' × '+ft(size.
 ' ft (at studio scale 1 unit = 4 ft), '+meshes+' parts, '+Math.round(tris).toLocaleString()+
 ' triangles. Typed dimensions in the builder are the exact authority.';}
 $('suMeasure').onclick=suMeasure;
-/* STL export — ascii triangles, SketchUp/3D-print ready */
+/* STL export — ascii triangles, CAD/3D-print ready */
 $('suStl').onclick=()=>{if(!Studio3D.ready||!Studio3D.group.children.length){
 $('suStatus').textContent='Build a model first, then download its STL.';return;}
 Studio3D.group.updateMatrixWorld(true);
@@ -1415,7 +1415,7 @@ const a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([out],{type:'model/stl'}));
 a.download='tor-studio-model.stl';a.click();
 $('suStatus').textContent='STL downloaded — '+count.toLocaleString()+
-' triangles, units in feet. Import it into SketchUp or a 3D-print slicer.';};
+' triangles, units in feet. Import it into CAD or a 3D-print slicer.';};
 /* STL import — binary or ascii */
 window.loadSTLFile=async function(file){
 if(!Studio3D.ready){await Studio3D.init();}
@@ -1438,17 +1438,17 @@ suAdd(mesh,0,0,0);Studio3D.frame();
 $('glStatus').textContent=file.name+' imported — '+(verts.length/9).toLocaleString()+
 ' STL triangles, edges on. Measure it or download GLB.';
 $('suStatus').textContent='STL imported accurately: '+(verts.length/9).toLocaleString()+' triangles.';
-}catch(e){$('glStatus').textContent='That STL could not be read. Try exporting it again from SketchUp.';}};
+}catch(e){$('glStatus').textContent='That STL could not be read. Try exporting it again from CAD.';}};
 </script>
 <script>
 'use strict';
-/* ===== Hyper3D look mapped around SketchUp modeling =====
+/* ===== 3D Modeling look mapped around CAD modeling =====
    Realistic PBR materials + procedural textures wrapped around
-   the accurate SketchUp geometry, studio light, soft shadow. */
+   the accurate CAD geometry, studio light, soft shadow. */
 const getSuMaterial=chipGroup('suMaterial');
 let hyperLookOn=true;
 $('hyperLook').onclick=()=>{hyperLookOn=!hyperLookOn;
-$('hyperLook').textContent='Hyper3D look: '+(hyperLookOn?'ON':'OFF');
+$('hyperLook').textContent='3D Modeling look: '+(hyperLookOn?'ON':'OFF');
 $('hyperLook').classList.toggle('on',hyperLookOn);
 if(hyperLookOn)applyHyperLook();};
 function procTexture(kind){const c=document.createElement('canvas');c.width=c.height=512;
@@ -1514,10 +1514,10 @@ o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,
 roughness:.16,metalness:.05,clearcoat:.8,envMapIntensity:1.1});}
 else{o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,
 bumpMap:tex,bumpScale:.03,roughness:.85,metalness:0,envMapIntensity:.5});}});
-$('suStatus').textContent='Hyper3D look mapped around the SketchUp model — '+
+$('suStatus').textContent='3D Modeling look mapped around the CAD model — '+
 kind+' PBR material, studio reflections, soft shadow, exact dimensions kept.';}
 $('suMaterial').addEventListener('click',()=>setTimeout(applyHyperLook,30));
-/* Wrap builders so every model gets the Hyper3D look automatically */
+/* Wrap builders so every model gets the 3D Modeling look automatically */
 const _suBuild=suBuild;
 suBuild=function(announce){_suBuild(announce);applyHyperLook();};
 const _gen=Studio3D.generate.bind(Studio3D);
@@ -1529,10 +1529,10 @@ if(o.material){o.material.roughness=.42;o.material.envMapIntensity=.9;}}});};
 </script>
 <script>
 'use strict';
-/* ===== Hyper3D code files: run + view every recreated file ===== */
+/* ===== 3D Modeling code files: run + view every recreated file ===== */
 const HYPER_FILES=[
-['hyper3d-immersed.js','Video projected into GLB, shader warps jaw/lips/cheeks/brows/lids/gaze'],
-['hyper3d-model-layer.js','GLB bust turning/tilting/breathing around tracker + animations'],
+['3d-modeling-immersed.js','Video projected into GLB, shader warps jaw/lips/cheeks/brows/lids/gaze'],
+['3d-modeling-model-layer.js','GLB bust turning/tilting/breathing around tracker + animations'],
 ['maya-hyper-layers.js','10 layers locked to jaw/audio timing'],
 ['maya-voice-hyper.js','Voice routes drive jaw/viseme at 90ms sync'],
 ['maya-visual-fill.js','AI frames guided by face data fill gaps while speaking'],
@@ -1547,17 +1547,17 @@ $('hyperFiles').innerHTML=HYPER_FILES.map((f,i)=>
 '<div class="kv"><span class="mono">'+esc(f[0])+'<br><span class="small">'+esc(f[1])+'</span></span>'+
 '<span style="display:flex;gap:6px;flex:none"><button class="chip" data-hrun="'+i+'">▶ Run</button>'+
 '<button class="chip" data-hview="'+i+'">Code</button></span></div>').join('')+
-'<div class="kv"><span class="mono">model/maya-hyper3d.glb<br><span class="small">Hyper3D Rodin head/bust, ~1.1MB phone build</span></span>'+
+'<div class="kv"><span class="mono">model/maya-3d-modeling.glb<br><span class="small">3D Modeling Rodin head/bust, ~1.1MB phone build</span></span>'+
 '<span style="display:flex;gap:6px;flex:none"><button class="chip" id="hyperGlb">▶ Run</button></span></div>';
 const hyperLoaded={};
 async function hyperLoad(file){if(hyperLoaded[file])return;
-await Studio3D.loadScript('hyper3d/'+file);hyperLoaded[file]=true;}
+await Studio3D.loadScript('3d-modeling/'+file);hyperLoaded[file]=true;}
 function hyperSay(t){$('hyperStatus').textContent=t;}
 let hyperUniforms=null,hyperModel=null,hyperVideoLayer=null;
 async function hyperRun(file){
 hyperSay('Running '+file+'…');$('hyperImg').style.display='none';
 try{
-if(file==='hyper3d-immersed.js'||file==='hyper3d-model-layer.js'){
+if(file==='3d-modeling-immersed.js'||file==='3d-modeling-model-layer.js'){
 await Studio3D.init();await hyperLoad(file);Studio3D.clear();
 const stage=$('hyperStage');stage.innerHTML='';
 const vid=document.createElement('video');
@@ -1565,39 +1565,39 @@ vid.src=BASE+'anim/talking.mp4';vid.muted=true;vid.loop=true;vid.playsInline=tru
 vid.crossOrigin='anonymous';vid.style.cssText='width:100%;height:100%;object-fit:cover';
 stage.appendChild(vid);vid.play().catch(()=>{});
 Face.talking=true;
-if(file==='hyper3d-immersed.js'){
-const r=await Hyper3D.Immersed.load(Studio3D.group,BASE+'model/maya-hyper3d.glb',Face,
+if(file==='3d-modeling-immersed.js'){
+const r=await 3D Modeling.Immersed.load(Studio3D.group,BASE+'model/maya-3d-modeling.glb',Face,
 {textureUrl:BASE+'avatar.webp',videoEl:vid});
 hyperUniforms=r.uniforms;hyperModel=r.model;Studio3D.frame();
 (function tick(now){requestAnimationFrame(tick);
 Face.jaw=Face.talking?(.35+.35*Math.sin(now/140))*(.6+.4*Math.sin(now/520)):0;
-Hyper3D.Immersed.update(hyperUniforms,Face,now);})(performance.now());
+3D Modeling.Immersed.update(hyperUniforms,Face,now);})(performance.now());
 hyperSay('Immersed running: talking clip projected into the GLB, shader warping jaw/lips/cheeks/brows/lids with the voice data. Scroll up to the 3D view.');}
-else{hyperModel=await Hyper3D.ModelLayer.load(Studio3D.group,BASE+'model/maya-hyper3d.glb',Face);
+else{hyperModel=await 3D Modeling.ModelLayer.load(Studio3D.group,BASE+'model/maya-3d-modeling.glb',Face);
 Studio3D.frame();applyHyperLook();
 (function tick(now){requestAnimationFrame(tick);
 Face.head.y=Math.sin(now/1600)*.35;Face.head.x=Math.sin(now/2100)*.15;
 Face.jaw=.3+.3*Math.sin(now/150);
-Hyper3D.ModelLayer.update(hyperModel,Face,now);})(performance.now());
+3D Modeling.ModelLayer.update(hyperModel,Face,now);})(performance.now());
 hyperSay('Model layer running: GLB bust turning, tilting and breathing around the face bridge.');}
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});return;}
 await hyperLoad(file);
 if(file==='maya-hyper-layers.js'){
-const run=Hyper3D.Layers.start(Face);
+const run=3D Modeling.Layers.start(Face);
 setTimeout(()=>{run.stop();
 hyperSay('Layers ran: '+run.layers.join(', ')+' — breath '+Face.breath.toFixed(2)+
 ', gaze '+Face.gazeX.toFixed(2)+','+Face.gazeY.toFixed(2)+', smile '+Face.smile.toFixed(2)+'.');},3000);
 hyperSay('10 layers running around the model for 3 seconds…');}
 else if(file==='maya-voice-hyper.js'){
-const vh=Hyper3D.VoiceHyper.create(Face,t=>speakCombined(t,$('hyperStatus')));
+const vh=3D Modeling.VoiceHyper.create(Face,t=>speakCombined(t,$('hyperStatus')));
 vh.speak('Hyper three D voice sync is running, jaw and lips locked to every word.');}
 else if(file==='maya-visual-fill.js'){
 Face.jaw=.6;Face.smile=.5;
-await Hyper3D.VisualFill.fill(Face,$('hyperImg'));
+await 3D Modeling.VisualFill.fill(Face,$('hyperImg'));
 hyperSay('AI visual fill generated a frame guided by jaw '+Face.jaw.toFixed(2)+
 ', viseme '+Face.viseme+', gaze, blink, smile, brow, cheek and breath.');}
 else if(file==='maya-lipsync.js'){
-const ls=Hyper3D.LipSync.create(Face);
+const ls=3D Modeling.LipSync.create(Face);
 const line='Lip sync chops every word into lip shapes, gated by the real voice loudness.';
 ls.start(line,null);
 const iv=setInterval(()=>hyperSay('Lip-sync running — viseme '+Face.viseme+
@@ -1607,19 +1607,19 @@ else if(file==='face-features.js'){
 const pts=Array.from({length:478},(_,i)=>({x:.5+Math.sin(i)*.18,y:.5+Math.cos(i*1.3)*.22}));
 const base=new Float32Array(3000*3);
 for(let i=0;i<3000;i++){base[i*3]=(Math.random()-.5)*2;base[i*3+1]=(Math.random()-.5)*2;}
-const r=Hyper3D.FaceFeatures.weights(pts,2,2,base);
+const r=3D Modeling.FaceFeatures.weights(pts,2,2,base);
 const sum=a=>Array.from(a).reduce((x,y)=>x+y,0).toFixed(1);
 hyperSay('Face features computed for 3,000 vertices — jaw weight '+sum(r.weights.jaw)+
 ', lip '+sum(r.weights.lip)+', cheek '+sum(r.weights.cheek)+', brow '+sum(r.weights.brow)+'.');}
 else if(file==='realistic-animation.js'){
-const anim=Hyper3D.RealisticAnimation.create();let last=performance.now(),n=0;
+const anim=3D Modeling.RealisticAnimation.create();let last=performance.now(),n=0;
 const iv=setInterval(()=>{const now=performance.now();
 const st=anim.update(now-last,n>8,n>8?{x:.3,y:0}:{x:0,y:0});last=now;n++;
 hyperSay('Realistic animation — blink '+st.blink.toFixed(2)+', jaw '+st.jaw.toFixed(2)+
 ', gaze '+st.gaze.x.toFixed(2)+', head sway '+st.head.y.toFixed(3)+(st.talking?' · talking':' · calm'));
 if(n>36)clearInterval(iv);},120);}
 else if(file==='game-animation.js'){
-const game=Hyper3D.GameAnimation.create();
+const game=3D Modeling.GameAnimation.create();
 const states=['idle','listening','thinking','talking','greeting','laugh'];let i=0;
 const iv=setInterval(()=>{game.setState(states[i%states.length],performance.now());
 const au=game.update(performance.now(),states[i%states.length]==='talking',.12);
@@ -1628,13 +1628,13 @@ hyperSay('Game animation state: '+game.state+' — brow '+au.brow.toFixed(2)+
 if(++i>11)clearInterval(iv);},700);}
 else if(file==='video-anim-layer.js'){
 const stage=$('hyperStage');stage.innerHTML='';
-hyperVideoLayer=Hyper3D.VideoAnimLayer.create(stage,BASE+'anim/');
+hyperVideoLayer=3D Modeling.VideoAnimLayer.create(stage,BASE+'anim/');
 const clips=['idle','greeting','talking','speaking-explain','turn-left','listening'];let i=0;
 hyperVideoLayer.playClip(clips[0]);
 const iv=setInterval(()=>{i++;
 if(i>=clips.length){clearInterval(iv);hyperSay('Video anim layer cycled all clips, crossfading like game states.');return;}
 hyperVideoLayer.playClip(clips[i]);
-hyperSay('Video anim clip: '+clips[i]+' (anim/'+Hyper3D.VideoAnimLayer.clips[clips[i]]+')');},2600);
+hyperSay('Video anim clip: '+clips[i]+' (anim/'+3D Modeling.VideoAnimLayer.clips[clips[i]]+')');},2600);
 hyperSay('Video anim clip: idle');}
 else if(file==='face-tracker.js'){
 const stage=$('hyperStage');stage.innerHTML='';
@@ -1642,38 +1642,38 @@ const vid=document.createElement('video');
 vid.style.cssText='width:100%;height:100%;object-fit:cover;transform:scaleX(-1)';
 stage.appendChild(vid);
 hyperSay('Starting camera face tracker — allow camera if asked…');
-const tracker=await Hyper3D.FaceTracker.start(vid,Face,f=>{
+const tracker=await 3D Modeling.FaceTracker.start(vid,Face,f=>{
 hyperSay('Tracking — nose '+f.tracker.mx.toFixed(2)+','+f.tracker.my.toFixed(2)+
 ', mouth open '+f.tracker.mouthOpen.toFixed(2)+', blink '+f.tracker.blink.toFixed(2)+
 ', smile '+f.tracker.smile.toFixed(2)+'. Stops in 20s.');});
 setTimeout(()=>{tracker.stop();hyperSay('Face tracker stopped.');},20000);}
 else if(file==='face-bridge.js'){
-const bridge=Hyper3D.FaceBridge.create();
-Hyper3D.FaceBridge.drive(bridge,'greeting');
+const bridge=3D Modeling.FaceBridge.create();
+3D Modeling.FaceBridge.drive(bridge,'greeting');
 hyperSay('Face bridge created and driven to greeting — clip '+bridge.clip+
 ', brow '+bridge.au.brow+', cheek '+bridge.au.cheek+', corner '+bridge.au.corner+
-', gaze '+bridge.gaze.x+','+bridge.gaze.y+'. Every Hyper3D file reads this bridge.');}
+', gaze '+bridge.gaze.x+','+bridge.gaze.y+'. Every 3D Modeling file reads this bridge.');}
 }catch(e){hyperSay(file+' hit a problem: '+(e&&e.message?e.message:e));}}
 $$('#hyperFiles [data-hrun]').forEach(b=>b.onclick=()=>hyperRun(HYPER_FILES[+b.dataset.hrun][0]));
 $$('#hyperFiles [data-hview]').forEach(b=>b.onclick=async()=>{
 const file=HYPER_FILES[+b.dataset.hview][0];
 hyperSay('Loading '+file+'…');
-try{const text=await(await fetch('hyper3d/'+file)).text();
+try{const text=await(await fetch('3d-modeling/'+file)).text();
 const pre=$('hyperCode');pre.style.display='block';pre.textContent=text;
 hyperSay(file+' — '+text.length.toLocaleString()+' characters, recreated and runnable above.');
 pre.scrollIntoView({behavior:'smooth',block:'center'});}
 catch(e){hyperSay('Could not load '+file+' code.');}});
 $('hyperGlb').onclick=async()=>{await Studio3D.init();
-Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
-hyperSay('Loading maya-hyper3d.glb into the 3D view…');
+Studio3D.loadGLB(BASE+'model/maya-3d-modeling.glb','3D Modeling GLB');
+hyperSay('Loading maya-3d-modeling.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
 <script>
-/* Speechify + Emma reader */
+/* Reader + Studio Voice reader */
 let spTimer=null;
 $('spRate').oninput=e=>$('spRateVal').textContent=(+e.target.value).toFixed(1)+'×';
-$('spRead').onclick=()=>{const t=$('spText').value.trim();if(!t)return;const words=t.split(/\s+/);$('spHighlight').innerHTML=words.map((w,i)=>'<span id="spw'+i+'">'+esc(w)+'</span>').join(' ');TorVoice.set({rate:+$('spRate').value,voice:'emma'});TorVoice.speak(t);let i=0;clearInterval(spTimer);spTimer=setInterval(()=>{words.forEach((w,j)=>{const el=document.getElementById('spw'+j);if(el)el.style.background=j===i?'#2563eb':'transparent';});i++;if(i>words.length)clearInterval(spTimer);},320/+$('spRate').value);$('spStatus').textContent='Emma reading — Speechify style highlighting on.';};
-$('spStop').onclick=()=>{clearInterval(spTimer);Speechify.stop();$('spStatus').textContent='Stopped.';};$('spFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image')){$('spStatus').textContent='OCR reading photo...';Speechify.ocr(f);}else f.text().then(t=>{Speechify.add(f.name,t);$('spText').value=t;});};
+$('spRead').onclick=()=>{const t=$('spText').value.trim();if(!t)return;const words=t.split(/\s+/);$('spHighlight').innerHTML=words.map((w,i)=>'<span id="spw'+i+'">'+esc(w)+'</span>').join(' ');TorVoice.set({rate:+$('spRate').value,voice:'studio-voice'});TorVoice.speak(t);let i=0;clearInterval(spTimer);spTimer=setInterval(()=>{words.forEach((w,j)=>{const el=document.getElementById('spw'+j);if(el)el.style.background=j===i?'#2563eb':'transparent';});i++;if(i>words.length)clearInterval(spTimer);},320/+$('spRate').value);$('spStatus').textContent='Studio Voice reading — Reader style highlighting on.';};
+$('spStop').onclick=()=>{clearInterval(spTimer);Reader.stop();$('spStatus').textContent='Stopped.';};$('spFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image')){$('spStatus').textContent='OCR reading photo...';Reader.ocr(f);}else f.text().then(t=>{Reader.add(f.name,t);$('spText').value=t;});};
 
 showTab('home');
 document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
@@ -1695,9 +1695,9 @@ if(embedDepth>=2){
 const btn=document.querySelector('[data-t="browser"]');
 if(btn)btn.style.display='none';
 }else{
-load(selfUrl,'Tor CodePen Studio — ALL mirrored inside the browser (IDE, notebook, CAD, voice, sound, AI, library)');
+load(selfUrl,'Voice 3D Studio Studio — ALL mirrored inside the browser (IDE, notebook, CAD, voice, sound, AI, library)');
 }
-$('bHome').onclick=()=>load(selfUrl,'Tor CodePen Studio — ALL mirrored inside the browser');
+$('bHome').onclick=()=>load(selfUrl,'Voice 3D Studio Studio — ALL mirrored inside the browser');
 $('bReload').onclick=()=>{const f=$('bFrame');f.src='about:blank';
 setTimeout(()=>f.src=current,60);$('bFacts').textContent='Reloading inside the browser…';};
 $('bBack').onclick=()=>{try{$('bFrame').contentWindow.history.back();}catch(e){}
@@ -1715,7 +1715,7 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
-<script src="studio/tor-voice.js?v=6"></script><script src="studio/speechify.js"></script><script src="studio/perfect-voice.js"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
+<script src="studio/tor-voice.js?v=6"></script><script src="studio/reader.js"></script><script src="studio/perfect-voice.js"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
 <script>
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 showTab(b.dataset.go);
