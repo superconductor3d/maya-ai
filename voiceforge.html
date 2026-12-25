@@ -73,7 +73,6 @@ h2{font-size:26px;letter-spacing:-.03em}
 @media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
 body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow:0 10px 30px rgba(0,0,0,.35)}nav button{letter-spacing:.02em}
 </style></head><body>
-<div id="load"><div style="font-size:32px;font-weight:900">VoiceForge</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
 <header><b>VoiceForge</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
 <nav id="tabs">
 <button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 3D Modeling + CAD</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="cloud">☁️ Cloud Mesh</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
@@ -462,9 +461,6 @@ const BASE='https://superconductor3d.github.io/maya-ai/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ===== Loading (recreated: game-style download, always releases touch) ===== */
-(function(){let p=5;const t=setInterval(()=>{p=Math.min(100,p+19);$('loadFill').style.width=p+'%';$('loadText').textContent='Downloading studio… '+p+'%';
-if(p>=100){clearInterval(t);const l=$('load');l.style.opacity='0';l.style.pointerEvents='none';setTimeout(()=>l.remove(),450);}},160);
-setTimeout(()=>{const l=$('load');if(l){l.style.opacity='0';l.style.pointerEvents='none';setTimeout(()=>l.remove(),450);}},2600);})();
 
 /* ===== Tabs ===== */
 function showTab(name){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));
