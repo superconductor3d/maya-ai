@@ -442,9 +442,9 @@ const st=STYLES[styleKey]||STYLES.jazzmetal,rand=rng(seedFrom(prompt+styleKey));
 const sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw new Error('audio engine not supported in this browser');const ctx=new OAC(2,sr*seconds,sr);
 const master=ctx.createGain();master.gain.value=.82;
 const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
-const verb=ctx.createConvolver();const vl=sr*1.6,vb=ctx.createBuffer(2,vl,sr);
-for(let c=0;c<2;c++){const d=vb.getChannelData(c);for(let i=0;i<vl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/vl,2.6);}
-verb.buffer=vb;const wet=ctx.createGain();wet.gain.value=.22;verb.connect(wet);wet.connect(master);
+const verb=ctx.createDelay(1);verb.delayTime.value=.17;
+const vfb=ctx.createGain();vfb.gain.value=.34;const wet=ctx.createGain();wet.gain.value=.20;
+verb.connect(vfb);vfb.connect(verb);verb.connect(wet);wet.connect(master);
 const bus=ctx.createGain();bus.connect(master);bus.connect(verb);
 const nb=noiseBuffer(ctx,2),spb=60/bpm/4,bars=Math.floor(seconds/(spb*16));
 for(let bar=0;bar<bars;bar++){const bt=bar*spb*16,chord=st.prog[bar%st.prog.length];
@@ -477,10 +477,10 @@ const ab=await(await fetch(url)).arrayBuffer();
 voiceBuf=await new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,22050,22050).decodeAudioData(ab);}catch(e){voiceBuf=null;}}
 const buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
 const blob=wavBlob(buf),url=URL.createObjectURL(blob);
-$('sAudio').src=url;$('sDl').href=url;$('sDl').style.display='block';
+$('sAudio').src=url;$('sAudio').load();$('sDl').href=url;$('sDl').style.display='block';
 drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
 st.textContent='Song ready — '+style+', '+bpm+' BPM, '+secs+'s'+(voiceBuf?', studio voice on top':'')+'. Download the WAV to keep it.';
-}catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV.';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
+}catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sAudio').load();$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV.';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
 $('sGo').disabled=false;};
 /* Sound effects: keyword recipes, synthesized realistic */
 async function renderFx(prompt){const p=prompt.toLowerCase(),sr=22050,secs=12,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw new Error('audio engine not supported in this browser');
@@ -532,7 +532,7 @@ return ctx.startRendering();}
 $$('.fxchip').forEach(b=>b.onclick=()=>$('fxPrompt').value=b.textContent);
 $('fxGo').onclick=async()=>{$('fxGo').disabled=true;$('fxStatus').textContent='Generating sound…';
 try{const buf=await renderFx($('fxPrompt').value);const url=URL.createObjectURL(wavBlob(buf));
-$('fxAudio').src=url;$('fxDl').href=url;$('fxDl').style.display='block';$('fxAudio').play().catch(()=>{});
+$('fxAudio').src=url;$('fxAudio').load();$('fxDl').href=url;$('fxDl').style.display='block';$('fxAudio').play().catch(()=>{});
 $('fxStatus').textContent='Sound ready — 12 seconds, download the WAV to keep it.';}
 catch(e){$('fxStatus').textContent='Sound generation hit a problem: '+(e&&e.message?e.message:e);}
 $('fxGo').disabled=false;};
@@ -557,7 +557,7 @@ this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawing
 this.renderer.setPixelRatio(Math.min(2,devicePixelRatio));
 holder.appendChild(this.renderer.domElement);
 this.scene=new THREE.Scene();
-this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(3.4,2.2,5.2);
+this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(4.4,2.7,6.6);
 this.controls=new THREE.OrbitControls(this.camera,this.renderer.domElement);
 this.controls.enableDamping=true;this.controls.autoRotate=true;this.controls.autoRotateSpeed=1.4;
 this.scene.add(new THREE.AmbientLight(0xffffff,1.15));
@@ -585,7 +585,7 @@ box(w,h,d,color){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),this.mat(col
 sph(r,color,ws,hs){return new THREE.Mesh(new THREE.SphereGeometry(r,ws||40,hs||28),this.mat(color));},
 cyl(rt,rb,h,color,seg){return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||32),this.mat(color));},
 cone(r,h,color){return new THREE.Mesh(new THREE.ConeGeometry(r,h,36),this.mat(color));},
-colorFrom(p,def){const map={red:0xd7263d,blue:0x1c6dd9,green:0x1f9d55,gold:0xd4af37,golden:0xd4af37,silver:0xc0c6ce,
+colorFrom(p,def){const map={red:0xb3001b,blue:0x1c6dd9,green:0x1f9d55,gold:0xd4af37,golden:0xd4af37,silver:0xc0c6ce,
 black:0x17171c,white:0xf2f2f2,purple:0x7d3ff2,pink:0xff6fa5,orange:0xf2762e,brown:0x7a4a2b,teal:0x0e9594};
 for(const k in map)if(p.includes(k))return map[k];return def;},
 generate(prompt){if(!this.ready)return;const p=String(prompt||'').toLowerCase();this.clear();
@@ -603,7 +603,7 @@ this.add(this.box(.34,.14,.55,dark),s*.3,-1.72,.08);});
 this.add(this.sph(.2,0xffd166),0,.18,.38);}
 else if(/car|truck|vehicle/.test(p)){
 this.add(this.box(2.7,.55,1.25,C),0,-.55,0);
-this.add(this.box(1.45,.55,1.12,0x18222e),-.1,0,0);
+this.add(this.box(1.35,.5,1.05,0x2b3a4a),-.1,0,0);
 this.add(this.box(2.74,.16,1.28,dark),0,-.88,0);
 [[-.92,.64],[.92,.64],[-.92,-.64],[.92,-.64]].forEach(w=>{
 this.add(this.cyl(.34,.34,.24,0x111116),w[0],-.95,w[1],Math.PI/2);
@@ -680,7 +680,7 @@ this.frame();
 $('glStatus').textContent='Model generated from your prompt. AI texture it, change shine, or download the GLB.';},
 frame(){const box=new THREE.Box3().setFromObject(this.group);
 const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
-const m=Math.max(s.x,s.y,s.z)||1,sc=2.7/m;this.baseScale=sc;this.baseY=-c.y*sc;this.group.scale.setScalar(sc);
+const m=Math.max(s.x,s.y,s.z)||1,sc=2.25/m;this.baseScale=sc;this.baseY=-c.y*sc;this.group.scale.setScalar(sc);
 this.group.position.set(-c.x*sc,-c.y*sc,-c.z*sc);},
 applyTexture(img){if(!this.ready)return;
 const tex=new THREE.Texture(img);tex.needsUpdate=true;
