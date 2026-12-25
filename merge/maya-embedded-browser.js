@@ -12,7 +12,7 @@ window.mayaEmbeddedBrowser=(function(){
    '<button id="mayaBrowserGo" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900">Go</button></div>'+
    '<iframe id="mayaBrowserFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" '+
    'style="width:100%;height:320px;border:0;border-radius:14px;background:#fff" '+
-   'src="https://html.duckduckgo.com/html/?q='+encodeURIComponent(q)+'"></iframe>'+
+   'src="https://superconductor3d.github.io/maya-ai/?mirror=1"></iframe>'+
    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
    '<a target="_blank" href="https://duck.ai/" style="color:#0a84ff;font-weight:800">DuckDuckGo AI</a>'+
    '<a target="_blank" href="https://www.torproject.org/download/" style="color:#b388ff;font-weight:800">Tor Browser host</a></div>';
@@ -31,6 +31,6 @@ window.mayaEmbeddedBrowser=(function(){
    open(m.replace(/.*(browser|look up|search the web)\s*(for|to)?/i,'').trim()||'Maya AI');return true;}
   return oldRoute?oldRoute(m):false;
  };
- setTimeout(function(){open('Maya AI');},2500);
+ if(location.search.indexOf('mirror=1')===-1)setTimeout(function(){open('Maya AI');},2500);
  return{open:open};
 })();
