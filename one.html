@@ -1,0 +1,10 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoiceForge One</title>
+<style>body{margin:0;background:#07090c;color:#fff;font-family:system-ui}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}@media(max-width:700px){main{grid-template-columns:1fr}}.card{background:#10141a;border:1px solid #222;border-radius:16px;padding:16px}input,textarea,select{width:100%;padding:12px;background:#0b0d10;color:#fff;border:1px solid #333;border-radius:10px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;margin-top:8px}iframe{width:100%;height:300px;border:0;border-radius:12px;background:#000}</style>
+<main>
+<div class="card"><h2>3D Modeling</h2><input id="m" placeholder="14x12 house wood"><button onclick="build()">Build</button><iframe id="f"></iframe></div>
+<div class="card"><h2>Voice + Sound</h2><textarea id="t">Hello from VoiceForge One</textarea><button onclick="BackendVoice(t.value)">Speak</button><section id="sound"><div class="card"></div></section></div>
+<div class="card"><h2>Code Notebook</h2><textarea id="c">print("hello")</textarea><button onclick="run()">Run + Host</button><pre id="o"></pre><iframe id="host"></iframe></div>
+<div class="card"><h2>Ask AI</h2><input id="a" placeholder="Create anything"><button onclick="ask()">Create</button><p id="ao"></p></div>
+</main>
+<script defer src="studio/backend-voice.js"></script><script defer src="studio/sound-studio.js"></script><script defer src="studio/daw.js"></script>
+<script>function build(){f.src='voiceforge.html#model'}function run(){o.textContent=c.value;host.srcdoc='<h1>Hosted</h1><pre>'+c.value+'</pre>'}async function ask(){ao.textContent='Creating…';const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:a.value})});const j=await r.json();ao.textContent=j.reply||''}</script>
