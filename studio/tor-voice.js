@@ -206,9 +206,47 @@ function speakNeural(text,done){
   }).then(function(){done&&done(true);});
 }
 
+
+/* Sound mapping: real Emma voice mapped over the robot voice timing,
+   like photo mapping over a 3D model. Robot phoneme plan = the mesh,
+   Emma audio = the texture. Each word slice is time-fit onto its
+   robot segment and crossfaded, Suno FX chain on top. */
+function speakMapped(text,done){
+  ensure();
+  var seq=plan(text);
+  var robotMs=seq.reduce(function(a,it){return a+(F[it.p]?F[it.p][3]*it.stress:60);},0);
+  return loadNeural().then(function(tts){
+    return tts.generate(text,{voice:'bf_emma',speed:SET.rate});
+  }).then(function(audio){
+    var blob=audio.toBlob?audio.toBlob():null;
+    if(!blob)throw new Error('no audio');
+    return blob.arrayBuffer();
+  }).then(function(buf){return ctx.decodeAudioData(buf);})
+  .then(function(buffer){
+    var words=String(text).match(/[^.!?]+[.!?]?/g)||[text];
+    var t0=ctx.currentTime+0.08, dur=buffer.duration;
+    var robotDur=robotMs/1000, scale=Math.max(0.75,Math.min(1.35,robotDur/dur));
+    if(onState)onState(true,text);
+    words.forEach(function(w,i){
+      var src=ctx.createBufferSource(); src.buffer=buffer;
+      src.playbackRate.value=1/scale;
+      var g=ctx.createGain(); g.gain.value=0;
+      var start=t0+(dur/words.length)*i*scale, len=(dur/words.length)*scale;
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(1,start+0.03);
+      g.gain.setValueAtTime(1,start+Math.max(0.03,len-0.03));
+      g.gain.linearRampToValueAtTime(0,start+len);
+      src.connect(g); g.connect(master);
+      src.start(start,(dur/words.length)*i,dur/words.length+0.05);
+    });
+    var total=dur*scale*1000;
+    setTimeout(function(){if(onState)onState(false,text);done&&done(true);},total);
+  });
+}
+
 window.TorVoice={speak:function(text,done){
-  speakNeural(text,done).catch(function(){speak(text,done);});
-},robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
+  speakMapped(text,done).catch(function(){speak(text,done);});
+},mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
-  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-5-emma'};
+  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-6-mapped'};
 })();
