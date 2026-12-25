@@ -996,4 +996,38 @@ window.mayaBrowserSound=(function(){
   img.onerror=function(){busy=false;};img.src=src;
  },2000);
 })();
+</script><script>
+/* Maya Test exact word lip sync, light processing. */
+(function(){
+ var mouth=document.createElement('div');
+ mouth.style.cssText='position:fixed;left:50%;top:31%;width:18%;height:7%;transform:translate(-50%,-50%) scaleY(.35);border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,25,35,.88) 0%,rgba(150,70,80,.45) 55%,transparent 75%);pointer-events:none;z-index:6;transition:transform 55ms linear';
+ document.body.appendChild(mouth);
+ function viseme(ch){
+  ch=(ch||'').toLowerCase();
+  if('mbp'.includes(ch))return .12;
+  if('ouw'.includes(ch))return .72;
+  if('aei'.includes(ch))return 1;
+  if('fvszltdn'.includes(ch))return .42;
+  if(ch===' ')return .3;
+  return .58;
+ }
+ var oldSpeak=window.speak;
+ window.speak=function(text){
+  var words=String(text||'').split(/\s+/).filter(Boolean);
+  var chars=String(text||'').split('');
+  var total=Math.max(900,words.length*360);
+  var start=Date.now();
+  var timer=setInterval(function(){
+   var p=(Date.now()-start)/total;
+   if(p>=1){clearInterval(timer);mouth.style.transform='translate(-50%,-50%) scaleY(.35)';return;}
+   var ch=chars[Math.floor(p*chars.length)]||' ';
+   var v=viseme(ch);
+   var b=window.mayaFaceBridge||(window.mayaFaceBridge={});
+   b.jaw=v;b.viseme=ch;b.talking=true;
+   b.brow=.2+v*.35;b.cheek=.15+v*.4;b.smile=.3+v*.25;
+   mouth.style.transform='translate(-50%,-50%) scaleY('+(.25+v*.95)+') scaleX('+(1+(ch==='o'||ch==='u'?.25:.55)*v)+')';
+  },55);
+  if(oldSpeak)oldSpeak(text);
+ };
+})();
 </script></body></html>
