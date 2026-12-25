@@ -475,7 +475,17 @@ if(lyrics){st.textContent='Generating studio voice for your lyrics, then mixing 
 try{const url=await VoiceClean.fetchAudio(lyrics.slice(0,900));
 const ab=await(await fetch(url)).arrayBuffer();
 voiceBuf=await new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,22050,22050).decodeAudioData(ab);}catch(e){voiceBuf=null;}}
-const buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
+let buf;
+if(secs>15){const segs=[];let left=secs,segI=0;
+while(left>0){const seg=Math.min(15,left);
+st.textContent='Generating song segment '+(segI+1)+' — drums, bass, chords, melody…';
+segs.push(await renderSong(prompt+' part '+(segI+1),style,bpm,seg,segI===0?voiceBuf:null));
+left-=seg;segI++;}
+const OAC2=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+const joined=new OAC2(2,22050*secs,22050).createBuffer(2,22050*secs,22050);
+let off=0;segs.forEach(b=>{for(let c=0;c<2;c++)joined.getChannelData(c).set(b.getChannelData(c),off);off+=b.length;});
+buf=joined;}
+else buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
 const blob=wavBlob(buf),url=URL.createObjectURL(blob);
 $('sAudio').src=url;$('sAudio').load();$('sDl').href=url;$('sDl').style.display='block';
 drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
