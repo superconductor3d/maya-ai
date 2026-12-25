@@ -265,8 +265,24 @@ var Emma={
   speak:function(text,done){return speakMapped(text,done);}
 };
 
-window.TorVoice={emma:Emma,speak:function(text,done){
-  Promise.race([speakMapped(text,done),new Promise(function(_,rej){setTimeout(rej,45000);})]).catch(function(){speak(text,done);});
+
+/* Speechify accuracy layer: normalize, segment, chunk */
+function normalizeText(t){
+  return String(t)
+   .replace(/\bDr\./g,'Doctor').replace(/\bMr\./g,'Mister')
+   .replace(/\bMrs\./g,'Missus').replace(/\bSt\./g,'Street')
+   .replace(/\$(\d+)/g,'$1 dollars').replace(/(\d+)%/g,'$1 percent')
+   .replace(/\b(\d{4})\b/g,function(m){return m.slice(0,2)+' '+m.slice(2);})
+   .replace(/\s+/g,' ').trim();
+}
+function chunks(t){
+  var parts=normalizeText(t).match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t],out=[],cur='';
+  parts.forEach(function(x){x=x.trim();if((cur+' '+x).length>180){if(cur)out.push(cur);cur=x;}else cur=(cur+' '+x).trim();});
+  if(cur)out.push(cur);return out;
+}
+
+window.TorVoice={normalize:normalizeText,chunks:chunks,emma:Emma,speak:function(text,done){
+  var cs=chunks(text),i=0;(function next(){if(i>=cs.length){done&&done(true);return;}Promise.race([speakMapped(cs[i++]),new Promise(function(_,rej){setTimeout(rej,45000);})]).then(next).catch(function(){speak(cs[i-1],next);});})();
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
   settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-6-mapped'};
