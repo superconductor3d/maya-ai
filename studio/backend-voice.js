@@ -5,3 +5,5 @@ function speak(text,done){q=q.then(()=>one(text)).catch(()=>{}).then(()=>done&&d
 window.BackendVoice=speak;window.PerfectVoice=function(t,v,d){speak(t,d);};
 if(window.TorVoice){TorVoice.speak=function(t,d){speak(t,d);};}
 })();
+/* Sound + Voice joined: sound bed generates under voice */
+(function(){const old=window.BackendVoice;window.BackendVoice=function(text,done){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[261,329,392].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.04;o.connect(g).connect(ctx.destination);o.start();setTimeout(()=>o.stop(),6000);});}catch(e){}return old(text,done);};})();
