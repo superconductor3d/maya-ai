@@ -645,6 +645,13 @@ window.mayaUnblock=(function(){
    if(essay){add('Reading it out loud now.');speak(essay);}
    else{add('Hi, I am Maya. Ask me anything.');speak('Hi, I am Maya. Ask me anything.');}
    return true;}
+  if(m&&/tor browser|get tor|install tor/i.test(m)){
+   if(window.mayaMiniBrowser)window.mayaMiniBrowser('🧅 Tor Browser',
+    '<div style="padding:14px;line-height:1.6">Official Tor Browser host app. Install it, then open Maya inside Tor for the real Tor network.<br><br>'+
+    '<a target="_blank" href="https://www.torproject.org/download/" style="background:#7d4698;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;display:inline-block">Get Tor Browser</a> '+
+    '<a target="_blank" href="https://apps.apple.com/us/app/onion-browser/id519296448" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;display:inline-block">Onion Browser iPhone</a><br><br>'+
+    'Maya page to open inside Tor:<br><b>superconductor3d.github.io/maya-ai</b></div>');
+   return true;}
   if(m&&/duckduckgo ai|duck ai|use duck/i.test(m)){duckAI(m.replace(/.*(duckduckgo ai|duck ai|use duck)\s*(to|for)?/i,''));return true;}
   return oldRoute?oldRoute(m):false;
  };
