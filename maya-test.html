@@ -1187,4 +1187,17 @@ window.mayaBrowserSound=(function(){
   if(avatar)avatar.style.filter='brightness('+(1+(b.jaw||0)*.04)+') saturate('+(1+(b.jaw||0)*.08)+')';
  },33);
 })();
+</script><script>
+/* Maya Test waveform animation speed. */
+(function(){
+ var lastJaw=0;
+ setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  var jaw=b.jaw||0;
+  var speed=Math.max(.55,Math.min(1.8,.75+Math.abs(jaw-lastJaw)*5+(b.waveform||0)*3));
+  lastJaw=jaw;
+  document.querySelectorAll('#avatar video').forEach(function(v){v.playbackRate=speed;});
+  b.animationSpeed=speed;
+ },50);
+})();
 </script></body></html>
