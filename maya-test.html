@@ -1171,4 +1171,20 @@ window.mayaBrowserSound=(function(){
   else{b.jaw=Math.min(1,rms*7);b.talking=true;}
  },33);
 })();
+</script><script>
+/* Maya Test waveform animation frames. */
+(function(){
+ var frames=[];
+ ['pause','closed','teeth','tongue','hiss','round','wide','back'].forEach(function(name){
+  for(var level=0;level<=10;level++)frames.push({name:name,level:level,jaw:level/10});
+ });
+ window.mayaWaveFrames=frames;
+ setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  var level=Math.round((b.jaw||0)*10);
+  b.frame=(b.viseme||'pause')+'-'+level;
+  var avatar=document.getElementById('avatar');
+  if(avatar)avatar.style.filter='brightness('+(1+(b.jaw||0)*.04)+') saturate('+(1+(b.jaw||0)*.08)+')';
+ },33);
+})();
 </script></body></html>
