@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maya Tor CodePen</title>
+<style>body{margin:0;background:#111;color:#fff;font-family:system-ui}header{padding:14px;background:#000;display:flex;justify-content:space-between}
+main{display:grid;grid-template-rows:45vh 55vh}textarea{width:100%;height:100%;background:#1e1e1e;color:#0f0;border:0;padding:16px;font:14px monospace;box-sizing:border-box}
+iframe{width:100%;height:100%;border:0;background:#fff}button{background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800}</style></head>
+<body><header><b>Maya Tor CodePen</b><button id="run">Run</button></header>
+<main><textarea id="code"><h1>Maya combined APIs</h1>
+<p>Hyper3D + Suno + ElevenLabs + OpenAI + AI generator</p>
+<script>
+const APIs={
+ brain:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+ voice:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
+ gemini:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+ image:prompt=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)
+};
+document.body.innerHTML+='<p>APIs ready. Ask Maya in main site.</p>';
+<\/script></textarea><iframe id="preview"></iframe></main>
+<script>
+function run(){preview.srcdoc=code.value}
+runBtn=document.getElementById('run');runBtn.onclick=run;run();
+</script></body></html>

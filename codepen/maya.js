@@ -778,20 +778,21 @@ window.mayaVoiceCombined=(function(){
   if(/ask me anything|i'?m maya/i.test(clean)&&window.mayaSunoOwnVoice){
    window.mayaSunoOwnVoice.speak(clean);return;}
   var parts=window.mayaVoiceClean?window.mayaVoiceClean.chunks(clean):[clean];
-  var mayaVoicePrefetch=parts.map(function(p){return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:p})}).then(function(r){if(!r.ok)throw new Error('voice');return r.blob();});});
   var i=0;
   function next(){
    if(i>=parts.length){if(window.mayaAnim)window.mayaAnim('thinking');return;}
    var part=parts[i++];
-   mayaVoicePrefetch[i-1]
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:part})})
+   .then(function(r){if(!r.ok)throw new Error('eleven quota');return r.blob();})
    .then(function(b){
     var a=new Audio(URL.createObjectURL(b));a.crossOrigin='anonymous';
     if(window.mayaLipSync)window.mayaLipSync.bind(a);
     a.onplaying=function(){if(window.mayaAnim)window.mayaAnim('talking');};
     a.onended=a.onerror=next;a.play().catch(next);})
    .catch(function(){
-    if(part.length>80){parts.splice(i,0,part.slice(0,80),part.slice(80));}
-    setTimeout(next,600);});
+    if(window.mayaOwnVoice)window.mayaOwnVoice.speak(part);
+    setTimeout(next,Math.max(1200,part.length*55));});
   }
   next();
  }
@@ -1008,33 +1009,22 @@ window.mayaUpload=(function(){
  install();setTimeout(install,1000);setTimeout(install,3000);
  return{handle:handle,install:install};
 })();
-/* Speech lock: ElevenLabs + Suno CodePen rip only, through browser.
-   Robot voice rerouted immediately back to ElevenLabs/Suno. */
-window.mayaSpeechGuard=(function(){
- if(window.speechSynthesis){
-  var origSpeak=speechSynthesis.speak.bind(speechSynthesis);
-  speechSynthesis.speak=function(utterance){
-   speechSynthesis.cancel();
-   if(window.mayaVoiceCombined)window.mayaVoiceCombined.speak(utterance.text);
-  };
- }
- if(window.mayaOwnVoice)window.mayaOwnVoice.speak=function(text){
-  if(window.mayaVoiceCombined)window.mayaVoiceCombined.speak(text);};
- var css=document.createElement('style');
- css.textContent='video,img,canvas{image-rendering:auto;transform:translateZ(0);backface-visibility:hidden}';
- document.head.appendChild(css);
- return{locked:true};
-})();
-/* Working chat: composer visible, touchable, intro on first tap. */
+/* Mobile app format, no buttons: avatar scene + chat + composer only. */
 (function(){
  var css=document.createElement('style');
- css.textContent='#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:12px;background:rgba(0,0,0,.92)}'+
- '#f{display:flex;gap:8px;max-width:760px;margin:auto}'+
- '#q{flex:1;min-width:0;border-radius:999px;padding:15px 18px;font-size:17px}'+
- 'canvas,video,img{pointer-events:none!important}';
+ css.textContent=
+ 'body{margin:0;background:#000;font-family:-apple-system,system-ui,sans-serif;overflow:hidden}'+
+ '#talkBtn{display:none!important}'+
+ '#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(10,10,10,.92);backdrop-filter:blur(18px);border-top:1px solid #222;border-radius:24px 24px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}'+
+ '#f{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}'+
+ '#q{flex:1;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
+ '#log{scrollbar-width:none}'+
+ '.bubble{border-radius:22px!important}';
  document.head.appendChild(css);
- document.addEventListener('pointerdown',function(){
-  if(window.speak&&!window.__mayaIntroDone){window.__mayaIntroDone=true;speak('Hi, I am Maya. Ask me anything.');}
- },{once:true});
+ function openComposer(){
+  var sheet=document.getElementById('talkSheet');
+  if(sheet)sheet.style.display='block';
+ }
+ openComposer();setTimeout(openComposer,800);setTimeout(openComposer,2500);
 })();
 
