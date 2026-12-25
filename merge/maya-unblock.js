@@ -69,7 +69,7 @@ window.mayaUnblock=(function(){
  };
  /* Browser embed blocker: if iframe stays blank, offer DDG + open full */
  setInterval(function(){
-  document.querySelectorAll('iframe').forEach(function(f){
+  document.querySelectorAll('iframe:not(#mayaBrowserFrame)').forEach(function(f){
    if(f.__mayaChecked||!f.src)return;f.__mayaChecked=true;
    setTimeout(function(){
     try{if(f.contentWindow&&f.contentWindow.length===0)throw new Error('blank');}
