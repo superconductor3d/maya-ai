@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tor Studio — Voice · 3D · Sound · AI · Code</title>
+<title>Tor CodePen — Hyper3D + SketchUp Studio</title>
 <meta name="description" content="All code from our previous conversations recreated in one studio: ElevenLabs-style voice, Suno-style sound, Hyper3D-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
@@ -49,13 +49,13 @@ a{color:#0a84ff;font-weight:700}
 .kv{display:flex;justify-content:space-between;color:#b9b9c2;font-size:13px;padding:5px 0;border-bottom:1px solid #22222a}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
-<header><b>Tor Studio</b><span>ElevenLabs voice · Hyper3D 3D · Suno sound · OpenAI · AI generator · Tor browser · all our code recreated</span></header>
+<header><b>Tor CodePen — Hyper3D + SketchUp</b><span>SketchUp accuracy · Hyper3D look · all Hyper3D code files recreated · ElevenLabs voice · Suno sound · OpenAI · AI generator</span></header>
 <nav id="tabs">
-<button data-t="home" class="on">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="model">3D Model</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
+<button data-t="model" class="on">🧊 Hyper3D + SketchUp</button><button data-t="home">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
 </nav>
 <main>
 
-<section id="home" class="on">
+<section id="home">
 <h2>All our code, recreated in one place</h2>
 <p class="sub">Every module from our previous conversations, rebuilt clean and running together through the browser. Open this page inside Tor Browser / Onion Browser to run it through the real Tor network.</p>
 <div class="grid" id="homeGrid"></div>
@@ -121,8 +121,8 @@ a{color:#0a84ff;font-weight:700}
 <div class="status" id="fxStatus"></div></div>
 </section>
 
-<section id="model">
-<h2>3D — Hyper3D style mapping &amp; model generation</h2>
+<section id="model" class="on">
+<h2>Hyper3D + SketchUp — accurate modeling, realistic look</h2>
 <p class="sub">Describe a model and generate it, or upload a photo and map it onto a 3D head, sphere, cube or relief. Drag to orbit, pinch/scroll to zoom.</p>
 <div class="card"><div id="gl"></div><div class="status" id="glStatus">3D engine loads when you open this tab.</div>
 <label>Model prompt</label><input type="text" id="mPrompt" value="gold robot with blue eyes">
@@ -1465,4 +1465,5 @@ Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
 hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
+<script>showTab('model');</script>
 </body></html>
