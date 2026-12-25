@@ -8,8 +8,8 @@ var F={ // phoneme: [F1,F2,F3, dur ms, voiced, type]
  i:[270,2290,3010,90,1,'v'],I:[390,1990,2550,80,1,'v'],e:[530,1840,2480,95,1,'v'],
  ae:[660,1720,2410,110,1,'v'],a:[730,1090,2440,110,1,'v'],o:[570,840,2410,105,1,'v'],
  u:[300,870,2240,95,1,'v'],U:[440,1020,2240,85,1,'v'],uh:[640,1190,2390,80,1,'v'],
- er:[490,1350,1690,100,1,'v'],ai:[660,1720,2410,150,1,'d'],au:[730,1090,2440,150,1,'d'],
- oi:[570,840,2410,150,1,'d'],ei:[530,1840,2480,140,1,'d'],ou:[570,840,2410,140,1,'d'],
+ er:[490,1350,1690,100,1,'v'],ai:[660,1720,2410,150,1,'d'],'au':[730,1090,2440,150,1,'d'],
+ oi:[570,840,2410,150,1,'d'],'ei':[530,1840,2480,140,1,'d'],'ou':[570,840,2410,140,1,'d'],
  m:[250,1000,2200,80,1,'n'],n:[250,1400,2400,75,1,'n'],ng:[250,1200,2300,85,1,'n'],
  l:[360,1300,2600,75,1,'l'],r:[470,1200,1700,75,1,'l'],w:[300,700,2100,70,1,'l'],
  y:[270,2100,2900,65,1,'l'],b:[200,900,2200,55,1,'p'],d:[200,1400,2500,55,1,'p'],
@@ -84,7 +84,14 @@ function ensure(){
   master=ctx.createGain(); master.gain.value=SET.boost?1.0:0.8;
   var comp=ctx.createDynamicsCompressor();
   comp.threshold.value=-18; comp.ratio.value=4;
-  master.connect(comp); comp.connect(ctx.destination);
+  var presence=ctx.createBiquadFilter(); presence.type='peaking';
+  presence.frequency.value=3200; presence.gain.value=3; presence.Q.value=0.8;
+  var verb=ctx.createConvolver(); var ir=ctx.createBuffer(2,ctx.sampleRate*0.35,ctx.sampleRate);
+  for(var ch=0;ch<2;ch++){var dd=ir.getChannelData(ch);
+    for(var ii=0;ii<dd.length;ii++)dd[ii]=(Math.random()*2-1)*Math.pow(1-ii/dd.length,2.6)*0.5;}
+  verb.buffer=ir; var wet=ctx.createGain(); wet.gain.value=0.12;
+  master.connect(presence); presence.connect(comp); comp.connect(ctx.destination);
+  master.connect(verb); verb.connect(wet); wet.connect(comp);
   return ctx;
 }
 function noiseBuffer(){
@@ -93,7 +100,7 @@ function noiseBuffer(){
   return b;
 }
 var NB=null;
-function renderPhone(item,t0,basePitch){
+function renderPhone(item,t0,basePitch,prev,next){
   var spec=F[item.p]||F.uh, dur=spec[3]/1000*item.stress;
   if(item.p==='sil') return dur;
   var out=ctx.createGain(); out.gain.value=0; out.connect(master);
@@ -104,17 +111,25 @@ function renderPhone(item,t0,basePitch){
   out.gain.linearRampToValueAtTime(0,t0+dur);
   if(spec[4]){ // voiced glottal source through 3 formants
     var osc=ctx.createOscillator(); osc.type='sawtooth';
-    var f0=basePitch*item.pitch;
+    var f0=basePitch*item.pitch*(1+(Math.random()-0.5)*0.01*(1.2-SET.stability));
     osc.frequency.setValueAtTime(f0*1.04,t0);
     osc.frequency.exponentialRampToValueAtTime(Math.max(60,f0*0.96),t0+dur);
     var vib=ctx.createOscillator(); vib.frequency.value=5.2;
     var vibG=ctx.createGain(); vibG.gain.value=f0*0.012*(1.2-SET.stability);
     vib.connect(vibG); vibG.connect(osc.frequency);
     var srcGain=ctx.createGain(); srcGain.gain.value=0.9;
-    osc.connect(srcGain);
+    var shaper=ctx.createWaveShaper(); var curve=new Float32Array(256);
+    for(var ci=0;ci<256;ci++){var x=ci/128-1;curve[ci]=Math.tanh(2.2*x);}
+    shaper.curve=curve;
+    osc.connect(shaper); shaper.connect(srcGain);
     [0,1,2].forEach(function(k){
       var bp=ctx.createBiquadFilter(); bp.type='bandpass';
-      bp.frequency.value=spec[k]; bp.Q.value=(k===0?6:9)*(0.6+SET.clarity);
+      var fStart=prev&&F[prev]&&F[prev][k]?spec[k]*0.65+F[prev][k]*0.35:spec[k];
+      var fEnd=next&&F[next]&&F[next][k]?spec[k]*0.7+F[next][k]*0.3:spec[k];
+      if(spec[5]==='d'){fEnd={'ai':[270,2290,3010],'au':[300,870,2240],'oi':[270,2290,3010],'ei':[270,2290,3010],'ou':[300,870,2240]}[item.p][k];}
+      bp.frequency.setValueAtTime(fStart,t0);
+      bp.frequency.exponentialRampToValueAtTime(Math.max(80,fEnd),t0+dur);
+      bp.Q.value=(k===0?6:9)*(0.6+SET.clarity);
       var g=ctx.createGain(); g.gain.value=[1,0.55,0.28][k];
       srcGain.connect(bp); bp.connect(g); g.connect(out);
     });
@@ -123,11 +138,11 @@ function renderPhone(item,t0,basePitch){
     osc.start(t0); osc.stop(t0+dur+0.02);
     vib.start(t0); vib.stop(t0+dur+0.02);
   }
-  if(spec[5]==='f'||spec[5]==='a'||spec[5]==='p'){ // noise: fricative / burst
+  if(spec[5]==='f'||spec[5]==='a'||spec[5]==='p'||spec[5]==='v'||spec[5]==='d'){ // noise
     if(!NB)NB=noiseBuffer();
     var ns=ctx.createBufferSource(); ns.buffer=NB; ns.loop=true;
     var hp=ctx.createBiquadFilter(); hp.type='highpass';
-    hp.frequency.value=item.p==='s'?5200:item.p==='sh'||item.p==='ch'?3200:2400;
+    hp.frequency.value=item.p==='s'?5200:item.p==='sh'||item.p==='ch'?3200:(spec[5]==='v'||spec[5]==='d')?4500:2400;
     var bp2=ctx.createBiquadFilter(); bp2.type='bandpass';
     bp2.frequency.value=spec[1]||2000; bp2.Q.value=1.2;
     ns.connect(hp); hp.connect(bp2); bp2.connect(out);
@@ -140,7 +155,7 @@ function speakNow(text,done){
   ensure();
   var seq=plan(text), t=ctx.currentTime+0.06, base=SET.pitch;
   // breath before speaking
-  seq.forEach(function(item){ item.pitch=1+(item.pitch-1)*(0.4+SET.style*1.6); t+=renderPhone(item,t,base)*0.92/SET.rate; });
+  seq.forEach(function(item,idx){ item.pitch=1+(item.pitch-1)*(0.4+SET.style*1.6); var pv=seq[idx-1]?seq[idx-1].p:null,nx=seq[idx+1]?seq[idx+1].p:null; t+=renderPhone(item,t,base,pv,nx)*0.92/SET.rate; });
   var total=(t-ctx.currentTime)*1000;
   if(onState)onState(true,text);
   setTimeout(function(){ if(onState)onState(false,text); done&&done(true); },total);
@@ -158,5 +173,5 @@ function speak(text,done){
 }
 window.TorVoice={speak:speak,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
-  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-2'};
+  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-3'};
 })();
