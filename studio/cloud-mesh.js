@@ -9,6 +9,7 @@ var PROJECTS={
   {host:'GitHub Pages',url:'https://superconductor3d.github.io/maya-ai/tor-codepen.html',role:'storage origin'},
   {host:'Cloudflare',url:'https://tor-codepen.pages.dev/',role:'edge copy'},
   {host:'Railway',url:'https://tor-codepen-production.up.railway.app/',role:'compute + onion'},
+  {host:'InfinityFree',url:'https://superconductor3d.infinityfreeapp.com/',role:'free hosting'},
   {host:'Tor onion',url:'http://ct2otetn3nwqnvas3vqtakattuvsrlxqsqepkc4zc6fqgrsyeqf466ad.onion/',role:'tor only'}],
  'Maya':[
   {host:'GitHub Pages',url:'https://superconductor3d.github.io/maya-ai/',role:'storage origin'},
