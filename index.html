@@ -11,7 +11,7 @@ form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bott
 .actions button:disabled{opacity:.45}#followups{display:none}
 footer{text-align:center;color:#777;font-size:12px;padding:0 16px 10px}#avatar canvas{display:none!important}#avatar video{z-index:3!important}</style></head><body>
 <header><img src="avatar.webp" alt=""></header>
-<div id="profileChip" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.85);border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;color:#fff;font-weight:800;cursor:pointer"><span id="profileAvatar" style="width:34px;height:34px;border-radius:50%;background:#0a84ff;display:flex;align-items:center;justify-content:center;overflow:hidden">M</span><span id="profileName">Sign in</span></div><div id="avatar" style="flex:none;width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"><img id="mayaFallbackImg" src="avatar.webp" alt="Maya" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0"></div><div id="log" style="height:180px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+<div id="profileChip" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.85);border:1px solid #333;border-radius:999px;padding:6px 14px 6px 6px;color:#fff;font-weight:800;cursor:pointer"><span id="profileAvatar" style="width:34px;height:34px;border-radius:50%;background:#0a84ff;display:flex;align-items:center;justify-content:center;overflow:hidden">M</span><span id="profileName">Sign in</span></div><div id="avatar" style="flex:none;width:min(92vw,420px);height:340px;margin:8px auto 0;cursor:pointer"><img id="mayaFallbackImg" src="avatar.webp" alt="Maya" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0"></div><script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script><script src="https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script><script type="module">import{FaceLandmarker,FilesetResolver}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";window.__mp={FaceLandmarker,FilesetResolver};dispatchEvent(new Event("mpready"));</script><div id="log" style="height:180px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
 
 <div style="display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))"><button type="button" id="talkBtn" style="position:relative;z-index:60;background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:18px 54px;font-size:22px;font-weight:900">Talk</button></div>
 <div id="talkSheet" style="display:none;position:fixed;inset:auto 0 0 0;z-index:50;background:#111;border-top:1px solid #333;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6)">
@@ -906,7 +906,7 @@ window.mayaEmbeddedBrowser=(function(){
    open(m.replace(/.*(browser|look up|search the web)\s*(for|to)?/i,'').trim()||'Maya AI');return true;}
   return oldRoute?oldRoute(m):false;
  };
- if(location.search.indexOf('mirror=1')===-1&&!/iPhone|iPad/.test(navigator.userAgent)){open('Maya AI');document.body.style.overflow='hidden';}
+ if(location.search.indexOf('mirror=1')===-1){open('Maya AI');document.body.style.overflow='hidden';}
  return{open:open};
 })();
 
@@ -930,137 +930,6 @@ window.mayaBrowserSound=(function(){
  return{isMirror:isMirror};
 })();
 
-/* Unlimited HQ video: brain scenes -> 1920 images -> 1080p canvas WebM. No code limit. */
-window.mayaVideoHQ=(function(){
- function loadImage(src){return new Promise(function(res,rej){
-  var img=new Image();img.crossOrigin='anonymous';
-  img.onload=function(){res(img);};img.onerror=rej;img.src=src;});}
- async function generate(prompt){
-  add('Making your high quality video…');
-  var scenes=[];
-  try{
-   var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:'Write 4 short visual scene prompts, one per line, no numbers, for a high quality video about: '+prompt})});
-   var j=await r.json();scenes=(j.reply||'').split('\n').filter(Boolean).slice(0,4);
-  }catch(e){}
-  if(!scenes.length)scenes=[prompt,prompt+' close up',prompt+' wide shot',prompt+' ending'];
-  var W=1920,H=1080,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
-  var ctx=canvas.getContext('2d'),stream=canvas.captureStream(30);
-  var rec=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:16000000});
-  var chunks=[];rec.ondataavailable=function(e){chunks.push(e.data);};
-  var done=new Promise(function(res){rec.onstop=res;});rec.start();
-  for(var s=0;s<scenes.length;s++){
-   var src='https://image.pollinations.ai/prompt/'+encodeURIComponent(scenes[s]+', cinematic, ultra detailed, 8k')+'?width=1920&height=1080&seed='+(Date.now()+s)+'&nologo=true';
-   var img=null;try{img=await loadImage(src);}catch(e){}
-   var frames=90;
-   for(var f=0;f<frames;f++){
-    var t=f/frames,scale=1.08+t*0.12;
-    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    if(img){var w=W*scale,h=H*scale;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);}
-    ctx.fillStyle='rgba(0,0,0,'+(0.25*(1-t))+')';ctx.fillRect(0,0,W,H);
-    await new Promise(function(r){requestAnimationFrame(r);});
-   }
-  }
-  rec.stop();await done;
-  var blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob);
-  var d=document.createElement('div');d.style.cssText='padding:14px';
-  d.innerHTML='<video controls autoplay loop style="width:100%;border-radius:14px" src="'+url+'"></video>'+
-   '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+
-   '<a href="'+url+'" download="maya-video-hq.webm" style="background:#0a84ff;color:#fff;border-radius:999px;padding:11px 18px;font-weight:900;text-decoration:none">Download HQ video</a></div>';
-  if(window.mayaCard)window.mayaCard('🎬 Maya HQ Video',d);else add('Video ready: '+url);
-  speak('Your high quality video is ready.');
-  return url;
- }
- var isMirror=location.search.indexOf('mirror=1')>-1;
- if(isMirror)window.addEventListener('message',function(e){
-  if(e.data&&e.data.type==='maya-video')generate(e.data.text);});
- var oldRoute=window.mayaRoute;
- window.mayaRoute=function(m){
-  if(m&&/(make|generate|create).*(video|movie|film)/i.test(m)){
-   var frame=document.getElementById('mayaBrowserFrame');
-   if(!isMirror&&frame&&frame.contentWindow)
-    frame.contentWindow.postMessage({type:'maya-video',text:m},'*');
-   else generate(m);
-   return true;}
-  return oldRoute?oldRoute(m):false;
- };
- return{generate:generate};
-})();
-
-/* Upload files + photos in Talk sheet, through browser scene. */
-window.mayaUpload=(function(){
- function handle(files){
-  [].slice.call(files||[]).forEach(function(file){
-   var url=URL.createObjectURL(file);
-   if(/^image\//.test(file.type)){
-    var d=document.createElement('div');d.style.cssText='padding:12px';
-    d.innerHTML='<img src="'+url+'" style="width:100%;border-radius:14px"><div style="margin-top:8px">'+file.name+'</div>';
-    if(window.mayaCard)window.mayaCard('📷 Photo',d);
-    var reader=new FileReader();
-    reader.onload=function(){
-     var base64=String(reader.result).split(',')[1];
-     fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
-      {method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({message:'Describe this photo in plain simple words. What is in it?',imageBase64:base64,mimeType:file.type})})
-     .then(function(r){return r.json();}).then(function(j){
-      var reply=(j&&j.reply)||'Photo received. Ask me about it.';
-      add(reply);speak(reply);})
-     .catch(function(){add('Photo received. Ask me about it.');});
-    };
-    reader.readAsDataURL(file);
-   }else{
-    add('File received: '+file.name+' ('+Math.round(file.size/1024)+' KB)');
-    if(/text|json|csv|markdown/.test(file.type)||/\.(txt|md|csv|json)$/i.test(file.name)){
-     file.text().then(function(text){
-      window.mayaLastUpload={name:file.name,text:text};
-      add(text.slice(0,1200));
-      speak('I read '+file.name+'. Ask me to summarize it, make a PDF, or read it out loud.');});
-    }else{
-     window.mayaLastUpload={name:file.name,url:url};
-     var d2=document.createElement('div');d2.style.cssText='padding:12px';
-     d2.innerHTML='<a href="'+url+'" download="'+file.name+'" style="color:#0a84ff;font-weight:900">Download '+file.name+'</a>';
-     if(window.mayaCard)window.mayaCard('📄 File',d2);
-    }
-   }
-  });
- }
- function install(){
-  var form=document.getElementById('f');if(!form||document.getElementById('mayaUploadBtn'))return;
-  var input=document.createElement('input');
-  input.type='file';input.id='mayaUploadInput';input.multiple=true;
-  input.accept='image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
-  input.style.display='none';
-  input.onchange=function(){handle(input.files);input.value='';};
-  var btn=document.createElement('button');
-  btn.type='button';btn.id='mayaUploadBtn';btn.textContent='＋';
-  btn.setAttribute('aria-label','Upload files and photos');
-  btn.style.cssText='background:#1c1c1c;color:#fff;font-size:24px;border:0;border-radius:999px;width:52px;height:52px;flex:none;cursor:pointer';
-  btn.onclick=function(){input.click();};
-  form.insertBefore(btn,form.firstChild);form.appendChild(input);
- }
- install();setTimeout(install,1000);setTimeout(install,3000);
- return{handle:handle,install:install};
-})();
-
-/* Mobile app format, no buttons: avatar scene + chat + composer only. */
-(function(){
- var css=document.createElement('style');
- css.textContent=
- 'body{margin:0;background:#000;font-family:-apple-system,system-ui,sans-serif;overflow:hidden}'+
- '#talkBtn{display:none!important}'+
- '#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(10,10,10,.92);backdrop-filter:blur(18px);border-top:1px solid #222;border-radius:24px 24px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}'+
- '#f{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}'+
- '#q{flex:1;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
- '#log{scrollbar-width:none}'+
- '.bubble{border-radius:22px!important}';
- document.head.appendChild(css);
- function openComposer(){
-  var sheet=document.getElementById('talkSheet');
-  if(sheet)sheet.style.display='block';
- }
- openComposer();setTimeout(openComposer,800);setTimeout(openComposer,2500);
-})();
-
 </script>
 <script>(function(){var B='2026-12-24-browser-full';if(localStorage.getItem('maya_build')!==B){localStorage.setItem('maya_build',B);if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);});else setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);}else if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=2').catch(function(){});}})();</script>
-<script>(function(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font:900 34px system-ui';o.textContent='Maya loading…';document.body.appendChild(o);setTimeout(function(){o.remove();},2500);})();</script><script>(function(){var audio=new Audio();audio.playsInline=true;var q=[],playing=false;function next(){var t=q.shift();if(!t){playing=false;if(window.mayaAnim)mayaAnim('thinking');return;}playing=true;fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(function(r){return r.blob();}).then(function(b){audio.src=URL.createObjectURL(b);audio.onplaying=function(){if(window.mayaAnim)mayaAnim('talking');};audio.onended=next;audio.onerror=next;return audio.play();}).catch(next);}window.speak=function(text){var c=String(text||'').trim();if(!c)return;q.push.apply(q,c.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[c]);if(!playing)next();};})();</script></body></html>
+<script>(function(){var audio=new Audio();audio.playsInline=true;var q=[],playing=false;function next(){var t=q.shift();if(!t){playing=false;return;}playing=true;fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(function(r){return r.blob();}).then(function(b){audio.src=URL.createObjectURL(b);audio.onended=next;audio.onerror=next;return audio.play();}).catch(next);}window.speak=function(text){var c=String(text||'').trim();if(!c)return;q.push.apply(q,c.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[c]);if(!playing)next();};})();</script></body></html>
