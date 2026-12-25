@@ -69,6 +69,8 @@ header{background:#0b0d10;border-bottom:1px solid #1e242c}
 .card{background:#10141a;border-color:#1e242c;border-radius:14px}
 .btn.blue{background:#2563eb}.chip.on{background:#2563eb;border-color:#2563eb}
 h2{font-size:26px;letter-spacing:-.03em}
+@media (orientation:landscape){main{max-width:1400px}.grid{grid-template-columns:repeat(4,1fr)}header{padding:20px 32px}}
+@media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
 <header><b>VoiceForge</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
@@ -1276,6 +1278,8 @@ $('cpRun').onclick=()=>{$('cpFrame').srcdoc='<!doctype html><html><head><meta ch
 .card{background:#10141a;border-color:#1e242c;border-radius:14px}
 .btn.blue{background:#2563eb}.chip.on{background:#2563eb;border-color:#2563eb}
 h2{font-size:26px;letter-spacing:-.03em}
+@media (orientation:landscape){main{max-width:1400px}.grid{grid-template-columns:repeat(4,1fr)}header{padding:20px 32px}}
+@media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
 </style></head><body>'+$('cpHtml').value+'<script>'+$('cpJs').value+'<\/script></body></html>';};
 $('cpRun').click();
 
