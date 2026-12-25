@@ -778,13 +778,12 @@ window.mayaVoiceCombined=(function(){
   if(/ask me anything|i'?m maya/i.test(clean)&&window.mayaSunoOwnVoice){
    window.mayaSunoOwnVoice.speak(clean);return;}
   var parts=window.mayaVoiceClean?window.mayaVoiceClean.chunks(clean):[clean];
+  var mayaVoicePrefetch=parts.map(function(p){return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:p})}).then(function(r){if(!r.ok)throw new Error('voice');return r.blob();});});
   var i=0;
   function next(){
    if(i>=parts.length){if(window.mayaAnim)window.mayaAnim('thinking');return;}
    var part=parts[i++];
-   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:part})})
-   .then(function(r){if(!r.ok)throw new Error('eleven quota');return r.blob();})
+   mayaVoicePrefetch[i-1]
    .then(function(b){
     var a=new Audio(URL.createObjectURL(b));a.crossOrigin='anonymous';
     if(window.mayaLipSync)window.mayaLipSync.bind(a);
