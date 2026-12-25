@@ -480,15 +480,15 @@ if(secs>15){const total=22050*secs,chans=[new Float32Array(total),new Float32Arr
 let left=secs,segI=0,off=0;
 while(left>0){const seg=Math.min(15,left);
 st.textContent='Generating song segment '+(segI+1)+' — drums, bass, chords, melody…';
-let b=await renderSong(prompt+' part '+(segI+1),style,bpm,seg,segI===0?voiceBuf:null);
+let b;try{b=await renderSong(prompt+' part '+(segI+1),style,bpm,seg,segI===0?voiceBuf:null);}catch(err){throw new Error('segment '+(segI+1)+' ('+seg+'s): '+(err&&err.message?err.message:err));}
 for(let c=0;c<2;c++)chans[c].set(b.getChannelData(c),off);
 off+=b.length;b=null;left-=seg;segI++;
 await new Promise(r=>setTimeout(r,350));}
 buf={numberOfChannels:2,sampleRate:22050,length:total,getChannelData:c=>chans[c]};}
 else buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
-const blob=wavBlob(buf),url=URL.createObjectURL(blob);
+let blob;try{blob=wavBlob(buf);}catch(err){throw new Error('wav: '+(err&&err.message?err.message:err));}const url=URL.createObjectURL(blob);
 $('sAudio').src=url;$('sAudio').load();$('sDl').href=url;$('sDl').style.display='block';
-drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
+try{drawWave($('sWave'),buf);}catch(err){throw new Error('wave: '+(err&&err.message?err.message:err));}$('sAudio').play().catch(()=>{});
 st.textContent='Song ready — '+style+', '+bpm+' BPM, '+secs+'s'+(voiceBuf?', studio voice on top':'')+'. Download the WAV to keep it.';
 }catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sAudio').load();$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV. (Full render note: '+(e&&e.message?e.message:e)+')';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
 $('sGo').disabled=false;};
