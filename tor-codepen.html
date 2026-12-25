@@ -149,6 +149,11 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="tile" data-go="notebook"><b>Notebook</b><span>Python, JavaScript and markdown cells. Real code, running here.</span></button>
 <button class="tile" data-go="cloud"><b>Cloud Mesh</b><span>Every project, all servers at once, fastest live copy.</span></button>
 </div>
+<div class="card"><h3>Assistant</h3>
+<p class="sub">Ask anything. Answers out loud, remembers this session, routes to voice, 3D, notebook and reader.</p>
+<div id="asstLog" style="max-height:260px;overflow:auto;margin-bottom:10px"></div>
+<div class="row"><input type="text" id="asstQ" placeholder="Ask VoiceForge..." style="flex:1">
+<button class="btn blue" id="asstGo">Ask</button></div></div>
 <div class="card"><h3>Projects — cloud saving</h3>
 <div class="row"><input type="text" id="projName" placeholder="Project name" style="flex:1">
 <button class="btn blue" id="projSave">Save</button></div>
@@ -1686,6 +1691,12 @@ $('projSave').onclick=()=>{const n=$('projName').value.trim()||'Untitled';const 
 renderProjects();
 
 $('qFast').onclick=()=>{TorVoice.set({quality:'fast'});$('qFast').classList.add('on');$('qHigh').classList.remove('on');};$('qHigh').onclick=()=>{TorVoice.set({quality:'high'});$('qHigh').classList.add('on');$('qFast').classList.remove('on');};
+
+$('asstGo').onclick=async()=>{const q=$('asstQ').value.trim();if(!q)return;$('asstLog').innerHTML+='<div class="kv"><span>You</span><span>'+esc(q)+'</span></div>';
+let a='';try{const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});const d=await r.json();a=d.reply||d.text||'';}catch(e){}
+if(!a)a='I could not reach the brain right now. Try again in a moment.';
+$('asstLog').innerHTML+='<div class="kv"><span>VoiceForge</span><span>'+esc(a)+'</span></div>';PerfectVoice(a,'emma');};
+
 showTab('home');
 document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
 document.getElementById('meshCheck').onclick=async()=>{const st=document.getElementById('meshStatus'),list=document.getElementById('meshList');st.textContent='Pinging every server…';const P=await CloudMesh.checkAll();list.innerHTML='';let live=0,total=0;Object.keys(P).forEach(name=>{const d=document.createElement('div');d.className='card';let h='<h3>'+name+'</h3>';P[name].forEach(x=>{total++;if(x.live)live++;h+='<div class="kv"><span>'+(x.live?'🟢':'🔴')+' '+x.host+' · '+x.role+'</span><b>'+(x.live?x.ms+' ms':'down')+'</b></div>';});const f=CloudMesh.fastest(name);h+='<div class="row" style="margin-top:10px"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="'+f.url+'">Open fastest: '+f.host+'</a></div>';d.innerHTML=h;list.appendChild(d);});st.textContent=live+' of '+total+' server copies live. Fastest copy picked per project.';};
