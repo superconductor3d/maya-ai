@@ -1,12 +1,1011 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tor CodePen</title>
-<style>body{margin:0;background:#111;color:#fff;font-family:system-ui}header{padding:14px;background:#000;display:flex;justify-content:space-between}
-main{display:grid;grid-template-rows:45vh 55vh}textarea{width:100%;height:100%;background:#1e1e1e;color:#0f0;border:0;padding:16px;font:14px monospace;box-sizing:border-box}
-iframe{width:100%;height:100%;border:0;background:#fff}button{background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800}</style></head>
-<body><header><b>Tor CodePen</b><button id="run">Run</button></header>
-<main><textarea id="code"><h1>Hello</h1><p>Write code here, tap Run.</p></textarea><iframe id="preview"></iframe></main>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tor Studio — Voice · 3D · Sound · AI · Code</title>
+<meta name="description" content="All code from our previous conversations recreated in one studio: ElevenLabs-style voice, Suno-style sound, Hyper3D-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header b{font-size:20px;letter-spacing:-.02em}header span{color:#9a9aa3;font-size:13px;display:block;margin-top:2px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;background:#1c1c21;color:#fff;border:1px solid #2c2c33;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer}
+nav button.on{background:#fff;color:#000;border-color:#fff}
+main{max-width:860px;margin:auto;padding:6px 14px calc(40px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+.card{background:#151519;border:1px solid #26262d;border-radius:20px;padding:16px;margin:12px 0}
+h2{font-size:22px;margin:14px 2px 4px;letter-spacing:-.02em}h3{margin:0 0 8px;font-size:16px}
+p.sub{color:#9a9aa3;margin:4px 2px 10px;line-height:1.45;font-size:14px}
+textarea,input[type=text],select{width:100%;background:#0f0f12;color:#fff;border:1px solid #2c2c33;border-radius:14px;padding:13px;font-size:16px;outline:none}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .fit{flex:none}
+.btn{background:#fff;color:#000;border:0;border-radius:999px;padding:13px 20px;font-weight:900;font-size:15px;cursor:pointer}
+.btn.blue{background:#0a84ff;color:#fff}.btn.dark{background:#232329;color:#fff;border:1px solid #33333c}
+.btn:disabled{opacity:.45}.btn:active{transform:scale(.98)}
+.chip{background:#1c1c21;border:1px solid #2c2c33;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.chip.on{background:#0a84ff;border-color:#0a84ff}
+label{font-size:13px;color:#b9b9c2;font-weight:700;display:block;margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:#0a84ff}
+audio,video{width:100%;margin-top:10px;border-radius:12px}
+img.out{width:100%;border-radius:16px;margin-top:10px;display:block}
+.status{color:#9a9aa3;font-size:13px;margin-top:10px;line-height:1.5;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.tile{background:#151519;border:1px solid #26262d;border-radius:18px;padding:15px;text-align:left;color:#fff;cursor:pointer;width:100%}
+.tile b{font-size:16px;display:block}.tile span{color:#9a9aa3;font-size:13px;line-height:1.4;display:block;margin-top:5px}
+.tile i{font-style:normal;color:#30d158;font-size:12px;font-weight:900}
+.bubble{background:#1c1c21;border-radius:18px;padding:12px 14px;margin:8px 0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bubble.me{background:#0a84ff;margin-left:44px}.bubble.ai{margin-right:22px}
+#gl{width:100%;height:380px;background:radial-gradient(ellipse at 50% 35%,#23232c,#0c0c0f 75%);border-radius:18px;touch-action:none;overflow:hidden}
+canvas.wave{width:100%;height:72px;background:#0f0f12;border-radius:12px;margin-top:10px}
+iframe.run{width:100%;height:62vh;border:1px solid #2c2c33;border-radius:16px;background:#fff;margin-top:10px}
+pre.code{background:#0f0f12;border:1px solid #26262d;border-radius:14px;padding:13px;overflow:auto;font-size:12px;line-height:1.5;color:#a7f3c9;max-height:340px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.small{font-size:12px;color:#8e8e97;line-height:1.5}
+a{color:#0a84ff;font-weight:700}
+#load{position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
+#load .bar{width:72%;max-width:340px;height:10px;background:#222;border-radius:999px;overflow:hidden}
+#load .fill{height:100%;width:5%;background:#0a84ff;border-radius:999px;transition:width .25s}
+.face{height:120px;display:flex;align-items:center;justify-content:center;gap:26px}
+.eye{width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .08s}
+.mouth{width:64px;height:10px;background:#ff7a90;border-radius:999px;margin:-34px auto 0;transition:height .07s}
+.kv{display:flex;justify-content:space-between;color:#b9b9c2;font-size:13px;padding:5px 0;border-bottom:1px solid #22222a}
+</style></head><body>
+<div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
+<header><b>Tor Studio</b><span>ElevenLabs voice · Hyper3D 3D · Suno sound · OpenAI · AI generator · Tor browser · all our code recreated</span></header>
+<nav id="tabs">
+<button data-t="home" class="on">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="model">3D Model</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
+</nav>
+<main>
+
+<section id="home" class="on">
+<h2>All our code, recreated in one place</h2>
+<p class="sub">Every module from our previous conversations, rebuilt clean and running together through the browser. Open this page inside Tor Browser / Onion Browser to run it through the real Tor network.</p>
+<div class="grid" id="homeGrid"></div>
+<div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
+<p class="small">Plain limits: voice runs through your ElevenLabs backend (keys stay server-side); if ElevenLabs credits are out, the AI voice fallback speaks so nothing stays silent. 3D models are generated and texture-mapped in your browser like Hyper3D, not on Hyper3D's cloud. Music and sound are generated in your browser from your prompt like Suno, not on Suno's cloud. A web page cannot be the Tor network by itself.</p></div>
+</section>
+
+<section id="voice">
+<h2>Voice — ElevenLabs style</h2>
+<p class="sub">Type anything. Generate realistic speech through your ElevenLabs backend, with Suno signature clips and the AI voice fallback, lip-sync and animation layers driving the face.</p>
+<div class="card"><div class="face"><div class="eye" id="eyeL"></div><div class="eye" id="eyeR"></div></div><div class="mouth" id="mouth"></div>
+<div class="status" id="faceState" style="text-align:center">Calm — mouth closed until voice plays</div></div>
+<div class="card">
+<label>Text to speak</label><textarea id="vText">Hi, I am your studio voice. Type anything and I will say it out loud, clear and natural.</textarea>
+<div class="kv"><span>Characters</span><b id="vCount">0 / 900</b></div>
+<label>Voice route</label>
+<div class="row" id="vRoute">
+<button class="chip on" data-v="combined">Combined: Suno + ElevenLabs + AI fallback</button>
+<button class="chip" data-v="eleven">ElevenLabs only</button>
+<button class="chip" data-v="suno">Suno clips + own voice</button>
+<button class="chip" data-v="own">Own voice (device)</button>
+</div>
+<label>Speed <span id="vSpeedVal">1.00×</span></label><input type="range" id="vSpeed" min="0.6" max="1.5" step="0.05" value="1">
+<label>Pitch / tone <span id="vPitchVal">natural</span></label><input type="range" id="vPitch" min="0.7" max="1.4" step="0.05" value="1">
+<label>Echo / room <span id="vEchoVal">off</span></label><input type="range" id="vEcho" min="0" max="0.6" step="0.05" value="0">
+<div class="row" style="margin-top:14px"><button class="btn blue" id="vGo">Generate speech</button><button class="btn dark fit" id="vStop">Stop</button></div>
+<audio id="vAudio" controls playsinline></audio>
+<div class="row"><a class="btn dark" id="vDl" style="text-align:center;text-decoration:none;display:none" download="studio-voice.mp3">Download MP3</a></div>
+<div class="status" id="vStatus"></div>
+<label>Presets</label><div class="row">
+<button class="chip" data-preset="natural">Natural</button><button class="chip" data-preset="deep">Deep</button><button class="chip" data-preset="bright">Bright</button><button class="chip" data-preset="radio">Radio</button><button class="chip" data-preset="cave">Cave</button>
+</div>
+<label>Speech guard</label>
+<div class="row"><button class="chip" id="guardBtn">Speech guard: OFF — tap to lock all speech to ElevenLabs + Suno</button></div>
+</div>
+<div class="card"><h3>History</h3><div id="vHistory"><p class="small">Generated lines will list here.</p></div></div>
+</section>
+
+<section id="sound">
+<h2>Sound — Suno style</h2>
+<p class="sub">Describe a song or a sound. The AI generator builds realistic music and effects in your browser — drums, bass, chords, melody — then you can put the studio voice on top and download the WAV.</p>
+<div class="card"><h3>Generate music</h3>
+<label>Song prompt</label><textarea id="sPrompt">Chicago jazz metal, heavy groove, confident, night drive energy</textarea>
+<label>Style</label><div class="row" id="sStyle">
+<button class="chip on" data-v="jazzmetal">Jazz metal</button><button class="chip" data-v="hiphop">Hip hop</button><button class="chip" data-v="lofi">Lo-fi</button><button class="chip" data-v="gospel">Gospel</button><button class="chip" data-v="afrobeat">Afrobeat</button><button class="chip" data-v="cinematic">Cinematic</button><button class="chip" data-v="edm">EDM</button><button class="chip" data-v="blues">Blues</button>
+</div>
+<label>Tempo <span id="sTempoVal">96 BPM</span></label><input type="range" id="sTempo" min="60" max="160" step="1" value="96">
+<label>Length</label><div class="row" id="sLen"><button class="chip" data-v="15">15s</button><button class="chip on" data-v="30">30s</button><button class="chip" data-v="60">60s</button></div>
+<label>Lyrics / spoken line on top (optional)</label><textarea id="sLyrics" placeholder="Leave empty for instrumental, or write a hook and the studio voice will perform it over the beat"></textarea>
+<div class="row" style="margin-top:14px"><button class="btn blue" id="sGo">Generate song</button></div>
+<canvas class="wave" id="sWave" width="800" height="144"></canvas>
+<audio id="sAudio" controls playsinline></audio>
+<a class="btn dark" id="sDl" style="text-align:center;text-decoration:none;display:none" download="studio-song.wav">Download WAV</a>
+<div class="status" id="sStatus"></div></div>
+<div class="card"><h3>Generate sound effect</h3>
+<label>Sound prompt</label><input type="text" id="fxPrompt" value="rain on a roof with distant thunder">
+<div class="row" style="margin-top:8px">
+<button class="chip fxchip">rain</button><button class="chip fxchip">ocean waves</button><button class="chip fxchip">thunder storm</button><button class="chip fxchip">birds morning</button><button class="chip fxchip">fire crackling</button><button class="chip fxchip">city street</button><button class="chip fxchip">engine start</button><button class="chip fxchip">wind</button><button class="chip fxchip">church bell</button><button class="chip fxchip">heartbeat</button>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn blue" id="fxGo">Generate sound</button></div>
+<audio id="fxAudio" controls playsinline></audio>
+<a class="btn dark" id="fxDl" style="text-align:center;text-decoration:none;display:none" download="studio-sound.wav">Download WAV</a>
+<div class="status" id="fxStatus"></div></div>
+</section>
+
+<section id="model">
+<h2>3D — Hyper3D style mapping &amp; model generation</h2>
+<p class="sub">Describe a model and generate it, or upload a photo and map it onto a 3D head, sphere, cube or relief. Drag to orbit, pinch/scroll to zoom.</p>
+<div class="card"><div id="gl"></div><div class="status" id="glStatus">3D engine loads when you open this tab.</div>
+<label>Model prompt</label><input type="text" id="mPrompt" value="gold robot with blue eyes">
+<div class="row" style="margin-top:8px">
+<button class="chip mchip">robot</button><button class="chip mchip">red car</button><button class="chip mchip">house</button><button class="chip mchip">rocket</button><button class="chip mchip">guitar</button><button class="chip mchip">tree</button><button class="chip mchip">temple building</button><button class="chip mchip">dog</button><button class="chip mchip">planet</button><button class="chip mchip">chair</button><button class="chip mchip">person head</button><button class="chip mchip">heart</button>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn blue" id="mGo">Generate 3D model</button><button class="btn dark fit" id="mTex">AI texture it</button></div>
+<label>Upload photo / model — map it in 3D</label>
+<input type="file" id="mFile" accept="image/*,.glb,.gltf,.obj" style="color:#fff">
+<label>Map photo onto</label><div class="row" id="mShape">
+<button class="chip on" data-v="relief">Relief (depth)</button><button class="chip" data-v="head">Head / bust</button><button class="chip" data-v="sphere">Sphere</button><button class="chip" data-v="cube">Cube</button>
+</div>
+<label>Depth / displacement <span id="mDepthVal">0.35</span></label><input type="range" id="mDepth" min="0" max="1" step="0.05" value="0.35">
+<label>Texture repeat <span id="mRepVal">1×</span></label><input type="range" id="mRep" min="1" max="6" step="1" value="1">
+<label>Shine (metalness) <span id="mMetalVal">0.10</span></label><input type="range" id="mMetal" min="0" max="1" step="0.05" value="0.1">
+<div class="row" style="margin-top:12px">
+<button class="chip" id="mSpin">Auto-rotate: ON</button><button class="chip" id="mWire">Wireframe</button><button class="chip" id="mSample">Load sample GLB model</button>
+</div>
+<div class="row" style="margin-top:12px"><button class="btn dark" id="mPng">Download PNG</button><button class="btn dark" id="mGlb">Download GLB</button></div>
+</div></section>
+
+<section id="ai">
+<h2>AI — OpenAI + Gemini + private search</h2>
+<p class="sub">Real AI answers with fallbacks: OpenAI brain → Gemini → DuckDuckGo + Wikipedia private search. Answers speak with the combined voice. Memory, reminders, notes, to-do, calculator and weather tools recreated too.</p>
+<div class="card"><div id="chatLog"><div class="bubble ai">Ask me anything. I can answer, search privately, remember things, set reminders, make notes, do math, check weather, and read photos you upload.</div></div>
+<div class="row" style="margin-top:10px"><input type="text" id="chatQ" placeholder="Ask anything…" autocomplete="off"><button class="btn blue fit" id="chatGo">Send</button></div>
+<div class="row" style="margin-top:8px">
+<button class="chip" id="micBtn">🎙 Talk</button>
+<label class="chip" style="margin:0">📷 Photo<input type="file" id="visionFile" accept="image/*" style="display:none"></label>
+<button class="chip" id="speakToggle">Voice answers: ON</button>
+</div>
+<div class="row" style="margin-top:8px" id="chatChips">
+<button class="chip">What can you do?</button><button class="chip">Remember I like jazz metal</button><button class="chip">Remind me in 5 minutes to check the studio</button><button class="chip">Weather in Chicago</button><button class="chip">25*4+10</button><button class="chip">Go deeper</button>
+</div>
+<div class="status" id="chatStatus"></div></div>
+<div class="card"><h3>Memory · Notes · To-do · Reminders</h3><div id="toolsOut"><p class="small">Say “remember …”, “note …”, “todo …”, or “remind me in 5 minutes …” in chat.</p></div>
+<div class="row"><button class="btn dark" id="toolsShow">Show my saved tools</button><button class="btn dark" id="toolsClear">Clear all</button></div></div>
+</section>
+
+<section id="media">
+<h2>AI Generator — image &amp; HQ video</h2>
+<p class="sub">Generate images with the AI generator, send them straight into 3D mapping, or build an HQ video from generated scenes.</p>
+<div class="card"><h3>Generate image</h3>
+<label>Image prompt</label><textarea id="iPrompt">photorealistic Black woman mid 30s, long black hair, pearl earrings, tan blazer, studio portrait, ultra detailed</textarea>
+<label>Style</label><div class="row" id="iStyle"><button class="chip on" data-v="photorealistic, ultra detailed">Photo</button><button class="chip" data-v="cinematic film still, dramatic light">Cinematic</button><button class="chip" data-v="digital painting, rich color">Painting</button><button class="chip" data-v="3d render, octane, studio light">3D render</button></div>
+<div class="row" style="margin-top:14px"><button class="btn blue" id="iGo">Generate image</button></div>
+<img class="out" id="iOut" alt="" style="display:none">
+<div class="row" style="margin-top:10px"><a class="btn dark" id="iDl" style="text-align:center;text-decoration:none;display:none" download="studio-image.jpg" target="_blank" rel="noopener">Download</a><button class="btn dark" id="iTo3d" style="display:none">Map into 3D →</button></div>
+<div class="status" id="iStatus"></div></div>
+<div class="card"><h3>Generate HQ video</h3>
+<label>Video prompt</label><input type="text" id="vidPrompt" value="a golden robot walking through Chicago at night, rain, neon">
+<div class="row" style="margin-top:14px"><button class="btn blue" id="vidGo">Generate video</button></div>
+<video id="vidOut" controls playsinline loop style="display:none"></video>
+<a class="btn dark" id="vidDl" style="text-align:center;text-decoration:none;display:none" download="studio-video.webm">Download video</a>
+<div class="status" id="vidStatus"></div></div>
+</section>
+
+<section id="browser">
+<h2>Browser — Tor / DuckDuckGo private route</h2>
+<p class="sub">Private search and browsing inside the studio. For the real Tor network, open this page in Tor Browser or Onion Browser.</p>
+<div class="card"><div class="row"><input type="text" id="bQ" placeholder="Search privately or type a website…"><button class="btn blue fit" id="bGo">Go</button></div>
+<div class="row" style="margin-top:10px">
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">DuckDuckGo AI</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.torproject.org/download/">Get Tor Browser</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/onion-browser/id519296448">Onion Browser (iPhone)</a>
+</div>
+<div id="bFacts" class="status"></div>
+<iframe class="run" id="bFrame" title="Private browser" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+<p class="small">Some sites block being shown inside another page — if the frame stays blank, use DuckDuckGo AI / Tor above, or open the site full screen from the Code Library.</p></div>
+</section>
+
+<section id="code">
+<h2>Code Library — every project, runnable</h2>
+<p class="sub">All code from our previous conversations, found and recreated here. Run any project inside this page, open it live, or view its code. Below that: the CodePen-style editor and the recreated module code.</p>
+<div id="libList"></div>
+<div class="card"><h3>Run preview</h3><div class="status" id="libStatus">Tap Run on any project.</div><iframe class="run" id="libFrame" title="Project preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe></div>
+<div class="card"><h3>CodePen editor — write code, tap Run</h3>
+<label>HTML</label><textarea id="cpHtml" class="mono">&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Write code here, tap Run.&lt;/p&gt;</textarea>
+<label>CSS</label><textarea id="cpCss" class="mono" style="min-height:64px">body{font-family:system-ui;padding:24px;background:#111;color:#fff}</textarea>
+<label>JavaScript</label><textarea id="cpJs" class="mono" style="min-height:64px">document.body.insertAdjacentHTML('beforeend','&lt;p&gt;JavaScript running ✓&lt;/p&gt;');</textarea>
+<div class="row" style="margin-top:12px"><button class="btn blue" id="cpRun">Run</button></div>
+<iframe class="run" id="cpFrame" title="Code preview" sandbox="allow-scripts allow-modals"></iframe></div>
+<div class="card"><h3>Recreated module code</h3><p class="small">The core of each recreated module, exactly as it runs in this studio. Tap a module to view and copy it.</p>
+<div class="row" id="modBtns"></div><pre class="code" id="modCode">Tap a module above.</pre>
+<div class="row"><button class="btn dark" id="modCopy">Copy code</button></div><div class="status" id="modStatus"></div></div>
+</section>
+</main>
 <script>
-function run(){preview.srcdoc=code.value}
-runBtn=document.getElementById('run');runBtn.onclick=run;run();
-</script></body></html>
+'use strict';
+const $=id=>document.getElementById(id), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const VOICE_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
+const BRAIN_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai';
+const GEMINI_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini';
+const BASE='https://superconductor3d.github.io/maya-ai/';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Loading (recreated: game-style download, always releases touch) ===== */
+(function(){let p=5;const t=setInterval(()=>{p=Math.min(100,p+19);$('loadFill').style.width=p+'%';$('loadText').textContent='Downloading studio… '+p+'%';
+if(p>=100){clearInterval(t);const l=$('load');l.style.opacity='0';l.style.pointerEvents='none';setTimeout(()=>l.remove(),450);}},160);
+setTimeout(()=>{const l=$('load');if(l){l.style.opacity='0';l.style.pointerEvents='none';setTimeout(()=>l.remove(),450);}},2600);})();
+
+/* ===== Tabs ===== */
+function showTab(name){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));
+$$('main section').forEach(s=>s.classList.toggle('on',s.id===name));
+if(name==='model')Studio3D.init();window.scrollTo({top:0});}
+$$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function chipGroup(id){const g=$(id);g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+$$('.chip',g).forEach(c=>c.classList.remove('on'));b.classList.add('on');});return()=>{const b=$('.chip.on',g);return b?b.dataset.v:'';};}
+const getRoute=chipGroup('vRoute'),getStyle=chipGroup('sStyle'),getLen=chipGroup('sLen'),getShape=chipGroup('mShape'),getImgStyle=chipGroup('iStyle');
+
+/* ===== Face bridge + Hyper3D animation layers (recreated) =====
+   breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking */
+const Face={jaw:0,viseme:0,talking:false,breath:0,blink:0,gazeX:0,gazeY:0,brow:0,cheek:0,headSway:0,smile:.22,
+layers:['breathing','blink','gaze','brow','cheek','jaw','head-sway','smile','idle','talking']};
+(function layers(){const start=Date.now();(function frame(){const t=(Date.now()-start)/1000;
+Face.breath=Math.sin(t*1.4)*.5+.5;Face.blink=(t%4.2)<.12?1:0;
+Face.gazeX=Math.sin(t*.37)*.18;Face.gazeY=Math.cos(t*.29)*.10;
+Face.brow=Face.talking?.35+Face.jaw*.25:.08;Face.cheek=Face.talking?.25+Face.jaw*.35:.12;
+Face.headSway=Math.sin(t*.55)*.035+(Face.talking?Face.jaw*.012:0);Face.smile=Face.talking?.45:.22;
+const m=$('mouth');if(m){m.style.height=(8+Face.jaw*46)+'px';m.style.width=(56+Face.smile*26)+'px';}
+const eye='scaleY('+(Face.blink?.08:1)+') translate('+(Face.gazeX*14)+'px,'+(Face.gazeY*10)+'px)';
+if($('eyeL')){$('eyeL').style.transform=eye;$('eyeR').style.transform=eye;}
+const fs=$('faceState');if(fs)fs.textContent=Face.talking?('Talking — jaw '+Face.jaw.toFixed(2)+' · viseme '+Face.viseme+' · layers locked to audio'):'Calm — mouth closed until voice plays';
+requestAnimationFrame(frame);})();})();
+
+/* ===== Lip sync (recreated: viseme timeline gated by real audio amplitude) ===== */
+const LipSync={active:false,timeline:[],audio:null,ctx:null,analyser:null,sourceEl:null,data:null,startedAt:0,estimatedMs:0,amp:0,
+OPEN:{0:0,1:.02,2:1,3:.55,4:.35,5:.28},
+visemeFor(c){c=c.toLowerCase();if(/^[mbp]/.test(c))return 1;if(/^(oo|ou|ow|o|u|w)/.test(c))return 3;
+if(/^(ee|ea|e|i|y)/.test(c))return 4;if(/^[fvszltdn]/.test(c))return 5;return 2;},
+build(text){const words=String(text||'').match(/[A-Za-z']+|[.,!?;:]/g)||[];let total=0;const parts=[];
+words.forEach(w=>{if(/^[.,!?;:]$/.test(w)){const wt=/[.!?]/.test(w)?5:3;parts.push({viseme:0,weight:wt});total+=wt;return;}
+(w.match(/oo|ou|ow|ee|ea|ch|sh|th|[a-z]/gi)||[w]).forEach(ch=>{const wt=/[aeiou]/i.test(ch)?1.25:.8;
+parts.push({viseme:this.visemeFor(ch),weight:wt});total+=wt;});parts.push({viseme:0,weight:.45});total+=.45;});
+let at=0;this.timeline=parts.map(p=>{const s=at/total||0;at+=p.weight;return{start:s,end:total?at/total:1,viseme:p.viseme};});
+this.estimatedMs=Math.max(700,String(text||'').length*68);},
+ensureAnalyser(a){try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();
+if(this.ctx.state==='suspended')this.ctx.resume();if(this.sourceEl===a)return;if(this.sourceEl)return;
+this.sourceEl=a;const src=this.ctx.createMediaElementSource(a);this.analyser=this.ctx.createAnalyser();
+this.analyser.fftSize=512;this.analyser.smoothingTimeConstant=.35;src.connect(this.analyser);
+this.analyser.connect(this.ctx.destination);this.data=new Uint8Array(this.analyser.fftSize);}catch(e){this.analyser=null;}},
+start(text,audio){this.build(text);this.audio=audio||null;this.active=true;this.startedAt=performance.now();
+Face.talking=true;if(audio)this.ensureAnalyser(audio);this.loop();},
+stop(){this.active=false;Face.talking=false;Face.jaw=0;Face.viseme=0;},
+loop(){if(!this.active)return;
+if(this.audio&&(this.audio.ended||(this.audio.paused&&performance.now()-this.startedAt>400))){this.stop();return;}
+if(!this.audio&&performance.now()-this.startedAt>this.estimatedMs+400){this.stop();return;}
+let frac=(this.audio&&this.audio.duration&&isFinite(this.audio.duration))?Math.min(1,this.audio.currentTime/this.audio.duration)
+:Math.min(1,(performance.now()-this.startedAt)/this.estimatedMs);
+const ev=this.timeline.find(x=>frac>=x.start&&frac<x.end)||{viseme:0};Face.viseme=ev.viseme;
+let target=this.OPEN[ev.viseme];
+if(this.analyser&&this.data){this.analyser.getByteTimeDomainData(this.data);let sum=0;
+for(let i=0;i<this.data.length;i++){const v=(this.data[i]-128)/128;sum+=v*v;}
+const raw=Math.sqrt(sum/this.data.length);this.amp+=(raw-this.amp)*(raw>this.amp?.65:.35);
+const gate=Math.max(0,Math.min(1,(this.amp-.012)*9));target*=gate;if(gate<.04&&Face.jaw<.03)Face.jaw=0;}
+else target*=.72+.28*Math.sin(performance.now()/55);
+Face.jaw+=(target-Face.jaw)*(target>Face.jaw?.72:.55);
+setTimeout(()=>this.loop(),50);}};
+
+/* ===== Voice modules (recreated) ===== */
+const VoiceClean={cache:{},
+chunks(text){let clean=String(text||'').replace(/\s+/g,' ').trim();const out=[];
+while(clean.length>700){let cut=clean.lastIndexOf('. ',700);if(cut<200)cut=clean.lastIndexOf(' ',700);
+out.push(clean.slice(0,cut+1));clean=clean.slice(cut+1).trim();}if(clean)out.push(clean);return out;},
+fetchAudio(text){if(this.cache[text])return Promise.resolve(this.cache[text]);
+return fetch(VOICE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+.then(r=>{if(!r.ok)throw new Error('voice '+r.status);return r.blob();})
+.then(b=>{const u=URL.createObjectURL(b);this.cache[text]=u;return u;});}};
+const OwnVoice={pick(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+const prefs=[/samantha/i,/zira/i,/google us english/i,/microsoft aria/i,/female/i];
+for(const p of prefs){const v=vs.find(x=>p.test(x.name)&&/en[-_]US/i.test(x.lang));if(v)return v;}
+return vs.find(x=>/en[-_]US/i.test(x.lang))||vs[0]||null;},
+speak(text,done){if(!window.speechSynthesis){done&&done(false);return;}
+speechSynthesis.cancel();const parts=String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text];
+LipSync.start(text,null);let i=0;const next=()=>{if(i>=parts.length){LipSync.stop();done&&done(true);return;}
+const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=this.pick();u.lang='en-US';
+u.rate=.97*parseFloat($('vSpeed').value);u.pitch=1.08*parseFloat($('vPitch').value);
+u.onend=u.onerror=next;speechSynthesis.speak(u);};next();}};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>OwnVoice.pick();
+const SunoVoice={clips:[{match:/ask me anything|i'?m maya|hi,? i am/i,src:BASE+'voice/eleven-intro.mp3'},
+{match:/^(hi|hey|hello)\b/i,src:BASE+'voice/greeting.mp3'}],
+speak(text,done){const clean=String(text||'').trim();
+for(const c of this.clips)if(c.match.test(clean)){const rest=clean.replace(/^[^.!?]*[.!?]\s*/,'');
+playStudioAudio(c.src,clean,ok=>{if(rest.length>20)OwnVoice.speak(rest,done);else done&&done(ok);});return;}
+OwnVoice.speak(clean,done);}};
+
+/* Audio FX chain: EQ + echo, real WebAudio processing on the voice player */
+let fxCtx=null,fxNodes=null;
+function applyFx(audio){try{
+if(!fxCtx){fxCtx=new(window.AudioContext||window.webkitAudioContext)();
+const src=fxCtx.createMediaElementSource(audio);
+const bass=fxCtx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=220;
+const treb=fxCtx.createBiquadFilter();treb.type='highshelf';treb.frequency.value=5200;
+const delay=fxCtx.createDelay(1);delay.delayTime.value=.22;
+const fb=fxCtx.createGain();fb.gain.value=.32;const wet=fxCtx.createGain();wet.gain.value=0;
+src.connect(bass);bass.connect(treb);treb.connect(fxCtx.destination);
+treb.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(fxCtx.destination);
+fxNodes={bass,treb,wet};}
+if(fxCtx.state==='suspended')fxCtx.resume();
+const pitch=parseFloat($('vPitch').value);
+fxNodes.bass.gain.value=pitch<1?(1-pitch)*22:0;fxNodes.treb.gain.value=pitch>1?(pitch-1)*20:0;
+fxNodes.wet.gain.value=parseFloat($('vEcho').value);
+}catch(e){}}
+function playStudioAudio(url,text,done){const a=$('vAudio');a.src=url;
+a.playbackRate=parseFloat($('vSpeed').value);try{a.preservesPitch=false;a.webkitPreservesPitch=false;}catch(e){}
+applyFx(a);LipSync.start(text,a);
+a.onended=()=>{LipSync.stop();done&&done(true);};a.onerror=()=>{LipSync.stop();done&&done(false);};
+a.play().catch(()=>{LipSync.stop();done&&done(false);});}
+
+/* Combined voice: Suno signature + ElevenLabs (parallel chunks) + AI/own fallback.
+   Long answers never stay on screen: every chunk is fetched in parallel up front. */
+async function speakCombined(text,statusEl){
+const clean=String(text||'').trim();if(!clean)return null;
+if(/ask me anything|i'?m maya/i.test(clean)){SunoVoice.speak(clean);return null;}
+const parts=VoiceClean.chunks(clean);
+const jobs=parts.map(p=>VoiceClean.fetchAudio(p).then(u=>({ok:true,u})).catch(()=>({ok:false})));
+let lastUrl=null;
+for(let i=0;i<parts.length;i++){const r=await jobs[i];
+if(r.ok){lastUrl=r.u;if(statusEl)statusEl.textContent='Speaking chunk '+(i+1)+' of '+parts.length+' — ElevenLabs / AI voice, lip-sync locked.';
+await new Promise(res=>playStudioAudio(r.u,parts[i],res));}
+else{if(statusEl)statusEl.textContent='Voice backend busy — own voice speaking chunk '+(i+1)+' so nothing stays silent.';
+await new Promise(res=>OwnVoice.speak(parts[i],res));}}
+return lastUrl;}
+let guardOn=false,guardOrig=null;
+function setGuard(on){guardOn=on;$('guardBtn').textContent='Speech guard: '+(on?'ON — all speech locked to ElevenLabs + Suno':'OFF — tap to lock all speech to ElevenLabs + Suno');
+$('guardBtn').classList.toggle('on',on);
+if(on&&window.speechSynthesis&&!guardOrig){guardOrig=speechSynthesis.speak.bind(speechSynthesis);
+speechSynthesis.speak=u=>{speechSynthesis.cancel();speakCombined(u.text,$('vStatus'));};}}
+$('guardBtn').onclick=()=>setGuard(!guardOn);
+
+function addHistory(text,url){const h=$('vHistory');if(h.querySelector('.small'))h.innerHTML='';
+const d=document.createElement('div');d.className='bubble';d.textContent=text;
+if(url){const b=document.createElement('button');b.className='chip';b.textContent='▶ Play';b.style.marginLeft='8px';
+b.onclick=()=>playStudioAudio(url,text);d.appendChild(b);}h.prepend(d);}
+function syncVoiceLabels(){$('vCount').textContent=$('vText').value.length+' / 900';
+$('vSpeedVal').textContent=parseFloat($('vSpeed').value).toFixed(2)+'×';
+const p=parseFloat($('vPitch').value);$('vPitchVal').textContent=p<.95?'deeper':p>1.05?'brighter':'natural';
+const e=parseFloat($('vEcho').value);$('vEchoVal').textContent=e===0?'off':e<.25?'small room':'big hall';}
+['vText','vSpeed','vPitch','vEcho'].forEach(id=>$(id).addEventListener('input',syncVoiceLabels));syncVoiceLabels();
+$$('[data-preset]').forEach(b=>b.onclick=()=>{const p={natural:[1,1,0],deep:[.92,.78,.08],bright:[1.05,1.22,0],radio:[1.02,.9,.12],cave:[.9,.85,.55]}[b.dataset.preset];
+$('vSpeed').value=p[0];$('vPitch').value=p[1];$('vEcho').value=p[2];syncVoiceLabels();});
+$('vStop').onclick=()=>{const a=$('vAudio');a.pause();LipSync.stop();
+if(window.speechSynthesis&&guardOrig)speechSynthesis.cancel();$('vStatus').textContent='Stopped.';};
+$('vGo').onclick=async()=>{const text=$('vText').value.trim();if(!text)return;
+const route=getRoute(),st=$('vStatus');$('vGo').disabled=true;st.textContent='Generating voice…';
+try{let url=null;
+if(route==='own'){await new Promise(r=>OwnVoice.speak(text,r));st.textContent='Own device voice spoke it.';}
+else if(route==='suno'){await new Promise(r=>SunoVoice.speak(text,r));st.textContent='Suno clips + own voice spoke it.';}
+else if(route==='eleven'){url=await VoiceClean.fetchAudio(text.slice(0,900));
+await new Promise(r=>playStudioAudio(url,text,r));st.textContent='ElevenLabs backend voice spoke it.';}
+else{url=await speakCombined(text,st);st.textContent='Done — combined Suno + ElevenLabs + AI fallback voice.';}
+if(url){$('vDl').href=url;$('vDl').style.display='block';}
+addHistory(text,url);
+}catch(e){st.textContent='Voice backend did not answer — own voice speaking instead.';
+await new Promise(r=>OwnVoice.speak(text,r));addHistory(text,null);}
+$('vGo').disabled=false;};
+</script>
+<script>
+'use strict';
+/* ===== Sound generator (recreated Suno-style: prompt -> realistic music/FX) ===== */
+function seedFrom(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+function wavBlob(buffer){const ch=Math.min(2,buffer.numberOfChannels),sr=buffer.sampleRate,len=buffer.length;
+const bytes=44+len*ch*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ws(0,'RIFF');v.setUint32(4,bytes-8,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);
+v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,len*ch*2,true);
+const chans=[];for(let c=0;c<ch;c++)chans.push(buffer.getChannelData(c));
+let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,chans[c][i]));
+v.setInt16(o,s<0?s*32768:s*32767,true);o+=2;}
+return new Blob([ab],{type:'audio/wav'});}
+function drawWave(canvas,buffer){const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ctx.fillStyle='#0f0f12';ctx.fillRect(0,0,W,H);const d=buffer.getChannelData(0),step=Math.floor(d.length/W);
+ctx.fillStyle='#0a84ff';for(let x=0;x<W;x++){let mx=0;for(let i=0;i<step;i+=Math.max(1,step>>4))mx=Math.max(mx,Math.abs(d[x*step+i]||0));
+const h=Math.max(2,mx*H);ctx.fillRect(x,(H-h)/2,1,h);}}
+function noiseBuffer(ctx,dur){const b=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+/* instruments, work in OfflineAudioContext so songs render to WAV */
+function kick(ctx,out,t,vol){const o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);
+o.connect(g);g.connect(out);o.start(t);o.stop(t+.3);}
+function hat(ctx,out,t,vol,open,nb){const s=ctx.createBufferSource();s.buffer=nb;
+const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7500;
+const g=ctx.createGain();const d=open?.28:.05;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+d+.02);}
+function snare(ctx,out,t,vol,nb){const s=ctx.createBufferSource();s.buffer=nb;
+const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;f.Q.value=.8;
+const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.17);
+s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+.2);
+const o=ctx.createOscillator(),g2=ctx.createGain();o.frequency.value=196;
+g2.gain.setValueAtTime(vol*.5,t);g2.gain.exponentialRampToValueAtTime(.001,t+.09);
+o.connect(g2);g2.connect(out);o.start(t);o.stop(t+.1);}
+function tone(ctx,out,t,freq,dur,vol,type,slideTo){const o=ctx.createOscillator(),g=ctx.createGain();
+o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);
+g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);return o;}
+function pad(ctx,out,t,freqs,dur,vol){freqs.forEach(f=>{[0,4,-4].forEach(det=>{
+const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
+o.type='sawtooth';o.frequency.value=f;o.detune.value=det;fl.type='lowpass';fl.frequency.value=1400;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.25);
+g.gain.linearRampToValueAtTime(0,t+dur);o.connect(fl);fl.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);});});}
+const STYLES={
+jazzmetal:{root:45,scale:[0,2,3,5,7,9,10],prog:[[0,3,7,10],[ -4,0,3,7],[-2,2,5,9],[0,3,7,10]],swing:.12,kick:[0,7,10],snare:[4,12],hatEvery:2,bassType:'sawtooth',lead:'square'},
+hiphop:{root:41,scale:[0,2,3,5,7,8,10],prog:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,7]],swing:.08,kick:[0,6,10],snare:[4,12],hatEvery:2,bassType:'sine',lead:'triangle'},
+lofi:{root:48,scale:[0,2,4,5,7,9,11],prog:[[0,4,7,11],[-3,0,4,7],[-5,-1,2,5],[-3,0,4,9]],swing:.16,kick:[0,10],snare:[4,12],hatEvery:4,bassType:'triangle',lead:'sine'},
+gospel:{root:48,scale:[0,2,4,5,7,9,11],prog:[[0,4,7,12],[5,9,12,16],[7,11,14,17],[0,4,7,12]],swing:.05,kick:[0,8],snare:[4,12],hatEvery:2,bassType:'triangle',lead:'triangle'},
+afrobeat:{root:43,scale:[0,2,4,7,9],prog:[[0,4,7],[0,4,7],[-2,2,5],[0,4,7]],swing:.04,kick:[0,4,8,12],snare:[6,14],hatEvery:1,bassType:'triangle',lead:'square'},
+cinematic:{root:40,scale:[0,2,3,5,7,8,11],prog:[[0,3,7,12],[-4,0,3,8],[-2,2,5,10],[0,3,7,12]],swing:0,kick:[0,8],snare:[],hatEvery:0,bassType:'sine',lead:'sawtooth'},
+edm:{root:43,scale:[0,2,3,5,7,8,10],prog:[[0,3,7],[-4,0,3],[-2,2,5],[0,3,10]],swing:0,kick:[0,4,8,12],snare:[4,12],hatEvery:2,bassType:'sawtooth',lead:'sawtooth'},
+blues:{root:45,scale:[0,3,5,6,7,10],prog:[[0,4,7,10],[0,4,7,10],[5,9,12,15],[7,11,14,17]],swing:.14,kick:[0,8],snare:[4,12],hatEvery:2,bassType:'triangle',lead:'square'}};
+async function renderSong(prompt,styleKey,bpm,seconds,voiceBuffer){
+const st=STYLES[styleKey]||STYLES.jazzmetal,rand=rng(seedFrom(prompt+styleKey));
+const sr=44100,ctx=new OfflineAudioContext(2,sr*seconds,sr);
+const master=ctx.createGain();master.gain.value=.82;
+const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+const verb=ctx.createConvolver();const vl=sr*1.6,vb=ctx.createBuffer(2,vl,sr);
+for(let c=0;c<2;c++){const d=vb.getChannelData(c);for(let i=0;i<vl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/vl,2.6);}
+verb.buffer=vb;const wet=ctx.createGain();wet.gain.value=.22;verb.connect(wet);wet.connect(master);
+const bus=ctx.createGain();bus.connect(master);bus.connect(verb);
+const nb=noiseBuffer(ctx,2),spb=60/bpm/4,bars=Math.floor(seconds/(spb*16));
+for(let bar=0;bar<bars;bar++){const bt=bar*spb*16,chord=st.prog[bar%st.prog.length];
+const root=st.root+chord[0];
+pad(ctx,bus,bt,chord.map(n=>NOTE(st.root+n+12)),spb*16,.028);
+for(let s=0;s<16;s++){let t=bt+s*spb;if(s%2===1)t+=spb*st.swing;
+if(st.kick.includes(s))kick(ctx,master,t,.9);
+if(st.snare.includes(s))snare(ctx,bus,t,.5,nb);
+if(st.hatEvery&&s%st.hatEvery===0)hat(ctx,bus,t,s%8===6?.16:.1,s===14,nb);
+if(s%4===0||(styleKey==='afrobeat'&&s%2===0)){const bn=root+(s===12?7:0);
+tone(ctx,master,t,NOTE(bn),spb*3.4,.34,st.bassType);}}
+/* melody: seeded pentatonic walk, rests like a real line */
+let deg=4;for(let s=0;s<16;s+=2){if(rand()<.28)continue;deg=Math.max(0,Math.min(st.scale.length*2-1,deg+Math.floor(rand()*5)-2));
+const n=st.root+12+st.scale[deg%st.scale.length]+12*Math.floor(deg/st.scale.length);
+let t=bt+s*spb;if(s%2===1)t+=spb*st.swing;
+tone(ctx,bus,t,NOTE(n),spb*(rand()<.3?3.6:1.8),.13,st.lead);
+if(styleKey==='jazzmetal'&&rand()<.4)tone(ctx,bus,t,NOTE(n)*1.005,spb*1.8,.06,'sawtooth');}}
+if(voiceBuffer){const src=ctx.createBufferSource();src.buffer=voiceBuffer;
+const g=ctx.createGain();g.gain.value=.95;src.connect(g);g.connect(master);g.connect(verb);src.start(.4);}
+return ctx.startRendering();}
+$('sTempo').addEventListener('input',()=>$('sTempoVal').textContent=$('sTempo').value+' BPM');
+$('sGo').onclick=async()=>{const prompt=$('sPrompt').value.trim()||'original song';
+const style=getStyle(),bpm=parseInt($('sTempo').value),secs=parseInt(getLen());
+const lyrics=$('sLyrics').value.trim(),st=$('sStatus');$('sGo').disabled=true;
+st.textContent='Generating song — drums, bass, chords, melody…';
+try{let voiceBuf=null;
+if(lyrics){st.textContent='Generating studio voice for your lyrics, then mixing it over the beat…';
+try{const url=await VoiceClean.fetchAudio(lyrics.slice(0,900));
+const ab=await(await fetch(url)).arrayBuffer();
+voiceBuf=await new OfflineAudioContext(2,44100,44100).decodeAudioData(ab);}catch(e){voiceBuf=null;}}
+const buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
+const blob=wavBlob(buf),url=URL.createObjectURL(blob);
+$('sAudio').src=url;$('sDl').href=url;$('sDl').style.display='block';
+drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
+st.textContent='Song ready — '+style+', '+bpm+' BPM, '+secs+'s'+(voiceBuf?', studio voice on top':'')+'. Download the WAV to keep it.';
+}catch(e){st.textContent='Song generation hit a problem. Try again.';}
+$('sGo').disabled=false;};
+/* Sound effects: keyword recipes, synthesized realistic */
+async function renderFx(prompt){const p=prompt.toLowerCase(),sr=44100,secs=12;
+const ctx=new OfflineAudioContext(2,sr*secs,sr),master=ctx.createGain();master.gain.value=.85;
+master.connect(ctx.destination);const nb=noiseBuffer(ctx,secs);
+const noise=(type,freq,q,gainFn)=>{const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;
+const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;
+const g=ctx.createGain();gainFn(g.gain);s.connect(f);f.connect(g);g.connect(master);s.start(0);s.stop(secs);return{f,g};};
+const lfo=(param,rate,depth,base)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=rate;g.gain.value=depth;o.connect(g);g.connect(param);param.value=base;o.start(0);o.stop(secs);};
+if(/rain|storm|thunder/.test(p)){noise('lowpass',2600,.5,g=>g.setValueAtTime(.34,0));
+noise('highpass',4200,.7,g=>g.setValueAtTime(.10,0));
+if(/thunder|storm/.test(p))[1.2,5.5,9].forEach(t=>{const s=ctx.createBufferSource();s.buffer=nb;
+const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(320,t);
+f.frequency.exponentialRampToValueAtTime(55,t+1.8);const g=ctx.createGain();
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.09);
+g.gain.exponentialRampToValueAtTime(.001,t+2.4);s.connect(f);f.connect(g);g.connect(master);
+s.start(t,Math.random()*4);s.stop(t+2.6);});}
+else if(/ocean|wave|sea|beach/.test(p)){const n=noise('lowpass',900,.6,g=>g.setValueAtTime(.4,0));
+lfo(n.g.gain,.09,.26,.4);lfo(n.f.frequency,.09,420,900);}
+else if(/bird|morning|forest/.test(p)){noise('lowpass',700,.5,g=>g.setValueAtTime(.05,0));
+const rand=rng(seedFrom(p));for(let i=0;i<46;i++){const t=rand()*11,f=2400+rand()*2600;
+tone(ctx,master,t,f,.16,.07,'sine',f*(1.15+rand()*.35));if(rand()<.5)tone(ctx,master,t+.2,f*1.1,.12,.05,'sine',f*.9);}}
+else if(/fire|crackl|camp/.test(p)){noise('lowpass',520,.6,g=>g.setValueAtTime(.30,0));
+const rand=rng(seedFrom(p));for(let i=0;i<130;i++){const t=rand()*11.6;
+const s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();
+f.type='bandpass';f.frequency.value=900+rand()*2600;const g=ctx.createGain();
+g.gain.setValueAtTime(.22*rand()+.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);
+s.connect(f);f.connect(g);g.connect(master);s.start(t,rand()*6);s.stop(t+.06);}}
+else if(/city|street|traffic/.test(p)){noise('lowpass',640,.5,g=>g.setValueAtTime(.26,0));
+[1,4.4,8.2].forEach(t=>{tone(ctx,master,t,392,.5,.05,'triangle');tone(ctx,master,t,494,.5,.04,'triangle');});
+const n=noise('bandpass',480,1.4,g=>g.setValueAtTime(.10,0));lfo(n.f.frequency,.14,260,480);}
+else if(/engine|car|motor/.test(p)){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+o.type='sawtooth';o.frequency.setValueAtTime(48,0);o.frequency.linearRampToValueAtTime(88,1.1);
+o.frequency.linearRampToValueAtTime(64,2.2);o.frequency.linearRampToValueAtTime(120,5);
+o.frequency.linearRampToValueAtTime(72,8);o.frequency.linearRampToValueAtTime(70,12);
+f.type='lowpass';f.frequency.value=520;g.gain.setValueAtTime(0,0);
+g.gain.linearRampToValueAtTime(.42,.5);g.gain.setValueAtTime(.42,10.6);
+g.gain.linearRampToValueAtTime(0,12);o.connect(f);f.connect(g);g.connect(master);o.start(0);o.stop(12);
+noise('lowpass',900,.6,g2=>g2.setValueAtTime(.07,0));}
+else if(/wind/.test(p)){const n=noise('bandpass',620,1.1,g=>g.setValueAtTime(.36,0));
+lfo(n.f.frequency,.07,380,620);lfo(n.g.gain,.05,.16,.36);}
+else if(/bell|church/.test(p)){[0,2.4,4.8,7.2,9.6].forEach(t=>{[196,392,587,784,1175].forEach((f,i)=>
+tone(ctx,master,t,f,2.6,.20/(i+1),'sine'));});}
+else if(/heart/.test(p)){for(let t=.4;t<12;t+=1.05){kick(ctx,master,t,.85);kick(ctx,master,t+.28,.6);}}
+else{pad(ctx,master,0,[220,261.6,329.6,392],secs,.05);
+const n=noise('lowpass',1200,.6,g=>g.setValueAtTime(.08,0));lfo(n.g.gain,.08,.04,.08);}
+return ctx.startRendering();}
+$$('.fxchip').forEach(b=>b.onclick=()=>$('fxPrompt').value=b.textContent);
+$('fxGo').onclick=async()=>{$('fxGo').disabled=true;$('fxStatus').textContent='Generating sound…';
+try{const buf=await renderFx($('fxPrompt').value);const url=URL.createObjectURL(wavBlob(buf));
+$('fxAudio').src=url;$('fxDl').href=url;$('fxDl').style.display='block';$('fxAudio').play().catch(()=>{});
+$('fxStatus').textContent='Sound ready — 12 seconds, download the WAV to keep it.';}
+catch(e){$('fxStatus').textContent='Sound generation hit a problem. Try again.';}
+$('fxGo').disabled=false;};
+</script>
+<script>
+'use strict';
+/* ===== 3D studio (recreated Hyper3D-style: generate, map, texture, export) ===== */
+const Studio3D={ready:false,loading:false,spin:true,group:null,tex:null,lastImage:null,
+loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});},
+async init(){if(this.ready||this.loading)return;this.loading=true;
+$('glStatus').textContent='Loading 3D engine…';
+try{await this.loadScript('https://unpkg.com/three@0.147.0/build/three.min.js');
+await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js');
+await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/loaders/OBJLoader.js');
+await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js');
+await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/exporters/GLTFExporter.js');
+this.setup();this.ready=true;this.generate($('mPrompt').value);
+$('glStatus').textContent='3D ready — drag to orbit, pinch to zoom. Generate a model or upload a photo to map it.';
+}catch(e){$('glStatus').textContent='3D engine could not load. Check connection and reopen this tab.';this.loading=false;}},
+setup(){const holder=$('gl');
+this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+this.renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+holder.appendChild(this.renderer.domElement);
+this.scene=new THREE.Scene();
+this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(3.4,2.2,5.2);
+this.controls=new THREE.OrbitControls(this.camera,this.renderer.domElement);
+this.controls.enableDamping=true;this.controls.autoRotate=true;this.controls.autoRotateSpeed=1.4;
+this.scene.add(new THREE.AmbientLight(0xffffff,.85));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(3,5,4);this.scene.add(key);
+const fill=new THREE.DirectionalLight(0x88aaff,.55);fill.position.set(-4,2,-3);this.scene.add(fill);
+const rim=new THREE.PointLight(0xffcc88,.8,20);rim.position.set(0,3,-4);this.scene.add(rim);
+const grid=new THREE.GridHelper(8,16,0x333344,0x22222c);grid.position.y=-1.55;this.scene.add(grid);
+this.group=new THREE.Group();this.scene.add(this.group);
+const resize=()=>{const w=holder.clientWidth,h=holder.clientHeight;if(!w||!h)return;
+this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
+resize();addEventListener('resize',resize);setTimeout(resize,300);
+const tick=()=>{requestAnimationFrame(tick);
+if(this.group){const t=performance.now()/1000;
+this.group.position.y=Math.sin(t*1.3)*.05;
+this.group.rotation.z=Face.headSway*.4;
+const s=1+Face.breath*.012;this.group.scale.set(s,s,s);}
+this.controls.autoRotate=this.spin;this.controls.update();
+this.renderer.render(this.scene,this.camera);};tick();},
+mat(color,opts){return new THREE.MeshStandardMaterial(Object.assign(
+{color:color,roughness:.5,metalness:parseFloat($('mMetal').value)},opts||{}));},
+clear(){while(this.group.children.length){const c=this.group.children.pop();this.group.remove(c);}},
+add(mesh,x,y,z,rx,ry,rz){mesh.position.set(x||0,y||0,z||0);
+mesh.rotation.set(rx||0,ry||0,rz||0);this.group.add(mesh);return mesh;},
+box(w,h,d,color){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),this.mat(color));},
+sph(r,color,ws,hs){return new THREE.Mesh(new THREE.SphereGeometry(r,ws||40,hs||28),this.mat(color));},
+cyl(rt,rb,h,color,seg){return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||32),this.mat(color));},
+cone(r,h,color){return new THREE.Mesh(new THREE.ConeGeometry(r,h,36),this.mat(color));},
+colorFrom(p,def){const map={red:0xd7263d,blue:0x1c6dd9,green:0x1f9d55,gold:0xd4af37,golden:0xd4af37,silver:0xc0c6ce,
+black:0x17171c,white:0xf2f2f2,purple:0x7d3ff2,pink:0xff6fa5,orange:0xf2762e,brown:0x7a4a2b,teal:0x0e9594};
+for(const k in map)if(p.includes(k))return map[k];return def;},
+generate(prompt){if(!this.ready)return;const p=String(prompt||'').toLowerCase();this.clear();
+const C=this.colorFrom(p,0x8a93a6),dark=0x22222a,rand=rng(seedFrom(p));
+if(/robot|android|bot/.test(p)){
+this.add(this.box(1.15,1.35,.72,C),0,-.05,0);
+this.add(this.box(.92,.78,.78,C),0,1.05,0);
+this.add(this.sph(.11,0x35c4ff),-.22,1.12,.4);this.add(this.sph(.11,0x35c4ff),.22,1.12,.4);
+this.add(this.box(.4,.07,.03,dark),0,.86,.4);
+this.add(this.cyl(.035,.035,.5,dark),0,1.68,0);this.add(this.sph(.09,0xff4757),0,1.96,0);
+[-1,1].forEach(s=>{this.add(this.cyl(.15,.12,1.05,C),s*.78,.05,0,0,0,s*.22);
+this.add(this.sph(.17,dark),s*.92,-.48,0);
+this.add(this.cyl(.19,.15,1.0,dark),s*.3,-1.2,0);
+this.add(this.box(.34,.14,.55,dark),s*.3,-1.72,.08);});
+this.add(this.sph(.2,0xffd166),0,.18,.38);}
+else if(/car|truck|vehicle/.test(p)){
+this.add(this.box(2.7,.55,1.25,C),0,-.55,0);
+this.add(this.box(1.45,.55,1.12,0x18222e),-.1,0,0);
+this.add(this.box(2.74,.16,1.28,dark),0,-.88,0);
+[[-.92,.64],[.92,.64],[-.92,-.64],[.92,-.64]].forEach(w=>{
+this.add(this.cyl(.34,.34,.24,0x111116),w[0],-.95,w[1],Math.PI/2);
+this.add(this.cyl(.17,.17,.26,0xc0c6ce),w[0],-.95,w[1],Math.PI/2);});
+this.add(this.sph(.1,0xfff2b0),1.36,-.5,.38);this.add(this.sph(.1,0xfff2b0),1.36,-.5,-.38);}
+else if(/house|home|cabin/.test(p)){
+this.add(this.box(2.1,1.5,1.8,0xe8dcc8),0,-.55,0);
+this.add(this.cone(1.85,1.05,this.colorFrom(p,0x9c3d2e)),0,.72,0).rotation.y=Math.PI/4;
+this.add(this.box(.5,.9,.06,0x5b3a24),-.45,-.85,.93);
+[[-.75],[.65]].forEach(w=>this.add(this.box(.48,.48,.05,0x9fd8ef),w[0],-.35,.93));
+this.add(this.box(.34,.8,.34,0x8a8a8a),.68,.75,-.4);}
+else if(/rocket|spaceship/.test(p)){
+this.add(this.cyl(.42,.5,2.0,C),0,0,0);this.add(this.cone(.44,.95,0xd7263d),0,1.45,0);
+this.add(this.sph(.2,0x9fd8ef),0,.45,.42);
+[0,1,2].forEach(i=>{const a=i/3*Math.PI*2;
+this.add(this.box(.07,.75,.5,0xd7263d),Math.cos(a)*.52,-.95,Math.sin(a)*.52,0,-a,0);});
+this.add(this.cone(.3,.8,0xffa62b),0,-1.55,0).rotation.x=Math.PI;}
+else if(/guitar/.test(p)){
+const body=this.sph(.78,C);body.scale.set(1,1.2,.34);this.add(body,0,-.65,0);
+const top=this.sph(.55,C);top.scale.set(1,1.1,.34);this.add(top,0,.18,0);
+this.add(this.cyl(.3,.3,.08,dark),0,-.3,.24,Math.PI/2);
+this.add(this.box(.2,1.7,.12,0x5b3a24),0,1.25,0);
+this.add(this.box(.3,.45,.14,0x3a2517),0,2.25,0);}
+else if(/tree|plant/.test(p)){
+this.add(this.cyl(.17,.27,1.5,0x5b3a24),0,-.85,0);
+[[0,.55,0,.95],[-.55,.1,.1,.68],[.55,.15,-.1,.72],[0,1.25,0,.66]].forEach(s=>
+this.add(this.sph(s[3],this.colorFrom(p,0x1f7a3d)),s[0],s[1],s[2]));}
+else if(/temple|building|tower|church|pyramid/.test(p)){
+if(/pyramid/.test(p)){const m=this.cone(1.7,2.2,0xd9b878);m.geometry=new THREE.ConeGeometry(1.7,2.2,4);
+this.add(m,0,-.35,0).rotation.y=Math.PI/4;}
+else{this.add(this.box(2.4,.3,1.7,0xcfc8ba),0,-1.35,0);
+for(let i=-2;i<=2;i++)this.add(this.cyl(.13,.15,1.9,0xe8e2d4),i*.5,-.25,.62);
+this.add(this.box(2.4,1.9,.18,0xbdb4a2),0,-.25,-.6);
+const roof=this.cone(1.75,.75,this.colorFrom(p,0x8a6d3b));roof.geometry=new THREE.ConeGeometry(1.75,.75,4);
+const r=this.add(roof,0,1.05,0);r.rotation.y=Math.PI/4;r.scale.set(1,1,.72);}}
+else if(/dog|cat|animal|horse/.test(p)){
+const body=this.sph(.72,C);body.scale.set(1.35,.85,.8);this.add(body,0,-.35,0);
+this.add(this.sph(.46,C),1.0,.05,0);
+this.add(this.cone(.15,.42,C),.88,.52,.22);this.add(this.cone(.15,.42,C),.88,.52,-.22);
+this.add(this.sph(.07,dark),1.42,.02,0);
+this.add(this.sph(.06,dark),1.28,.18,.2);this.add(this.sph(.06,dark),1.28,.18,-.2);
+[[-.6,.32],[.55,.32],[-.6,-.32],[.55,-.32]].forEach(l=>this.add(this.cyl(.11,.09,.85,C),l[0],-1.05,l[1]));
+this.add(this.cyl(.06,.09,.8,C),-1.05,-.05,0,0,0,.9);}
+else if(/planet|earth|moon|world/.test(p)){
+this.add(this.sph(1.25,this.colorFrom(p,0x2e6fd8),56,40),0,0,0);
+for(let i=0;i<9;i++){const a=rand()*Math.PI*2,b=Math.acos(2*rand()-1),r=1.24;
+const patch=this.sph(.22+rand()*.3,0x2e9e5b);patch.scale.set(1,.35,1);
+this.add(patch,r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.75,.07,12,80),this.mat(0xd9c9a3));
+this.add(ring,0,0,0,Math.PI/2.4);}
+else if(/chair|table|furniture/.test(p)){
+if(/table/.test(p)){this.add(this.box(2.2,.14,1.2,C),0,.25,0);
+[[-.95,.45],[.95,.45],[-.95,-.45],[.95,-.45]].forEach(l=>this.add(this.cyl(.07,.07,1.5,dark),l[0],-.55,l[1]));}
+else{this.add(this.box(1.05,.16,1.0,C),0,-.35,0);this.add(this.box(1.05,1.35,.15,C),0,.35,-.46);
+[[-.42,.38],[.42,.38],[-.42,-.38],[.42,-.38]].forEach(l=>this.add(this.cyl(.06,.06,1.1,dark),l[0],-.95,l[1]));}}
+else if(/heart|love/.test(p)){
+const s=new THREE.Shape();s.moveTo(0,.55);
+s.bezierCurveTo(0,.85,-.55,1.0,-.8,.62);s.bezierCurveTo(-1.05,.25,-.55,-.35,0,-.95);
+s.bezierCurveTo(.55,-.35,1.05,.25,.8,.62);s.bezierCurveTo(.55,1.0,0,.85,0,.55);
+const geo=new THREE.ExtrudeGeometry(s,{depth:.55,bevelEnabled:true,bevelSize:.16,bevelThickness:.16,bevelSegments:5,curveSegments:36});
+this.add(new THREE.Mesh(geo,this.mat(this.colorFrom(p,0xe0245e),{roughness:.28})),0,.15,-.28);}
+else if(/head|person|face|woman|man|bust/.test(p)){
+const head=this.sph(.82,0xc9a189,56,40);head.scale.set(.88,1.08,.94);this.add(head,0,.35,0);
+const hair=this.sph(.86,0x17120e,56,40);hair.scale.set(.92,1.1,.96);this.add(hair,0,.48,-.14);
+this.add(this.cyl(.3,.42,.65,0xc9a189),0,-.72,0);
+const sh=this.sph(.85,this.colorFrom(p,0x8a6d4f));sh.scale.set(1.25,.62,.8);this.add(sh,0,-1.25,0);
+this.add(this.sph(.055,dark),-.27,.48,.72);this.add(this.sph(.055,dark),.27,.48,.72);
+const lips=this.sph(.13,0xb5525e);lips.scale.set(1.25,.42,.5);this.add(lips,0,.02,.76);}
+else{const kind=Math.floor(rand()*3);
+if(kind===0)this.add(this.sph(1.15,C,56,40),0,0,0);
+else if(kind===1)this.add(new THREE.Mesh(new THREE.TorusKnotGeometry(.78,.27,160,24),this.mat(C)),0,0,0);
+else this.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,0),this.mat(C,{flatShading:true})),0,0,0);}
+this.frame();
+$('glStatus').textContent='Model generated from your prompt. AI texture it, change shine, or download the GLB.';},
+frame(){const box=new THREE.Box3().setFromObject(this.group);
+const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+const m=Math.max(s.x,s.y,s.z)||1,sc=2.7/m;this.group.scale.setScalar(sc);
+this.group.position.set(-c.x*sc,-c.y*sc,-c.z*sc);},
+applyTexture(img){if(!this.ready)return;
+const tex=new THREE.Texture(img);tex.needsUpdate=true;
+tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const rep=parseInt($('mRep').value);tex.repeat.set(rep,rep);
+if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;this.tex=tex;
+this.group.traverse(o=>{if(o.isMesh){o.material=o.material.clone();
+o.material.map=tex;o.material.color.set(0xffffff);o.material.needsUpdate=true;}});
+$('glStatus').textContent='AI texture mapped onto the model. Adjust repeat/shine, or download.';},
+mapPhoto(img){if(!this.ready)return;this.clear();this.lastImage=img;
+const shape=getShape(),depth=parseFloat($('mDepth').value);
+const tex=new THREE.Texture(img);tex.needsUpdate=true;
+tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const rep=parseInt($('mRep').value);tex.repeat.set(rep,rep);
+if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;this.tex=tex;
+const material=new THREE.MeshStandardMaterial({map:tex,roughness:.55,
+metalness:parseFloat($('mMetal').value),side:THREE.DoubleSide});
+if(shape==='relief'){const seg=110,geo=new THREE.PlaneGeometry(2.7,2.7,seg,seg);
+const cv=document.createElement('canvas');cv.width=cv.height=seg+1;
+const cx=cv.getContext('2d');cx.drawImage(img,0,0,seg+1,seg+1);
+let data=null;try{data=cx.getImageData(0,0,seg+1,seg+1).data;}catch(e){}
+const pos=geo.attributes.position;
+for(let i=0;i<pos.count;i++){let z=0;
+if(data){const px=i%(seg+1),py=Math.floor(i/(seg+1)),o=(py*(seg+1)+px)*4;
+z=((data[o]+data[o+1]+data[o+2])/765)*depth*1.4;}
+pos.setZ(i,z);}geo.computeVertexNormals();
+this.add(new THREE.Mesh(geo,material),0,0,0);}
+else if(shape==='head'){const head=new THREE.Mesh(new THREE.SphereGeometry(1.05,64,48),material);
+head.scale.set(.88,1.1,.96);this.add(head,0,.25,0);
+this.add(this.cyl(.34,.5,.8,0x8a8a8a),0,-1.15,0);
+const sh=this.sph(.95,0x555560);sh.scale.set(1.3,.6,.85);this.add(sh,0,-1.6,0);}
+else if(shape==='sphere')this.add(new THREE.Mesh(new THREE.SphereGeometry(1.3,64,48),material),0,0,0);
+else this.add(new THREE.Mesh(new THREE.BoxGeometry(2,2,2),material),0,0,0);
+this.frame();
+$('glStatus').textContent='Photo mapped in 3D ('+shape+'). Drag to orbit it, adjust depth, download GLB/PNG.';},
+loadGLB(url,label){if(!this.ready)return;$('glStatus').textContent='Loading model…';
+new THREE.GLTFLoader().load(url,g=>{this.clear();this.group.add(g.scene);
+this.group.traverse(o=>{if(o.isMesh&&(!o.material||!o.material.map))
+o.material=new THREE.MeshStandardMaterial({color:0xc9a189,roughness:.6,
+metalness:parseFloat($('mMetal').value)});});
+this.frame();$('glStatus').textContent=(label||'Model')+' loaded and mapped in 3D. Drag to orbit.';},
+undefined,()=>{$('glStatus').textContent='That model could not load.';});}};
+$$('.mchip').forEach(b=>b.onclick=()=>{$('mPrompt').value=b.textContent;Studio3D.generate(b.textContent);});
+$('mGo').onclick=()=>Studio3D.generate($('mPrompt').value);
+$('mTex').onclick=()=>{const prompt=$('mPrompt').value+', detailed surface texture, seamless material, studio light';
+$('glStatus').textContent='AI generator making texture…';
+const img=new Image();img.crossOrigin='anonymous';
+img.onload=()=>Studio3D.applyTexture(img);
+img.onerror=()=>$('glStatus').textContent='AI texture generator busy — tap AI texture again.';
+img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';};
+$('mFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+const url=URL.createObjectURL(f);
+if(/\.glb$|\.gltf$/i.test(f.name))Studio3D.loadGLB(url,f.name);
+else if(/\.obj$/i.test(f.name)){if(!Studio3D.ready)return;$('glStatus').textContent='Loading OBJ…';
+new THREE.OBJLoader().load(url,o=>{Studio3D.clear();Studio3D.group.add(o);
+o.traverse(m=>{if(m.isMesh)m.material=Studio3D.mat(0x9aa3b2);});Studio3D.frame();
+$('glStatus').textContent=f.name+' loaded in 3D.';});}
+else{const img=new Image();img.onload=()=>Studio3D.mapPhoto(img);img.src=url;}});
+$('mShape').addEventListener('click',()=>{if(Studio3D.lastImage)setTimeout(()=>Studio3D.mapPhoto(Studio3D.lastImage),30);});
+$('mDepth').addEventListener('input',()=>{$('mDepthVal').textContent=parseFloat($('mDepth').value).toFixed(2);
+if(Studio3D.lastImage&&getShape()==='relief')Studio3D.mapPhoto(Studio3D.lastImage);});
+$('mRep').addEventListener('input',()=>{$('mRepVal').textContent=$('mRep').value+'×';
+if(Studio3D.tex){const r=parseInt($('mRep').value);Studio3D.tex.repeat.set(r,r);}});
+$('mMetal').addEventListener('input',()=>{$('mMetalVal').textContent=parseFloat($('mMetal').value).toFixed(2);
+if(Studio3D.group)Studio3D.group.traverse(o=>{if(o.isMesh)o.material.metalness=parseFloat($('mMetal').value);});});
+$('mSpin').onclick=()=>{Studio3D.spin=!Studio3D.spin;$('mSpin').textContent='Auto-rotate: '+(Studio3D.spin?'ON':'OFF');
+$('mSpin').classList.toggle('on',Studio3D.spin);};$('mSpin').classList.add('on');
+$('mWire').onclick=()=>{const on=$('mWire').classList.toggle('on');
+if(Studio3D.group)Studio3D.group.traverse(o=>{if(o.isMesh)o.material.wireframe=on;});};
+$('mSample').onclick=()=>Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Sample Hyper3D GLB');
+$('mPng').onclick=()=>{if(!Studio3D.ready)return;Studio3D.renderer.render(Studio3D.scene,Studio3D.camera);
+const a=document.createElement('a');a.href=Studio3D.renderer.domElement.toDataURL('image/png');
+a.download='studio-model.png';a.click();};
+$('mGlb').onclick=()=>{if(!Studio3D.ready)return;$('glStatus').textContent='Exporting GLB…';
+new THREE.GLTFExporter().parse(Studio3D.group,result=>{
+const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'})
+:new Blob([JSON.stringify(result)],{type:'model/gltf+json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='studio-model.glb';a.click();$('glStatus').textContent='GLB downloaded.';},
+err=>{$('glStatus').textContent='GLB export failed for this model — PNG snapshot still works.';},
+{binary:true});};
+</script>
+<script>
+'use strict';
+/* ===== AI brain + tools (recreated: OpenAI -> Gemini -> DDG/Wikipedia,
+   Tor memory chips, reminders, notes, todo, calc, weather, vision) ===== */
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('studio_'+k));return v??d;}catch(e){return d;}},
+set(k,v){try{localStorage.setItem('studio_'+k,JSON.stringify(v));}catch(e){}}};
+let speakAnswers=true,lastQuestion='';
+function bubble(text,who){const d=document.createElement('div');
+d.className='bubble '+(who==='me'?'me':'ai');d.textContent=text;
+$('chatLog').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
+async function ddg(q){try{const j=await(await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1')).json();
+const parts=[];if(j.AbstractText)parts.push(j.AbstractText);if(j.Answer)parts.push(j.Answer);
+(j.RelatedTopics||[]).slice(0,4).forEach(t=>{if(t.Text)parts.push(t.Text);});return parts.join('\n');}catch(e){return '';}}
+async function wiki(q){try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsentences=5&titles='+encodeURIComponent(q)+'&format=json&origin=*')).json();
+const pages=j.query&&j.query.pages;if(!pages)return '';const first=Object.values(pages)[0];
+return (first&&first.extract)||'';}catch(e){return '';}}
+async function brain(message){const mem=store.get('memories',[]);
+const ctx=mem.length?'\n\nThings to remember about the user: '+mem.join('; '):'';
+try{const j=await(await fetch(BRAIN_API,{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:message+ctx})})).json();
+if(j&&j.reply&&!/not connected/i.test(j.reply))return j.reply;throw new Error('empty');}
+catch(e){try{const j=await(await fetch(GEMINI_API,{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message})})).json();
+if(j&&j.reply&&!/busy|error|503/i.test(j.reply))return j.reply;throw new Error('gemini');}
+catch(e2){const[x,y]=await Promise.all([ddg(message),wiki(message)]);
+const facts=(x+'\n'+y).trim();
+return facts?'Here is what I found in private search:\n'+facts:'I could not reach my AI routes right now. Try again in a minute.';}}}
+async function weather(place){try{
+const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place||'Chicago')+'&count=1')).json();
+const loc=g.results&&g.results[0];if(!loc)return 'I could not find that place for weather.';
+const w=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,apparent_temperature,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph')).json();
+const c=w.current;return 'Weather in '+loc.name+': '+Math.round(c.temperature_2m)+'°F, feels like '+Math.round(c.apparent_temperature)+'°F, wind '+Math.round(c.wind_speed_10m)+' mph.';}
+catch(e){return 'Weather could not connect right now.';}}
+function showTools(){const mem=store.get('memories',[]),notes=store.get('notes',[]),
+todo=store.get('todo',[]),rem=store.get('reminders',[]);
+const line=(t,a)=>'<div class="kv"><span>'+t+'</span><b>'+a.length+'</b></div>'+(a.length?'<p class="small">'+a.map(esc).join('<br>')+'</p>':'');
+$('toolsOut').innerHTML=line('Memories (max 8, on this device only)',mem)+line('Notes',notes)+
+line('To-do',todo)+line('Reminders',rem.map(r=>r.text+' — '+new Date(r.when).toLocaleString()));}
+$('toolsShow').onclick=showTools;
+$('toolsClear').onclick=()=>{['memories','notes','todo','reminders'].forEach(k=>store.set(k,[]));showTools();
+$('chatStatus').textContent='Saved tools cleared from this device.';};
+setInterval(()=>{const rem=store.get('reminders',[]);let changed=false;
+rem.forEach(r=>{if(!r.done&&Date.now()>=r.when){r.done=true;changed=true;
+bubble('⏰ Reminder: '+r.text,'ai');speakCombined('Reminder: '+r.text);
+if(window.Notification&&Notification.permission==='granted')new Notification('Tor Studio reminder',{body:r.text});}});
+if(changed)store.set('reminders',rem);},5000);
+async function handleChat(raw){const m=String(raw||'').trim();if(!m)return;
+bubble(m,'me');$('chatQ').value='';$('chatStatus').textContent='Thinking…';
+let reply=null;const low=m.toLowerCase();let x;
+if(/^remember\b/i.test(m)){const fact=m.replace(/^remember( that)?/i,'').trim();
+const mem=store.get('memories',[]);mem.push(fact);store.set('memories',mem.slice(-8));
+reply='Got it — I will remember: '+fact+' (saved on this device only, max 8 memories).';showTools();}
+else if(/forget my memories/i.test(m)){store.set('memories',[]);reply='Memories cleared.';showTools();}
+else if(/^note\b/i.test(m)){const n=m.replace(/^note( that)?/i,'').trim();
+const notes=store.get('notes',[]);notes.push(n);store.set('notes',notes);reply='Note saved: '+n;showTools();}
+else if(/^(todo|to-do|add task)\b/i.test(m)){const n=m.replace(/^(todo|to-do|add task)/i,'').trim();
+const todo=store.get('todo',[]);todo.push(n);store.set('todo',todo);reply='Added to your to-do: '+n;showTools();}
+else if(x=m.match(/remind me( to)? (.+?) in (\d+) (minute|hour|day)s?/i)){
+const when=Date.now()+parseInt(x[3])*({minute:60000,hour:3600000,day:86400000}[x[4].toLowerCase()]);
+const rem=store.get('reminders',[]);rem.push({text:x[2],when,done:false});store.set('reminders',rem);
+if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
+reply='Reminder set for '+new Date(when).toLocaleString()+': '+x[2];showTools();}
+else if(/^[\d\s+\-*/().%]+$/.test(m)&&/\d/.test(m)&&/[+\-*/]/.test(m)){
+try{const val=Function('"use strict";return('+m.replace(/%/g,'/100')+')')();
+reply=m+' = '+(Math.round(val*1e10)/1e10);}catch(e){reply='That math did not work out. Try like 25*4+10.';}}
+else if(/weather/i.test(m)){const place=(m.match(/weather (?:in|at|for) (.+)/i)||[])[1]||'Chicago';
+reply=await weather(place.replace(/[?.]/g,''));}
+else if(/^(go )?deeper$/i.test(m)&&lastQuestion){
+const[x1,y1]=await Promise.all([ddg(lastQuestion),wiki(lastQuestion)]);
+reply=((x1+'\n'+y1).trim())||await brain('Go deeper on: '+lastQuestion);}
+else if(/tor browser|get tor|install tor/i.test(m)){showTab('browser');
+reply='Browser tab opened — DuckDuckGo AI and Tor Browser links are there. Open this page inside Tor for the real Tor network.';}
+else if(/(make|generate|create).*(image|picture|photo)/i.test(m)){showTab('media');
+$('iPrompt').value=m.replace(/.*(image|picture|photo)( of)?/i,'').trim()||m;$('iGo').click();
+reply='Generating that image in the Image tab.';}
+else if(/(make|generate|create).*(video|movie|film)/i.test(m)){showTab('media');
+$('vidPrompt').value=m;$('vidGo').click();reply='Generating that video in the Video tab.';}
+else if(/(make|generate|create).*(song|music|beat)/i.test(m)){showTab('sound');
+$('sPrompt').value=m;$('sGo').click();reply='Generating that song in the Sound tab.';}
+else if(/(make|generate|create).*(3d|model)/i.test(m)){showTab('model');
+setTimeout(()=>Studio3D.generate(m),600);reply='Generating that 3D model in the 3D tab.';}
+else{lastQuestion=m;reply=await brain(m);}
+bubble(reply,'ai');$('chatStatus').textContent='';
+if(speakAnswers)speakCombined(reply,$('chatStatus'));}
+$('chatGo').onclick=()=>handleChat($('chatQ').value);
+$('chatQ').addEventListener('keydown',e=>{if(e.key==='Enter')handleChat($('chatQ').value);});
+$$('#chatChips .chip').forEach(b=>b.onclick=()=>handleChat(b.textContent));
+$('speakToggle').onclick=()=>{speakAnswers=!speakAnswers;
+$('speakToggle').textContent='Voice answers: '+(speakAnswers?'ON':'OFF');
+$('speakToggle').classList.toggle('on',speakAnswers);};$('speakToggle').classList.add('on');
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$('chatStatus').textContent='Voice typing is not available in this browser — type instead.';return;}
+const rec=new SR();rec.lang='en-US';rec.interimResults=false;
+$('chatStatus').textContent='Listening… speak now.';
+rec.onresult=e=>handleChat(e.results[0][0].transcript);
+rec.onerror=()=>$('chatStatus').textContent='Mic did not catch that. Try again.';
+rec.start();};
+$('visionFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+const img=new Image();img.onload=()=>{const scale=Math.min(1,1024/Math.max(img.width,img.height));
+const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+const b64=c.toDataURL('image/jpeg',.82).split(',')[1];
+bubble('📷 Photo sent — looking at it…','me');
+fetch(GEMINI_API,{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:'Describe this photo in plain simple words. What is in it?',imageBase64:b64,mimeType:'image/jpeg'})})
+.then(r=>r.json()).then(j=>{const reply=j.reply||'Photo received. Ask me about it.';
+bubble(reply,'ai');if(speakAnswers)speakCombined(reply);})
+.catch(()=>bubble('Vision could not connect. Try again.','ai'));};
+img.src=URL.createObjectURL(f);});
+
+/* ===== AI image + HQ video generator (recreated) ===== */
+let lastGenImage=null;
+$('iGo').onclick=()=>{const prompt=$('iPrompt').value.trim();if(!prompt)return;
+$('iGo').disabled=true;$('iStatus').textContent='AI generator making your image… (free generator, can take a few seconds)';
+const src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+getImgStyle())+
+'?width=1080&height=1350&seed='+Date.now()+'&nologo=true';
+const img=new Image();img.crossOrigin='anonymous';
+img.onload=()=>{lastGenImage=img;$('iOut').src=src;$('iOut').style.display='block';
+$('iDl').href=src;$('iDl').style.display='block';$('iTo3d').style.display='block';
+$('iStatus').textContent='Image ready. Download it, or map it into 3D.';$('iGo').disabled=false;};
+img.onerror=()=>{$('iStatus').textContent='AI image generator busy — tap Generate again.';$('iGo').disabled=false;};
+img.src=src;};
+$('iTo3d').onclick=()=>{showTab('model');
+setTimeout(()=>{if(lastGenImage)Studio3D.mapPhoto(lastGenImage);},700);};
+$('vidGo').onclick=async()=>{const prompt=$('vidPrompt').value.trim();if(!prompt)return;
+$('vidGo').disabled=true;const st=$('vidStatus');
+try{st.textContent='Writing scenes, then generating HQ frames…';
+let scenes=[];try{const j=await(await fetch(BRAIN_API,{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:'Write 4 short visual scene prompts, one per line, no numbers, for a high quality video about: '+prompt})})).json();
+scenes=(j.reply||'').split('\n').filter(Boolean).slice(0,4);}catch(e){}
+if(!scenes.length)scenes=[prompt,prompt+' close up',prompt+' wide shot',prompt+' ending'];
+const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';
+i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
+const imgs=await Promise.all(scenes.map((s,i)=>loadImg(
+'https://image.pollinations.ai/prompt/'+encodeURIComponent(s+', cinematic, ultra detailed')+
+'?width=1280&height=720&seed='+(Date.now()+i)+'&nologo=true')));
+const W=1280,H=720,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+const ctx=canvas.getContext('2d'),stream=canvas.captureStream(30);
+const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000});
+const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+const done=new Promise(r=>rec.onstop=r);rec.start();
+for(let s=0;s<scenes.length;s++){st.textContent='Rendering scene '+(s+1)+' of '+scenes.length+'…';
+const img=imgs[s],frames=75;
+for(let f=0;f<frames;f++){const t=f/frames,scale=1.06+t*.14;
+ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+if(img)ctx.drawImage(img,(W-W*scale)/2,(H-H*scale)/2,W*scale,H*scale);
+ctx.fillStyle='rgba(0,0,0,'+(.3*(1-t))+')';ctx.fillRect(0,0,W,H);
+await new Promise(r=>requestAnimationFrame(r));}}
+rec.stop();await done;
+const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+$('vidOut').src=url;$('vidOut').style.display='block';
+$('vidDl').href=url;$('vidDl').style.display='block';
+st.textContent='HQ video ready — download it to keep it.';
+}catch(e){st.textContent='Video generation hit a problem. Try again.';}
+$('vidGo').disabled=false;};
+
+/* ===== Embedded private browser (recreated) ===== */
+async function browserGo(){const v=$('bQ').value.trim();if(!v)return;
+if(/^https?:\/\//i.test(v)||/^[\w-]+\.[a-z]{2,}/i.test(v)){
+$('bFrame').src=/^https?:\/\//i.test(v)?v:'https://'+v;$('bFacts').textContent='Opening '+v+'…';return;}
+$('bFacts').textContent='Searching privately…';
+const[x,y]=await Promise.all([ddg(v),wiki(v)]);
+$('bFacts').textContent=((x+'\n'+y).trim())||'No instant facts found — search results below.';
+$('bFrame').src='https://html.duckduckgo.com/html/?q='+encodeURIComponent(v);}
+$('bGo').onclick=browserGo;
+$('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')browserGo();});
+</script>
+<script>
+'use strict';
+/* ===== Home + module inventory (all code found in previous conversations) ===== */
+const TILES=[
+['voice','🎙 Voice','ElevenLabs-style speech, Suno clips, own voice, combined route, speech guard, lip-sync face'],
+['sound','🎵 Sound','Suno-style song + sound-effect generator, studio voice over the beat, WAV download'],
+['model','🧊 3D Model','Hyper3D-style model generation, photo mapping, AI textures, GLB/PNG export'],
+['ai','🤖 AI Chat','OpenAI + Gemini + DuckDuckGo/Wikipedia, memory, reminders, notes, vision, mic'],
+['media','🎨 Image / Video','AI image generator mapped into 3D, HQ video from generated scenes'],
+['browser','🧅 Browser','Tor / DuckDuckGo private search and browsing inside the studio'],
+['code','💻 Code Library','Every project from our conversations, runnable here, plus the CodePen editor']];
+$('homeGrid').innerHTML=TILES.map(t=>'<button class="tile" data-go="'+t[0]+'"><i>● RECREATED · RUNNING</i><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('');
+$$('#homeGrid .tile').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+const MODULES=[
+['ElevenLabs voice plugin','Page → Supabase maya-voice (key server-side) → MP3, AI fallback when credits out','voice'],
+['Clean voice remake','Chunk, cache, queue, prefetch in parallel — long answers never stay on screen','voice'],
+['Suno voice code','Signature intro/greeting clips + own tuned voice for everything else','voice'],
+['Own voice engine','US English female, Chicago tuning, sentence queue, no ElevenLabs needed','voice'],
+['Combined voice','Suno signature + ElevenLabs clone + AI/own fallback in one route','voice'],
+['Speech guard','Locks all speech to ElevenLabs + Suno; robot voice rerouted immediately','voice'],
+['Lip sync','Viseme timeline gated by real audio amplitude; calm closed mouth when silent','voice'],
+['Hyper3D animation layers','Breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking','model'],
+['Hyper3D model + mapping','Generate models, map photos to head/sphere/cube/relief, AI texture, GLB export','model'],
+['AI visual fill','Generated frames guided by jaw/viseme/gaze/blink data while speaking','media'],
+['OpenAI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
+['Gemini vision','Photo upload described in plain words','ai'],
+['Unblocker routes','Brain: OpenAI → Gemini → DuckDuckGo + Wikipedia; browser fallbacks','ai'],
+['Tor private route','DuckDuckGo/Wikipedia facts spoken by combined voice; Tor host links','browser'],
+['Embedded browser','Private search/address bar inside the studio, full-screen scene','browser'],
+['Maya Next tools','Memory (8, on-device), reminders, notes, to-do, calculator, weather','ai'],
+['Merged smarter code','Netlify + Freebuff + Tor ideas: follow-up chips, private memories, deep mode','ai'],
+['Upload files + photos','Photos to vision, text files read and summarized','ai'],
+['HQ video generator','Brain scenes → AI frames → 720p WebM video, download','media'],
+['AI image generator','Prompt → image → map straight into 3D','media'],
+['Loading screen','Game-style download bar that always releases touch','home'],
+['Working chat / mobile app','Composer always visible and touchable, intro on first tap','ai'],
+['Face features / realistic animation','Expression automation guided by the animation layers','model'],
+['CodePen panels','HTML / CSS / JS editor with Run preview, like CodePen','code']];
+$('moduleList').innerHTML=MODULES.map(m=>'<div class="kv"><span>'+esc(m[0])+'<br><span class="small">'+esc(m[1])+'</span></span><button class="chip" data-go="'+m[2]+'">Open</button></div>').join('');
+$$('#moduleList [data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+
+/* ===== Code Library: every project from previous conversations ===== */
+const PROJECTS=[
+['Tor Studio (this site)','ElevenLabs + Hyper3D + Suno + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/tor-codepen.html','https://github.com/superconductor3d/maya-ai/blob/main/tor-codepen.html'],
+['Maya AI Assistant','Avatar assistant, Talk chat, Hyper3D face, ElevenLabs/Suno voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
+['Black Dollar','Card, BDC coin, balance, Ask Black Dollar AI, Stripe payments','https://superconductor3d.github.io/black-dollar/','https://github.com/superconductor3d/black-dollar'],
+['Black Star','Generator/battery site, Rodin PCB Coil, blueprints, one-pager, GoFundMe','https://superconductor3d.github.io/black-star/','https://github.com/superconductor3d/black-star'],
+['Black Star Outreach Tracker','88 school/lab contacts, Brookhaven + Michigan State replies','https://superconductor3d.github.io/black-star-outreach/','https://github.com/superconductor3d/black-star-outreach'],
+['Charlie Ornamental','Family business site, Mr. Charles prices, gallery','https://charlieornamental.github.io/','https://github.com/charlieornamental/charlieornamental.github.io'],
+['Charlie Design Studio','Scanner: one photo, one user-chosen design, editable measurements, 3D overlay','https://charlieornamental.github.io/design.html','https://github.com/charlieornamental/charlieornamental.github.io/blob/main/design.html'],
+['Syfy Shooter (OpenRW)','Web game, 26 worlds, crawler/droid waves, rotating giant boss, Suno audio','https://superconductor3d.github.io/openrw/','https://github.com/charlieornamental/openrw'],
+['Arbitrage Scanner','Paper scanner, Kalshi locked-edge checks, auto-refresh (trading paused)','https://superconductor3d.github.io/arb-scanner/','https://github.com/superconductor3d/arb-scanner'],
+['Maya CodePen Pen','Original CodePen panels: HTML / CSS / JS','https://codepen.io/Jah-Blakk/pen/zxwgjNq','https://github.com/superconductor3d/maya-ai/tree/main/codepen']];
+$('libList').innerHTML=PROJECTS.map((p,i)=>'<div class="card"><h3>'+esc(p[0])+'</h3><p class="sub" style="margin:0 0 10px">'+esc(p[1])+'</p><div class="row"><button class="btn blue" data-run="'+i+'">▶ Run here</button><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[2]+'">Open live</a><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[3]+'">View code</a></div></div>').join('');
+$$('#libList [data-run]').forEach(b=>b.onclick=()=>{const p=PROJECTS[+b.dataset.run];
+$('libFrame').src=p[2];$('libStatus').textContent='Running '+p[0]+' inside Tor Studio. If a site blocks the frame, tap Open live.';
+$('libFrame').scrollIntoView({behavior:'smooth'});});
+
+/* ===== CodePen editor (recreated) ===== */
+$('cpRun').onclick=()=>{$('cpFrame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+$('cpCss').value+'</style></head><body>'+$('cpHtml').value+'<script>'+$('cpJs').value+'<\/script></body></html>';};
+$('cpRun').click();
+
+/* ===== Recreated module code viewer ===== */
+const CODE={
+'ElevenLabs voice':"// ElevenLabs voice plugin — key stays server-side\nconst VOICE_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';\nasync function elevenSpeak(text){\n  const r=await fetch(VOICE_API,{method:'POST',\n    headers:{'Content-Type':'application/json'},\n    body:JSON.stringify({text})});\n  if(!r.ok) throw new Error('voice '+r.status);\n  const url=URL.createObjectURL(await r.blob());\n  const a=new Audio(url); a.play(); return url;\n}",
+'Combined voice':"// Suno signature + ElevenLabs chunks in parallel + fallback\nasync function speakCombined(text){\n  if(/ask me anything/i.test(text)) return sunoClip();\n  const parts=chunks(text); // 700-char sentence chunks\n  const jobs=parts.map(p=>fetchAudio(p)); // all at once, no delay\n  for(let i=0;i<parts.length;i++){\n    try{ await play(await jobs[i],parts[i]); }\n    catch(e){ await ownVoice(parts[i]); } // never silent\n  }\n}",
+'Suno sound':"// Suno-style: prompt -> seeded drums/bass/chords/melody -> WAV\nconst buf=await renderSong(prompt,style,bpm,seconds,voiceBuf);\n// OfflineAudioContext: kick, snare, hats, bass, pads,\n// pentatonic melody walk, reverb, compressor\nconst url=URL.createObjectURL(wavBlob(buf));",
+'Hyper3D mapping':"// Hyper3D-style: photo -> 3D relief/head/sphere/cube\nconst tex=new THREE.Texture(img); tex.needsUpdate=true;\nconst geo=new THREE.PlaneGeometry(2.7,2.7,110,110);\n// displace vertices by photo brightness = real depth\npos.setZ(i,brightness*depth); geo.computeVertexNormals();\nnew THREE.GLTFExporter().parse(group,saveGLB,{binary:true});",
+'OpenAI brain':"// OpenAI -> Gemini -> DuckDuckGo + Wikipedia fallbacks\nasync function brain(message){\n  try{ return (await post(BRAIN_API,{message})).reply; }\n  catch(e){ try{ return (await post(GEMINI_API,{message})).reply; }\n  catch(e2){ return await ddg(message)+'\\n'+await wiki(message); } }\n}",
+'AI generator':"// AI image generator -> map into 3D / HQ video scenes\nconst src='https://image.pollinations.ai/prompt/'+\n  encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now();\n// video: brain writes 4 scenes -> AI frames -> canvas WebM",
+'Lip sync + layers':"// Viseme timeline gated by real audio amplitude\nFace.jaw += (OPEN[viseme]*gate - Face.jaw)*0.72;\n// 10 layers: breathing blink gaze brow cheek jaw\n// head-sway smile idle talking — locked to audio timing",
+'Tor browser':"// Private route: DuckDuckGo + Wikipedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
+$('modBtns').innerHTML=Object.keys(CODE).map(k=>'<button class="chip" data-mod="'+esc(k)+'">'+esc(k)+'</button>').join('');
+$$('#modBtns .chip').forEach(b=>b.onclick=()=>{$$('#modBtns .chip').forEach(c=>c.classList.remove('on'));
+b.classList.add('on');$('modCode').textContent=CODE[b.dataset.mod];});
+$('modCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('modCode').textContent);
+$('modStatus').textContent='Code copied.';}catch(e){$('modStatus').textContent='Copy blocked — long-press the code to copy.';}};
+</script>
+</body></html>
