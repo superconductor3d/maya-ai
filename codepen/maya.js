@@ -939,9 +939,17 @@ window.mayaVideoHQ=(function(){
   speak('Your high quality video is ready.');
   return url;
  }
+ var isMirror=location.search.indexOf('mirror=1')>-1;
+ if(isMirror)window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='maya-video')generate(e.data.text);});
  var oldRoute=window.mayaRoute;
  window.mayaRoute=function(m){
-  if(m&&/(make|generate|create).*(video|movie|film)/i.test(m)){generate(m);return true;}
+  if(m&&/(make|generate|create).*(video|movie|film)/i.test(m)){
+   var frame=document.getElementById('mayaBrowserFrame');
+   if(!isMirror&&frame&&frame.contentWindow)
+    frame.contentWindow.postMessage({type:'maya-video',text:m},'*');
+   else generate(m);
+   return true;}
   return oldRoute?oldRoute(m):false;
  };
  return{generate:generate};
