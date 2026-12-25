@@ -1,7 +1,7 @@
 # Maya AI System — runs in GitHub
 Live: https://superconductor3d.github.io/maya-ai/
 Repo: superconductor3d/maya-ai
-Bundle: maya-tor-bundle.zip
+Download: bundle/maya-tor/ (no zip)
 
 Combined modules:
 - merge/maya-next.js — vision, memory, reminders, wake word, weather, calculator, notes, to-do, timer

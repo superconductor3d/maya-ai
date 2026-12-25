@@ -646,8 +646,8 @@ window.mayaUnblock=(function(){
    else{add('Hi, I am Maya. Ask me anything.');speak('Hi, I am Maya. Ask me anything.');}
    return true;}
   if(m&&/download (maya|her|tor)|maya download/i.test(m)){
-   var a=document.createElement('a');a.href='maya-tor-bundle.zip';a.download='maya-tor-bundle.zip';a.click();
-   add('Downloading Maya + Tor bundle. Tor host launcher is inside with Maya.');return true;}
+   window.open('bundle/maya-tor/open-maya-in-tor.html','_blank');
+   add('Maya + Tor download page opened. No zip file.');return true;}
   if(m&&/tor browser|get tor|install tor/i.test(m)){
    if(window.mayaMiniBrowser)window.mayaMiniBrowser('🧅 Tor Browser',
     '<div style="padding:14px;line-height:1.6">Official Tor Browser host app. Install it, then open Maya inside Tor for the real Tor network.<br><br>'+
