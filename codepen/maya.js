@@ -876,7 +876,7 @@ window.mayaEmbeddedBrowser=(function(){
    open(m.replace(/.*(browser|look up|search the web)\s*(for|to)?/i,'').trim()||'Maya AI');return true;}
   return oldRoute?oldRoute(m):false;
  };
- if(location.search.indexOf('mirror=1')===-1)setTimeout(function(){open('Maya AI');},2500);
+ if(location.search.indexOf('mirror=1')===-1){open('Maya AI');document.body.style.overflow='hidden';}
  return{open:open};
 })();
 

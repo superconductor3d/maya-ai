@@ -906,10 +906,10 @@ window.mayaEmbeddedBrowser=(function(){
    open(m.replace(/.*(browser|look up|search the web)\s*(for|to)?/i,'').trim()||'Maya AI');return true;}
   return oldRoute?oldRoute(m):false;
  };
- if(location.search.indexOf('mirror=1')===-1)setTimeout(function(){open('Maya AI');},2500);
+ if(location.search.indexOf('mirror=1')===-1){open('Maya AI');document.body.style.overflow='hidden';}
  return{open:open};
 })();
 
 </script>
-<script>(function(){var B='2026-12-24-speak-fix';if(localStorage.getItem('maya_build')!==B){localStorage.setItem('maya_build',B);if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);});else setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);}else if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=2').catch(function(){});}})();</script>
+<script>(function(){var B='2026-12-24-browser-full';if(localStorage.getItem('maya_build')!==B){localStorage.setItem('maya_build',B);if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);});else setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);}else if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=2').catch(function(){});}})();</script>
 </body></html>
