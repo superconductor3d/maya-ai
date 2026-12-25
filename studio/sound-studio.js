@@ -5,7 +5,7 @@ Piano:['C2','C3','C4','C5','D4','E4','F4','G4','A4','B4'].map(n=>[n,B+'salamande
 Loops:[['drums','loop/FWDL.mp3'],['beat','loop/loop_1.mp3'],['guitar','guitar/guitar_1.mp3']].map(x=>[x[0],B+x[1]]),
 Voices:[['Maya',''],['Warm',''],['Deep',''],['Bright','']]};
 let saved=JSON.parse(localStorage.getItem('vfSounds')||'[]');
-function ui(){const host=document.querySelector('#tab-sound .card');if(!host||document.getElementById('bigSound'))return;
+function ui(){const host=document.querySelector('#sound .card');if(!host||document.getElementById('bigSound'))return;
 const d=document.createElement('div');d.id='bigSound';d.innerHTML=`<h2>Sound Studio</h2><p class="small">Free samples, instruments, voices. Pick, play, save, upload your own.</p>
 <select id="ssCat" style="width:100%;padding:14px">${Object.keys(LIB).concat(['Saved']).map(c=>`<option>${c}</option>`).join('')}</select>
 <select id="ssPick" size="8" style="width:100%;margin-top:8px"></select>
