@@ -4,9 +4,9 @@
 <meta name="description" content="All code from our previous conversations recreated in one studio: ElevenLabs-style voice, Suno-style sound, Hyper3D-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header{position:relative;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 header b{font-size:20px;letter-spacing:-.02em}header span{color:#9a9aa3;font-size:13px;display:block;margin-top:2px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav button{flex:none;background:#1c1c21;color:#fff;border:1px solid #2c2c33;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer}
 nav button.on{background:#fff;color:#000;border-color:#fff}
 main{max-width:860px;margin:auto;padding:6px 14px calc(40px + env(safe-area-inset-bottom))}
@@ -423,7 +423,7 @@ o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
 if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);
 g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);return o;}
-function pad(ctx,out,t,freqs,dur,vol){freqs.forEach(f=>{[0,4,-4].forEach(det=>{
+function pad(ctx,out,t,freqs,dur,vol){freqs.forEach(f=>{[0,4].forEach(det=>{
 const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
 o.type='sawtooth';o.frequency.value=f;o.detune.value=det;fl.type='lowpass';fl.frequency.value=1400;
 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.25);
@@ -439,7 +439,7 @@ edm:{root:43,scale:[0,2,3,5,7,8,10],prog:[[0,3,7],[-4,0,3],[-2,2,5],[0,3,10]],sw
 blues:{root:45,scale:[0,3,5,6,7,10],prog:[[0,4,7,10],[0,4,7,10],[5,9,12,15],[7,11,14,17]],swing:.14,kick:[0,8],snare:[4,12],hatEvery:2,bassType:'triangle',lead:'square'}};
 async function renderSong(prompt,styleKey,bpm,seconds,voiceBuffer){
 const st=STYLES[styleKey]||STYLES.jazzmetal,rand=rng(seedFrom(prompt+styleKey));
-const sr=44100,ctx=new OfflineAudioContext(2,sr*seconds,sr);
+const sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw new Error('audio engine not supported in this browser');const ctx=new OAC(2,sr*seconds,sr);
 const master=ctx.createGain();master.gain.value=.82;
 const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
 const verb=ctx.createConvolver();const vl=sr*1.6,vb=ctx.createBuffer(2,vl,sr);
@@ -474,17 +474,17 @@ try{let voiceBuf=null;
 if(lyrics){st.textContent='Generating studio voice for your lyrics, then mixing it over the beat…';
 try{const url=await VoiceClean.fetchAudio(lyrics.slice(0,900));
 const ab=await(await fetch(url)).arrayBuffer();
-voiceBuf=await new OfflineAudioContext(2,44100,44100).decodeAudioData(ab);}catch(e){voiceBuf=null;}}
+voiceBuf=await new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,22050,22050).decodeAudioData(ab);}catch(e){voiceBuf=null;}}
 const buf=await renderSong(prompt,style,bpm,secs,voiceBuf);
 const blob=wavBlob(buf),url=URL.createObjectURL(blob);
 $('sAudio').src=url;$('sDl').href=url;$('sDl').style.display='block';
 drawWave($('sWave'),buf);$('sAudio').play().catch(()=>{});
 st.textContent='Song ready — '+style+', '+bpm+' BPM, '+secs+'s'+(voiceBuf?', studio voice on top':'')+'. Download the WAV to keep it.';
-}catch(e){st.textContent='Song generation hit a problem. Try again.';}
+}catch(e){try{st.textContent='Retrying lighter render…';const buf2=await renderSong(prompt,style,bpm,15,null);const url2=URL.createObjectURL(wavBlob(buf2));$('sAudio').src=url2;$('sDl').href=url2;$('sDl').style.display='block';drawWave($('sWave'),buf2);st.textContent='Song ready — 15s lighter render for this phone. Download the WAV.';}catch(e2){st.textContent='Song generation hit a problem: '+(e2&&e2.message?e2.message:e2);}}
 $('sGo').disabled=false;};
 /* Sound effects: keyword recipes, synthesized realistic */
-async function renderFx(prompt){const p=prompt.toLowerCase(),sr=44100,secs=12;
-const ctx=new OfflineAudioContext(2,sr*secs,sr),master=ctx.createGain();master.gain.value=.85;
+async function renderFx(prompt){const p=prompt.toLowerCase(),sr=22050,secs=12,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw new Error('audio engine not supported in this browser');
+const ctx=new OAC(2,sr*secs,sr),master=ctx.createGain();master.gain.value=.85;
 master.connect(ctx.destination);const nb=noiseBuffer(ctx,secs);
 const noise=(type,freq,q,gainFn)=>{const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;
 const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;
@@ -534,7 +534,7 @@ $('fxGo').onclick=async()=>{$('fxGo').disabled=true;$('fxStatus').textContent='G
 try{const buf=await renderFx($('fxPrompt').value);const url=URL.createObjectURL(wavBlob(buf));
 $('fxAudio').src=url;$('fxDl').href=url;$('fxDl').style.display='block';$('fxAudio').play().catch(()=>{});
 $('fxStatus').textContent='Sound ready — 12 seconds, download the WAV to keep it.';}
-catch(e){$('fxStatus').textContent='Sound generation hit a problem. Try again.';}
+catch(e){$('fxStatus').textContent='Sound generation hit a problem: '+(e&&e.message?e.message:e);}
 $('fxGo').disabled=false;};
 </script>
 <script>
@@ -560,8 +560,8 @@ this.scene=new THREE.Scene();
 this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(3.4,2.2,5.2);
 this.controls=new THREE.OrbitControls(this.camera,this.renderer.domElement);
 this.controls.enableDamping=true;this.controls.autoRotate=true;this.controls.autoRotateSpeed=1.4;
-this.scene.add(new THREE.AmbientLight(0xffffff,.85));
-const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(3,5,4);this.scene.add(key);
+this.scene.add(new THREE.AmbientLight(0xffffff,1.15));
+const key=new THREE.DirectionalLight(0xffffff,1.9);key.position.set(3,5,4);this.scene.add(key);
 const fill=new THREE.DirectionalLight(0x88aaff,.55);fill.position.set(-4,2,-3);this.scene.add(fill);
 const rim=new THREE.PointLight(0xffcc88,.8,20);rim.position.set(0,3,-4);this.scene.add(rim);
 const grid=new THREE.GridHelper(8,16,0x333344,0x22222c);grid.position.y=-1.55;this.scene.add(grid);
@@ -571,9 +571,9 @@ this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMa
 resize();addEventListener('resize',resize);setTimeout(resize,300);
 const tick=()=>{requestAnimationFrame(tick);
 if(this.group){const t=performance.now()/1000;
-this.group.position.y=Math.sin(t*1.3)*.05;
+this.group.position.y=(this.baseY||0)+Math.sin(t*1.3)*.05;
 this.group.rotation.z=Face.headSway*.4;
-const s=1+Face.breath*.012;this.group.scale.set(s,s,s);}
+const s=(this.baseScale||1)*(1+Face.breath*.012);this.group.scale.set(s,s,s);}
 this.controls.autoRotate=this.spin;this.controls.update();
 this.renderer.render(this.scene,this.camera);};tick();},
 mat(color,opts){return new THREE.MeshStandardMaterial(Object.assign(
@@ -680,7 +680,7 @@ this.frame();
 $('glStatus').textContent='Model generated from your prompt. AI texture it, change shine, or download the GLB.';},
 frame(){const box=new THREE.Box3().setFromObject(this.group);
 const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
-const m=Math.max(s.x,s.y,s.z)||1,sc=2.7/m;this.group.scale.setScalar(sc);
+const m=Math.max(s.x,s.y,s.z)||1,sc=2.7/m;this.baseScale=sc;this.baseY=-c.y*sc;this.group.scale.setScalar(sc);
 this.group.position.set(-c.x*sc,-c.y*sc,-c.z*sc);},
 applyTexture(img){if(!this.ready)return;
 const tex=new THREE.Texture(img);tex.needsUpdate=true;
