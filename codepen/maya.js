@@ -821,13 +821,13 @@ window.mayaVoiceHyper=(function(){
    var w=words[i++%Math.max(words.length,1)]||'';
    var open=/[aeiou]/i.test(w)?0.75:0.35;
    if(window.mayaFaceBridge){
-    window.mayaFaceBridge.jaw=open;
+    window.mayaFaceBridge.jaw=(window.mayaFaceBridge.jaw||0)*0.45+open*0.55;
     window.mayaFaceBridge.talking=true;
     window.mayaFaceBridge.viseme=/[oouw]/i.test(w)?3:/[eiy]/i.test(w)?4:/[bmp]/i.test(w)?1:2;
    }
    if(window.mayaLipSync&&window.mayaLipSync.setViseme)
     window.mayaLipSync.setViseme(window.mayaFaceBridge?window.mayaFaceBridge.viseme:2,open);
-  },180);
+  },90);
  }
  function stop(){
   if(timer)clearInterval(timer);timer=null;
