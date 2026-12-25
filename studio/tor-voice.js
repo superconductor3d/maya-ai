@@ -77,10 +77,11 @@ function plan(text){
   return seq;
 }
 var ctx=null,master=null,playing=false,queue=[],onState=null;
+var SET={pitch:196,rate:1,stability:0.5,clarity:0.75,style:0.35,boost:true};
 function ensure(){
   if(ctx) { if(ctx.state==='suspended')ctx.resume(); return ctx; }
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  master=ctx.createGain(); master.gain.value=0.9;
+  master=ctx.createGain(); master.gain.value=SET.boost?1.0:0.8;
   var comp=ctx.createDynamicsCompressor();
   comp.threshold.value=-18; comp.ratio.value=4;
   master.connect(comp); comp.connect(ctx.destination);
@@ -107,13 +108,13 @@ function renderPhone(item,t0,basePitch){
     osc.frequency.setValueAtTime(f0*1.04,t0);
     osc.frequency.exponentialRampToValueAtTime(Math.max(60,f0*0.96),t0+dur);
     var vib=ctx.createOscillator(); vib.frequency.value=5.2;
-    var vibG=ctx.createGain(); vibG.gain.value=f0*0.012;
+    var vibG=ctx.createGain(); vibG.gain.value=f0*0.012*(1.2-SET.stability);
     vib.connect(vibG); vibG.connect(osc.frequency);
     var srcGain=ctx.createGain(); srcGain.gain.value=0.9;
     osc.connect(srcGain);
     [0,1,2].forEach(function(k){
       var bp=ctx.createBiquadFilter(); bp.type='bandpass';
-      bp.frequency.value=spec[k]; bp.Q.value=k===0?6:9;
+      bp.frequency.value=spec[k]; bp.Q.value=(k===0?6:9)*(0.6+SET.clarity);
       var g=ctx.createGain(); g.gain.value=[1,0.55,0.28][k];
       srcGain.connect(bp); bp.connect(g); g.connect(out);
     });
@@ -137,9 +138,9 @@ function renderPhone(item,t0,basePitch){
 }
 function speakNow(text,done){
   ensure();
-  var seq=plan(text), t=ctx.currentTime+0.06, base=196; // Chicago female ~G3
+  var seq=plan(text), t=ctx.currentTime+0.06, base=SET.pitch;
   // breath before speaking
-  seq.forEach(function(item){ t+=renderPhone(item,t,base)*0.92; });
+  seq.forEach(function(item){ item.pitch=1+(item.pitch-1)*(0.4+SET.style*1.6); t+=renderPhone(item,t,base)*0.92/SET.rate; });
   var total=(t-ctx.currentTime)*1000;
   if(onState)onState(true,text);
   setTimeout(function(){ if(onState)onState(false,text); done&&done(true); },total);
@@ -157,5 +158,5 @@ function speak(text,done){
 }
 window.TorVoice={speak:speak,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
-  version:'tor-voice-1'};
+  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-2'};
 })();

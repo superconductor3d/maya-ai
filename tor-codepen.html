@@ -138,7 +138,7 @@ a{color:#0a84ff;font-weight:700}
 <h2>All our code, recreated in one place</h2>
 <p class="sub">Every module from our previous conversations, rebuilt clean and running together through the browser. Open this page inside Tor Browser / Onion Browser to run it through the real Tor network.</p>
 <div class="grid">
-<button class="tile" data-go="voice"><b>🎙 Voice</b><span>ElevenLabs + Suno + AI combined voice, lip-sync face</span></button>
+<button class="tile" data-go="voice"><b>🎙 Voice</b><span>Tor Voice generated here, no credits, lip-sync face</span></button>
 <button class="tile" data-go="model" data-scroll="hyperFiles"><b>🧊 Hyper3D files</b><span>All 12 recreated code files, Run + View code</span></button>
 <button class="tile" data-go="model" data-scroll="suBuild"><b>📐 SketchUp builder</b><span>Typed feet, push/pull, snap, measure, STL</span></button>
 <button class="tile" data-go="ide"><b>💻 IDE</b><span>Playground + cloud workspace + inline coding</span></button>
@@ -156,12 +156,19 @@ a{color:#0a84ff;font-weight:700}
 <p class="small">Current host GitHub Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
 <div class="grid" id="homeGrid"></div>
 <div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
-<p class="small">Plain limits: voice runs through your ElevenLabs backend (keys stay server-side); if ElevenLabs credits are out, the AI voice fallback speaks so nothing stays silent. 3D models are generated and texture-mapped in your browser like Hyper3D, not on Hyper3D's cloud. Music and sound are generated in your browser from your prompt like Suno, not on Suno's cloud. A web page cannot be the Tor network by itself.</p></div>
+<p class="small">Tor Voice is generated in your browser — no ElevenLabs credits. ElevenLabs route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like Hyper3D, not on Hyper3D's cloud. Music and sound are generated in your browser from your prompt like Suno, not on Suno's cloud. A web page cannot be the Tor network by itself.</p></div>
 </section>
 
 <section id="voice">
-<h2>Voice — ElevenLabs style</h2>
-<p class="sub">Type anything. Generate realistic speech through your ElevenLabs backend, with Suno signature clips and the AI voice fallback, lip-sync and animation layers driving the face.</p>
+<h2>Tor Voice — text to speech studio</h2>
+<p class="sub">ElevenLabs-style studio, our engine: Suno song synth turned into a generated voice. Phonemes, formants, prosody, breath and vibrato — generated here, no credits, lip-sync face.</p>
+<div class="card"><h3>Voice library</h3><div class="row" id="vLib">
+<button class="chip on" data-voice="maya">▶ Maya — Chicago female</button>
+<button class="chip" data-voice="warm">▶ Warm narrator</button>
+<button class="chip" data-voice="bright">▶ Bright young</button>
+<button class="chip" data-voice="deep">▶ Deep calm</button>
+<button class="chip" data-voice="radio">▶ Radio host</button>
+</div><p class="small" id="vLibNote">Maya selected — the voice Maya speaks with everywhere.</p></div>
 <div class="card"><div class="face"><div class="eye" id="eyeL"></div><div class="eye" id="eyeR"></div></div><div class="mouth" id="mouth"></div>
 <div class="status" id="faceState" style="text-align:center">Calm — mouth closed until voice plays</div></div>
 <div class="card">
@@ -174,13 +181,17 @@ a{color:#0a84ff;font-weight:700}
 <button class="chip" data-v="suno">Suno clips + own voice</button>
 <button class="chip" data-v="own">Own voice (device)</button>
 </div>
+<label>Stability <span id="vStabVal">50%</span></label><input type="range" id="vStab" min="0" max="1" step="0.05" value="0.5">
+<label>Clarity + similarity <span id="vClarVal">75%</span></label><input type="range" id="vClar" min="0" max="1" step="0.05" value="0.75">
+<label>Style exaggeration <span id="vStyleVal">35%</span></label><input type="range" id="vStyle" min="0" max="1" step="0.05" value="0.35">
+<label>Speaker boost</label><div class="row"><button class="chip on" id="vBoost">Boost ON</button></div>
 <label>Speed <span id="vSpeedVal">1.00×</span></label><input type="range" id="vSpeed" min="0.6" max="1.5" step="0.05" value="1">
 <label>Pitch / tone <span id="vPitchVal">natural</span></label><input type="range" id="vPitch" min="0.7" max="1.4" step="0.05" value="1">
 <label>Echo / room <span id="vEchoVal">off</span></label><input type="range" id="vEcho" min="0" max="0.6" step="0.05" value="0">
 <div class="row" style="margin-top:14px"><button class="btn blue" id="vGo">Generate speech</button><button class="btn dark fit" id="vStop">Stop</button></div>
 <audio id="vAudio" controls playsinline></audio>
 <div class="row"><a class="btn dark" id="vDl" style="text-align:center;text-decoration:none;display:none" download="studio-voice.mp3">Download MP3</a></div>
-<div class="status" id="vStatus"></div>
+<div class="status" id="vStatus"></div><label>Phoneme plan</label><div class="mono small" id="vPhones">Type and generate — phonemes show here.</div>
 <label>Presets</label><div class="row">
 <button class="chip" data-preset="natural">Natural</button><button class="chip" data-preset="deep">Deep</button><button class="chip" data-preset="bright">Bright</button><button class="chip" data-preset="radio">Radio</button><button class="chip" data-preset="cave">Cave</button>
 </div>
@@ -553,6 +564,10 @@ $('guardBtn').classList.toggle('on',on);
 if(on&&window.speechSynthesis&&!guardOrig){guardOrig=speechSynthesis.speak.bind(speechSynthesis);
 speechSynthesis.speak=u=>{speechSynthesis.cancel();speakCombined(u.text,$('vStatus'));};}}
 $('guardBtn').onclick=()=>setGuard(!guardOn);
+const VOICES={maya:[196,'Maya selected — the voice Maya speaks with everywhere.'],warm:[175,'Warm narrator selected.'],bright:[225,'Bright young selected.'],deep:[130,'Deep calm selected.'],radio:[165,'Radio host selected.']};
+$$('#vLib .chip').forEach(b=>b.onclick=()=>{$$('#vLib .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=VOICES[b.dataset.voice];$('vPitch').value=(v[0]/196).toFixed(2);syncVoiceLabels();$('vLibNote').textContent=v[1];TorVoice.set({pitch:v[0]});TorVoice.speak('Hi, I am '+b.textContent.replace('▶ ','').split(' —')[0]+'.');});
+[['vStab','vStabVal'],['vClar','vClarVal'],['vStyle','vStyleVal']].forEach(([a,b])=>{$(a).addEventListener('input',()=>$(b).textContent=Math.round($(a).value*100)+'%');});
+$('vBoost').onclick=()=>{const on=!$('vBoost').classList.contains('on');$('vBoost').classList.toggle('on',on);$('vBoost').textContent=on?'Boost ON':'Boost OFF';};
 
 function addHistory(text,url){const h=$('vHistory');if(h.querySelector('.small'))h.innerHTML='';
 const d=document.createElement('div');d.className='bubble';d.textContent=text;
@@ -570,7 +585,7 @@ if(window.speechSynthesis&&guardOrig)speechSynthesis.cancel();$('vStatus').textC
 $('vGo').onclick=async()=>{const text=$('vText').value.trim();if(!text)return;
 const route=getRoute(),st=$('vStatus');$('vGo').disabled=true;st.textContent='Generating voice…';
 try{let url=null;
-if(route==='tor'){LipSync.start(text,null);await new Promise(r=>TorVoice.speak(text,r));LipSync.stop();st.textContent='Tor Voice generated it here — no credits.';}
+if(route==='tor'){TorVoice.set({rate:parseFloat($('vSpeed').value),pitch:196*parseFloat($('vPitch').value),stability:parseFloat($('vStab').value),clarity:parseFloat($('vClar').value),style:parseFloat($('vStyle').value),boost:$('vBoost').classList.contains('on')});$('vPhones').textContent=TorVoice.plan(text).map(x=>x.p).join(' ');LipSync.start(text,null);await new Promise(r=>TorVoice.speak(text,r));LipSync.stop();st.textContent='Tor Voice generated it here — no credits.';}
 else if(route==='own'){await new Promise(r=>OwnVoice.speak(text,r));st.textContent='Own device voice spoke it.';}
 else if(route==='suno'){await new Promise(r=>SunoVoice.speak(text,r));st.textContent='Suno clips + own voice spoke it.';}
 else if(route==='eleven'){url=await VoiceClean.fetchAudio(text.slice(0,900));
