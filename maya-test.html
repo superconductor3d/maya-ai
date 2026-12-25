@@ -1200,4 +1200,22 @@ window.mayaBrowserSound=(function(){
   b.animationSpeed=speed;
  },50);
 })();
+</script><script>
+/* Maya Test calm quiet thinking frames. */
+(function(){
+ var frames=[];
+ ['calm','quiet','thinking'].forEach(function(name){
+  for(var i=0;i<500;i++)frames.push({name:name,frame:i,breath:Math.sin(i/500*Math.PI*2),blink:i%125<4?1:0,gazeX:Math.sin(i/90)*.15,gazeY:name==='thinking'?-.12:Math.cos(i/110)*.06,jaw:0});
+ });
+ window.mayaCalmFrames=frames;
+ var idx=0;
+ setInterval(function(){
+  var b=window.mayaFaceBridge||(window.mayaFaceBridge={});
+  if(b.talking)return;
+  var state=b.viseme==='pause'?'thinking':'calm';
+  var f=frames.filter(function(x){return x.name===state;})[idx%500];
+  idx++;
+  b.breath=f.breath;b.blink=f.blink;b.gazeX=f.gazeX;b.gazeY=f.gazeY;b.jaw=0;b.calmFrame=state+'-'+f.frame;
+ },80);
+})();
 </script></body></html>
