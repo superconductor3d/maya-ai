@@ -3,7 +3,7 @@
    actually plays. ElevenLabs first, own voice fallback, never silent,
    never overlapping. Back to calm when speech ends. */
 (function(){
-  var queue=[], playing=false, greeted=false;
+  var queue=[], playing=false, greeted=false, player=new Audio(); player.preload='auto';
   function setTalking(on){
     try{ talking = on ? 600000 : 0; }catch(e){}
     if(window.mayaAnim) window.mayaAnim(on ? 'talking' : 'thinking');
@@ -43,7 +43,7 @@
     .then(function(r){ if(!r.ok) throw new Error('voice'); return r.blob(); })
     .then(function(blob){
       return new Promise(function(resolve,reject){
-        var a=new Audio(URL.createObjectURL(blob)); a.crossOrigin='anonymous';
+        var a=player; a.src=URL.createObjectURL(blob); a.crossOrigin='anonymous';
         if(window.mayaLipSync) mayaLipSync.bind(a);
         a.onplaying=function(){ setTalking(true); };
         a.onended=function(){ setTalking(false); resolve(); };
@@ -75,6 +75,8 @@
   setTalking(false);
   addEventListener('pointerdown', function once(){
     removeEventListener('pointerdown', once);
+    try{ player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; player.play().catch(function(){}); }catch(e){}
+    if(window.speechSynthesis){ var w=new SpeechSynthesisUtterance(' '); w.volume=0; speechSynthesis.speak(w); }
     setTimeout(function(){ speak('Hi, I am Maya. Ask me anything.'); }, 600);
   });
 })();
