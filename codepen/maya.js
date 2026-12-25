@@ -1008,48 +1008,6 @@ window.mayaUpload=(function(){
  install();setTimeout(install,1000);setTimeout(install,3000);
  return{handle:handle,install:install};
 })();
-/* Mobile app format, no buttons: avatar scene + chat + composer only. */
-(function(){
- var css=document.createElement('style');
- css.textContent=
- 'body{margin:0;background:#000;font-family:-apple-system,system-ui,sans-serif;overflow:hidden}'+
- '#talkBtn{display:none!important}'+
- '#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(10,10,10,.96);pointer-events:auto;backdrop-filter:blur(18px);border-top:1px solid #222;border-radius:24px 24px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}'+
- '#f{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}'+
- '#q{flex:1;min-width:0;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
- '#log{scrollbar-width:none}'+
- '.bubble{border-radius:22px!important}'+'canvas,video,img{pointer-events:none!important}'+'#talkSheet,#f,#q,#mic,#mayaUploadBtn{pointer-events:auto!important;touch-action:manipulation}';
- document.head.appendChild(css);
- function openComposer(){
-  var sheet=document.getElementById('talkSheet');
-  if(sheet)sheet.style.display='block';
- }
- openComposer();setTimeout(openComposer,800);setTimeout(openComposer,2500);document.addEventListener('click',function(){openComposer();},true);
-})();
-/* Hyper3D animation layers wrapped around Maya, through browser.
-   Layers: breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle. */
-window.mayaHyperLayers=(function(){
- var layers=['breathing','blink','gaze','brow','cheek','jaw','head-sway','smile','idle','talking'];
- var start=Date.now();
- function frame(){
-  var t=(Date.now()-start)/1000;
-  var b=window.mayaFaceBridge||(window.mayaFaceBridge={});
-  b.breath=Math.sin(t*1.4)*0.5+0.5;
-  b.blink=(t%4.2)<0.12?1:0;
-  b.gazeX=Math.sin(t*0.37)*0.18;
-  b.gazeY=Math.cos(t*0.29)*0.10;
-  b.brow=b.talking?0.35+(b.jaw||0)*0.25:0.08;
-  b.cheek=b.talking?0.25+(b.jaw||0)*0.35:0.12;
-  b.headSway=Math.sin(t*0.55)*0.035+(b.talking?(b.jaw||0)*0.012:0);
-  b.headTilt=Math.cos(t*0.43)*0.025;
-  b.smile=b.talking?0.45:0.22;
-  b.layers=layers;
-  if(window.mayaAnim&&!b.talking&&Math.random()<0.002)window.mayaAnim('thinking');
-  setTimeout(frame,250);
- }
- frame();
- return{layers:layers};
-})();
 /* Speech lock: ElevenLabs + Suno CodePen rip only, through browser.
    Robot voice rerouted immediately back to ElevenLabs/Suno. */
 window.mayaSpeechGuard=(function(){
@@ -1066,68 +1024,5 @@ window.mayaSpeechGuard=(function(){
  css.textContent='video,img,canvas{image-rendering:auto;transform:translateZ(0);backface-visibility:hidden}';
  document.head.appendChild(css);
  return{locked:true};
-})();
-/* AI visual fill while speaking, through browser: generated frames fill gaps. */
-window.mayaVisualFill=(function(){
- var overlay=document.createElement('img');
- overlay.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:5;transition:opacity .45s;-webkit-mask-image:radial-gradient(ellipse 42% 52% at 50% 38%,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse 42% 52% at 50% 38%,#000 55%,transparent 78%)';
- document.body.appendChild(overlay);
- var busy=false,last=0;
- function fill(){
-  var b=window.mayaFaceBridge;
-  if(!b||!b.talking){overlay.style.opacity='0';return;}
-  if(busy||Date.now()-last<9000)return;
-  busy=true;last=Date.now();
-  var prompt='photorealistic Black woman mid 30s long black hair pearl earrings tan blazer cream top, Hyper3D mapped face, jaw '+(b.jaw||0).toFixed(2)+', viseme '+(b.viseme||0)+', gaze '+(b.gazeX||0).toFixed(2)+','+(b.gazeY||0).toFixed(2)+', blink '+(b.blink||0)+', head sway '+(b.headSway||0).toFixed(3)+', mouth '+(b.jaw>0.55?'open':'slightly open')+', animation guide clip '+(b.clip||'talking')+', expression smile '+(b.smile||0).toFixed(2)+' brow '+(b.brow||0).toFixed(2)+' cheek '+(b.cheek||0).toFixed(2)+' breath '+(b.breath||0).toFixed(2)+', natural facial expression automation, correct face anatomy, studio portrait';
-  var src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now()+'&nologo=true';
-  var img=new Image();img.crossOrigin='anonymous';
-  img.onload=function(){overlay.src=src;overlay.style.opacity='0.28';busy=false;};
-  img.onerror=function(){busy=false;};
-  img.src=src;
- }
- /* visual fill paused for touch */
- return{fill:fill,overlay:overlay};
-})();
-/* Game loading screen: download everything first, then intro + chat. */
-window.mayaLoading=(function(){
- var isMirror=location.search.indexOf('mirror=1')>-1;
- if(!isMirror)return{done:true};
- var overlay=document.createElement('div');
- overlay.id='mayaLoading';
- overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:-apple-system,system-ui';
- overlay.innerHTML='<div style="font-size:34px;font-weight:900">Maya</div>'+
-  '<div style="width:72%;height:10px;background:#222;border-radius:999px;overflow:hidden"><div id="mayaLoadBar" style="height:100%;width:5%;background:#0a84ff;border-radius:999px;transition:width .3s"></div></div>'+
-  '<div id="mayaLoadText" style="color:#aaa">Downloading Maya…</div>';
- document.body.appendChild(overlay);
- var assets=['avatar.webp','voice/eleven-intro.mp3','voice/greeting.mp3','anim/idle.mp4','anim/talking.mp4','anim/listening.mp4'];
- var loaded=0;
- function tick(){
-  loaded++;
-  var pct=Math.round(loaded/assets.length*100);
-  var bar=document.getElementById('mayaLoadBar');
-  var text=document.getElementById('mayaLoadText');
-  if(bar)bar.style.width=pct+'%';
-  if(text)text.textContent='Downloading Maya… '+pct+'%';
-  if(loaded>=assets.length)finish();
- }
- var finished=false;
- function finish(){
-  if(finished)return;finished=true;
-  var bar=document.getElementById('mayaLoadBar');if(bar)bar.style.width='100%';
-  overlay.style.pointerEvents='none';
-  setTimeout(function(){
-   overlay.style.transition='opacity .5s';overlay.style.opacity='0';
-   setTimeout(function(){overlay.remove();
-    var sheet=document.getElementById('talkSheet');
-    if(sheet)sheet.style.display='block';
-    document.addEventListener('pointerdown',function introTap(){document.removeEventListener('pointerdown',introTap);if(window.speak)speak('Hi, I am Maya. Ask me anything.');},{once:true});
-   },520);
-  },350);
- }
- assets.forEach(function(src){
-  fetch(src).then(function(r){return r.blob();}).then(tick).catch(tick);
- });
- setTimeout(function(){if(document.getElementById('mayaLoading')){loaded=assets.length;finish();}},2500);
- return{overlay:overlay};
 })();
 
