@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Voice 3D Studio — Studio Voice Voice · 3D Modeling · Notebook</title>
+<title>VoiceForge — Studio Voice Voice · 3D Modeling · Notebook</title>
 <meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
@@ -71,7 +71,7 @@ header{background:#0b0d10;border-bottom:1px solid #1e242c}
 h2{font-size:26px;letter-spacing:-.03em}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
-<header><b>Voice 3D Studio</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
+<header><b>VoiceForge</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
 <nav id="tabs">
 <button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 3D Modeling + CAD</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="cloud">☁️ Cloud Mesh</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
 </nav>
@@ -397,7 +397,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 </div>
 <div class="row" style="margin-top:10px"><input type="text" id="bQ" placeholder="Search privately or type a website…"><button class="btn blue fit" id="bGo">Go</button></div>
 <div class="row" style="margin-top:10px" id="bSites">
-<button class="chip" data-url="SELF">Voice 3D Studio Studio</button>
+<button class="chip" data-url="SELF">VoiceForge Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/maya-ai/">Maya</button>
 <button class="chip" data-url="https://superconductor3d.github.io/black-dollar/">Black Dollar</button>
 <button class="chip" data-url="https://superconductor3d.github.io/black-star/">Black Star</button>
@@ -407,8 +407,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="chip" data-url="https://charlieornamental.github.io/design.html">Charlie Design Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/arb-scanner/">Arb Scanner</button>
 <button class="chip" data-url="https://playground.io/Jah-Blakk/pen/zxwgjNq">Playground Pen</button>
-<button class="chip" data-url="https://voice-3d-studio.pages.dev/">Tor · Cloudflare</button>
-<button class="chip" data-url="https://voice-3d-studio-production.up.railway.app/">Tor · Railway</button>
+<button class="chip" data-url="https://voiceforge.pages.dev/">Tor · Cloudflare</button>
+<button class="chip" data-url="https://voiceforge-production.up.railway.app/">Tor · Railway</button>
 <button class="chip" data-url="https://maya-ai-chl.pages.dev/">Maya · Cloudflare</button>
 <button class="chip" data-url="https://black-dollar.pages.dev/">Black Dollar · Cloudflare</button>
 </div>
@@ -1241,7 +1241,7 @@ $$('#moduleList [data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 
 /* ===== Code Library: every project from previous conversations ===== */
 const PROJECTS=[
-['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voice-3d-studio.html','https://github.com/superconductor3d/maya-ai/blob/main/voice-3d-studio.html'],
+['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voiceforge.html','https://github.com/superconductor3d/maya-ai/blob/main/voiceforge.html'],
 ['Maya AI Assistant','Avatar assistant, Talk chat, 3D Modeling face, Voice Engine/Sound voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
 ['Black Dollar','Card, BDC coin, balance, Ask Black Dollar AI, Stripe payments','https://superconductor3d.github.io/black-dollar/','https://github.com/superconductor3d/black-dollar'],
 ['Black Star','Generator/battery site, Rodin PCB Coil, blueprints, one-pager, GoFundMe','https://superconductor3d.github.io/black-star/','https://github.com/superconductor3d/black-star'],
@@ -1695,9 +1695,9 @@ if(embedDepth>=2){
 const btn=document.querySelector('[data-t="browser"]');
 if(btn)btn.style.display='none';
 }else{
-load(selfUrl,'Voice 3D Studio Studio — ALL mirrored inside the browser (IDE, notebook, CAD, voice, sound, AI, library)');
+load(selfUrl,'VoiceForge Studio — ALL mirrored inside the browser (IDE, notebook, CAD, voice, sound, AI, library)');
 }
-$('bHome').onclick=()=>load(selfUrl,'Voice 3D Studio Studio — ALL mirrored inside the browser');
+$('bHome').onclick=()=>load(selfUrl,'VoiceForge Studio — ALL mirrored inside the browser');
 $('bReload').onclick=()=>{const f=$('bFrame');f.src='about:blank';
 setTimeout(()=>f.src=current,60);$('bFacts').textContent='Reloading inside the browser…';};
 $('bBack').onclick=()=>{try{$('bFrame').contentWindow.history.back();}catch(e){}
