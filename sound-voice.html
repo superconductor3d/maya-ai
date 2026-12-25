@@ -1,0 +1,7 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound + Voice Studio</title>
+<style>body{margin:0;background:#07090c;color:#fff;font-family:system-ui}main{max-width:900px;margin:auto;padding:20px}.card{background:#10141a;border:1px solid #1e242c;border-radius:16px;padding:20px;margin:14px 0}select,input,textarea{width:100%;padding:14px;border-radius:12px;background:#0b0d10;color:#fff;border:1px solid #333;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:14px 22px;border-radius:12px;font-weight:700}.row{display:flex;gap:10px;margin-top:10px}</style>
+<main><h1>Sound + Voice Studio</h1><p>Voice creation and sound design only.</p>
+<section id="sound"><div class="card"><h2>Voice</h2><textarea id="t">Hello, this is my voice studio.</textarea><div class="row"><button id="speak">Speak</button></div></div></section>
+</main>
+<script defer src="studio/backend-voice.js"></script><script defer src="studio/sound-studio.js"></script><script defer src="studio/daw.js"></script>
+<script>document.getElementById('speak').onclick=()=>BackendVoice(document.getElementById('t').value);</script>
