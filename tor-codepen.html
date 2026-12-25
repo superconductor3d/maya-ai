@@ -1668,7 +1668,14 @@ Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
 hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
-<script>showTab('home');
+<script>
+/* Speechify + Emma reader */
+let spTimer=null;
+$('spRate').oninput=e=>$('spRateVal').textContent=(+e.target.value).toFixed(1)+'×';
+$('spRead').onclick=()=>{const t=$('spText').value.trim();if(!t)return;const words=t.split(/\s+/);$('spHighlight').innerHTML=words.map((w,i)=>'<span id="spw'+i+'">'+esc(w)+'</span>').join(' ');TorVoice.set({rate:+$('spRate').value,voice:'emma'});TorVoice.speak(t);let i=0;clearInterval(spTimer);spTimer=setInterval(()=>{words.forEach((w,j)=>{const el=document.getElementById('spw'+j);if(el)el.style.background=j===i?'#2563eb':'transparent';});i++;if(i>words.length)clearInterval(spTimer);},320/+$('spRate').value);$('spStatus').textContent='Emma reading — Speechify style highlighting on.';};
+$('spStop').onclick=()=>{clearInterval(spTimer);$('spStatus').textContent='Stopped.';};
+
+showTab('home');
 document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
 document.getElementById('meshCheck').onclick=async()=>{const st=document.getElementById('meshStatus'),list=document.getElementById('meshList');st.textContent='Pinging every server…';const P=await CloudMesh.checkAll();list.innerHTML='';let live=0,total=0;Object.keys(P).forEach(name=>{const d=document.createElement('div');d.className='card';let h='<h3>'+name+'</h3>';P[name].forEach(x=>{total++;if(x.live)live++;h+='<div class="kv"><span>'+(x.live?'🟢':'🔴')+' '+x.host+' · '+x.role+'</span><b>'+(x.live?x.ms+' ms':'down')+'</b></div>';});const f=CloudMesh.fastest(name);h+='<div class="row" style="margin-top:10px"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="'+f.url+'">Open fastest: '+f.host+'</a></div>';d.innerHTML=h;list.appendChild(d);});st.textContent=live+' of '+total+' server copies live. Fastest copy picked per project.';};
 </script>
