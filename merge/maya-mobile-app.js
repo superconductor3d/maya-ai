@@ -8,7 +8,7 @@
  '#f{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}'+
  '#q{flex:1;min-width:0;background:#1c1c1e;color:#fff;border:0;border-radius:999px;padding:15px 18px;font-size:17px;outline:none}'+
  '#log{scrollbar-width:none}'+
- '.bubble{border-radius:22px!important}';
+ '.bubble{border-radius:22px!important}'+'canvas,video,img{pointer-events:none!important}'+'#talkSheet,#f,#q,#mic,#mayaUploadBtn{pointer-events:auto!important;touch-action:manipulation}';
  document.head.appendChild(css);
  function openComposer(){
   var sheet=document.getElementById('talkSheet');
