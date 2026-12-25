@@ -158,7 +158,10 @@ a{color:#0a84ff;font-weight:700}
 <label>AI build — MCP style prompt to geometry</label>
 <input type="text" id="suPrompt" value="build a 14x12 house, 9 feet tall">
 <div class="row" style="margin-top:10px"><button class="btn dark" id="suAi">AI build it</button></div>
-<div class="row" style="margin-top:10px"><button class="chip on" id="suEdges">Edges: ON</button><button class="chip on" id="suSnap">Snap ½ ft: ON</button><button class="chip" id="suMeasure">Measure model</button></div>
+<label>Hyper3D look — realistic material mapped around the model</label><div class="row" id="suMaterial">
+<button class="chip on" data-v="realistic">Realistic</button><button class="chip" data-v="wood">Wood</button><button class="chip" data-v="metal">Metal</button><button class="chip" data-v="glass">Glass</button><button class="chip" data-v="concrete">Concrete</button><button class="chip" data-v="marble">Marble</button><button class="chip" data-v="ai">AI texture</button>
+</div>
+<div class="row" style="margin-top:10px"><button class="chip on" id="hyperLook">Hyper3D look: ON</button><button class="chip on" id="suEdges">Edges: ON</button><button class="chip on" id="suSnap">Snap ½ ft: ON</button><button class="chip" id="suMeasure">Measure model</button></div>
 <div class="status" id="suStatus"></div>
 <label>Official SketchUp code</label>
 <div class="row">
@@ -585,19 +588,39 @@ await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFL
 await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/loaders/OBJLoader.js');
 await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js');
 await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/exporters/GLTFExporter.js');
+try{await this.loadScript('https://unpkg.com/three@0.147.0/examples/js/environments/RoomEnvironment.js');}catch(e){}
 this.setup();this.ready=true;this.generate($('mPrompt').value);
 $('glStatus').textContent='3D ready — drag to orbit, pinch to zoom. Generate a model or upload a photo to map it.';
 }catch(e){$('glStatus').textContent='3D engine could not load. Check connection and reopen this tab.';this.loading=false;}},
 setup(){const holder=$('gl');
 this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 this.renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.12;
+if('outputEncoding' in this.renderer)this.renderer.outputEncoding=THREE.sRGBEncoding;
 holder.appendChild(this.renderer.domElement);
 this.scene=new THREE.Scene();
 this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(4.4,2.7,6.6);
 this.controls=new THREE.OrbitControls(this.camera,this.renderer.domElement);
 this.controls.enableDamping=true;this.controls.autoRotate=true;this.controls.autoRotateSpeed=1.4;
-this.scene.add(new THREE.AmbientLight(0xffffff,1.15));
-const key=new THREE.DirectionalLight(0xffffff,1.9);key.position.set(3,5,4);this.scene.add(key);
+this.scene.add(new THREE.HemisphereLight(0xdfeaff,0x2a2118,.85));
+this.scene.add(new THREE.AmbientLight(0xffffff,.35));
+try{if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(this.renderer);
+this.scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;}}catch(e){}
+const bgC=document.createElement('canvas');bgC.width=16;bgC.height=256;
+const bgX=bgC.getContext('2d'),grad=bgX.createLinearGradient(0,0,0,256);
+grad.addColorStop(0,'#3a4152');grad.addColorStop(.55,'#171a21');grad.addColorStop(1,'#0a0a0d');
+bgX.fillStyle=grad;bgX.fillRect(0,0,16,256);
+const backdrop=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),
+new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bgC),side:THREE.BackSide}));
+this.scene.add(backdrop);
+const podium=new THREE.Mesh(new THREE.CylinderGeometry(1.95,2.1,.14,64),
+new THREE.MeshStandardMaterial({color:0x23262e,roughness:.35,metalness:.25}));
+podium.position.y=-1.58;podium.receiveShadow=true;this.scene.add(podium);
+const key=new THREE.DirectionalLight(0xffffff,1.9);key.position.set(3,5,4);
+key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;
+this.scene.add(key);
 const fill=new THREE.DirectionalLight(0x88aaff,.55);fill.position.set(-4,2,-3);this.scene.add(fill);
 const rim=new THREE.PointLight(0xffcc88,.8,20);rim.position.set(0,3,-4);this.scene.add(rim);
 const grid=new THREE.GridHelper(8,16,0x333344,0x22222c);grid.position.y=-1.55;this.scene.add(grid);
@@ -1204,5 +1227,92 @@ $('glStatus').textContent=file.name+' imported — '+(verts.length/9).toLocaleSt
 ' STL triangles, edges on. Measure it or download GLB.';
 $('suStatus').textContent='STL imported accurately: '+(verts.length/9).toLocaleString()+' triangles.';
 }catch(e){$('glStatus').textContent='That STL could not be read. Try exporting it again from SketchUp.';}};
+</script>
+<script>
+'use strict';
+/* ===== Hyper3D look mapped around SketchUp modeling =====
+   Realistic PBR materials + procedural textures wrapped around
+   the accurate SketchUp geometry, studio light, soft shadow. */
+const getSuMaterial=chipGroup('suMaterial');
+let hyperLookOn=true;
+$('hyperLook').onclick=()=>{hyperLookOn=!hyperLookOn;
+$('hyperLook').textContent='Hyper3D look: '+(hyperLookOn?'ON':'OFF');
+$('hyperLook').classList.toggle('on',hyperLookOn);
+if(hyperLookOn)applyHyperLook();};
+function procTexture(kind){const c=document.createElement('canvas');c.width=c.height=512;
+const x=c.getContext('2d'),rand=rng(seedFrom(kind));
+if(kind==='wood'){x.fillStyle='#8a5a33';x.fillRect(0,0,512,512);
+for(let i=0;i<90;i++){x.strokeStyle='rgba('+(60+rand()*60|0)+','+(35+rand()*35|0)+',18,'+(.25+rand()*.4)+')';
+x.lineWidth=1+rand()*3;x.beginPath();const y=rand()*512;x.moveTo(0,y);
+for(let px=0;px<=512;px+=32)x.lineTo(px,y+Math.sin(px/60+i)*5);x.stroke();}}
+else if(kind==='marble'){x.fillStyle='#e9e7e2';x.fillRect(0,0,512,512);
+for(let i=0;i<26;i++){x.strokeStyle='rgba(120,125,140,'+(.15+rand()*.35)+')';
+x.lineWidth=.6+rand()*2.2;x.beginPath();let px=rand()*512,py=0;x.moveTo(px,py);
+while(py<512){px+=(rand()-.5)*70;py+=28+rand()*40;x.lineTo(px,py);}x.stroke();}}
+else if(kind==='metal'){x.fillStyle='#9aa1ab';x.fillRect(0,0,512,512);
+for(let i=0;i<900;i++){x.strokeStyle='rgba(255,255,255,'+(rand()*.14)+')';
+const y=rand()*512;x.beginPath();x.moveTo(0,y);x.lineTo(512,y+(rand()-.5)*4);x.stroke();}}
+else{/* concrete / realistic grain */x.fillStyle='#b8b2a6';x.fillRect(0,0,512,512);
+for(let i=0;i<9000;i++){const g=140+rand()*90|0;
+x.fillStyle='rgba('+g+','+g+','+(g-8)+','+(.12+rand()*.25)+')';
+x.fillRect(rand()*512,rand()*512,2,2);}
+for(let i=0;i<14;i++){x.fillStyle='rgba(90,85,75,'+(.05+rand()*.08)+')';
+x.beginPath();x.arc(rand()*512,rand()*512,30+rand()*90,0,7);x.fill();}}
+const tex=new THREE.CanvasTexture(c);
+tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);
+if('encoding' in tex)tex.encoding=THREE.sRGBEncoding;
+return tex;}
+const hyperTexCache={};
+function applyHyperLook(){
+if(!hyperLookOn||!Studio3D.ready||!Studio3D.group)return;
+const kind=getSuMaterial()||'realistic';
+if(kind==='ai'){const shape=getSuShape()||'model';
+const img=new Image();img.crossOrigin='anonymous';
+img.onload=()=>Studio3D.applyTexture(img);
+img.onerror=()=>{$('suStatus').textContent='AI texture generator busy — realistic material kept.';};
+img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(
+'photorealistic '+shape+' surface material texture, seamless, ultra detailed, studio light')+
+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';
+$('suStatus').textContent='AI generator mapping a photorealistic texture around the model…';return;}
+if(!hyperTexCache[kind])hyperTexCache[kind]=procTexture(kind==='realistic'?'concrete':kind);
+const tex=hyperTexCache[kind];
+Studio3D.group.traverse(o=>{
+if(o.isLineSegments){o.material.transparent=true;o.material.opacity=.28;return;}
+if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+const old=o.material||{};
+const baseColor=old.color?old.color.clone():new THREE.Color(0xffffff);
+if(kind==='realistic'){
+o.material=new THREE.MeshPhysicalMaterial({color:baseColor,
+map:old.map||null,bumpMap:tex,bumpScale:.012,
+roughness:.48,metalness:.08,clearcoat:.35,clearcoatRoughness:.5,
+envMapIntensity:.9});}
+else if(kind==='glass'){
+o.material=new THREE.MeshPhysicalMaterial({color:0xbfe3f2,
+roughness:.06,metalness:0,transparent:true,opacity:.42,
+clearcoat:1,envMapIntensity:1.6});}
+else if(kind==='metal'){
+o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xd7dde6,
+roughness:.28,metalness:.92,envMapIntensity:1.4});}
+else if(kind==='wood'){
+o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,
+bumpMap:tex,bumpScale:.02,roughness:.62,metalness:0,
+clearcoat:.25,envMapIntensity:.7});}
+else if(kind==='marble'){
+o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,
+roughness:.16,metalness:.05,clearcoat:.8,envMapIntensity:1.1});}
+else{o.material=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,
+bumpMap:tex,bumpScale:.03,roughness:.85,metalness:0,envMapIntensity:.5});}});
+$('suStatus').textContent='Hyper3D look mapped around the SketchUp model — '+
+kind+' PBR material, studio reflections, soft shadow, exact dimensions kept.';}
+$('suMaterial').addEventListener('click',()=>setTimeout(applyHyperLook,30));
+/* Wrap builders so every model gets the Hyper3D look automatically */
+const _suBuild=suBuild;
+suBuild=function(announce){_suBuild(announce);applyHyperLook();};
+const _gen=Studio3D.generate.bind(Studio3D);
+Studio3D.generate=function(prompt){_gen(prompt);applyHyperLook();};
+const _mapPhoto=Studio3D.mapPhoto.bind(Studio3D);
+Studio3D.mapPhoto=function(img){_mapPhoto(img);
+if(hyperLookOn)Studio3D.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+if(o.material){o.material.roughness=.42;o.material.envMapIntensity=.9;}}});};
 </script>
 </body></html>
