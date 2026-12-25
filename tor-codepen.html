@@ -171,6 +171,14 @@ a{color:#0a84ff;font-weight:700}
 </div>
 <p class="small">In the official org: sketchup-js-api-tutorials (Web extensions), sketchup-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and sketchup-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
 </div>
+
+<div class="card"><h3>Hyper3D code files — all recreated</h3>
+<p class="sub">Every Hyper3D code file we have, recreated clean. Tap Run to execute that file right here, View code to read it. Model: maya-hyper3d.glb · texture: avatar.webp · clips: anim/*.mp4</p>
+<div id="hyperFiles"></div>
+<div style="position:relative;height:220px;border-radius:16px;overflow:hidden;background:#000;margin-top:10px" id="hyperStage"></div>
+<img class="out" id="hyperImg" alt="" style="display:none">
+<pre class="code" id="hyperCode" style="display:none"></pre>
+<div class="status" id="hyperStatus"></div></div>
 </section>
 
 <section id="ai">
@@ -1014,6 +1022,7 @@ const MODULES=[
 ['Lip sync','Viseme timeline gated by real audio amplitude; calm closed mouth when silent','voice'],
 ['Hyper3D animation layers','Breathing, blink, gaze, brow, cheek, jaw, head sway, smile, idle, talking','model'],
 ['Hyper3D model + mapping','Generate models, map photos to head/sphere/cube/relief, AI texture, GLB export','model'],
+['Hyper3D code files','All 12 recreated files runnable in the 3D tab: immersed, model layer, layers, voice-hyper, visual fill, lip-sync, face features, realistic/game/video animation, tracker, bridge','model'],
 ['SketchUp modeling','Push/pull builder with typed feet dimensions, edges, STL import/export, Ruby/JS extension code, MCP-style AI build','model'],
 ['AI visual fill','Generated frames guided by jaw/viseme/gaze/blink data while speaking','media'],
 ['OpenAI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
@@ -1314,5 +1323,146 @@ const _mapPhoto=Studio3D.mapPhoto.bind(Studio3D);
 Studio3D.mapPhoto=function(img){_mapPhoto(img);
 if(hyperLookOn)Studio3D.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
 if(o.material){o.material.roughness=.42;o.material.envMapIntensity=.9;}}});};
+</script>
+<script>
+'use strict';
+/* ===== Hyper3D code files: run + view every recreated file ===== */
+const HYPER_FILES=[
+['hyper3d-immersed.js','Video projected into GLB, shader warps jaw/lips/cheeks/brows/lids/gaze'],
+['hyper3d-model-layer.js','GLB bust turning/tilting/breathing around tracker + animations'],
+['maya-hyper-layers.js','10 layers locked to jaw/audio timing'],
+['maya-voice-hyper.js','Voice routes drive jaw/viseme at 90ms sync'],
+['maya-visual-fill.js','AI frames guided by face data fill gaps while speaking'],
+['maya-lipsync.js','Viseme timeline gated by real audio amplitude'],
+['face-features.js','Landmark feature points + per-vertex weights'],
+['realistic-animation.js','Blinks, gaze saccades, spring head, syllable jaw'],
+['game-animation.js','Game states + FACS action-unit clips'],
+['video-anim-layer.js','Animation clips crossfaded like game states'],
+['face-tracker.js','MediaPipe camera landmarks + blendshapes (tap Run = camera)'],
+['face-bridge.js','Shared clip/head/gaze/blink/jaw/AU bridge']];
+$('hyperFiles').innerHTML=HYPER_FILES.map((f,i)=>
+'<div class="kv"><span class="mono">'+esc(f[0])+'<br><span class="small">'+esc(f[1])+'</span></span>'+
+'<span style="display:flex;gap:6px;flex:none"><button class="chip" data-hrun="'+i+'">▶ Run</button>'+
+'<button class="chip" data-hview="'+i+'">Code</button></span></div>').join('')+
+'<div class="kv"><span class="mono">model/maya-hyper3d.glb<br><span class="small">Hyper3D Rodin head/bust, ~1.1MB phone build</span></span>'+
+'<span style="display:flex;gap:6px;flex:none"><button class="chip" id="hyperGlb">▶ Run</button></span></div>';
+const hyperLoaded={};
+async function hyperLoad(file){if(hyperLoaded[file])return;
+await Studio3D.loadScript('hyper3d/'+file);hyperLoaded[file]=true;}
+function hyperSay(t){$('hyperStatus').textContent=t;}
+let hyperUniforms=null,hyperModel=null,hyperVideoLayer=null;
+async function hyperRun(file){
+hyperSay('Running '+file+'…');$('hyperImg').style.display='none';
+try{
+if(file==='hyper3d-immersed.js'||file==='hyper3d-model-layer.js'){
+await Studio3D.init();await hyperLoad(file);Studio3D.clear();
+const stage=$('hyperStage');stage.innerHTML='';
+const vid=document.createElement('video');
+vid.src=BASE+'anim/talking.mp4';vid.muted=true;vid.loop=true;vid.playsInline=true;
+vid.crossOrigin='anonymous';vid.style.cssText='width:100%;height:100%;object-fit:cover';
+stage.appendChild(vid);vid.play().catch(()=>{});
+Face.talking=true;
+if(file==='hyper3d-immersed.js'){
+const r=await Hyper3D.Immersed.load(Studio3D.group,BASE+'model/maya-hyper3d.glb',Face,
+{textureUrl:BASE+'avatar.webp',videoEl:vid});
+hyperUniforms=r.uniforms;hyperModel=r.model;Studio3D.frame();
+(function tick(now){requestAnimationFrame(tick);
+Face.jaw=Face.talking?(.35+.35*Math.sin(now/140))*(.6+.4*Math.sin(now/520)):0;
+Hyper3D.Immersed.update(hyperUniforms,Face,now);})(performance.now());
+hyperSay('Immersed running: talking clip projected into the GLB, shader warping jaw/lips/cheeks/brows/lids with the voice data. Scroll up to the 3D view.');}
+else{hyperModel=await Hyper3D.ModelLayer.load(Studio3D.group,BASE+'model/maya-hyper3d.glb',Face);
+Studio3D.frame();applyHyperLook();
+(function tick(now){requestAnimationFrame(tick);
+Face.head.y=Math.sin(now/1600)*.35;Face.head.x=Math.sin(now/2100)*.15;
+Face.jaw=.3+.3*Math.sin(now/150);
+Hyper3D.ModelLayer.update(hyperModel,Face,now);})(performance.now());
+hyperSay('Model layer running: GLB bust turning, tilting and breathing around the face bridge.');}
+$('gl').scrollIntoView({behavior:'smooth',block:'center'});return;}
+await hyperLoad(file);
+if(file==='maya-hyper-layers.js'){
+const run=Hyper3D.Layers.start(Face);
+setTimeout(()=>{run.stop();
+hyperSay('Layers ran: '+run.layers.join(', ')+' — breath '+Face.breath.toFixed(2)+
+', gaze '+Face.gazeX.toFixed(2)+','+Face.gazeY.toFixed(2)+', smile '+Face.smile.toFixed(2)+'.');},3000);
+hyperSay('10 layers running around the model for 3 seconds…');}
+else if(file==='maya-voice-hyper.js'){
+const vh=Hyper3D.VoiceHyper.create(Face,t=>speakCombined(t,$('hyperStatus')));
+vh.speak('Hyper three D voice sync is running, jaw and lips locked to every word.');}
+else if(file==='maya-visual-fill.js'){
+Face.jaw=.6;Face.smile=.5;
+await Hyper3D.VisualFill.fill(Face,$('hyperImg'));
+hyperSay('AI visual fill generated a frame guided by jaw '+Face.jaw.toFixed(2)+
+', viseme '+Face.viseme+', gaze, blink, smile, brow, cheek and breath.');}
+else if(file==='maya-lipsync.js'){
+const ls=Hyper3D.LipSync.create(Face);
+const line='Lip sync chops every word into lip shapes, gated by the real voice loudness.';
+ls.start(line,null);
+const iv=setInterval(()=>hyperSay('Lip-sync running — viseme '+Face.viseme+
+', jaw '+Face.jaw.toFixed(2)+(Face.talking?'':' · calm, mouth closed')),300);
+speakCombined(line).then(()=>setTimeout(()=>clearInterval(iv),600));}
+else if(file==='face-features.js'){
+const pts=Array.from({length:478},(_,i)=>({x:.5+Math.sin(i)*.18,y:.5+Math.cos(i*1.3)*.22}));
+const base=new Float32Array(3000*3);
+for(let i=0;i<3000;i++){base[i*3]=(Math.random()-.5)*2;base[i*3+1]=(Math.random()-.5)*2;}
+const r=Hyper3D.FaceFeatures.weights(pts,2,2,base);
+const sum=a=>Array.from(a).reduce((x,y)=>x+y,0).toFixed(1);
+hyperSay('Face features computed for 3,000 vertices — jaw weight '+sum(r.weights.jaw)+
+', lip '+sum(r.weights.lip)+', cheek '+sum(r.weights.cheek)+', brow '+sum(r.weights.brow)+'.');}
+else if(file==='realistic-animation.js'){
+const anim=Hyper3D.RealisticAnimation.create();let last=performance.now(),n=0;
+const iv=setInterval(()=>{const now=performance.now();
+const st=anim.update(now-last,n>8,n>8?{x:.3,y:0}:{x:0,y:0});last=now;n++;
+hyperSay('Realistic animation — blink '+st.blink.toFixed(2)+', jaw '+st.jaw.toFixed(2)+
+', gaze '+st.gaze.x.toFixed(2)+', head sway '+st.head.y.toFixed(3)+(st.talking?' · talking':' · calm'));
+if(n>36)clearInterval(iv);},120);}
+else if(file==='game-animation.js'){
+const game=Hyper3D.GameAnimation.create();
+const states=['idle','listening','thinking','talking','greeting','laugh'];let i=0;
+const iv=setInterval(()=>{game.setState(states[i%states.length],performance.now());
+const au=game.update(performance.now(),states[i%states.length]==='talking',.12);
+hyperSay('Game animation state: '+game.state+' — brow '+au.brow.toFixed(2)+
+', cheek '+au.cheek.toFixed(2)+', corner '+au.corner.toFixed(2)+', nod '+au.nod.toFixed(2));
+if(++i>11)clearInterval(iv);},700);}
+else if(file==='video-anim-layer.js'){
+const stage=$('hyperStage');stage.innerHTML='';
+hyperVideoLayer=Hyper3D.VideoAnimLayer.create(stage,BASE+'anim/');
+const clips=['idle','greeting','talking','speaking-explain','turn-left','listening'];let i=0;
+hyperVideoLayer.playClip(clips[0]);
+const iv=setInterval(()=>{i++;
+if(i>=clips.length){clearInterval(iv);hyperSay('Video anim layer cycled all clips, crossfading like game states.');return;}
+hyperVideoLayer.playClip(clips[i]);
+hyperSay('Video anim clip: '+clips[i]+' (anim/'+Hyper3D.VideoAnimLayer.clips[clips[i]]+')');},2600);
+hyperSay('Video anim clip: idle');}
+else if(file==='face-tracker.js'){
+const stage=$('hyperStage');stage.innerHTML='';
+const vid=document.createElement('video');
+vid.style.cssText='width:100%;height:100%;object-fit:cover;transform:scaleX(-1)';
+stage.appendChild(vid);
+hyperSay('Starting camera face tracker — allow camera if asked…');
+const tracker=await Hyper3D.FaceTracker.start(vid,Face,f=>{
+hyperSay('Tracking — nose '+f.tracker.mx.toFixed(2)+','+f.tracker.my.toFixed(2)+
+', mouth open '+f.tracker.mouthOpen.toFixed(2)+', blink '+f.tracker.blink.toFixed(2)+
+', smile '+f.tracker.smile.toFixed(2)+'. Stops in 20s.');});
+setTimeout(()=>{tracker.stop();hyperSay('Face tracker stopped.');},20000);}
+else if(file==='face-bridge.js'){
+const bridge=Hyper3D.FaceBridge.create();
+Hyper3D.FaceBridge.drive(bridge,'greeting');
+hyperSay('Face bridge created and driven to greeting — clip '+bridge.clip+
+', brow '+bridge.au.brow+', cheek '+bridge.au.cheek+', corner '+bridge.au.corner+
+', gaze '+bridge.gaze.x+','+bridge.gaze.y+'. Every Hyper3D file reads this bridge.');}
+}catch(e){hyperSay(file+' hit a problem: '+(e&&e.message?e.message:e));}}
+$$('#hyperFiles [data-hrun]').forEach(b=>b.onclick=()=>hyperRun(HYPER_FILES[+b.dataset.hrun][0]));
+$$('#hyperFiles [data-hview]').forEach(b=>b.onclick=async()=>{
+const file=HYPER_FILES[+b.dataset.hview][0];
+hyperSay('Loading '+file+'…');
+try{const text=await(await fetch('hyper3d/'+file)).text();
+const pre=$('hyperCode');pre.style.display='block';pre.textContent=text;
+hyperSay(file+' — '+text.length.toLocaleString()+' characters, recreated and runnable above.');
+pre.scrollIntoView({behavior:'smooth',block:'center'});}
+catch(e){hyperSay('Could not load '+file+' code.');}});
+$('hyperGlb').onclick=async()=>{await Studio3D.init();
+Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
+hyperSay('Loading maya-hyper3d.glb into the 3D view…');
+$('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
 </body></html>
