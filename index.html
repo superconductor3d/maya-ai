@@ -1440,4 +1440,33 @@ setTimeout(function(){done('Ready');},6000);
 catch(e){done('Ready');}
 setTimeout(function(){if(document.body.contains(o))done('Ready');},8000);
 })();</script>
-</body></html>
+<script>
+/* Final Maya voice: backend MP3 direct, unlocked by tap/send. */
+(function(){
+ var audio=new Audio();audio.preload='auto';audio.playsInline=true;
+ var queue=[],playing=false;
+ function unlock(){audio.muted=false;var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+ document.addEventListener('pointerdown',unlock,{once:true});
+ document.addEventListener('submit',unlock,true);
+ function next(){
+  var text=queue.shift();
+  if(!text){playing=false;if(window.mayaAnim)mayaAnim('thinking');return;}
+  playing=true;
+  fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,850)})})
+  .then(function(r){if(!r.ok)throw new Error('voice');return r.blob();})
+  .then(function(blob){
+   audio.src=URL.createObjectURL(blob);
+   audio.onplaying=function(){if(window.mayaAnim)mayaAnim('talking');if(window.mayaLipSync)mayaLipSync.startAudio(audio,text,.97);};
+   audio.onended=function(){if(window.mayaLipSync)mayaLipSync.stop();next();};
+   audio.onerror=function(){next();};
+   return audio.play();
+  }).catch(function(){next();});
+ }
+ window.speak=function(text){
+  var clean=String(text||'').trim();if(!clean)return;
+  var parts=clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[clean];
+  queue.push.apply(queue,parts);
+  if(!playing)next();
+ };
+})();
+</script></body></html>
