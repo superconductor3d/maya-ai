@@ -18,8 +18,7 @@
   };
   var btn=document.createElement('button');btn.type='button';btn.id='mayaUploadBtn';btn.textContent='＋';
   btn.style.cssText='background:#1c1c1c;color:#fff;border:0;border-radius:999px;width:52px;height:52px;font-size:24px;flex:none';
-  btn.onclick=function(){input.click();};
-  form.insertBefore(btn,form.firstChild);form.appendChild(input);
+  form.appendChild(input);document.addEventListener('paste',function(e){if(e.clipboardData&&e.clipboardData.files.length){input.files=e.clipboardData.files;input.onchange();}});window.mayaUploadOpen=function(){input.click();};
  }
  var oldRoute=window.mayaRoute;
  window.mayaRoute=function(m){
