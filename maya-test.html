@@ -1231,4 +1231,20 @@ window.mayaBrowserSound=(function(){
   });
  },40);
 })();
+</script><script>
+/* Maya Test immediate pause talking cuts. */
+(function(){
+ var state='pause';
+ setInterval(function(){
+  var b=window.mayaFaceBridge||{};
+  var audio=window.mayaWaveAudio;
+  var speaking=audio&&!audio.paused&&(b.waveform||0)>.015;
+  var next=speaking?'talking':'pause';
+  if(next!==state){
+   state=next;
+   if(window.playClip)playClip(state==='talking'?'anim/talking.mp4':'anim/listening.mp4');
+   if(window.mayaAnim)mayaAnim(state==='talking'?'talking':'thinking');
+  }
+ },25);
+})();
 </script></body></html>
