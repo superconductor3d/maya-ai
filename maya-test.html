@@ -1176,12 +1176,12 @@ window.mayaBrowserSound=(function(){
 (function(){
  var frames=[];
  ['pause','closed','teeth','tongue','hiss','round','wide','back'].forEach(function(name){
-  for(var level=0;level<=10;level++)frames.push({name:name,level:level,jaw:level/10});
+  for(var level=0;level<=21;level++)frames.push({name:name,level:level,jaw:level/21});
  });
  window.mayaWaveFrames=frames;
  setInterval(function(){
   var b=window.mayaFaceBridge||{};
-  var level=Math.round((b.jaw||0)*10);
+  var level=Math.round((b.jaw||0)*21);
   b.frame=(b.viseme||'pause')+'-'+level;
   var avatar=document.getElementById('avatar');
   if(avatar)avatar.style.filter='brightness('+(1+(b.jaw||0)*.04)+') saturate('+(1+(b.jaw||0)*.08)+')';
@@ -1194,7 +1194,7 @@ window.mayaBrowserSound=(function(){
  setInterval(function(){
   var b=window.mayaFaceBridge||{};
   var jaw=b.jaw||0;
-  var speed=Math.max(.55,Math.min(1.8,.75+Math.abs(jaw-lastJaw)*5+(b.waveform||0)*3));
+  var speed=Math.max(.35,Math.min(2.6,.65+Math.abs(jaw-lastJaw)*10+(b.waveform||0)*6));
   lastJaw=jaw;
   document.querySelectorAll('#avatar video').forEach(function(v){v.playbackRate=speed;});
   b.animationSpeed=speed;
