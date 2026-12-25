@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VoiceForge — Studio Voice Voice · 3D Modeling · Notebook</title>
-<meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
+<meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, AI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:relative;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
@@ -71,6 +71,7 @@ header{background:#0b0d10;border-bottom:1px solid #1e242c}
 h2{font-size:26px;letter-spacing:-.03em}
 @media (orientation:landscape){main{max-width:1400px}.grid{grid-template-columns:repeat(4,1fr)}header{padding:20px 32px}}
 @media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
+body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow:0 10px 30px rgba(0,0,0,.35)}nav button{letter-spacing:.02em}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
 <header><b>VoiceForge</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
@@ -81,7 +82,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 
 <section id="ide">
 <h2>IDE — playground + cloud workspace + inline coding</h2>
-<p class="sub">Playground-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, GitHub load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
+<p class="sub">Playground-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, Code Host load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
 <div class="card">
 <div class="row" style="align-items:center">
 <button class="btn blue fit" id="ideRun">▶ Run</button>
@@ -108,8 +109,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 <input type="text" id="ideTermIn" placeholder="$ type help, ls, cat app.py, run, python…" autocapitalize="off" autocomplete="off">
 </div>
 <div class="card"><h3>Free demos recreated exactly + existing files</h3>
-<p class="sub">Free/open-source demo engines recreated to match their official demos: Monaco Editor (VS Code core), Three.js, Pyodide Python, Chart.js, p5.js. And only existing repository files fill this application — load any of them into the IDE and run/edit for real.</p>
-<div class="row"><button class="btn blue fit" id="demoMonaco">Monaco editor: OFF</button></div>
+<p class="sub">Free/open-source demo engines recreated to match their official demos: Code Editor Editor (VS Code core), 3D Engine, Python Python, Charts, Creative Code. And only existing repository files fill this application — load any of them into the IDE and run/edit for real.</p>
+<div class="row"><button class="btn blue fit" id="demoCode Editor">Code Editor editor: OFF</button></div>
 <div id="monacoWrap" style="display:none;height:420px;border-radius:14px;overflow:hidden;margin-top:10px"></div>
 <label>Free demos — recreated in the IDE</label><div class="row" id="demoButtons"></div>
 <label>Existing files — load into IDE</label>
@@ -118,19 +119,19 @@ h2{font-size:26px;letter-spacing:-.03em}
 <div class="status" id="demoStatus"></div></div>
 <div class="card"><h3>Templates</h3><div class="row" id="ideTemplates"></div>
 <h3 style="margin-top:16px">Packages — add to index.html</h3><div class="row" id="idePackages"></div>
-<h3 style="margin-top:16px">GitHub — load a file into the IDE</h3>
-<div class="row"><input type="text" id="ideGithubPath" placeholder="owner/repo/path/file.js"><button class="btn dark fit" id="ideGithub">Load</button></div>
+<h3 style="margin-top:16px">Code Host — load a file into the IDE</h3>
+<div class="row"><input type="text" id="ideCode HostPath" placeholder="owner/repo/path/file.js"><button class="btn dark fit" id="ideCode Host">Load</button></div>
 <div class="row" style="margin-top:12px">
 <button class="btn dark" id="ideDownload">Download file</button>
 <button class="btn dark" id="ideExportHtml">Export single HTML</button>
 <button class="btn dark" id="ideZip">Export project ZIP</button>
 </div>
-<p class="small">Plain limits: this IDE runs in your browser on this device — files autosave locally, Python runs via Pyodide, and there is no cloud server compiling native code. Export ZIP/HTML or load from GitHub to move work.</p></div>
+<p class="small">Plain limits: this IDE runs in your browser on this device — files autosave locally, Python runs via Python, and there is no cloud server compiling native code. Export ZIP/HTML or load from Code Host to move work.</p></div>
 </section>
 
 <section id="notebook">
 <h2>Notebook — interactive Python / JS / markdown</h2>
-<p class="sub">Jupyter / Colab style: live runnable cells mixed with text and visuals. Python variables persist between cells. Download as .ipynb for Jupyter or Colab.</p>
+<p class="sub">Notebook / Notebook style: live runnable cells mixed with text and visuals. Python variables persist between cells. Download as .ipynb for Notebook or Notebook.</p>
 <div class="row">
 <button class="btn blue fit" id="nbRunAll">▶ Run all</button>
 <button class="chip" id="nbAddPy">+ Python cell</button>
@@ -169,10 +170,10 @@ h2{font-size:26px;letter-spacing:-.03em}
 <div class="row">
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://cloud.oracle.com/free">Oracle Always Free signup</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/superconductor3d/maya-ai/tree/main/server">Server + Tor deploy pack</a>
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://pages.cloudflare.com/">Cloudflare Pages (no-card static)</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://pages.edge.com/">Edge Server Pages (no-card static)</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://render.com/">Render free (sleeps)</a>
 </div>
-<p class="small">Current host GitHub Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
+<p class="small">Current host Code Host Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
 <div class="grid" id="homeGrid"></div>
 <div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
 <p class="small">Tor Voice is generated in your browser — no Voice Engine credits. Voice Engine route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like 3D Modeling, not on 3D Modeling's cloud. Music and sound are generated in your browser from your prompt like Sound, not on Sound's cloud. A web page cannot be the Tor network by itself.</p></div>
@@ -301,7 +302,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 <p class="small">In the official org: cad-js-api-tutorials (Web extensions), cad-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and cad-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
 </div>
 
-<div class="card"><h3>CAD — Blender-style modeling</h3>
+<div class="card"><h3>CAD — 3D Editor-style modeling</h3>
 <p class="sub">Outliner, add mesh, transform XYZ, modifiers, camera views, sculpt brush, keyframe animation, render and OBJ export — on top of the CAD accuracy builder above.</p>
 <label>Add mesh</label><div class="row">
 <button class="chip" data-mesh="cube">Cube</button><button class="chip" data-mesh="sphere">Sphere</button><button class="chip" data-mesh="cylinder">Cylinder</button><button class="chip" data-mesh="cone">Cone</button><button class="chip" data-mesh="torus">Torus</button><button class="chip" data-mesh="plane">Plane</button>
@@ -356,8 +357,8 @@ h2{font-size:26px;letter-spacing:-.03em}
 </section>
 
 <section id="ai">
-<h2>AI — OpenAI + Gemini + private search</h2>
-<p class="sub">Real AI answers with fallbacks: OpenAI brain → Gemini → DuckDuckGo + Wikipedia private search. Answers speak with the combined voice. Memory, reminders, notes, to-do, calculator and weather tools recreated too.</p>
+<h2>AI — AI + AI + private search</h2>
+<p class="sub">Real AI answers with fallbacks: AI brain → AI → Search + Encyclopedia private search. Answers speak with the combined voice. Memory, reminders, notes, to-do, calculator and weather tools recreated too.</p>
 <div class="card"><div id="chatLog"><div class="bubble ai">Ask me anything. I can answer, search privately, remember things, set reminders, make notes, do math, check weather, and read photos you upload.</div></div>
 <div class="row" style="margin-top:10px"><input type="text" id="chatQ" placeholder="Ask anything…" autocomplete="off"><button class="btn blue fit" id="chatGo">Send</button></div>
 <div class="row" style="margin-top:8px">
@@ -393,14 +394,14 @@ h2{font-size:26px;letter-spacing:-.03em}
 
 <section id="cloud">
 <h2>Cloud Mesh — all servers at once</h2>
-<p class="sub">Each project organized separately, every server working together: GitHub stores the source, Cloudflare serves edge copies, Railway computes and runs the Tor onion. Mesh pings every host and opens the fastest live copy.</p>
+<p class="sub">Each project organized separately, every server working together: Code Host stores the source, Edge Server serves edge copies, App Server computes and runs the Tor onion. Mesh pings every host and opens the fastest live copy.</p>
 <div class="card"><div class="row"><button class="btn blue" id="meshCheck">Check all servers</button></div>
 <div class="status" id="meshStatus">Tap check — every project, every host, live ping.</div>
 <div id="meshList"></div></div>
 </section>
 <section id="browser">
 <h2>Browser — the site inside the browser</h2>
-<p class="sub">Like Maya: ALL of it mirrored inside this browser panel — IDE, notebook, CAD, voice, sound, AI, code library and every project site. Maya, Syfy Shooter and Black Dollar mirrored here too. Onion: ct2otetn3nwqnvas3vqtakattuvsrlxqsqepkc4zc6fqgrsyeqf466ad.onion · Browse your sites, search privately with DuckDuckGo, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
+<p class="sub">Like Maya: ALL of it mirrored inside this browser panel — IDE, notebook, CAD, voice, sound, AI, code library and every project site. Maya, Syfy Shooter and Black Dollar mirrored here too. Onion: ct2otetn3nwqnvas3vqtakattuvsrlxqsqepkc4zc6fqgrsyeqf466ad.onion · Browse your sites, search privately with Search, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
 <div class="card">
 <div class="row" style="align-items:center">
 <button class="chip" id="bHome">⌂ Studio</button>
@@ -419,20 +420,20 @@ h2{font-size:26px;letter-spacing:-.03em}
 <button class="chip" data-url="https://charlieornamental.github.io/design.html">Charlie Design Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/arb-scanner/">Arb Scanner</button>
 <button class="chip" data-url="https://playground.io/Jah-Blakk/pen/zxwgjNq">Playground Pen</button>
-<button class="chip" data-url="https://voiceforge.pages.dev/">Tor · Cloudflare</button>
-<button class="chip" data-url="https://voiceforge-production.up.railway.app/">Tor · Railway</button>
-<button class="chip" data-url="https://maya-ai-chl.pages.dev/">Maya · Cloudflare</button>
-<button class="chip" data-url="https://black-dollar.pages.dev/">Black Dollar · Cloudflare</button>
+<button class="chip" data-url="https://voiceforge.pages.dev/">Tor · Edge Server</button>
+<button class="chip" data-url="https://voiceforge-production.up.app-server.app/">Tor · App Server</button>
+<button class="chip" data-url="https://maya-ai-chl.pages.dev/">Maya · Edge Server</button>
+<button class="chip" data-url="https://black-dollar.pages.dev/">Black Dollar · Edge Server</button>
 </div>
 <div class="row" style="margin-top:10px">
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">DuckDuckGo AI</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">Search AI</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.torproject.org/download/">Get Tor Browser</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/onion-browser/id519296448">Onion Browser (iPhone)</a>
 <button class="chip" id="bExternal">Open current full screen ↗</button>
 </div>
 <div id="bFacts" class="status"></div>
 <iframe class="run" id="bFrame" title="Embedded browser — studio inside" style="height:72vh" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
-<p class="small">Some sites block being shown inside another page — if the frame stays blank, use Open full screen, DuckDuckGo AI, or Tor above. Real Tor routing happens when this page is opened inside Tor Browser / Onion Browser.</p></div>
+<p class="small">Some sites block being shown inside another page — if the frame stays blank, use Open full screen, Search AI, or Tor above. Real Tor routing happens when this page is opened inside Tor Browser / Onion Browser.</p></div>
 </section>
 
 <section id="code">
@@ -456,7 +457,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 const $=id=>document.getElementById(id), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const VOICE_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
 const BRAIN_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai';
-const GEMINI_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini';
+const AI_API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai';
 const BASE='https://superconductor3d.github.io/maya-ai/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1004,7 +1005,7 @@ $('glStatus').textContent='AI generator making texture…';
 const img=new Image();img.crossOrigin='anonymous';
 img.onload=()=>Studio3D.applyTexture(img);
 img.onerror=()=>$('glStatus').textContent='AI texture generator busy — tap AI texture again.';
-img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';};
+img.src='https://image.image-ai.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';};
 $('mFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
 const url=URL.createObjectURL(f);
 if(/\.glb$|\.gltf$/i.test(f.name))Studio3D.loadGLB(url,f.name);
@@ -1041,7 +1042,7 @@ err=>{$('glStatus').textContent='GLB export failed for this model — PNG snapsh
 </script>
 <script>
 'use strict';
-/* ===== AI brain + tools (recreated: OpenAI -> Gemini -> DDG/Wikipedia,
+/* ===== AI brain + tools (recreated: AI -> AI -> DDG/Encyclopedia,
    Tor memory chips, reminders, notes, todo, calc, weather, vision) ===== */
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('studio_'+k));return v??d;}catch(e){return d;}},
 set(k,v){try{localStorage.setItem('studio_'+k,JSON.stringify(v));}catch(e){}}};
@@ -1049,10 +1050,10 @@ let speakAnswers=true,lastQuestion='';
 function bubble(text,who){const d=document.createElement('div');
 d.className='bubble '+(who==='me'?'me':'ai');d.textContent=text;
 $('chatLog').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
-async function ddg(q){try{const j=await(await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1')).json();
+async function ddg(q){try{const j=await(await fetch('https://api.search.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1')).json();
 const parts=[];if(j.AbstractText)parts.push(j.AbstractText);if(j.Answer)parts.push(j.Answer);
 (j.RelatedTopics||[]).slice(0,4).forEach(t=>{if(t.Text)parts.push(t.Text);});return parts.join('\n');}catch(e){return '';}}
-async function wiki(q){try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsentences=5&titles='+encodeURIComponent(q)+'&format=json&origin=*')).json();
+async function wiki(q){try{const j=await(await fetch('https://en.encyclopedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsentences=5&titles='+encodeURIComponent(q)+'&format=json&origin=*')).json();
 const pages=j.query&&j.query.pages;if(!pages)return '';const first=Object.values(pages)[0];
 return (first&&first.extract)||'';}catch(e){return '';}}
 async function brain(message){const mem=store.get('memories',[]);
@@ -1060,9 +1061,9 @@ const ctx=mem.length?'\n\nThings to remember about the user: '+mem.join('; '):''
 try{const j=await(await fetch(BRAIN_API,{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({message:message+ctx})})).json();
 if(j&&j.reply&&!/not connected/i.test(j.reply))return j.reply;throw new Error('empty');}
-catch(e){try{const j=await(await fetch(GEMINI_API,{method:'POST',headers:{'Content-Type':'application/json'},
+catch(e){try{const j=await(await fetch(AI_API,{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({message})})).json();
-if(j&&j.reply&&!/busy|error|503/i.test(j.reply))return j.reply;throw new Error('gemini');}
+if(j&&j.reply&&!/busy|error|503/i.test(j.reply))return j.reply;throw new Error('ai');}
 catch(e2){const[x,y]=await Promise.all([ddg(message),wiki(message)]);
 const facts=(x+'\n'+y).trim();
 return facts?'Here is what I found in private search:\n'+facts:'I could not reach my AI routes right now. Try again in a minute.';}}}
@@ -1110,7 +1111,7 @@ else if(/^(go )?deeper$/i.test(m)&&lastQuestion){
 const[x1,y1]=await Promise.all([ddg(lastQuestion),wiki(lastQuestion)]);
 reply=((x1+'\n'+y1).trim())||await brain('Go deeper on: '+lastQuestion);}
 else if(/tor browser|get tor|install tor/i.test(m)){showTab('browser');
-reply='Browser tab opened — DuckDuckGo AI and Tor Browser links are there. Open this page inside Tor for the real Tor network.';}
+reply='Browser tab opened — Search AI and Tor Browser links are there. Open this page inside Tor for the real Tor network.';}
 else if(/(make|generate|create).*(image|picture|photo)/i.test(m)){showTab('media');
 $('iPrompt').value=m.replace(/.*(image|picture|photo)( of)?/i,'').trim()||m;$('iGo').click();
 reply='Generating that image in the Image tab.';}
@@ -1142,7 +1143,7 @@ const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.h
 c.getContext('2d').drawImage(img,0,0,c.width,c.height);
 const b64=c.toDataURL('image/jpeg',.82).split(',')[1];
 bubble('📷 Photo sent — looking at it…','me');
-fetch(GEMINI_API,{method:'POST',headers:{'Content-Type':'application/json'},
+fetch(AI_API,{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({message:'Describe this photo in plain simple words. What is in it?',imageBase64:b64,mimeType:'image/jpeg'})})
 .then(r=>r.json()).then(j=>{const reply=j.reply||'Photo received. Ask me about it.';
 bubble(reply,'ai');if(speakAnswers)speakCombined(reply);})
@@ -1153,7 +1154,7 @@ img.src=URL.createObjectURL(f);});
 let lastGenImage=null;
 $('iGo').onclick=()=>{const prompt=$('iPrompt').value.trim();if(!prompt)return;
 $('iGo').disabled=true;$('iStatus').textContent='AI generator making your image… (free generator, can take a few seconds)';
-const src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+getImgStyle())+
+const src='https://image.image-ai.ai/prompt/'+encodeURIComponent(prompt+', '+getImgStyle())+
 '?width=1080&height=1350&seed='+Date.now()+'&nologo=true';
 const img=new Image();img.crossOrigin='anonymous';
 img.onload=()=>{lastGenImage=img;$('iOut').src=src;$('iOut').style.display='block';
@@ -1174,7 +1175,7 @@ if(!scenes.length)scenes=[prompt,prompt+' close up',prompt+' wide shot',prompt+'
 const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';
 i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
 const imgs=await Promise.all(scenes.map((s,i)=>loadImg(
-'https://image.pollinations.ai/prompt/'+encodeURIComponent(s+', cinematic, ultra detailed')+
+'https://image.image-ai.ai/prompt/'+encodeURIComponent(s+', cinematic, ultra detailed')+
 '?width=1280&height=720&seed='+(Date.now()+i)+'&nologo=true')));
 const W=1280,H=720,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d'),stream=canvas.captureStream(30);
@@ -1204,7 +1205,7 @@ $('bFrame').src=/^https?:\/\//i.test(v)?v:'https://'+v;$('bFacts').textContent='
 $('bFacts').textContent='Searching privately…';
 const[x,y]=await Promise.all([ddg(v),wiki(v)]);
 $('bFacts').textContent=((x+'\n'+y).trim())||'No instant facts found — search results below.';
-$('bFrame').src='https://html.duckduckgo.com/html/?q='+encodeURIComponent(v);}
+$('bFrame').src='https://html.search.com/html/?q='+encodeURIComponent(v);}
 $('bGo').onclick=browserGo;
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')browserGo();});
 </script>
@@ -1215,9 +1216,9 @@ const TILES=[
 ['voice','🎙 Voice','Voice Engine-style speech, Sound clips, own voice, combined route, speech guard, lip-sync face'],
 ['sound','🎵 Sound','Sound-style song + sound-effect generator, studio voice over the beat, WAV download'],
 ['model','🧊 3D Model','3D Modeling-style model generation, CAD push/pull modeling, photo mapping, AI textures, STL/GLB export'],
-['ai','🤖 AI Chat','OpenAI + Gemini + DuckDuckGo/Wikipedia, memory, reminders, notes, vision, mic'],
+['ai','🤖 AI Chat','AI + AI + Search/Encyclopedia, memory, reminders, notes, vision, mic'],
 ['media','🎨 Image / Video','AI image generator mapped into 3D, HQ video from generated scenes'],
-['browser','🧅 Browser','Tor / DuckDuckGo private search and browsing inside the studio'],
+['browser','🧅 Browser','Tor / Search private search and browsing inside the studio'],
 ['code','💻 Code Library','Every project from our conversations, runnable here, plus the Playground editor']];
 $('homeGrid').innerHTML=TILES.map(t=>'<button class="tile" data-go="'+t[0]+'"><i>● RECREATED · RUNNING</i><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('');
 $$('#homeGrid .tile').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
@@ -1234,10 +1235,10 @@ const MODULES=[
 ['3D Modeling code files','All 12 recreated files runnable in the 3D tab: immersed, model layer, layers, voice-hyper, visual fill, lip-sync, face features, realistic/game/video animation, tracker, bridge','model'],
 ['CAD modeling','Push/pull builder with typed feet dimensions, edges, STL import/export, Ruby/JS extension code, MCP-style AI build','model'],
 ['AI visual fill','Generated frames guided by jaw/viseme/gaze/blink data while speaking','media'],
-['OpenAI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
-['Gemini vision','Photo upload described in plain words','ai'],
-['Unblocker routes','Brain: OpenAI → Gemini → DuckDuckGo + Wikipedia; browser fallbacks','ai'],
-['Tor private route','DuckDuckGo/Wikipedia facts spoken by combined voice; Tor host links','browser'],
+['AI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
+['AI vision','Photo upload described in plain words','ai'],
+['Unblocker routes','Brain: AI → AI → Search + Encyclopedia; browser fallbacks','ai'],
+['Tor private route','Search/Encyclopedia facts spoken by combined voice; Tor host links','browser'],
 ['Embedded browser','Private search/address bar inside the studio, full-screen scene','browser'],
 ['Maya Next tools','Memory (8, on-device), reminders, notes, to-do, calculator, weather','ai'],
 ['Merged smarter code','Netlify + Freebuff + Tor ideas: follow-up chips, private memories, deep mode','ai'],
@@ -1253,7 +1254,7 @@ $$('#moduleList [data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 
 /* ===== Code Library: every project from previous conversations ===== */
 const PROJECTS=[
-['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + OpenAI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voiceforge.html','https://github.com/superconductor3d/maya-ai/blob/main/voiceforge.html'],
+['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + AI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voiceforge.html','https://github.com/superconductor3d/maya-ai/blob/main/voiceforge.html'],
 ['Maya AI Assistant','Avatar assistant, Talk chat, 3D Modeling face, Voice Engine/Sound voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
 ['Black Dollar','Card, BDC coin, balance, Ask Black Dollar AI, Stripe payments','https://superconductor3d.github.io/black-dollar/','https://github.com/superconductor3d/black-dollar'],
 ['Black Star','Generator/battery site, Rodin PCB Coil, blueprints, one-pager, GoFundMe','https://superconductor3d.github.io/black-star/','https://github.com/superconductor3d/black-star'],
@@ -1280,6 +1281,7 @@ $('cpRun').onclick=()=>{$('cpFrame').srcdoc='<!doctype html><html><head><meta ch
 h2{font-size:26px;letter-spacing:-.03em}
 @media (orientation:landscape){main{max-width:1400px}.grid{grid-template-columns:repeat(4,1fr)}header{padding:20px 32px}}
 @media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
+body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow:0 10px 30px rgba(0,0,0,.35)}nav button{letter-spacing:.02em}
 </style></head><body>'+$('cpHtml').value+'<script>'+$('cpJs').value+'<\/script></body></html>';};
 $('cpRun').click();
 
@@ -1289,12 +1291,12 @@ const CODE={
 'Combined voice':"// Sound signature + Voice Engine chunks in parallel + fallback\nasync function speakCombined(text){\n  if(/ask me anything/i.test(text)) return soundClip();\n  const parts=chunks(text); // 700-char sentence chunks\n  const jobs=parts.map(p=>fetchAudio(p)); // all at once, no delay\n  for(let i=0;i<parts.length;i++){\n    try{ await play(await jobs[i],parts[i]); }\n    catch(e){ await ownVoice(parts[i]); } // never silent\n  }\n}",
 'Sound sound':"// Sound-style: prompt -> seeded drums/bass/chords/melody -> WAV\nconst buf=await renderSong(prompt,style,bpm,seconds,voiceBuf);\n// OfflineAudioContext: kick, snare, hats, bass, pads,\n// pentatonic melody walk, reverb, compressor\nconst url=URL.createObjectURL(wavBlob(buf));",
 '3D Modeling mapping':"// 3D Modeling-style: photo -> 3D relief/head/sphere/cube\nconst tex=new THREE.Texture(img); tex.needsUpdate=true;\nconst geo=new THREE.PlaneGeometry(2.7,2.7,110,110);\n// displace vertices by photo brightness = real depth\npos.setZ(i,brightness*depth); geo.computeVertexNormals();\nnew THREE.GLTFExporter().parse(group,saveGLB,{binary:true});",
-'OpenAI brain':"// OpenAI -> Gemini -> DuckDuckGo + Wikipedia fallbacks\nasync function brain(message){\n  try{ return (await post(BRAIN_API,{message})).reply; }\n  catch(e){ try{ return (await post(GEMINI_API,{message})).reply; }\n  catch(e2){ return await ddg(message)+'\\n'+await wiki(message); } }\n}",
-'AI generator':"// AI image generator -> map into 3D / HQ video scenes\nconst src='https://image.pollinations.ai/prompt/'+\n  encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now();\n// video: brain writes 4 scenes -> AI frames -> canvas WebM",
+'AI brain':"// AI -> AI -> Search + Encyclopedia fallbacks\nasync function brain(message){\n  try{ return (await post(BRAIN_API,{message})).reply; }\n  catch(e){ try{ return (await post(AI_API,{message})).reply; }\n  catch(e2){ return await ddg(message)+'\\n'+await wiki(message); } }\n}",
+'AI generator':"// AI image generator -> map into 3D / HQ video scenes\nconst src='https://image.image-ai.ai/prompt/'+\n  encodeURIComponent(prompt)+'?width=1080&height=1350&seed='+Date.now();\n// video: brain writes 4 scenes -> AI frames -> canvas WebM",
 'Lip sync + layers':"// Viseme timeline gated by real audio amplitude\nFace.jaw += (OPEN[viseme]*gate - Face.jaw)*0.72;\n// 10 layers: breathing blink gaze brow cheek jaw\n// head-sway smile idle talking — locked to audio timing",
 'CAD Ruby':"# CAD Ruby extension (recreated) — face + push/pull\nrequire 'cad.rb'\nmodule StudioBuild\n  def self.house(w=12.feet, d=10.feet, h=8.feet)\n    model = CAD.active_model\n    model.start_operation('Studio House', true)\n    pts = [[0,0,0],[w,0,0],[w,d,0],[0,d,0]]\n    face = model.entities.add_face(pts)\n    face.pushpull(h) # CAD push/pull\n    model.commit_operation\n  end\n  unless file_loaded?(__FILE__)\n    UI.menu('Extensions').add_item('Studio House') { house }\n    file_loaded(__FILE__)\n  end\nend",
 'CAD JS + MCP':"// CAD Web JS extension + MCP-style AI build (recreated)\n// AI prompt -> typed dimensions -> geometry, same as this studio\nconst tool = { name:'build_model',\n  input:{ shape:'house', width_ft:14, depth_ft:12, height_ft:9 } };\nfunction aiBuild(prompt){\n  const m = prompt.match(/(\d+)\s*x\s*(\d+)/);\n  const shape = /gate|fence/.test(prompt) ? 'gate'\n    : /stair/.test(prompt) ? 'stairs' : 'house';\n  return build({ shape, width:+m[1], depth:+m[2] });\n}\n// STL export: triangles -> ascii STL for print / CAD import",
-'Tor browser':"// Private route: DuckDuckGo + Wikipedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
+'Tor browser':"// Private route: Search + Encyclopedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
 $('modBtns').innerHTML=Object.keys(CODE).map(k=>'<button class="chip" data-mod="'+esc(k)+'">'+esc(k)+'</button>').join('');
 $$('#modBtns .chip').forEach(b=>b.onclick=()=>{$$('#modBtns .chip').forEach(c=>c.classList.remove('on'));
 b.classList.add('on');$('modCode').textContent=CODE[b.dataset.mod];});
@@ -1496,7 +1498,7 @@ if(kind==='ai'){const shape=getSuShape()||'model';
 const img=new Image();img.crossOrigin='anonymous';
 img.onload=()=>Studio3D.applyTexture(img);
 img.onerror=()=>{$('suStatus').textContent='AI texture generator busy — realistic material kept.';};
-img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(
+img.src='https://image.image-ai.ai/prompt/'+encodeURIComponent(
 'photorealistic '+shape+' surface material texture, seamless, ultra detailed, studio light')+
 '?width=1024&height=1024&seed='+Date.now()+'&nologo=true';
 $('suStatus').textContent='AI generator mapping a photorealistic texture around the model…';return;}
@@ -1741,7 +1743,7 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
-<script src="studio/tor-voice.js?v=6"></script><script src="studio/speechify.js"></script><script src="studio/perfect-voice.js"></script><script src="studio/cloud-save.js"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
+<script src="studio/tor-voice.js?v=6"></script><script src="studio/reader.js"></script><script src="studio/perfect-voice.js"></script><script src="studio/cloud-save.js"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
 <script>
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 showTab(b.dataset.go);
