@@ -1673,7 +1673,7 @@ $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 let spTimer=null;
 $('spRate').oninput=e=>$('spRateVal').textContent=(+e.target.value).toFixed(1)+'×';
 $('spRead').onclick=()=>{const t=$('spText').value.trim();if(!t)return;const words=t.split(/\s+/);$('spHighlight').innerHTML=words.map((w,i)=>'<span id="spw'+i+'">'+esc(w)+'</span>').join(' ');TorVoice.set({rate:+$('spRate').value,voice:'emma'});TorVoice.speak(t);let i=0;clearInterval(spTimer);spTimer=setInterval(()=>{words.forEach((w,j)=>{const el=document.getElementById('spw'+j);if(el)el.style.background=j===i?'#2563eb':'transparent';});i++;if(i>words.length)clearInterval(spTimer);},320/+$('spRate').value);$('spStatus').textContent='Emma reading — Speechify style highlighting on.';};
-$('spStop').onclick=()=>{clearInterval(spTimer);$('spStatus').textContent='Stopped.';};
+$('spStop').onclick=()=>{clearInterval(spTimer);Speechify.stop();$('spStatus').textContent='Stopped.';};$('spFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image')){$('spStatus').textContent='OCR reading photo...';Speechify.ocr(f);}else f.text().then(t=>{Speechify.add(f.name,t);$('spText').value=t;});};
 
 showTab('home');
 document.getElementById('cadType').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;const st=document.getElementById('cadTypeStatus');const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|foot|ft)\s*tall/i);if(dims){document.getElementById('suW').value=dims[1];document.getElementById('suD').value=dims[2];}if(tall)document.getElementById('suH').value=tall[1];const shapes=['house','room','gate','stairs','table','box','cylinder'];const sh=shapes.find(x=>t.toLowerCase().includes(x));if(sh){document.querySelectorAll('#suShape .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===sh));}const mats=['wood','metal','glass','concrete','marble','realistic'];const mt=mats.find(x=>t.toLowerCase().includes(x));if(mt){document.querySelectorAll('#suMaterial .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mt));}document.getElementById('suPrompt').value=t;document.getElementById('suAi').click();st.textContent='Built from type: '+t+' — exact feet, game-mapped material, CAD edges.';});
@@ -1715,7 +1715,7 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
-<script src="studio/tor-voice.js?v=6"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
+<script src="studio/tor-voice.js?v=6"></script><script src="studio/speechify.js"></script><script src="studio/cloud-mesh.js"></script><script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
 <script>
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 showTab(b.dataset.go);
