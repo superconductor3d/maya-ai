@@ -186,7 +186,7 @@ function loadNeural(){
   if(neuralLoading)return neuralLoading;
   neuralLoading=import('https://cdn.jsdelivr.net/npm/kokoro-js/+esm')
    .then(function(m){return m.KokoroTTS.from_pretrained(
-     'onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q4',device:'wasm'});})
+     'onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:(SET.quality==='high'?'fp32':'q4'),device:'wasm'});})
    .then(function(tts){neuralTTS=tts;return tts;});
   return neuralLoading;
 }
