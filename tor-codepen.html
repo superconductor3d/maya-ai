@@ -67,11 +67,11 @@ a{color:#0a84ff;font-weight:700}
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
 <header><b>Tor CodePen — IDE · Notebook · CAD</b><span>Playground + cloud IDE + Python notebook + inline coding + Blender/SketchUp CAD · all mirrored in the Browser · voice · sound · AI kept</span></header>
 <nav id="tabs">
-<button data-t="ide" class="on">💻 IDE</button><button data-t="model">🧊 CAD / Hyper3D</button><button data-t="notebook">📓 Notebook</button><button data-t="home">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
+<button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 Hyper3D + SketchUp</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
 </nav>
 <main>
 
-<section id="ide" class="on">
+<section id="ide">
 <h2>IDE — playground + cloud workspace + inline coding</h2>
 <p class="sub">CodePen-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, GitHub load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
 <div class="card">
@@ -134,9 +134,26 @@ a{color:#0a84ff;font-weight:700}
 <div class="status" id="nbStatus"></div>
 <div id="nbCells"></div>
 </section>
-<section id="home">
+<section id="home" class="on">
 <h2>All our code, recreated in one place</h2>
 <p class="sub">Every module from our previous conversations, rebuilt clean and running together through the browser. Open this page inside Tor Browser / Onion Browser to run it through the real Tor network.</p>
+<div class="grid">
+<button class="tile" data-go="voice"><b>🎙 Voice</b><span>ElevenLabs + Suno + AI combined voice, lip-sync face</span></button>
+<button class="tile" data-go="model" data-scroll="hyperFiles"><b>🧊 Hyper3D files</b><span>All 12 recreated code files, Run + View code</span></button>
+<button class="tile" data-go="model" data-scroll="suBuild"><b>📐 SketchUp builder</b><span>Typed feet, push/pull, snap, measure, STL</span></button>
+<button class="tile" data-go="ide"><b>💻 IDE</b><span>Playground + cloud workspace + inline coding</span></button>
+<button class="tile" data-go="notebook"><b>📓 Notebook</b><span>Python / JS / markdown cells</span></button>
+<button class="tile" data-go="browser"><b>🌐 Browser mirror</b><span>All of it mirrored inside the browser</span></button>
+</div>
+<div class="card"><h3>Free cloud server + Tor onion service</h3>
+<p class="sub"><b>Oracle Cloud Always Free</b> — real Linux server, free forever: 2 cores, 12 GB RAM, 200 GB disk. Card needed for identity check only, Always Free is not billed. Tor works on it: nginx on localhost + onion service, visitors use your .onion address in Tor Browser and never see the server IP. Deploy pack is ready in the repo under <span class="mono">server/</span> — sign up, create the Ubuntu VM, paste one install command.</p>
+<div class="row">
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://cloud.oracle.com/free">Oracle Always Free signup</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/superconductor3d/maya-ai/tree/main/server">Server + Tor deploy pack</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://pages.cloudflare.com/">Cloudflare Pages (no-card static)</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://render.com/">Render free (sleeps)</a>
+</div>
+<p class="small">Current host GitHub Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
 <div class="grid" id="homeGrid"></div>
 <div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
 <p class="small">Plain limits: voice runs through your ElevenLabs backend (keys stay server-side); if ElevenLabs credits are out, the AI voice fallback speaks so nothing stays silent. 3D models are generated and texture-mapped in your browser like Hyper3D, not on Hyper3D's cloud. Music and sound are generated in your browser from your prompt like Suno, not on Suno's cloud. A web page cannot be the Tor network by itself.</p></div>
@@ -1608,7 +1625,7 @@ Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
 hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
-<script>showTab('ide');</script>
+<script>showTab('home');</script>
 <script>
 'use strict';
 /* ===== Site inside the browser, like Maya =====
@@ -1646,4 +1663,10 @@ $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
 <script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script><script src="studio/demos.js"></script>
+<script>
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+showTab(b.dataset.go);
+if(b.dataset.scroll)setTimeout(()=>{const el=document.getElementById(b.dataset.scroll);
+if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},450);});
+</script>
 </body></html>
