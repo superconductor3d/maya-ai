@@ -1110,7 +1110,11 @@ window.mayaLoading=(function(){
   if(text)text.textContent='Downloading Maya… '+pct+'%';
   if(loaded>=assets.length)finish();
  }
+ var finished=false;
  function finish(){
+  if(finished)return;finished=true;
+  var bar=document.getElementById('mayaLoadBar');if(bar)bar.style.width='100%';
+  overlay.style.pointerEvents='none';
   setTimeout(function(){
    overlay.style.transition='opacity .5s';overlay.style.opacity='0';
    setTimeout(function(){overlay.remove();
@@ -1123,7 +1127,7 @@ window.mayaLoading=(function(){
  assets.forEach(function(src){
   fetch(src).then(function(r){return r.blob();}).then(tick).catch(tick);
  });
- setTimeout(function(){if(document.getElementById('mayaLoading')){loaded=assets.length;finish();}},12000);
+ setTimeout(function(){if(document.getElementById('mayaLoading')){loaded=assets.length;finish();}},6000);
  return{overlay:overlay};
 })();
 
