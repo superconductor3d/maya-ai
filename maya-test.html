@@ -996,4 +996,33 @@ window.mayaBrowserSound=(function(){
   img.onerror=function(){busy=false;};img.src=src;
  },2000);
 })();
+</script><script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* Maya Test Hyper3D layer only. */
+(function(){
+ if(!window.THREE||!THREE.GLTFLoader)return;
+ var renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.domElement.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.18';
+ document.body.appendChild(renderer.domElement);
+ var scene=new THREE.Scene();
+ var camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100);
+ camera.position.set(0,1.05,3.2);
+ scene.add(new THREE.AmbientLight(0xffffff,1.2));
+ var model=null;
+ new THREE.GLTFLoader().load('model/maya-hyper3d.glb',function(g){
+  model=g.scene;model.position.y=-.85;scene.add(model);
+ },undefined,function(){});
+ (function loop(){
+  requestAnimationFrame(loop);
+  var b=window.mayaFaceBridge||{};
+  if(model){
+   model.rotation.y=(b.gazeX||0)*.6+(b.headSway||0);
+   model.rotation.x=(b.gazeY||0)*.3;
+   model.position.y=-.85+(b.breath||0)*.015;
+  }
+  renderer.render(scene,camera);
+ })();
+})();
 </script></body></html>
