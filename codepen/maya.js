@@ -850,13 +850,13 @@ window.mayaEmbeddedBrowser=(function(){
   var id='mayaEmbeddedBrowser';
   var old=document.getElementById(id);if(old)old.remove();
   var card=document.createElement('div');card.id=id;
-  card.style.cssText='margin:10px;padding:12px;background:#111;border:1px solid #333;border-radius:18px';
+  card.style.cssText='position:fixed;inset:0;z-index:40;padding:12px;background:#000;overflow:auto';
   card.innerHTML='<div style="font-weight:900;margin-bottom:8px">🌐 Maya Browser</div>'+
    '<div style="display:flex;gap:8px;margin-bottom:8px">'+
    '<input id="mayaBrowserQ" value="'+q.replace(/"/g,'')+'" style="flex:1;background:#000;color:#fff;border:1px solid #333;border-radius:999px;padding:11px 14px">'+
    '<button id="mayaBrowserGo" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900">Go</button></div>'+
    '<iframe id="mayaBrowserFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" '+
-   'style="width:100%;height:320px;border:0;border-radius:14px;background:#fff" '+
+   'style="width:100%;height:calc(100dvh - 170px);border:0;border-radius:14px;background:#fff" '+
    'src="https://superconductor3d.github.io/maya-ai/?mirror=1"></iframe>'+
    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
    '<a target="_blank" href="https://duck.ai/" style="color:#0a84ff;font-weight:800">DuckDuckGo AI</a>'+
