@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tor CodePen — Hyper3D + SketchUp Studio</title>
+<title>Tor CodePen — IDE · Notebook · CAD · Hyper3D</title>
 <meta name="description" content="All code from our previous conversations recreated in one studio: ElevenLabs-style voice, Suno-style sound, Hyper3D-style 3D mapping and model generation, OpenAI, AI image/video generator, Tor private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
@@ -47,14 +47,84 @@ a{color:#0a84ff;font-weight:700}
 .eye{width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .08s}
 .mouth{width:64px;height:10px;background:#ff7a90;border-radius:999px;margin:-34px auto 0;transition:height .07s}
 .kv{display:flex;justify-content:space-between;color:#b9b9c2;font-size:13px;padding:5px 0;border-bottom:1px solid #22222a}
+.ide-tree{display:flex;flex-direction:column;gap:6px}
+.ide-file{text-align:left;background:#17171e;color:#e5e7eb;border:1px solid #2a2a33;border-radius:10px;padding:9px 12px;font:600 13px ui-monospace,monospace;cursor:pointer}
+.ide-file.on{border-color:#0a84ff;color:#fff;background:#12283f}
+.ide-editor{display:flex;background:#0d1117;border:1px solid #2a2a33;border-radius:14px;overflow:hidden;height:380px}
+.ide-gutter{margin:0;padding:12px 8px;text-align:right;color:#5b6472;background:#0a0d12;font:12px/1.55 ui-monospace,monospace;overflow:hidden;min-width:38px}
+.ide-codewrap{position:relative;flex:1;overflow:hidden}
+.ide-hl{position:absolute;inset:0;margin:0;padding:12px;overflow:hidden;pointer-events:none}
+.ide-hl code{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6edf3;white-space:pre}
+#ideEditor{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:12px;background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto}
+.tok-kw{color:#ff7b72}.tok-str{color:#a5d6ff}.tok-com{color:#8b949e;font-style:italic}.tok-tag{color:#7ee787}.tok-num{color:#79c0ff}
+.ide-console{background:#05070a;border:1px solid #22262e;border-radius:12px;padding:10px 12px;font:12px/1.6 ui-monospace,monospace;color:#a7f3c9;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.con-warn{color:#fde68a}.con-error{color:#fca5a5}
+.nb-cell{background:#121218;border:1px solid #26262e;border-radius:16px;padding:12px;margin:12px 0}
+.nb-code{width:100%;box-sizing:border-box;background:#0d1117;color:#e6edf3;border:1px solid #2a2a33;border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,monospace;margin-top:10px}
+.nb-out{margin-top:8px}.nb-pre{background:#05070a;border-radius:10px;padding:10px;color:#a7f3c9;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow:auto}
+.nb-err{color:#fca5a5}.nb-md{line-height:1.55}
 </style></head><body>
 <div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
-<header><b>Tor CodePen — Hyper3D + SketchUp</b><span>SketchUp accuracy · Hyper3D look · all Hyper3D code files recreated · ElevenLabs voice · Suno sound · OpenAI · AI generator</span></header>
+<header><b>Tor CodePen — IDE · Notebook · CAD</b><span>Playground + cloud IDE + Python notebook + inline coding + Blender/SketchUp CAD · all mirrored in the Browser · voice · sound · AI kept</span></header>
 <nav id="tabs">
-<button data-t="model" class="on">🧊 Hyper3D + SketchUp</button><button data-t="home">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
+<button data-t="ide" class="on">💻 IDE</button><button data-t="model">🧊 CAD / Hyper3D</button><button data-t="notebook">📓 Notebook</button><button data-t="home">Studio</button><button data-t="voice">Voice</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
 </nav>
 <main>
 
+<section id="ide" class="on">
+<h2>IDE — playground + cloud workspace + inline coding</h2>
+<p class="sub">CodePen-style playground and a full cloud IDE in one: file explorer, editor, live preview, console, terminal, templates, packages, GitHub load, ZIP export, real Python. Inline <b>&lt;style&gt;</b> and <b>&lt;script&gt;</b> in index.html work, and style.css / script.js inject inline on Run. Everything mirrored inside the Browser tab too.</p>
+<div class="card">
+<div class="row" style="align-items:center">
+<button class="btn blue fit" id="ideRun">▶ Run</button>
+<button class="chip" id="ideNew">+ File</button>
+<button class="chip" id="ideRename">Rename</button>
+<button class="chip" id="ideDelete">Delete</button>
+<button class="chip" id="ideFormat">Format</button>
+<button class="chip" id="ideFind">Find</button>
+</div>
+<label>Explorer</label><div id="ideTree" class="ide-tree"></div>
+<div class="row" id="ideTabs" style="margin-top:10px"></div>
+<label id="ideFileName">index.html</label>
+<div class="ide-editor">
+<pre class="ide-gutter" id="ideGutter">1</pre>
+<div class="ide-codewrap"><pre class="ide-hl" aria-hidden="true"><code id="ideHighlight"></code></pre>
+<textarea id="ideEditor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+</div>
+<div class="status" id="ideStatus"></div>
+<label>Live preview</label>
+<iframe class="run" id="idePreview" title="IDE live preview" style="height:46vh;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+<label>Console</label><div class="ide-console" id="ideConsole"></div>
+<label>Terminal</label>
+<div class="ide-console" id="ideTermOut"></div>
+<input type="text" id="ideTermIn" placeholder="$ type help, ls, cat app.py, run, python…" autocapitalize="off" autocomplete="off">
+</div>
+<div class="card"><h3>Templates</h3><div class="row" id="ideTemplates"></div>
+<h3 style="margin-top:16px">Packages — add to index.html</h3><div class="row" id="idePackages"></div>
+<h3 style="margin-top:16px">GitHub — load a file into the IDE</h3>
+<div class="row"><input type="text" id="ideGithubPath" placeholder="owner/repo/path/file.js"><button class="btn dark fit" id="ideGithub">Load</button></div>
+<div class="row" style="margin-top:12px">
+<button class="btn dark" id="ideDownload">Download file</button>
+<button class="btn dark" id="ideExportHtml">Export single HTML</button>
+<button class="btn dark" id="ideZip">Export project ZIP</button>
+</div>
+<p class="small">Plain limits: this IDE runs in your browser on this device — files autosave locally, Python runs via Pyodide, and there is no cloud server compiling native code. Export ZIP/HTML or load from GitHub to move work.</p></div>
+</section>
+
+<section id="notebook">
+<h2>Notebook — interactive Python / JS / markdown</h2>
+<p class="sub">Jupyter / Colab style: live runnable cells mixed with text and visuals. Python variables persist between cells. Download as .ipynb for Jupyter or Colab.</p>
+<div class="row">
+<button class="btn blue fit" id="nbRunAll">▶ Run all</button>
+<button class="chip" id="nbAddPy">+ Python cell</button>
+<button class="chip" id="nbAddJs">+ JS cell</button>
+<button class="chip" id="nbAddMd">+ Markdown</button>
+<button class="chip" id="nbChart">+ Chart cell</button>
+<button class="chip" id="nbDownload">Download .ipynb</button>
+</div>
+<div class="status" id="nbStatus"></div>
+<div id="nbCells"></div>
+</section>
 <section id="home">
 <h2>All our code, recreated in one place</h2>
 <p class="sub">Every module from our previous conversations, rebuilt clean and running together through the browser. Open this page inside Tor Browser / Onion Browser to run it through the real Tor network.</p>
@@ -121,7 +191,7 @@ a{color:#0a84ff;font-weight:700}
 <div class="status" id="fxStatus"></div></div>
 </section>
 
-<section id="model" class="on">
+<section id="model">
 <h2>Hyper3D + SketchUp — accurate modeling, realistic look</h2>
 <p class="sub">Describe a model and generate it, or upload a photo and map it onto a 3D head, sphere, cube or relief. Drag to orbit, pinch/scroll to zoom.</p>
 <div class="card"><div id="gl"></div><div class="status" id="glStatus">3D engine loads when you open this tab.</div>
@@ -172,6 +242,51 @@ a{color:#0a84ff;font-weight:700}
 <p class="small">In the official org: sketchup-js-api-tutorials (Web extensions), sketchup-extension-vscode-project (VS Code boilerplate), ruby-c-extension-examples + Live C API (.skp read/write in C/C++), and sketchup-stl (STL import/export). Recreated Ruby, JavaScript and MCP code is in the Code Library tab.</p>
 </div>
 
+<div class="card"><h3>CAD — Blender-style modeling</h3>
+<p class="sub">Outliner, add mesh, transform XYZ, modifiers, camera views, sculpt brush, keyframe animation, render and OBJ export — on top of the SketchUp accuracy builder above.</p>
+<label>Add mesh</label><div class="row">
+<button class="chip" data-mesh="cube">Cube</button><button class="chip" data-mesh="sphere">Sphere</button><button class="chip" data-mesh="cylinder">Cylinder</button><button class="chip" data-mesh="cone">Cone</button><button class="chip" data-mesh="torus">Torus</button><button class="chip" data-mesh="plane">Plane</button>
+</div>
+<label>Outliner — scene objects</label><div id="cadOutliner" class="ide-tree"></div>
+<div class="row" style="margin-top:10px"><button class="chip" id="cadRefresh">↻ Refresh outliner</button><button class="chip" id="cadDuplicate">Duplicate</button><button class="chip" id="cadDelete">Delete object</button></div>
+<label>Object name</label><input type="text" id="cadName" placeholder="Select an object">
+<div class="row">
+<div><label>Location X</label><input type="text" id="cadX" value="0"></div>
+<div><label>Y</label><input type="text" id="cadY" value="0"></div>
+<div><label>Z</label><input type="text" id="cadZ" value="0"></div>
+</div>
+<div class="row">
+<div><label>Rotation X°</label><input type="text" id="cadRX" value="0"></div>
+<div><label>Y°</label><input type="text" id="cadRY" value="0"></div>
+<div><label>Z°</label><input type="text" id="cadRZ" value="0"></div>
+</div>
+<div class="row">
+<div><label>Scale X</label><input type="text" id="cadSX" value="1"></div>
+<div><label>Y</label><input type="text" id="cadSY" value="1"></div>
+<div><label>Z</label><input type="text" id="cadSZ" value="1"></div>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn blue" id="cadApply">Apply transform</button></div>
+<label>Modifiers</label><div class="row">
+<button class="chip" data-mod="subdivide">Subdivision</button><button class="chip" data-mod="mirror">Mirror</button><button class="chip" data-mod="array">Array ×4</button><button class="chip" data-mod="wireframe">Wireframe</button><button class="chip" data-mod="smooth">Smooth shade</button>
+</div>
+<label>Material</label>
+<div class="row" style="align-items:center"><input type="color" id="cadColor" value="#0a84ff" style="width:64px;height:44px;padding:2px">
+<div><label>Roughness</label><input type="range" id="cadRough" min="0" max="1" step=".05" value=".35"></div>
+<div><label>Metalness</label><input type="range" id="cadMetal" min="0" max="1" step=".05" value=".2"></div>
+<button class="chip" id="cadMaterial">Apply material</button></div>
+<label>Camera views</label><div class="row">
+<button class="chip" data-view="front">Front</button><button class="chip" data-view="top">Top</button><button class="chip" data-view="side">Side</button><button class="chip" data-view="persp">Perspective</button>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="chip" id="cadSculpt">Sculpt brush: OFF</button>
+<button class="chip" id="cadKeyframe">◆ Record keyframe</button>
+<button class="chip" id="cadPlay">▶ Play animation</button>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="btn dark" id="cadRender">Render PNG</button>
+<button class="btn dark" id="cadObj">Download OBJ</button>
+</div>
+<div class="status" id="cadStatus"></div></div>
 <div class="card"><h3>Hyper3D code files — all recreated</h3>
 <p class="sub">Every Hyper3D code file we have, recreated clean. Tap Run to execute that file right here, View code to read it. Model: maya-hyper3d.glb · texture: avatar.webp · clips: anim/*.mp4</p>
 <div id="hyperFiles"></div>
@@ -219,7 +334,7 @@ a{color:#0a84ff;font-weight:700}
 
 <section id="browser">
 <h2>Browser — the site inside the browser</h2>
-<p class="sub">Like Maya: the whole studio mirrored inside this browser panel. Browse your sites, search privately with DuckDuckGo, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
+<p class="sub">Like Maya: ALL of it mirrored inside this browser panel — IDE, notebook, CAD, voice, sound, AI, code library and every project site. Browse your sites, search privately with DuckDuckGo, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
 <div class="card">
 <div class="row" style="align-items:center">
 <button class="chip" id="bHome">⌂ Studio</button>
@@ -234,6 +349,10 @@ a{color:#0a84ff;font-weight:700}
 <button class="chip" data-url="https://superconductor3d.github.io/black-star/">Black Star</button>
 <button class="chip" data-url="https://charlieornamental.github.io/">Charlie Ornamental</button>
 <button class="chip" data-url="https://superconductor3d.github.io/openrw/">Syfy Shooter</button>
+<button class="chip" data-url="https://superconductor3d.github.io/black-star-outreach/">Black Star Outreach</button>
+<button class="chip" data-url="https://charlieornamental.github.io/design.html">Charlie Design Studio</button>
+<button class="chip" data-url="https://superconductor3d.github.io/arb-scanner/">Arb Scanner</button>
+<button class="chip" data-url="https://codepen.io/Jah-Blakk/pen/zxwgjNq">CodePen Pen</button>
 </div>
 <div class="row" style="margin-top:10px">
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">DuckDuckGo AI</a>
@@ -1480,31 +1599,31 @@ Studio3D.loadGLB(BASE+'model/maya-hyper3d.glb','Hyper3D GLB');
 hyperSay('Loading maya-hyper3d.glb into the 3D view…');
 $('gl').scrollIntoView({behavior:'smooth',block:'center'});};
 </script>
-<script>showTab('model');</script>
+<script>showTab('ide');</script>
 <script>
 'use strict';
 /* ===== Site inside the browser, like Maya =====
    The studio mirrored in the embedded browser panel; embed mode
    prevents infinite nesting. */
 (function(){
-const embedded=/[?&]embed=1/.test(location.search);
-const selfUrl=location.origin+location.pathname+'?embed=1';
+const embedDepth=parseInt((location.search.match(/[?&]embed=(\d)/)||[])[1]||'0');
+const selfUrl=location.origin+location.pathname+'?embed='+(embedDepth+1);
 let current=selfUrl;
 function load(url,label){current=url;$('bFrame').src=url;
 $('bQ').value=label||url;
 $('bFacts').textContent='Inside the browser: '+(label||url);}
-if(embedded){
+if(embedDepth>=2){
 const btn=document.querySelector('[data-t="browser"]');
 if(btn)btn.style.display='none';
 }else{
-load(selfUrl,'Tor CodePen Studio (this site, inside the browser)');
+load(selfUrl,'Tor CodePen Studio — ALL mirrored inside the browser (IDE, notebook, CAD, voice, sound, AI, library)');
 }
-$('bHome').onclick=()=>load(selfUrl,'Tor CodePen Studio (this site, inside the browser)');
+$('bHome').onclick=()=>load(selfUrl,'Tor CodePen Studio — ALL mirrored inside the browser');
 $('bReload').onclick=()=>{const f=$('bFrame');f.src='about:blank';
 setTimeout(()=>f.src=current,60);$('bFacts').textContent='Reloading inside the browser…';};
 $('bBack').onclick=()=>{try{$('bFrame').contentWindow.history.back();}catch(e){}
 $('bFacts').textContent='Back inside the browser.';};
-$('bExternal').onclick=()=>window.open(current.replace('?embed=1',''),'_blank','noopener');
+$('bExternal').onclick=()=>window.open(current.replace(/[?&]embed=\d/,''),'_blank','noopener');
 $$('#bSites .chip').forEach(c=>c.onclick=()=>{
 const u=c.dataset.url==='SELF'?selfUrl:c.dataset.url;
 load(u,c.textContent);});
@@ -1517,4 +1636,5 @@ setTimeout(()=>{current=$('bFrame').src;},300);};
 $('bQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('bGo').click();});
 })();
 </script>
+<script src="studio/ide.js"></script><script src="studio/notebook.js"></script><script src="studio/cad.js"></script>
 </body></html>
