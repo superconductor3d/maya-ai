@@ -1122,6 +1122,7 @@ function plan(text){
 }
 var ctx=null,master=null,playing=false,queue=[],onState=null;
 var SET={pitch:172,rate:1,stability:0.5,clarity:0.75,style:0.35,boost:true};
+document.addEventListener('pointerdown',function(){try{ensure();if(ctx.state==='suspended')ctx.resume();}catch(e){}},{once:false});
 function ensure(){
   if(ctx) { if(ctx.state==='suspended')ctx.resume(); return ctx; }
   ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -1326,6 +1327,7 @@ function chunks(t){
 }
 
 window.TorVoice={normalize:normalizeText,chunks:chunks,emma:Emma,speak:function(text,done){
+  if(!neuralTTS){loadNeural().catch(function(){});speak(text,done);return;}
   var cs=chunks(text),i=0;(function next(){if(i>=cs.length){done&&done(true);return;}Promise.race([speakMapped(cs[i++]),new Promise(function(_,rej){setTimeout(rej,45000);})]).then(next).catch(function(){speak(cs[i-1],next);});})();
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
