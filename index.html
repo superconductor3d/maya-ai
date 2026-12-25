@@ -1327,7 +1327,7 @@ function chunks(t){
 }
 
 window.TorVoice={normalize:normalizeText,chunks:chunks,emma:Emma,speak:function(text,done){
-  if(!neuralTTS){loadNeural().catch(function(){});speak(text,done);return;}
+  if(!neuralTTS){Promise.race([loadNeural(),new Promise(function(_,rej){setTimeout(rej,25000);})]).then(function(){TorVoice.speak(text,done);}).catch(function(){speak(text,done);});return;}
   var cs=chunks(text),i=0;(function next(){if(i>=cs.length){done&&done(true);return;}Promise.race([speakMapped(cs[i++]),new Promise(function(_,rej){setTimeout(rej,45000);})]).then(next).catch(function(){speak(cs[i-1],next);});})();
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
@@ -1373,13 +1373,13 @@ window.PerfectVoice=PerfectVoice;
   function generated(part){
     return new Promise(function(resolve){
       if(window.mayaLipSync) mayaLipSync.start(part,.97);
-      TorVoice.speak(part,function(){ setTalking(false); resolve(); });
+      TorVoice.speak(part,function(){ setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){} resolve(); });
       setTalking(true);
     });
   }
   function next(){
     var part=queue.shift();
-    if(!part){ playing=false; setTalking(false);
+    if(!part){ playing=false; setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
       if(window.mayaAutoVoice && window.mayaListen) setTimeout(window.mayaListen,450);
       return; }
     generated(part).then(next);
@@ -1389,7 +1389,7 @@ window.PerfectVoice=PerfectVoice;
     if(/hi,? i am maya/i.test(clean)){
       if(greeted) return; greeted=true;
     }
-    setTalking(false);
+    setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
     queue.push.apply(queue, chunks(clean));
     if(!playing){ playing=true; next(); }
   }
@@ -1398,7 +1398,7 @@ window.PerfectVoice=PerfectVoice;
   window.mayaFix={speak:speak,chunks:chunks,setTalking:setTalking};
   /* Calm face first, silent. Greet once, only after first tap
      (autoplay rules), never twice. */
-  setTalking(false);
+  setTalking(false);/*preloadEmma*/try{TorVoice.emma.decode('Hi');}catch(e){}
   addEventListener('pointerdown', function once(){
     removeEventListener('pointerdown', once);
     try{ if(window.TorVoice) TorVoice.unlock(); }catch(e){}

@@ -283,7 +283,7 @@ function chunks(t){
 }
 
 window.TorVoice={normalize:normalizeText,chunks:chunks,emma:Emma,speak:function(text,done){
-  if(!neuralTTS){loadNeural().catch(function(){});speak(text,done);return;}
+  if(!neuralTTS){Promise.race([loadNeural(),new Promise(function(_,rej){setTimeout(rej,25000);})]).then(function(){TorVoice.speak(text,done);}).catch(function(){speak(text,done);});return;}
   var cs=chunks(text),i=0;(function next(){if(i>=cs.length){done&&done(true);return;}Promise.race([speakMapped(cs[i++]),new Promise(function(_,rej){setTimeout(rej,45000);})]).then(next).catch(function(){speak(cs[i-1],next);});})();
 },mappedSpeak:speakMapped,robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
