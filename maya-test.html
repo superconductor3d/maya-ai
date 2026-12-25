@@ -932,7 +932,7 @@ window.mayaBrowserSound=(function(){
 
 </script>
 <script>(function(){var B='2026-12-24-browser-full';if(localStorage.getItem('maya_build')!==B){localStorage.setItem('maya_build',B);if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);});else setTimeout(function(){location.replace(location.pathname+'?v='+B);},350);}else if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=2').catch(function(){});}})();</script>
-<script>(function(){var c=document.createElement('style');c.textContent='#talkBtn{display:none!important}#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:12px;background:rgba(0,0,0,.92)}';document.head.appendChild(c);})();</script><script>(function(){var audio=new Audio();audio.playsInline=true;var q=[],playing=false;function next(){var t=q.shift();if(!t){playing=false;if(window.mayaAnim)mayaAnim('thinking');return;}playing=true;fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(function(r){return r.blob();}).then(function(b){audio.src=URL.createObjectURL(b);audio.onplaying=function(){if(window.mayaAnim)mayaAnim('talking');};audio.onended=next;audio.onerror=next;return audio.play();}).catch(next);}window.speak=function(text){var c=String(text||'').trim();if(!c)return;q.push.apply(q,c.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[c]);if(!playing)next();};document.addEventListener('pointerdown',function(){if(localStorage.getItem('maya_intro_done'))return;localStorage.setItem('maya_intro_done','1');window.speak('Hi, I am Maya. I can answer questions, check websites and links, take uploads, build websites, make images and videos, make PDF and other files, search deep, connect Google for Drive Docs Sheets Calendar and Gmail, set reminders, remember notes, and talk with you. Ask me anything.');},{once:true});})();</script><script>/* Light tools: websites, links, uploads. Does not touch Maya scene/voice. */
+<script>(function(){var c=document.createElement('style');c.textContent='#talkBtn{display:none!important}#talkSheet{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:12px;background:rgba(0,0,0,.92)}';document.head.appendChild(c);})();</script><script>(function(){var audio=new Audio();audio.playsInline=true;window.mayaWaveAudio=audio;var q=[],playing=false;function next(){var t=q.shift();if(!t){playing=false;if(window.mayaAnim)mayaAnim('thinking');return;}playing=true;fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(function(r){return r.blob();}).then(function(b){audio.src=URL.createObjectURL(b);audio.onplaying=function(){if(window.mayaAnim)mayaAnim('talking');};audio.onended=next;audio.onerror=next;return audio.play();}).catch(next);}window.speak=function(text){var c=String(text||'').trim();if(!c)return;q.push.apply(q,c.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[c]);if(!playing)next();};document.addEventListener('pointerdown',function(){if(localStorage.getItem('maya_intro_done'))return;localStorage.setItem('maya_intro_done','1');window.speak('Hi, I am Maya. I can answer questions, check websites and links, take uploads, build websites, make images and videos, make PDF and other files, search deep, connect Google for Drive Docs Sheets Calendar and Gmail, set reminders, remember notes, and talk with you. Ask me anything.');},{once:true});})();</script><script>/* Light tools: websites, links, uploads. Does not touch Maya scene/voice. */
 (function(){
  var form=document.getElementById('f');
  if(form&&!document.getElementById('mayaUploadBtn')){
@@ -1142,5 +1142,33 @@ window.mayaBrowserSound=(function(){
   targetJaw=.18+(b.jaw||0);
   targetWide=b.viseme==='round'?.72:b.viseme==='wide'?1.45:b.viseme==='teeth'?1.25:1;
  },16);
+})();
+</script><script>
+/* Maya Test waveform timing. */
+(function(){
+ var ctx=null,analyser=null,data=null,connected=false;
+ function setup(){
+  var audio=window.mayaWaveAudio;
+  if(!audio||connected)return;
+  try{
+   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   analyser=ctx.createAnalyser();analyser.fftSize=512;
+   data=new Uint8Array(analyser.fftSize);
+   var src=ctx.createMediaElementSource(audio);
+   src.connect(analyser);analyser.connect(ctx.destination);
+   connected=true;
+  }catch(e){}
+ }
+ document.addEventListener('pointerdown',setup,{once:true});
+ setInterval(function(){
+  var audio=window.mayaWaveAudio,b=window.mayaFaceBridge||(window.mayaFaceBridge={});
+  if(!audio||audio.paused||!analyser)return;
+  analyser.getByteTimeDomainData(data);
+  var sum=0;for(var i=0;i<data.length;i++){var v=(data[i]-128)/128;sum+=v*v;}
+  var rms=Math.sqrt(sum/data.length);
+  b.waveform=rms;
+  if(rms<.015){b.jaw=0;b.talking=false;b.viseme='pause';}
+  else{b.jaw=Math.min(1,rms*7);b.talking=true;}
+ },33);
 })();
 </script></body></html>
