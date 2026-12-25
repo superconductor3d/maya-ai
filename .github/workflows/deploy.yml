@@ -1,0 +1,15 @@
+name: Deploy all sites
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify sites
+        run: |
+          test -f index.html
+          test -f tor-codepen.html
+          echo "GitHub Pages deploys automatically from main."
+          echo "Cloudflare and Railway redeploy from this repo when connected."
