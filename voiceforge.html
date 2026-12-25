@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VoiceForge — Studio Voice Voice · 3D Modeling · Notebook</title>
-<meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, AI, AI image/video generator, Tor private browser, and a runnable code library.">
+<meta name="description" content="All code from our previous conversations recreated in one studio: Voice Engine-style voice, Sound-style sound, 3D Modeling-style 3D mapping and model generation, AI, AI image/video generator, VoiceForge private browser, and a runnable code library.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#0a0a0c;color:#f5f5f7;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:relative;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid #232329;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
@@ -73,7 +73,7 @@ h2{font-size:26px;letter-spacing:-.03em}
 @media (orientation:portrait){main{max-width:100%;padding:10px}.grid{grid-template-columns:1fr 1fr}header{position:sticky;top:0}.tile{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap}}
 body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow:0 10px 30px rgba(0,0,0,.35)}nav button{letter-spacing:.02em}
 </style></head><body>
-<div id="load"><div style="font-size:32px;font-weight:900">Tor Studio</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
+<div id="load"><div style="font-size:32px;font-weight:900">VoiceForge</div><div class="bar"><div class="fill" id="loadFill"></div></div><div id="loadText" style="color:#aaa">Downloading studio…</div></div>
 <header><b>VoiceForge</b><span>Studio Voice Voice · 3D Modeling · Notebook — developer studio</span></header>
 <nav id="tabs">
 <button data-t="home" class="on">🏠 Studio</button><button data-t="voice">🎙 Voice</button><button data-t="model">🧊 3D Modeling + CAD</button><button data-t="ide">💻 IDE</button><button data-t="notebook">📓 Notebook</button><button data-t="sound">Sound</button><button data-t="ai">AI Chat</button><button data-t="media">Image / Video</button><button data-t="cloud">☁️ Cloud Mesh</button><button data-t="browser">Browser</button><button data-t="code">Code Library</button>
@@ -165,18 +165,18 @@ body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow
 <div class="card"><h3>More</h3><div class="row">
 <button class="chip" data-go="ide">IDE</button><button class="chip" data-go="sound">Sound Sound</button><button class="chip" data-go="ai">AI Chat</button><button class="chip" data-go="media">Image / Video</button><button class="chip" data-go="browser">Browser</button><button class="chip" data-go="code">Code Library</button>
 </div></div>
-<div class="card"><h3>Free cloud server + Tor onion service</h3>
-<p class="sub"><b>Oracle Cloud Always Free</b> — real Linux server, free forever: 2 cores, 12 GB RAM, 200 GB disk. Card needed for identity check only, Always Free is not billed. Tor works on it: nginx on localhost + onion service, visitors use your .onion address in Tor Browser and never see the server IP. Deploy pack is ready in the repo under <span class="mono">server/</span> — sign up, create the Ubuntu VM, paste one install command.</p>
+<div class="card"><h3>Free cloud server + VoiceForge onion service</h3>
+<p class="sub"><b>Oracle Cloud Always Free</b> — real Linux server, free forever: 2 cores, 12 GB RAM, 200 GB disk. Card needed for identity check only, Always Free is not billed. VoiceForge works on it: nginx on localhost + onion service, visitors use your .onion address in Browser and never see the server IP. Deploy pack is ready in the repo under <span class="mono">server/</span> — sign up, create the Ubuntu VM, paste one install command.</p>
 <div class="row">
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://cloud.oracle.com/free">Oracle Always Free signup</a>
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/superconductor3d/maya-ai/tree/main/server">Server + Tor deploy pack</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://github.com/superconductor3d/maya-ai/tree/main/server">Server + VoiceForge deploy pack</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://pages.edge.com/">Edge Server Pages (no-card static)</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://render.com/">Render free (sleeps)</a>
 </div>
 <p class="small">Current host Code Host Pages keeps working. The Oracle VM adds the real server + .onion address. Signup with card/identity is your secure tap — everything after that is one paste.</p></div>
 <div class="grid" id="homeGrid"></div>
 <div class="card"><h3>Recreated modules</h3><div id="moduleList"></div>
-<p class="small">VoiceForge Voice is generated in your browser — no Voice Engine credits. Voice Engine route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like 3D Modeling, not on 3D Modeling's cloud. Music and sound are generated in your browser from your prompt like Sound, not on Sound's cloud. A web page cannot be the Tor network by itself.</p></div>
+<p class="small">VoiceForge Voice is generated in your browser — no Voice Engine credits. Voice Engine route stays as an option in the Voice tab. 3D models are generated and texture-mapped in your browser like 3D Modeling, not on 3D Modeling's cloud. Music and sound are generated in your browser from your prompt like Sound, not on Sound's cloud. A web page cannot be the VoiceForge network by itself.</p></div>
 </section>
 
 <section id="voice">
@@ -394,14 +394,14 @@ body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow
 
 <section id="cloud">
 <h2>Cloud Mesh — all servers at once</h2>
-<p class="sub">Each project organized separately, every server working together: Code Host stores the source, Edge Server serves edge copies, App Server computes and runs the Tor onion. Mesh pings every host and opens the fastest live copy.</p>
+<p class="sub">Each project organized separately, every server working together: Code Host stores the source, Edge Server serves edge copies, App Server computes and runs the VoiceForge onion. Mesh pings every host and opens the fastest live copy.</p>
 <div class="card"><div class="row"><button class="btn blue" id="meshCheck">Check all servers</button></div>
 <div class="status" id="meshStatus">Tap check — every project, every host, live ping.</div>
 <div id="meshList"></div></div>
 </section>
 <section id="browser">
 <h2>Browser — the site inside the browser</h2>
-<p class="sub">Like Maya: ALL of it mirrored inside this browser panel — IDE, notebook, CAD, voice, sound, AI, code library and every project site. Maya, Syfy Shooter and Black Dollar mirrored here too. Onion: ct2otetn3nwqnvas3vqtakattuvsrlxqsqepkc4zc6fqgrsyeqf466ad.onion · Browse your sites, search privately with Search, or open this page in Tor Browser / Onion Browser for the real Tor network.</p>
+<p class="sub">Like Maya: ALL of it mirrored inside this browser panel — IDE, notebook, CAD, voice, sound, AI, code library and every project site. Maya, Syfy Shooter and Black Dollar mirrored here too. Onion: ct2otetn3nwqnvas3vqtakattuvsrlxqsqepkc4zc6fqgrsyeqf466ad.onion · Browse your sites, search privately with Search, or open this page in Browser / Onion Browser for the real VoiceForge network.</p>
 <div class="card">
 <div class="row" style="align-items:center">
 <button class="chip" id="bHome">⌂ Studio</button>
@@ -420,20 +420,20 @@ body{background:#07090c}header{background:#0b0d10}h2{color:#fff}.card{box-shadow
 <button class="chip" data-url="https://charlieornamental.github.io/design.html">Charlie Design Studio</button>
 <button class="chip" data-url="https://superconductor3d.github.io/arb-scanner/">Arb Scanner</button>
 <button class="chip" data-url="https://playground.io/Jah-Blakk/pen/zxwgjNq">Playground Pen</button>
-<button class="chip" data-url="https://voiceforge.pages.dev/">Tor · Edge Server</button>
-<button class="chip" data-url="https://voiceforge-production.up.app-server.app/">Tor · App Server</button>
+<button class="chip" data-url="https://voiceforge.pages.dev/">VoiceForge · Edge Server</button>
+<button class="chip" data-url="https://voiceforge-production.up.app-server.app/">VoiceForge · App Server</button>
 <button class="chip" data-url="https://maya-ai-chl.pages.dev/">Maya · Edge Server</button>
 <button class="chip" data-url="https://black-dollar.pages.dev/">Black Dollar · Edge Server</button>
 </div>
 <div class="row" style="margin-top:10px">
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://duck.ai/">Search AI</a>
-<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.torproject.org/download/">Get Tor Browser</a>
+<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.torproject.org/download/">Get Browser</a>
 <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/onion-browser/id519296448">Onion Browser (iPhone)</a>
 <button class="chip" id="bExternal">Open current full screen ↗</button>
 </div>
 <div id="bFacts" class="status"></div>
 <iframe class="run" id="bFrame" title="Embedded browser — studio inside" style="height:72vh" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
-<p class="small">Some sites block being shown inside another page — if the frame stays blank, use Open full screen, Search AI, or Tor above. Real Tor routing happens when this page is opened inside Tor Browser / Onion Browser.</p></div>
+<p class="small">Some sites block being shown inside another page — if the frame stays blank, use Open full screen, Search AI, or VoiceForge above. Real VoiceForge routing happens when this page is opened inside Browser / Onion Browser.</p></div>
 </section>
 
 <section id="code">
@@ -1043,7 +1043,7 @@ err=>{$('glStatus').textContent='GLB export failed for this model — PNG snapsh
 <script>
 'use strict';
 /* ===== AI brain + tools (recreated: AI -> AI -> DDG/Encyclopedia,
-   Tor memory chips, reminders, notes, todo, calc, weather, vision) ===== */
+   VoiceForge memory chips, reminders, notes, todo, calc, weather, vision) ===== */
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('studio_'+k));return v??d;}catch(e){return d;}},
 set(k,v){try{localStorage.setItem('studio_'+k,JSON.stringify(v));}catch(e){}}};
 let speakAnswers=true,lastQuestion='';
@@ -1084,7 +1084,7 @@ $('chatStatus').textContent='Saved tools cleared from this device.';};
 setInterval(()=>{const rem=store.get('reminders',[]);let changed=false;
 rem.forEach(r=>{if(!r.done&&Date.now()>=r.when){r.done=true;changed=true;
 bubble('⏰ Reminder: '+r.text,'ai');speakCombined('Reminder: '+r.text);
-if(window.Notification&&Notification.permission==='granted')new Notification('Tor Studio reminder',{body:r.text});}});
+if(window.Notification&&Notification.permission==='granted')new Notification('VoiceForge reminder',{body:r.text});}});
 if(changed)store.set('reminders',rem);},5000);
 async function handleChat(raw){const m=String(raw||'').trim();if(!m)return;
 bubble(m,'me');$('chatQ').value='';$('chatStatus').textContent='Thinking…';
@@ -1111,7 +1111,7 @@ else if(/^(go )?deeper$/i.test(m)&&lastQuestion){
 const[x1,y1]=await Promise.all([ddg(lastQuestion),wiki(lastQuestion)]);
 reply=((x1+'\n'+y1).trim())||await brain('Go deeper on: '+lastQuestion);}
 else if(/tor browser|get tor|install tor/i.test(m)){showTab('browser');
-reply='Browser tab opened — Search AI and Tor Browser links are there. Open this page inside Tor for the real Tor network.';}
+reply='Browser tab opened — Search AI and Browser links are there. Open this page inside VoiceForge for the real VoiceForge network.';}
 else if(/(make|generate|create).*(image|picture|photo)/i.test(m)){showTab('media');
 $('iPrompt').value=m.replace(/.*(image|picture|photo)( of)?/i,'').trim()||m;$('iGo').click();
 reply='Generating that image in the Image tab.';}
@@ -1218,7 +1218,7 @@ const TILES=[
 ['model','🧊 3D Model','3D Modeling-style model generation, CAD push/pull modeling, photo mapping, AI textures, STL/GLB export'],
 ['ai','🤖 AI Chat','AI + AI + Search/Encyclopedia, memory, reminders, notes, vision, mic'],
 ['media','🎨 Image / Video','AI image generator mapped into 3D, HQ video from generated scenes'],
-['browser','🧅 Browser','Tor / Search private search and browsing inside the studio'],
+['browser','🧅 Browser','VoiceForge / Search private search and browsing inside the studio'],
 ['code','💻 Code Library','Every project from our conversations, runnable here, plus the Playground editor']];
 $('homeGrid').innerHTML=TILES.map(t=>'<button class="tile" data-go="'+t[0]+'"><i>● RECREATED · RUNNING</i><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('');
 $$('#homeGrid .tile').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
@@ -1238,10 +1238,10 @@ const MODULES=[
 ['AI brain','maya-ai backend answers, fresh logic, no other product info','ai'],
 ['AI vision','Photo upload described in plain words','ai'],
 ['Unblocker routes','Brain: AI → AI → Search + Encyclopedia; browser fallbacks','ai'],
-['Tor private route','Search/Encyclopedia facts spoken by combined voice; Tor host links','browser'],
+['VoiceForge private route','Search/Encyclopedia facts spoken by combined voice; VoiceForge host links','browser'],
 ['Embedded browser','Private search/address bar inside the studio, full-screen scene','browser'],
 ['Maya Next tools','Memory (8, on-device), reminders, notes, to-do, calculator, weather','ai'],
-['Merged smarter code','Netlify + Freebuff + Tor ideas: follow-up chips, private memories, deep mode','ai'],
+['Merged smarter code','Netlify + Freebuff + VoiceForge ideas: follow-up chips, private memories, deep mode','ai'],
 ['Upload files + photos','Photos to vision, text files read and summarized','ai'],
 ['HQ video generator','Brain scenes → AI frames → 720p WebM video, download','media'],
 ['AI image generator','Prompt → image → map straight into 3D','media'],
@@ -1254,7 +1254,7 @@ $$('#moduleList [data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 
 /* ===== Code Library: every project from previous conversations ===== */
 const PROJECTS=[
-['Tor Studio (this site)','Voice Engine + 3D Modeling + Sound + AI + AI generator + Tor, all recreated','https://superconductor3d.github.io/maya-ai/voiceforge.html','https://github.com/superconductor3d/maya-ai/blob/main/voiceforge.html'],
+['VoiceForge (this site)','Voice Engine + 3D Modeling + Sound + AI + AI generator + VoiceForge, all recreated','https://superconductor3d.github.io/maya-ai/voiceforge.html','https://github.com/superconductor3d/maya-ai/blob/main/voiceforge.html'],
 ['Maya AI Assistant','Avatar assistant, Talk chat, 3D Modeling face, Voice Engine/Sound voice, loading','https://superconductor3d.github.io/maya-ai/','https://github.com/superconductor3d/maya-ai'],
 ['Black Dollar','Card, BDC coin, balance, Ask Black Dollar AI, Stripe payments','https://superconductor3d.github.io/black-dollar/','https://github.com/superconductor3d/black-dollar'],
 ['Black Star','Generator/battery site, Rodin PCB Coil, blueprints, one-pager, GoFundMe','https://superconductor3d.github.io/black-star/','https://github.com/superconductor3d/black-star'],
@@ -1269,7 +1269,7 @@ const PROJECTS=[
 ['Maya Playground Pen','Original Playground panels: HTML / CSS / JS','https://playground.io/Jah-Blakk/pen/zxwgjNq','https://github.com/superconductor3d/maya-ai/tree/main/playground']];
 $('libList').innerHTML=PROJECTS.map((p,i)=>'<div class="card"><h3>'+esc(p[0])+'</h3><p class="sub" style="margin:0 0 10px">'+esc(p[1])+'</p><div class="row"><button class="btn blue" data-run="'+i+'">▶ Run here</button><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[2]+'">Open live</a><a class="btn dark" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+p[3]+'">View code</a></div></div>').join('');
 $$('#libList [data-run]').forEach(b=>b.onclick=()=>{const p=PROJECTS[+b.dataset.run];
-$('libFrame').src=p[2];$('libStatus').textContent='Running '+p[0]+' inside Tor Studio. If a site blocks the frame, tap Open live.';
+$('libFrame').src=p[2];$('libStatus').textContent='Running '+p[0]+' inside VoiceForge. If a site blocks the frame, tap Open live.';
 $('libFrame').scrollIntoView({behavior:'smooth'});});
 
 /* ===== Playground editor (recreated) ===== */
@@ -1296,7 +1296,7 @@ const CODE={
 'Lip sync + layers':"// Viseme timeline gated by real audio amplitude\nFace.jaw += (OPEN[viseme]*gate - Face.jaw)*0.72;\n// 10 layers: breathing blink gaze brow cheek jaw\n// head-sway smile idle talking — locked to audio timing",
 'CAD Ruby':"# CAD Ruby extension (recreated) — face + push/pull\nrequire 'cad.rb'\nmodule StudioBuild\n  def self.house(w=12.feet, d=10.feet, h=8.feet)\n    model = CAD.active_model\n    model.start_operation('Studio House', true)\n    pts = [[0,0,0],[w,0,0],[w,d,0],[0,d,0]]\n    face = model.entities.add_face(pts)\n    face.pushpull(h) # CAD push/pull\n    model.commit_operation\n  end\n  unless file_loaded?(__FILE__)\n    UI.menu('Extensions').add_item('Studio House') { house }\n    file_loaded(__FILE__)\n  end\nend",
 'CAD JS + MCP':"// CAD Web JS extension + MCP-style AI build (recreated)\n// AI prompt -> typed dimensions -> geometry, same as this studio\nconst tool = { name:'build_model',\n  input:{ shape:'house', width_ft:14, depth_ft:12, height_ft:9 } };\nfunction aiBuild(prompt){\n  const m = prompt.match(/(\d+)\s*x\s*(\d+)/);\n  const shape = /gate|fence/.test(prompt) ? 'gate'\n    : /stair/.test(prompt) ? 'stairs' : 'house';\n  return build({ shape, width:+m[1], depth:+m[2] });\n}\n// STL export: triangles -> ascii STL for print / CAD import",
-'Tor browser':"// Private route: Search + Encyclopedia, Tor host links\n// Real Tor = open this page in Tor Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
+'VoiceForge browser':"// Private route: Search + Encyclopedia, VoiceForge host links\n// Real VoiceForge = open this page in Browser / Onion Browser\nconst facts=await ddg(q)+'\\n'+await wiki(q);\nspeakCombined(facts);"};
 $('modBtns').innerHTML=Object.keys(CODE).map(k=>'<button class="chip" data-mod="'+esc(k)+'">'+esc(k)+'</button>').join('');
 $$('#modBtns .chip').forEach(b=>b.onclick=()=>{$$('#modBtns .chip').forEach(c=>c.classList.remove('on'));
 b.classList.add('on');$('modCode').textContent=CODE[b.dataset.mod];});
