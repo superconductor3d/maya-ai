@@ -882,7 +882,7 @@ window.mayaEmbeddedBrowser=(function(){
   var card=document.createElement('div');card.id=id;
   card.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100dvh;z-index:9999;padding:0;background:#000;overflow:hidden;box-sizing:border-box';
   card.innerHTML=''+
-   '<div style="position:absolute;top:8px;left:8px;right:8px;z-index:2;display:flex;gap:8px">'+
+   '<div style="display:none">'+
    '<input id="mayaBrowserQ" value="'+q.replace(/"/g,'')+'" style="flex:1;background:#000;color:#fff;border:1px solid #333;border-radius:999px;padding:11px 14px">'+
    '<button id="mayaBrowserGo" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900">Go</button></div>'+
    '<iframe id="mayaBrowserFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" '+
