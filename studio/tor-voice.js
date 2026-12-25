@@ -175,7 +175,40 @@ function speak(text,done){
     speakNow(job.text,function(ok){ job.done&&job.done(ok); next(); });
   })();
 }
-window.TorVoice={speak:speak,plan:plan,wordPhones:wordPhones,
+
+/* Neural Tor Voice: Emma voice (bf_emma) as the guideline for how a
+   voice should sound, Suno FX chain on top. Open model runs in the
+   browser, no credits. Robot formant voice is the fallback guideline. */
+var neuralTTS=null,neuralLoading=null;
+function loadNeural(){
+  if(neuralTTS)return Promise.resolve(neuralTTS);
+  if(neuralLoading)return neuralLoading;
+  neuralLoading=import('https://cdn.jsdelivr.net/npm/kokoro-js/+esm')
+   .then(function(m){return m.KokoroTTS.from_pretrained(
+     'onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});})
+   .then(function(tts){neuralTTS=tts;return tts;});
+  return neuralLoading;
+}
+function speakNeural(text,done){
+  ensure();
+  return loadNeural().then(function(tts){
+    return tts.generate(text,{voice:'bf_emma',speed:SET.rate});
+  }).then(function(audio){
+    var blob=audio.toBlob?audio.toBlob():null;
+    if(!blob)throw new Error('no audio');
+    return new Promise(function(resolve){
+      var a=new Audio(URL.createObjectURL(blob));
+      a.crossOrigin='anonymous';
+      if(onState)onState(true,text);
+      a.onended=a.onerror=function(){if(onState)onState(false,text);resolve();};
+      a.play().catch(resolve);
+    });
+  }).then(function(){done&&done(true);});
+}
+
+window.TorVoice={speak:function(text,done){
+  speakNeural(text,done).catch(function(){speak(text,done);});
+},robotSpeak:speak,neuralSpeak:speakNeural,plan:plan,wordPhones:wordPhones,
   setStateHandler:function(fn){onState=fn;},unlock:ensure,
-  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-4'};
+  settings:SET,set:function(o){for(var k in o)SET[k]=o[k]; if(master)master.gain.value=SET.boost?1.0:0.8;},version:'tor-voice-5-emma'};
 })();
