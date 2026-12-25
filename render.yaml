@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: tor-codepen
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/multi/Dockerfile
+    dockerContext: .
