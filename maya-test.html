@@ -1091,4 +1091,37 @@ window.mayaBrowserSound=(function(){
   if(oldSpeak)oldSpeak(text);
  };
 })();
+</script><script>
+/* Maya Test expanded dictionary visemes + long pauses. */
+(function(){
+ var digraphs={th:{name:'tongue-teeth',jaw:.32,wide:1.18},sh:{name:'hiss-round',jaw:.42,wide:.88},ch:{name:'hiss-round',jaw:.5,wide:.9},ng:{name:'back-nasal',jaw:.38,wide:1},ph:{name:'teeth',jaw:.35,wide:1.25},wh:{name:'round',jaw:.72,wide:.74},qu:{name:'round',jaw:.78,wide:.7},ck:{name:'back',jaw:.62,wide:1}};
+ function pauseMs(ch){return ch==='.'||ch==='!'||ch==='?'?650:ch===','||ch===';'||ch===':'?300:ch==='\n'?500:0;}
+ var oldSpeak=window.speak;
+ window.speak=function(text){
+  var str=String(text||'');
+  var tokens=[];
+  for(var i=0;i<str.length;i++){
+   var two=str.slice(i,i+2).toLowerCase();
+   if(digraphs[two]){tokens.push(digraphs[two]);i++;}
+   else if(pauseMs(str[i]))tokens.push({name:'pause',jaw:0,wide:1,pause:pauseMs(str[i])});
+   else if(window.mayaViseme)tokens.push(window.mayaViseme(str[i]));
+  }
+  var mouth=document.querySelector('div[style*="radial-gradient(ellipse at center"]');
+  var idx=0;
+  function step(){
+   var b=window.mayaFaceBridge||(window.mayaFaceBridge={});
+   if(idx>=tokens.length){
+    b.jaw=0;b.talking=false;b.viseme='pause';
+    if(mouth)mouth.style.transform='translate(-50%,-50%) scaleY(.18) scaleX(1)';
+    return;
+   }
+   var v=tokens[idx++];
+   b.jaw=v.jaw;b.viseme=v.name;b.talking=v.name!=='pause';
+   if(mouth)mouth.style.transform='translate(-50%,-50%) scaleY('+(.18+v.jaw)+') scaleX('+v.wide+')';
+   setTimeout(step,v.pause||72);
+  }
+  step();
+  if(oldSpeak)oldSpeak(text);
+ };
+})();
 </script></body></html>
