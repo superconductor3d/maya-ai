@@ -109,28 +109,42 @@ main {
   padding: 2rem;
 }</textarea></div></div>
 <div class="pane" id="jspane"><div class="tab" onclick="document.getElementById('jspane').classList.toggle('open')"><span>🟨</span><b>script.js</b><span class="x">×</span><span class="expand"><button class="nbrun" onclick="event.stopPropagation();runJS()">▶ Run</button></span></div>
-<div class="code"><pre id="jpre"></pre><textarea id="js" spellcheck="false">// Head model — this code runs the grid below
-const head = {
-  model: "model/head.glb",
-  material: "gray sculpt",
-  grid: "black wireframe topology",
-  pose: "left profile",
-  nose: 1.00, lips: 1.00,
-  chin: 1.00, jaw: 1.00, eyes: 1.00
-};
-model.build("detailed head profile");
+<div class="code"><pre id="jpre"></pre><textarea id="js" spellcheck="false">// Head model — the code running the grid
+const loader = new THREE.GLTFLoader();
+loader.load("model/head.glb", (g) => {
+  const obj = g.scene;
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = new THREE.MeshStandardMaterial({
+      color: 0x9a9a9a, roughness: 0.55 });
+    const wire = new THREE.Mesh(o.geometry,
+      new THREE.MeshBasicMaterial({
+        color: 0x111111, wireframe: true,
+        transparent: true, opacity: 0.38 }));
+    o.parent.add(wire); // black grid topology
+  });
+  obj.rotation.y = -1.15; // left profile
+  group.add(obj);
+});
+const head = { nose: 1.00, lips: 1.00,
+  chin: 1.00, jaw: 1.00, eyes: 1.00 };
 console.log("head", head);</textarea></div>
 <div class="nbout" id="jsout">Output…</div></div>
 <div class="pane" id="pypane"><div class="tab" onclick="document.getElementById('pypane').classList.toggle('open')"><span>🐍</span><b>notebook.py</b><span class="x">×</span><span class="expand"><button class="nbrun" onclick="event.stopPropagation();runPy()">▶ Run</button></span></div>
-<div class="code"><pre id="ppre"></pre><textarea id="py" spellcheck="false"># Head parameters — same model
+<div class="code"><pre id="ppre"></pre><textarea id="py" spellcheck="false"># Generator parameters — same model
+prompt = "detailed head profile"
 head = {
   "model": "model/head.glb",
-  "grid": "quad topology",
+  "material": "gray sculpt",
+  "grid": "black wireframe topology",
   "pose": "left profile",
   "nose": 1.00, "lips": 1.00,
   "chin": 1.00, "jaw": 1.00,
 }
-print(head)</textarea></div>
+# Type anything in the raw input:
+# AI writes the 3D code, it runs here,
+# and the code shows in script.js
+print(prompt, head)</textarea></div>
 <div class="nbout" id="pyout">Output…</div></div>
 <div class="pane" id="bepane"><div class="tab" onclick="document.getElementById('bepane').classList.toggle('open')"><span>⚙</span><b>backend.js</b><span class="x">×</span><span class="expand"><button class="nbrun" onclick="event.stopPropagation();runBE()">▶ Run</button></span></div>
 <div class="code"><pre id="bepre"></pre><textarea id="be" spellcheck="false">// Backend notebook
