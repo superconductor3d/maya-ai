@@ -206,7 +206,7 @@ console.log("status: live");</textarea></div>
  style="background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <select id="voicePick" aria-label="Voice" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
-<option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option>
+<option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option><option>Gemini Kore</option><option>Gemini Puck</option><option>Gemini Charon</option><option>Gemini Fenrir</option><option>Gemini Aoede</option><option>Gemini Leda</option><option>Gemini Orus</option><option>Gemini Zephyr</option>
 </select>
 <input id="soundSearch" placeholder="Search 7,298 free sounds" aria-label="Search free sound library" oninput="searchSounds(this.value)"
  style="flex:1;min-width:130px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
@@ -555,7 +555,14 @@ async function scanUpload(file,blob){
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
    const j=await r.json();
-   const code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   let code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(!code||/sorry|can.t assist/i.test(code)){
+     try{const gr=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+       const gj=await gr.json();code=(gj.reply||'').replace(/```(javascript|js)?/g,'').trim();
+       if(code&&!/sorry|can.t assist/i.test(code))code='// Google AI (Gemini) filled in\n'+code;
+     }catch(e){}
+   }
    if(code)$('js').value='// Written by Maya AI from OCR scan: '+file.name+'\n'+code;
  }catch(e){}
  if(window.syncNB)window.syncNB();
@@ -641,7 +648,14 @@ async function mayaWriteVoiceCode(text,profile,soundName,soundUrl){
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
    const j=await r.json();
-   const code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   let code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(!code||/sorry|can.t assist/i.test(code)){
+     try{const gr=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+       const gj=await gr.json();code=(gj.reply||'').replace(/```(javascript|js)?/g,'').trim();
+       if(code&&!/sorry|can.t assist/i.test(code))code='// Google AI (Gemini) filled in\n'+code;
+     }catch(e){}
+   }
    const fallback='// Written by Maya AI — voice/sound\n'+
      'const voice = '+JSON.stringify({text:text,profile:profile,sound:soundName||null,url:soundUrl||null},null,2)+';\n'+
      'async function speak(t){ const r = await fetch("https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})}); return r.blob(); }\n'+
@@ -691,6 +705,25 @@ async function speakInput(){
      out.textContent='Playing free sound: '+soundName+' · waveform tracking';
      const blob=await (await fetch(soundUrl||SOUND_LIB[soundName])).blob();
      await playTracked(blob,{rate:1,type:'allpass'});
+   }
+   if(presetName&&presetName.startsWith('Gemini ')){
+     out.textContent='Google AI voice '+presetName+' speaking · waveform tracking';
+     const gr=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+       {method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'tts',voice:presetName.replace('Gemini ',''),message:text})});
+     const gj=await gr.json();
+     if(!gj.audioBase64)throw new Error(gj.reply||'Gemini voice failed');
+     const raw=atob(gj.audioBase64),pcm=new Int16Array(raw.length/2);
+     for(let i=0;i<pcm.length;i++)pcm[i]=raw.charCodeAt(i*2)|(raw.charCodeAt(i*2+1)<<8);
+     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+     const buf=audioCtx.createBuffer(1,pcm.length,24000),ch=buf.getChannelData(0);
+     for(let i=0;i<pcm.length;i++)ch[i]=pcm[i]/32768;
+     const src=audioCtx.createBufferSource();src.buffer=buf;
+     analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
+     src.connect(analyser);analyser.connect(audioCtx.destination);trackWaveform(src);
+     await new Promise(res=>{src.onended=res;src.start();});
+     cancelAnimationFrame(waveRAF);if(window.__group)window.__group.scale.set(1,1,1);
+     out.textContent='Google AI spoke ('+presetName+'): '+text.slice(0,80);return;
    }
    out.textContent='Maya speaking ('+voiceProfile.name+') · waveform tracking';
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
