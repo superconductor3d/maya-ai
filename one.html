@@ -195,6 +195,22 @@ button{pointer-events:auto;cursor:pointer}
  };
  document.body.appendChild(b);
 })();
+</script><script>
+/* Maya auto-redeploy: no button. Checks on load + daily while open.
+   Redeploys Railway every 6 days, before trial/reset windows. */
+(function(){
+ var KEY='maya_last_auto_redeploy',SIX=6*24*3600*1000;
+ function maybe(){
+   var last=+localStorage.getItem(KEY)||0;
+   if(Date.now()-last<SIX)return;
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auto'})})
+   .then(function(r){return r.json();})
+   .then(function(j){if(/auto-redeployed/.test(j.reply||''))localStorage.setItem(KEY,Date.now());})
+   .catch(function(){});
+ }
+ maybe();setInterval(maybe,24*3600*1000);
+})();
 </script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
@@ -1295,5 +1311,21 @@ new ResizeObserver(size).observe(box); size();
    .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
  };
  document.body.appendChild(b);
+})();
+</script><script>
+/* Maya auto-redeploy: no button. Checks on load + daily while open.
+   Redeploys Railway every 6 days, before trial/reset windows. */
+(function(){
+ var KEY='maya_last_auto_redeploy',SIX=6*24*3600*1000;
+ function maybe(){
+   var last=+localStorage.getItem(KEY)||0;
+   if(Date.now()-last<SIX)return;
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auto'})})
+   .then(function(r){return r.json();})
+   .then(function(j){if(/auto-redeployed/.test(j.reply||''))localStorage.setItem(KEY,Date.now());})
+   .catch(function(){});
+ }
+ maybe();setInterval(maybe,24*3600*1000);
 })();
 </script></body></html>
