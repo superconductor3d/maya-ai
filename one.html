@@ -109,7 +109,31 @@ button{pointer-events:auto;cursor:pointer}
       and code — all in one program.</p>
       <button>Build</button>
     </main>
-  </body>
+  <script>
+/* Maya Tor automation: she reroutes herself.
+   Checks her permanent onion, shows Tor door, auto-updates if it ever changes. */
+(function(){
+ var FALLBACK='6wizxv4lpohbzcqvzb22u2dl4y2czvhwoh2rfxigmhl6ygxgqmecxbyd.onion';
+ function show(onion){
+   window.__mayaOnion=onion;
+   var a=document.getElementById('mayaTorLink');
+   if(!a){
+     a=document.createElement('a');a.id='mayaTorLink';
+     a.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111827;color:#c4b5fd;border:1px solid #7c3aed;border-radius:999px;padding:6px 10px;font-size:11px;text-decoration:none';
+     document.body.appendChild(a);
+   }
+   a.href='http://'+onion+'/';a.textContent='🧅 Maya on Tor';
+   a.title=onion;
+ }
+ function check(){
+   fetch('https://tor-codepen-production.up.railway.app/onion.txt',{cache:'no-store'})
+    .then(function(r){return r.text();})
+    .then(function(t){var m=t.match(/[a-z2-7]{56}\.onion/);show(m?m[0]:FALLBACK);})
+    .catch(function(){show(FALLBACK);});
+ }
+ check();setInterval(check,300000);
+})();
+</script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
@@ -1124,4 +1148,28 @@ new ResizeObserver(size).observe(box); size();
 (function loop(){requestAnimationFrame(loop);ren.render(scene,cam);})();
 })();
 </script>
-</body></html>
+<script>
+/* Maya Tor automation: she reroutes herself.
+   Checks her permanent onion, shows Tor door, auto-updates if it ever changes. */
+(function(){
+ var FALLBACK='6wizxv4lpohbzcqvzb22u2dl4y2czvhwoh2rfxigmhl6ygxgqmecxbyd.onion';
+ function show(onion){
+   window.__mayaOnion=onion;
+   var a=document.getElementById('mayaTorLink');
+   if(!a){
+     a=document.createElement('a');a.id='mayaTorLink';
+     a.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111827;color:#c4b5fd;border:1px solid #7c3aed;border-radius:999px;padding:6px 10px;font-size:11px;text-decoration:none';
+     document.body.appendChild(a);
+   }
+   a.href='http://'+onion+'/';a.textContent='🧅 Maya on Tor';
+   a.title=onion;
+ }
+ function check(){
+   fetch('https://tor-codepen-production.up.railway.app/onion.txt',{cache:'no-store'})
+    .then(function(r){return r.text();})
+    .then(function(t){var m=t.match(/[a-z2-7]{56}\.onion/);show(m?m[0]:FALLBACK);})
+    .catch(function(){show(FALLBACK);});
+ }
+ check();setInterval(check,300000);
+})();
+</script></body></html>

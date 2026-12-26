@@ -22,5 +22,5 @@ while [ $i -lt 30 ]; do
 done
 echo "ONION ADDRESS (permanent when ONION_* variables are set):"
 cat /var/lib/tor/onion/hostname 2>/dev/null || echo "tor still starting"
-cp /var/lib/tor/onion/hostname /usr/share/nginx/html/onion.txt 2>/dev/null || true
+cat /var/lib/tor/onion/hostname > /usr/share/nginx/html/onion.txt 2>/dev/null && chmod 644 /usr/share/nginx/html/onion.txt || true
 nginx -g 'daemon off;'
