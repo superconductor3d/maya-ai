@@ -939,4 +939,23 @@ setInterval(function(){
   if(v.paused&&v.readyState>2){var p=v.play();if(p&&p.catch)p.catch(function(){});}
  });
 },800);
+</script><script>
+/* Maya infinite multi-scene seamless motion, opens new tab. */
+(function(){
+ var oldRoute=window.mayaRoute;
+ window.mayaRoute=function(m){
+  if(/make.*video|generate.*video|create.*video/i.test(m||'')){
+   var p=String(m).replace(/.*video/i,'').trim()||'beautiful scene';
+   var w=window.open('','_blank');
+   if(w){
+    w.document.write('<!doctype html><title>Maya Video</title><body style="margin:0;background:#000"><canvas id=c width=1280 height=720 style="width:100vw;height:100vh;object-fit:cover"></canvas><script>var c=document.getElementById("c"),x=c.getContext("2d"),i=0,cur=new Image(),nxt=new Image(),t=0;cur.crossOrigin=nxt.crossOrigin="anonymous";function url(n){return "https://image.pollinations.ai/prompt/"+encodeURIComponent("photorealistic ultra detailed real camera photo, "+'+repr(p)+'+" scene "+n+" seamless motion")+"?width=1280&height=720&seed="+(1000+n);}cur.src=url(0);nxt.src=url(1);function draw(){t+=.008;var z=1+t*.12;x.globalAlpha=1;x.drawImage(cur,-640*(z-1),-360*(z-1),1280*z,720*z);if(t>.75){x.globalAlpha=(t-.75)*4;x.drawImage(nxt,0,0,1280,720);}if(t>=1){cur=nxt;i++;nxt=new Image();nxt.crossOrigin="anonymous";nxt.src=url(i+1);t=0;}requestAnimationFrame(draw);}cur.onload=draw;<\/script></body>');
+    w.document.close();
+   }
+   if(window.add)add('Video opened in a new tab.');
+   if(window.speak)speak('Making your seamless video in a new tab.');
+   return true;
+  }
+  return oldRoute?oldRoute(m):false;
+ };
+})();
 </script></body></html>
