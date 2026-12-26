@@ -1,0 +1,26 @@
+<!doctype html><title>Maya Own Model</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;background:#000;color:#fff;font-family:system-ui">
+<canvas id="c" width="1280" height="720" style="width:100vw;height:100vh;object-fit:cover"></canvas>
+<script>
+const q=new URLSearchParams(location.search).get('prompt')||'Chicago street';
+const c=document.getElementById('c'),x=c.getContext('2d');
+let seed=0;for(const ch of q)seed=(seed*31+ch.charCodeAt(0))>>>0;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+function frame(t){
+ const sky=x.createLinearGradient(0,0,0,720);sky.addColorStop(0,'#87b5d6');sky.addColorStop(.6,'#d9e6ee');sky.addColorStop(1,'#2b2b2b');
+ x.fillStyle=sky;x.fillRect(0,0,1280,720);
+ for(let i=0;i<70;i++){const w=40+rnd()*120,h=180+rnd()*420,xx=(i*47+t*20)%1400-60;
+  x.fillStyle=`rgb(${40+rnd()*60},${45+rnd()*60},${55+rnd()*70})`;x.fillRect(xx,720-h,w,h);
+  x.fillStyle='rgba(255,230,160,.85)';
+  for(let wy=720-h+20;wy<690;wy+=28)for(let wx=xx+8;wx<xx+w-8;wx+=22)if(rnd()>.45)x.fillRect(wx,wy,10,14);
+ }
+ x.fillStyle='#222';x.fillRect(0,620,1280,100);
+ x.strokeStyle='#f5d76e';x.lineWidth=6;x.setLineDash([50,40]);x.beginPath();x.moveTo(0,670);x.lineTo(1280,670);x.stroke();
+ x.fillStyle='rgba(0,0,0,.45)';x.fillRect(24,24,760,54);
+ x.fillStyle='#fff';x.font='700 28px system-ui';x.fillText(q.slice(0,60),44,60);
+ requestAnimationFrame(()=>frame(t+.016));
+}
+frame(0);
+</script>
+</body>
