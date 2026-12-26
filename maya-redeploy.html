@@ -1,0 +1,18 @@
+<!doctype html><title>Maya Redeploy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="background:#000;color:#fff;font-family:system-ui;padding:24px">
+<h1>Maya Redeploy</h1>
+<p>Separate from Maya. This page does not affect her.</p>
+<input id="pw" type="password" placeholder="Deploy password" style="width:100%;padding:16px;border-radius:14px;border:0;font-size:17px;box-sizing:border-box">
+<button id="go" style="width:100%;padding:16px;margin-top:12px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900;font-size:17px">Redeploy Railway</button>
+<pre id="out"></pre>
+<script>
+document.getElementById('go').onclick=async()=>{
+ const out=document.getElementById('out');out.textContent='Redeploying...';
+ try{
+  const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value,action:'redeploy'})});
+  out.textContent=await r.text();
+ }catch(e){out.textContent='Failed: '+e.message;}
+};
+</script>
+</body>
