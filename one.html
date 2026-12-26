@@ -157,20 +157,35 @@ console.log("status: live");</textarea></div>
 <button onclick="build3d()">Build 3D</button>
 <button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
 </div>
-<div id="editbar">
-<label>Nose <input type="range" id="eNose" min="0" max="200" value="100"></label>
-<label>Lips <input type="range" id="eLips" min="0" max="200" value="100"></label>
-<label>Chin <input type="range" id="eChin" min="0" max="200" value="100"></label>
-<label>Jaw <input type="range" id="eJaw" min="0" max="200" value="100"></label>
-<label>Eyes <input type="range" id="eEyes" min="0" max="200" value="100"></label>
-</div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function hiHtml(s){return esc(s).replace(/([\w-]+)=(&quot;[^&]*?&quot;)/g,'\u0001$1\u0002$2\u0003').replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/\u0001([\w-]+)\u0002(&quot;[^&]*?&quot;)\u0003/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
 function hiCss(s){return esc(s).replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1</span>$2').replace(/(:\s*)([^;{}]+)/g,'$1<span class="val">$2</span>')}
 function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
-function build3d(){ if(window.__vfBuild)window.__vfBuild($('m').value); }
+async function build3d(){
+ const prompt=$('m').value.trim(); if(!prompt)return;
+ const btn=document.querySelector('.hyperbar button'); const old=btn.textContent; btn.textContent='Generating…';
+ // head stays the detailed sculpted model
+ if(/head|face|profile/i.test(prompt)&&!/house|car|table|chair|castle|rocket|dragon|city|tree|boat|plane|robot/i.test(prompt)){
+   if(window.__vfBuild)window.__vfBuild(prompt); btn.textContent=old; return;
+ }
+ try{
+  const ask='Write ONLY JavaScript code, no markdown, no explanation. It runs in a Three.js r147 page with variables already defined: THREE, scene, group (THREE.Group, already cleared), solid (gray material), lineMat (black line material), boxPart(w,h,d,x,y,z,mat) returns a gridded box group, part(geometry,x,y,z,sx,sy,sz,rx,ry,rz) returns a gridded mesh group. Build this detailed 3D model centered near origin, sitting on y=-1.6 floor, about 3 units tall, gray with black grid lines, add everything to group: '+prompt+'. Use many parts for detail. Do not create renderer/camera/scene. Do not use imports, fetch, or external assets.';
+  const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+  const j=await r.json(); let code=(j.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
+  if(!code||code.length<30)throw new Error('empty');
+  $('js').value='// AI generated from: '+prompt+'\n'+code; syncNB();
+  if(window.__vfClear)window.__vfClear();
+  new Function('THREE','scene','group','solid','lineMat','boxPart','part',code)
+    (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
+  $('jsout').textContent='Built: '+prompt;
+ }catch(e){
+  if(window.__vfBuild)window.__vfBuild(prompt);
+  $('jsout').textContent='Built locally: '+prompt;
+ }
+ btn.textContent=old;
+}
 function run(){ const h=$('html').value;
  const title=(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||[])[1];
  const text=(h.match(/<p[^>]*>([\s\S]*?)<\/p>/i)||[])[1];
@@ -390,6 +405,8 @@ function syncSliders(){const HP=window.__hp;syncCode();
  const el=document.getElementById(pr[0]);if(el)el.addEventListener('input',function(){
   window.__hp[pr[1]]=el.value/100;if(headObj){const HP=window.__hp;headObj.scale.set(.397*HP.jaw,.397,.397*HP.nose);}else loadHead();});});
 window.model={build:buildPrompt,rotate:function(a){group.rotation.y+=a||.5;},group:group};
+window.__scene=scene;window.__group=group;window.__solid=solid;window.__lineMat=lineMat;
+window.__boxPart=boxPart;window.__part=part;window.__vfClear=function(){group.clear();cam.position.z=6.2;cam.position.y=.2;};
 let drag=false,px=0,py=0;
 box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
 box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;});
