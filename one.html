@@ -115,7 +115,68 @@ sync();run();
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.147.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.147.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const box=document.getElementById('model');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));
+const key=new THREE.DirectionalLight(0xffffff,1.4); key.position.set(3,4,5); scene.add(key);
+const grid=new THREE.GridHelper(8,24,0x333333,0x555555); grid.position.y=-1.55; scene.add(grid);
+const group=new THREE.Group(); scene.add(group);
+const solid=new THREE.MeshStandardMaterial({color:0xb5b5b5,roughness:.55,metalness:.05});
+const lineMat=new THREE.LineBasicMaterial({color:0x111111});
+function gridLines(geo,step=1){
+  // quad grid: keep only edges shared by the parametric rows/cols via wireframe of low-seg geometry, diagonals removed by threshold on index pairs
+  const g=geo.index?geo.toNonIndexed():geo; const pos=g.attributes.position; const pts=[];
+  for(let i=0;i<pos.count;i+=3){for(const[a,b]of[[0,1],[1,2]]){pts.push(pos.getX(i+a),pos.getY(i+a),pos.getZ(i+a),pos.getX(i+b),pos.getY(i+b),pos.getZ(i+b))}}
+  const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  return new THREE.LineSegments(lg,lineMat);
+}
+function part(geo,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
+  const m=new THREE.Mesh(geo,solid); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.rotation.set(rx,ry,rz);
+  const l=gridLines(geo); l.position.copy(m.position); l.scale.copy(m.scale); l.rotation.copy(m.rotation);
+  const g=new THREE.Group(); g.add(m,l); return g;
+}
+function head(){
+  const h=new THREE.Group();
+  // cranium + face: sphere tapered by vertex shaping
+  const skull=new THREE.SphereGeometry(1,28,22); const pa=skull.attributes.position;
+  for(let i=0;i<pa.count;i++){let x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);
+    if(y<0){const t=-y; x*=1-.28*t; z*=1-.18*t; if(z>0)z-= .22*t*t;} // jaw/chin taper
+    if(z>0&&y<.25&&y>-.75)z*=.92; // flatten face plane
+    pa.setXYZ(i,x,y,z);}
+  skull.computeVertexNormals();
+  h.add(part(skull,0,.35,0,.82,1.02,.9));
+  h.add(part(new THREE.CylinderGeometry(.42,.5,.85,20,6,true),0,-.95,-.05,1,1,.9)); // neck
+  h.add(part(new THREE.ConeGeometry(.16,.5,14,5),0,-.02,.88,1,1,1,Math.PI/2.25,0,0)); // nose
+  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),.8,.28,0,1,1.25,1,0,Math.PI/2,0)); // ear R
+  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),-.8,.28,0,1,1.25,1,0,Math.PI/2,0)); // ear L
+  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),.3,.42,.76,1,.72,1)); // eye R
+  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),-.3,.42,.76,1,.72,1)); // eye L
+  h.add(part(new THREE.TorusGeometry(.2,.035,6,20),0,-.48,.72,1,.42,1)); // lips
+  h.rotation.y=-.55; return h;
+}
+group.add(head());
+window.__vfBuild)window.__vfBuild($('m').value); }
+function run(){ const h=$('html').value;
+ const title=(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||[])[1];
+ const text=(h.match(/<p[^>]*>([\s\S]*?)<\/p>/i)||[])[1];
+ const prompt=(h.match(/data-model=["']([^"']+)["']/i)||[])[1];
+ if(title)$('stageTitle').textContent=title.replace(/<[^>]+>/g,'').trim();
+ if(text)$('stageText').textContent=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+ if(prompt)$('m').value=prompt;
+ let css=$('css').value.replace(/\bbody\b/g,'#stage').replace(/\bmain\b/g,'#stageCard');
+ let st=$('stageStyle'); if(!st){st=document.createElement('style');st.id='stageStyle';document.head.appendChild(st)} st.textContent=css;
+}
+['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
+sync();run();
+</script>
+<script defer src="studio/backend-voice.js"></script>
+<script defer src="studio/sound-studio.js"></script>
+<script defer src="studio/daw.js"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.147.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.147.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
