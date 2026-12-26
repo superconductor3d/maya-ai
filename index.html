@@ -1015,9 +1015,9 @@ window.mayaBrowserSound=(function(){
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
  }
  window.speak=function(text){
-  var c=String(text||'').trim().slice(0,420);if(!c||busy)return;busy=true;
+  var c=String(text||'').trim().slice(0,220);if(!c||busy)return;busy=true;
   var done=false,finish=function(ok){if(done)return;done=true;busy=false;if(!ok&&oldSpeak)oldSpeak(c);};
-  var timer=setTimeout(function(){finish(false);},12000);
+  var timer=setTimeout(function(){finish(false);},6000);
   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'tts',voice:'Kore',message:c})})
   .then(function(r){return r.json();})
   .then(function(d){
