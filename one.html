@@ -345,14 +345,14 @@ window.__vfBuild=function(prompt){const t=(prompt||'').toLowerCase();const HP=wi
  [['nose','nose'],['lip','lips'],['chin','chin'],['jaw','jaw'],['eye','eyes']].forEach(function(pr){
    if(t.includes(pr[0])){if(/bigger|larger|more|stronger/.test(t)){HP[pr[1]]=Math.min(2,HP[pr[1]]+.35);edited=true;}
      if(/smaller|less|softer/.test(t)){HP[pr[1]]=Math.max(0,HP[pr[1]]-.35);edited=true;}}});
- if(edited||t.includes('head')||t.includes('face')||t.includes('profile')){cam.position.z=4.2;group.clear();group.add(head());syncSliders();}
+ if(edited||t.includes('head')||t.includes('face')||t.includes('profile')){cam.position.z=4.2;loadHead();syncSliders();}
  else _bp(prompt);};
 function syncSliders(){const HP=window.__hp;
  [['eNose','nose'],['eLips','lips'],['eChin','chin'],['eJaw','jaw'],['eEyes','eyes']].forEach(function(pr){
   const el=document.getElementById(pr[0]);if(el)el.value=HP[pr[1]]*100;});}
 [['eNose','nose'],['eLips','lips'],['eChin','chin'],['eJaw','jaw'],['eEyes','eyes']].forEach(function(pr){
  const el=document.getElementById(pr[0]);if(el)el.addEventListener('input',function(){
-  window.__hp[pr[1]]=el.value/100;group.clear();group.add(head());});});
+  window.__hp[pr[1]]=el.value/100;if(headObj){const HP=window.__hp;headObj.scale.set(.397*HP.jaw,.397,.397*HP.nose);}else loadHead();});});
 window.model={build:buildPrompt,rotate:function(a){group.rotation.y+=a||.5;},group:group};
 let drag=false,px=0,py=0;
 box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
