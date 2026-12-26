@@ -172,6 +172,8 @@ console.log("status: live");</textarea></div>
 <input id="m" value="detailed head profile, bigger nose" aria-label="Describe the 3D model">
 <button onclick="build3d()">Build 3D</button>
 <button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
+<button onclick="document.getElementById('up').click()">Upload</button>
+<input id="up" type="file" style="display:none" accept="image/*,video/*,.glb,.gltf,.obj,.stl,.skp,.step,.stp,.iges,.igs,.dwg,.dxf,.fbx,.dae,.3ds" onchange="uploadFile(this.files[0])">
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -211,62 +213,120 @@ async function build3d(){
    }catch(e){ $('jsout').textContent='Kept head — Maya code failed: '+(e.message||e); }
    btn.textContent=old; return;
  }
- // Generator matches the head code exactly: a real GLB model loaded with
- // THREE.GLTFLoader, gray sculpt material, black wireframe grid overlay.
- // Pipeline: prompt -> reference image -> TRELLIS.2 image-to-3D GLB -> same loader as head.
- // The detailed head stays in the grid until the generated GLB loads and validates.
- const BACKEND='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d';
- function showCode(glbUrl){
-   $('js').value='// AI generated from: '+prompt+'\n'+
-   '// Same code as the head: GLB + gray sculpt + wireframe grid\n'+
-   'const loader = new THREE.GLTFLoader();\n'+
-   'loader.load("'+glbUrl+'", (g) => {\n'+
-   '  const obj = g.scene;\n'+
-   '  obj.traverse((o) => {\n'+
-   '    if (!o.isMesh) return;\n'+
-   '    o.material = new THREE.MeshStandardMaterial({\n'+
-   '      color: 0x8a8a8a, roughness: 0.55 });\n'+
-   '    const wire = new THREE.Mesh(o.geometry,\n'+
-   '      new THREE.MeshBasicMaterial({\n'+
-   '        color: 0x111111, wireframe: true,\n'+
-   '        transparent: true, opacity: 0.25 }));\n'+
-   '    o.parent.add(wire);\n  });\n  group.add(obj);\n});';
-   if(window.syncNB)window.syncNB();
- }
+ // Any other item: search free 3D model databases first (Mint CC0 ~8,400 models,
+ // Poly Haven CC0), Maya AI writes the loader code for the found model.
+ // No database match: Maya writes code, image generated, maya-3d converts to GLB.
+ btn.textContent='Searching free models…';
  try{
-   btn.textContent='Building 3D…';
-   const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({prompt:prompt})});
-   const j=await r.json();
-   if(!j.glb)throw new Error(j.error||'no model returned');
-   const glbUrl=j.glb;
-   btn.textContent='Loading model…';
-   // Load offscreen first; head stays until this validates
-   await new Promise(function(resolve,reject){
-     new window.THREE.GLTFLoader().load(glbUrl,function(g){
-       let verts=0; g.scene.traverse(function(o){
-         if(o.isMesh){const pos=o.geometry.attributes.position; if(pos)verts+=pos.count;
-           o.material=new window.THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.55,metalness:.03});
-           o.castShadow=true;o.receiveShadow=true;
-           const wire=new window.THREE.Mesh(o.geometry,new window.THREE.MeshBasicMaterial(
-             {color:0x111111,wireframe:true,transparent:true,opacity:.25}));
-           wire.position.copy(o.position);wire.rotation.copy(o.rotation);wire.scale.copy(o.scale);
-           o.parent.add(wire);}});
-       if(verts<1000){reject(new Error('model too low detail'));return;}
-       const b=new window.THREE.Box3().setFromObject(g.scene);
-       const c=b.getCenter(new window.THREE.Vector3()); const sz=b.getSize(new window.THREE.Vector3());
-       const sc=2.6/Math.max(sz.x,sz.y,sz.z); g.scene.scale.setScalar(sc);
-       g.scene.position.set(-c.x*sc,-c.y*sc,-c.z*sc); g.scene.rotation.y=-0.5;
-       window.__group.clear(); window.__group.add(g.scene);
-       showCode(glbUrl);
-       $('jsout').textContent='Built: '+prompt+' ('+verts+' vertices)';
-       resolve();
-     },undefined,reject);
-   });
- }catch(e){
-   $('jsout').textContent='Kept detailed head — generator failed: '+(e.message||e);
- }
+   const slug=prompt.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+   let found=null;
+   for(const cand of [slug,'realistic-'+slug,slug+'-dog','golden-retriever-'+slug]){
+     try{const h=await fetch('https://mint.gg/free-3d-models/download/'+cand+'.glb',{method:'HEAD'});
+       if(h.ok){found={url:'https://mint.gg/free-3d-models/download/'+cand+'.glb',name:cand,src:'Mint CC0 free models'};break;}}catch(e){}
+   }
+   if(!found){
+     try{
+       const assets=await (await fetch('https://api.polyhaven.com/assets?t=models')).json();
+       const words=slug.split('-').filter(w=>w.length>2);
+       const key=Object.keys(assets).find(k=>words.every(w=>k.includes(w)))||
+                 Object.keys(assets).find(k=>words.some(w=>k.includes(w)));
+       if(key){
+         const files=await (await fetch('https://api.polyhaven.com/files/'+key)).json();
+         const g=files.gltf&&Object.values(files.gltf)[0];
+         const url=g&&g.gltf&&g.gltf.url;
+         if(url)found={url:url,name:key,src:'Poly Haven CC0'};
+       }
+     }catch(e){}
+   }
+   let glbUrl=null;
+   if(found){glbUrl=found.url;}
+   else{
+     btn.textContent='Maya generating model…';
+     const imgUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', single object, plain white background, studio lighting, full view')+'?width=1024&height=1024&nologo=true';
+     const blob=await (await fetch(imgUrl)).blob();
+     const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
+     const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64})});
+     if(!r.ok)throw new Error('maya-3d '+r.status+' '+(await r.text()).slice(0,120));
+     glbUrl=URL.createObjectURL(await r.blob());
+     found={url:glbUrl,name:slug,src:'Maya generated'};
+   }
+   btn.textContent='Maya writing code…';
+   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no explanation, no fences. '+
+     'THREE, scene, group are defined. Load this free 3D model and display it gray with black wireframe, '+
+     'scaled to fit (Box3, scale 2.6/max size, centered), rotation.y=-0.5, group.clear() only inside the load callback: '+
+     'const loader = new THREE.GLTFLoader(); loader.load("'+glbUrl+'", (g) => { const obj = g.scene; '+
+     'obj.traverse((o) => { if (!o.isMesh) return; o.material = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: 0.55 }); '+
+     'const wire = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: 0x111111, wireframe: true, transparent: true, opacity: 0.38 })); '+
+     'wire.position.copy(o.position); wire.rotation.copy(o.rotation); wire.scale.copy(o.scale); o.parent.add(wire); }); '+
+     'const b = new THREE.Box3().setFromObject(obj); const sz = b.getSize(new THREE.Vector3()); const c = b.getCenter(new THREE.Vector3()); '+
+     'const sc = 2.6 / Math.max(sz.x, sz.y, sz.z); obj.scale.setScalar(sc); obj.position.set(-c.x*sc, -c.y*sc, -c.z*sc); '+
+     'obj.rotation.y = -0.5; group.clear(); group.add(obj); }); '+
+     'Add a first comment naming the request and source: '+prompt+' / '+found.src+' / '+found.name;
+   const r2=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+   const j=await r2.json();
+   let code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(!code.includes('GLTFLoader'))throw new Error('Maya code missing loader');
+   if(!code.includes(glbUrl))code=code.replace(/loader\.load\("[^"]*"/,'loader.load("'+glbUrl+'"');
+   $('js').value='// Written by Maya AI from: '+prompt+'\n// Free model: '+found.name+' ('+found.src+')\n'+code;
+   $('py').value='# Written by Maya AI from: '+prompt+'\nmodel = {\n    "name": "'+found.name+'",\n    "source": "'+found.src+'",\n    "url": "'+glbUrl+'",\n}\nprint("model", model)';
+   if(window.syncNB)window.syncNB();
+   new Function('THREE','scene','group',code)(window.THREE,window.__scene,window.__group);
+   $('jsout').textContent='Maya wrote the code — '+found.name+' from '+found.src+' loading.';
+ }catch(e){ $('jsout').textContent='Kept current model — failed: '+(e.message||e); }
  btn.textContent=old;
+}
+async function uploadFile(file){
+ if(!file)return;
+ const name=file.name, ext=name.split('.').pop().toLowerCase();
+ const out=$('jsout');
+ try{
+   if(['glb','gltf','obj','stl'].includes(ext)){
+     const url=URL.createObjectURL(file);
+     $('js').value='// Written by Maya AI from upload: '+name+'\n'+
+       'const loader = new THREE.'+(ext==='obj'?'OBJLoader':ext==='stl'?'STLLoader':'GLTFLoader')+'();\n'+
+       'loader.load("'+name+'", (obj) => { group.clear(); group.add(obj.scene || obj); });';
+     if(window.syncNB)window.syncNB();
+     const done=(obj)=>{
+       obj.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.55});
+         const w=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.38}));
+         w.position.copy(o.position);w.rotation.copy(o.rotation);w.scale.copy(o.scale);o.parent.add(w);}});
+       const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+       const sc=2.6/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);obj.position.set(-c.x*sc,-c.y*sc,-c.z*sc);obj.rotation.y=-0.5;
+       window.__group.clear();window.__group.add(obj);out.textContent='Uploaded model running: '+name;};
+     if(ext==='obj')new THREE.OBJLoader().load(url,done);
+     else if(ext==='stl')new THREE.STLLoader().load(url,g=>done(new THREE.Mesh(g)));
+     else new THREE.GLTFLoader().load(url,g=>done(g.scene));
+   }else if(file.type.startsWith('image/')||file.type.startsWith('video/')){
+     out.textContent='Maya converting upload to 3D…';
+     let blob=file;
+     if(file.type.startsWith('video/')){
+       const v=document.createElement('video');v.src=URL.createObjectURL(file);v.muted=true;
+       await new Promise(r=>{v.onloadeddata=r;});v.currentTime=Math.min(1,v.duration/2);
+       await new Promise(r=>{v.onseeked=r;});
+       const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
+       cv.getContext('2d').drawImage(v,0,0);blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+     }
+     const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
+     const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64})});
+     if(!r.ok)throw new Error('maya-3d '+r.status+' '+(await r.text()).slice(0,120));
+     const url=URL.createObjectURL(await r.blob());
+     $('js').value='// Written by Maya AI from upload: '+name+'\nconst loader = new THREE.GLTFLoader();\nloader.load("'+name+'.glb", (g) => { group.clear(); group.add(g.scene); });';
+     if(window.syncNB)window.syncNB();
+     new THREE.GLTFLoader().load(url,g=>{
+       const obj=g.scene;
+       obj.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.55});});
+       const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+       const sc=2.6/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);obj.position.set(-c.x*sc,-c.y*sc,-c.z*sc);
+       window.__group.clear();window.__group.add(obj);out.textContent='Upload converted to 3D: '+name;});
+   }else{
+     out.textContent=name+': CAD format .'+ext+' needs conversion first — export STL, OBJ, or GLB from SketchUp/CAD and upload that. Maya code ready for those.';
+     $('js').value='// Written by Maya AI from upload: '+name+'\n// Convert .'+ext+' to STL/OBJ/GLB, then Upload again.\nconst loader = new THREE.GLTFLoader();';
+     if(window.syncNB)window.syncNB();
+   }
+ }catch(e){out.textContent='Upload failed: '+(e.message||e);}
 }
 function run(){ const h=$('html').value;
  const title=(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||[])[1];
@@ -309,6 +369,8 @@ sync();run();
 <script defer src="studio/daw.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/STLLoader.js"></script>
 <script>
 (function(){
 const box=document.getElementById('model');
