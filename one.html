@@ -185,56 +185,91 @@ async function build3d(){
  if(/head|face|profile/i.test(prompt)&&!/house|car|table|chair|castle|rocket|dragon|city|tree|boat|plane|robot|dog|cat|horse/i.test(prompt)){
    if(window.__vfBuild)window.__vfBuild(prompt); return;
  }
- // Advanced generator: plan -> code -> test-build offscreen -> validate detail -> only then swap.
- // The detailed head stays in the grid until a generated model passes the detail bar.
- const helpers='Variables defined: THREE, scene, group (add everything to group), solid, lineMat, '
-  +'boxPart(w,h,d,x,y,z,mat), part(geometry,x,y,z,sx,sy,sz,rx,ry,rz) gridded mesh, '
-  +'sculpt(geometry,x,y,z,sx,sy,sz,rx,ry,rz) smooth gray sculpt mesh with black wireframe grid overlay. ';
- const rules='Write ONLY JavaScript, no markdown. Build a REALISTIC detailed sculpted model like a professional 3D scan, '
-  +'matching the detailed head quality: at least 25 sculpt() parts, smooth high-segment geometry (48+ segments: '
-  +'Sphere, Cylinder, Lathe, Tube, Torus, Cone), tapered/beveled/layered forms, natural proportions and pose, '
-  +'every part positioned in 3D space forming one coherent object (not stacked primitives), centered at origin, '
-  +'floor y=-1.6, about 3 units tall, rotated y=-0.5. No renderer/camera/scene/imports/fetch/external assets. Model: ';
- async function askAI(msg){
-   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
-     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
-   const j=await r.json(); return (j.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
- }
- function testBuild(code){
-   const test=new window.THREE.Group();
-   new Function('THREE','scene','group','solid','lineMat','boxPart','part','sculpt',code)
-     (window.THREE,window.__scene,test,window.__solid,window.__lineMat,window.__boxPart,window.__part,window.__sculpt);
-   let meshes=0,verts=0;
-   test.traverse(function(o){if(o.isMesh){meshes++;
-     const pos=o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;
-     if(pos)verts+=pos.count;}});
-   const box=new window.THREE.Box3().setFromObject(test);
-   const size=box.getSize(new window.THREE.Vector3());
-   return {test:test,meshes:meshes,verts:verts,size:size,
-     pass:meshes>=20&&verts>=4000&&size.x>0.8&&size.y>0.8&&size.z>0.4};
- }
- let lastErr='';
- for(let attempt=1;attempt<=3;attempt++){
-   btn.textContent='Generating '+attempt+'/3…';
-   try{
-     const code=await askAI(helpers+rules+prompt+
-       (lastErr?'. Previous attempt failed validation: '+lastErr+'. Fix it with more detailed sculpted parts.':''));
-     if(!code||code.length<100)throw new Error('empty code');
-     $('js').value='// AI generated from: '+prompt+'\n'+code;
-     if(window.syncNB)window.syncNB();
-     const res=testBuild(code);
-     if(res.pass){
-       window.__group.clear();
-       while(res.test.children.length)window.__group.add(res.test.children[0]);
-       $('jsout').textContent='Built: '+prompt+' ('+res.meshes+' parts, '+res.verts+' vertices)';
-       btn.textContent=old; return;
+ // Generator matches the head code exactly: a real GLB model loaded with
+ // THREE.GLTFLoader, gray sculpt material, black wireframe grid overlay.
+ // Pipeline: prompt -> reference image -> TRELLIS.2 image-to-3D GLB -> same loader as head.
+ // The detailed head stays in the grid until the generated GLB loads and validates.
+ const SPACE='https://microsoft-trellis-2.hf.space';
+ async function gradio(endpoint,data){
+   const r=await fetch(SPACE+'/gradio_api/call/v2/'+endpoint,{method:'POST',
+     headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})});
+   if(!r.ok)throw new Error(endpoint+' '+r.status);
+   const j=await r.json(); const id=j.event_id||j.id;
+   for(let i=0;i<120;i++){
+     await new Promise(function(res){setTimeout(res,5000);});
+     const pr=await fetch(SPACE+'/gradio_api/call/'+endpoint+'/'+id);
+     const txt=await pr.text();
+     const lines=txt.split('\n').filter(function(l){return l.startsWith('data:');});
+     for(const line of lines){
+       try{const d=JSON.parse(line.slice(5));
+         if(Array.isArray(d)&&d.length)return d;
+         if(d&&d.output&&d.output.data)return d.output.data;
+       }catch(e){}
      }
-     lastErr='only '+res.meshes+' parts / '+res.verts+' vertices, size '+
-       res.size.x.toFixed(1)+'x'+res.size.y.toFixed(1)+'x'+res.size.z.toFixed(1);
-   }catch(e){ lastErr=e.message||String(e); }
+     if(txt.includes('event: error')||txt.includes('"error"'))throw new Error(endpoint+' generation error');
+   }
+   throw new Error(endpoint+' timed out');
  }
- // Never replace the detailed head with a poor model
- $('jsout').textContent='Kept detailed head — generator not detailed enough yet for: '+prompt+' ('+lastErr+')';
+ function showCode(glbUrl){
+   $('js').value='// AI generated from: '+prompt+'\n'+
+   '// Same code as the head: GLB + gray sculpt + wireframe grid\n'+
+   'const loader = new THREE.GLTFLoader();\n'+
+   'loader.load("'+glbUrl+'", (g) => {\n'+
+   '  const obj = g.scene;\n'+
+   '  obj.traverse((o) => {\n'+
+   '    if (!o.isMesh) return;\n'+
+   '    o.material = new THREE.MeshStandardMaterial({\n'+
+   '      color: 0x8a8a8a, roughness: 0.55 });\n'+
+   '    const wire = new THREE.Mesh(o.geometry,\n'+
+   '      new THREE.MeshBasicMaterial({\n'+
+   '        color: 0x111111, wireframe: true,\n'+
+   '        transparent: true, opacity: 0.25 }));\n'+
+   '    o.parent.add(wire);\n  });\n  group.add(obj);\n});';
+   if(window.syncNB)window.syncNB();
+ }
+ try{
+   btn.textContent='Generating image…';
+   const imgUrl='https://image.pollinations.ai/prompt/'+
+     encodeURIComponent(prompt+', single object, plain white background, studio lighting, full view')+
+     '?width=1024&height=1024&nologo=true';
+   const imgRes=await fetch(imgUrl); if(!imgRes.ok)throw new Error('image '+imgRes.status);
+   const blob=await imgRes.blob();
+   btn.textContent='Uploading…';
+   const fd=new FormData(); fd.append('files',blob,'prompt.png');
+   const up=await fetch(SPACE+'/gradio_api/upload',{method:'POST',body:fd});
+   if(!up.ok)throw new Error('upload '+up.status);
+   const paths=await up.json(); const path=Array.isArray(paths)?paths[0]:paths.path;
+   btn.textContent='Building 3D…';
+   const pre=await gradio('preprocess_image',[{path:path,meta:{_type:'gradio.FileData'}}]);
+   const img=pre[0];
+   const out=await gradio('generate_glb',[img,0,1024,7.5,0.7,12,5.0,7.5,0.5,12,3.0,1.0,0.0,12,3.0,300000,2048]);
+   const file=out[0]; const glbUrl=file.url||(SPACE+'/gradio_api/file='+file.path);
+   btn.textContent='Loading model…';
+   // Load offscreen first; head stays until this validates
+   await new Promise(function(resolve,reject){
+     new window.THREE.GLTFLoader().load(glbUrl,function(g){
+       let verts=0; g.scene.traverse(function(o){
+         if(o.isMesh){const pos=o.geometry.attributes.position; if(pos)verts+=pos.count;
+           o.material=new window.THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.55,metalness:.03});
+           o.castShadow=true;o.receiveShadow=true;
+           const wire=new window.THREE.Mesh(o.geometry,new window.THREE.MeshBasicMaterial(
+             {color:0x111111,wireframe:true,transparent:true,opacity:.25}));
+           wire.position.copy(o.position);wire.rotation.copy(o.rotation);wire.scale.copy(o.scale);
+           o.parent.add(wire);}});
+       if(verts<1000){reject(new Error('model too low detail'));return;}
+       const b=new window.THREE.Box3().setFromObject(g.scene);
+       const c=b.getCenter(new window.THREE.Vector3()); const sz=b.getSize(new window.THREE.Vector3());
+       const sc=2.6/Math.max(sz.x,sz.y,sz.z); g.scene.scale.setScalar(sc);
+       g.scene.position.set(-c.x*sc,-c.y*sc,-c.z*sc); g.scene.rotation.y=-0.5;
+       window.__group.clear(); window.__group.add(g.scene);
+       showCode(glbUrl);
+       $('jsout').textContent='Built: '+prompt+' ('+verts+' vertices)';
+       resolve();
+     },undefined,reject);
+   });
+ }catch(e){
+   $('jsout').textContent='Kept detailed head — generator failed: '+(e.message||e);
+ }
  btn.textContent=old;
 }
 function run(){ const h=$('html').value;
