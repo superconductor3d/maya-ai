@@ -958,7 +958,12 @@ setInterval(function(){
   return oldRoute?oldRoute(m):false;
  };
 })();
-</script><style>
+</script><script>
+/* Maya open video model inside her code: Wan/LTX true motion first, composite fallback. */
+window.mayaOpenVideo=(function(){var endpoint=localStorage.getItem('maya_video_endpoint')||'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-video';async function generate(prompt){var r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,model:'wan2.1-1.3b',seconds:5,fps:16,width:832,height:480})});if(!r.ok)throw new Error('offline');var ct=r.headers.get('content-type')||'';if(ct.indexOf('video')>-1)return URL.createObjectURL(await r.blob());var j=await r.json();if(j.videoUrl)return j.videoUrl;throw new Error('no video');}return{generate:generate};})();
+(function(){var old=window.mayaRoute;window.mayaRoute=function(m){if(/make.*video|generate.*video|create.*video/i.test(m||'')){var p=String(m).replace(/.*video/i,'').trim()||'Maya talking and waving, hyper realistic';if(window.speak)speak('Making your true motion video.');window.mayaOpenVideo.generate(p).then(function(url){window.open(url,'_blank');if(window.add)add('True motion video opened in a new tab.');}).catch(function(){if(old)old(m);});return true;}return old?old(m):false;};})();
+</script>
+<style>
 body{background:#000}
 #talkSheet{background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))!important;border:0!important}
 #talkSheet input{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
