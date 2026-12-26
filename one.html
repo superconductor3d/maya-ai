@@ -171,9 +171,9 @@ console.log("status: live");</textarea></div>
 <div class="stagebar hyperbar">
 <input id="m" value="detailed head profile, bigger nose" aria-label="Describe the 3D model">
 <button onclick="build3d()">Build 3D</button>
-<button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
+<button class="speak" onclick="speakInput()">Speak</button>
 <button onclick="document.getElementById('up').click()">Upload</button>
-<input id="up" type="file" style="display:none" accept="image/*,video/*,.glb,.gltf,.obj,.stl,.skp,.step,.stp,.iges,.igs,.dwg,.dxf,.fbx,.dae,.3ds" onchange="uploadFile(this.files[0])">
+<input id="up" type="file" style="display:none" accept="image/*,video/*,audio/*,.glb,.gltf,.obj,.stl,.skp,.step,.stp,.iges,.igs,.dwg,.dxf,.fbx,.dae,.3ds" onchange="uploadFile(this.files[0])">
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -384,9 +384,140 @@ async function videoFrame(file){
  const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
  cv.getContext('2d').drawImage(v,0,0);return await new Promise(r=>cv.toBlob(r,'image/png'));
 }
+
+/* Voice/sound like Maya: Maya AI writes voice code, maya-voice speaks,
+   waveform tracks audio, model pulses with her voice. Free sound library
+   (Tone.js samples) + voice presets mapped around text-to-voice.
+   Voice scanner: upload only, no mic. */
+const VOICE_LIB={
+ Maya:{rate:1,filter:0,type:'allpass'},Warm:{rate:.94,filter:900,type:'lowpass'},
+ Deep:{rate:.82,filter:500,type:'lowpass'},Bright:{rate:1.08,filter:3200,type:'highpass'},
+ Robot:{rate:.9,filter:1200,type:'bandpass'},Child:{rate:1.25,filter:2800,type:'highpass'}};
+const SOUND_LIB={
+ kick:'https://tonejs.github.io/audio/drum-samples/CR78/kick.mp3',
+ snare:'https://tonejs.github.io/audio/drum-samples/CR78/snare.mp3',
+ hihat:'https://tonejs.github.io/audio/drum-samples/CR78/hihat.mp3',
+ cowbell:'https://tonejs.github.io/audio/drum-samples/CR78/cowbell.mp3',
+ piano:'https://tonejs.github.io/audio/salamander/C4.mp3',
+ drums:'https://tonejs.github.io/audio/loop/FWDL.mp3',
+ beat:'https://tonejs.github.io/audio/loop/loop_1.mp3',
+ guitar:'https://tonejs.github.io/audio/guitar/guitar_1.mp3'};
+let voiceProfile={name:'Maya',rate:1,filter:0,type:'allpass',pitch:0};
+let audioCtx=null,analyser=null,waveRAF=null;
+function waveCanvas(){
+ let c=document.getElementById('wave');
+ if(!c){c=document.createElement('canvas');c.id='wave';
+   c.style.cssText='position:absolute;left:0;right:0;bottom:0;width:100%;height:64px;pointer-events:none;z-index:5';
+   const host=document.getElementById('model');host.style.position='relative';host.appendChild(c);}
+ c.width=c.clientWidth*2;c.height=128;return c;
+}
+function trackWaveform(source){
+ const c=waveCanvas(),x=c.getContext('2d');
+ const data=new Uint8Array(analyser.frequencyBinCount);
+ const baseScale=window.__group?window.__group.scale.x:1;
+ cancelAnimationFrame(waveRAF);
+ (function draw(){
+   waveRAF=requestAnimationFrame(draw);
+   analyser.getByteTimeDomainData(data);
+   x.clearRect(0,0,c.width,c.height);
+   x.strokeStyle='#22c55e';x.lineWidth=3;x.beginPath();
+   let amp=0;
+   for(let i=0;i<data.length;i++){
+     const px=i/data.length*c.width,py=data[i]/255*c.height;
+     i?x.lineTo(px,py):x.moveTo(px,py);
+     amp=Math.max(amp,Math.abs(data[i]-128)/128);
+   }
+   x.stroke();
+   if(window.__group){const s=1+amp*0.06;window.__group.scale.set(s,s,s);}
+ })();
+}
+async function playTracked(blob,profile){
+ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ await audioCtx.resume();
+ const buf=await audioCtx.decodeAudioData(await blob.arrayBuffer());
+ const src=audioCtx.createBufferSource();src.buffer=buf;
+ src.playbackRate.value=profile.rate||1;
+ const filt=audioCtx.createBiquadFilter();filt.type=profile.type||'allpass';
+ filt.frequency.value=profile.filter||1000;
+ analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
+ src.connect(filt);filt.connect(analyser);analyser.connect(audioCtx.destination);
+ trackWaveform(src);
+ await new Promise(res=>{src.onended=res;src.start();});
+ cancelAnimationFrame(waveRAF);
+ if(window.__group)window.__group.scale.set(1,1,1);
+}
+async function mayaWriteVoiceCode(text,profile,soundName){
+ try{
+   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no fences. '+
+     'Code speaks this text with the maya-voice backend and tracks waveform: "'+text.slice(0,200)+'". '+
+     'Voice profile: '+JSON.stringify(profile)+(soundName?('. Sound library sample: '+soundName+' '+SOUND_LIB[soundName]):'')+
+     '. Show fetch POST to https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice, '+
+     'AudioContext analyser waveform drawing, model pulse with amplitude. First comment: Written by Maya AI.';
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+   const j=await r.json();
+   const code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(code)$('js').value='// Written by Maya AI — voice/sound\n'+code;
+   $('py').value='# Written by Maya AI — voice/sound\nvoice = '+JSON.stringify({text:text.slice(0,200),profile:profile,sound:soundName||null},null,4)+'\nprint("voice", voice)';
+   if(window.syncNB)window.syncNB();
+ }catch(e){}
+}
+async function speakInput(){
+ const text=$('m').value.trim()||'Hello from VoiceForge';
+ const out=$('jsout');
+ const presetName=Object.keys(VOICE_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
+ if(presetName)voiceProfile={name:presetName,...VOICE_LIB[presetName]};
+ const soundName=Object.keys(SOUND_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
+ out.textContent='Maya writing voice code…';
+ await mayaWriteVoiceCode(text,voiceProfile,soundName);
+ try{
+   if(soundName){
+     out.textContent='Playing free sound: '+soundName+' · waveform tracking';
+     const blob=await (await fetch(SOUND_LIB[soundName])).blob();
+     await playTracked(blob,{rate:1,type:'allpass'});
+   }
+   out.textContent='Maya speaking ('+voiceProfile.name+') · waveform tracking';
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,900)})});
+   if(!r.ok)throw new Error('maya-voice '+r.status);
+   await playTracked(await r.blob(),voiceProfile);
+   out.textContent='Maya spoke: '+text.slice(0,80);
+ }catch(e){out.textContent='Voice failed: '+(e.message||e);}
+}
+/* Voice scanner — upload only, no mic. Pitch/tempo/energy -> voice profile. */
+async function scanVoice(file){
+ const out=$('jsout');out.textContent='Voice scanning upload…';
+ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ const buf=await audioCtx.decodeAudioData(await file.arrayBuffer());
+ const ch=buf.getChannelData(0),sr=buf.sampleRate;
+ let energy=0;for(let i=0;i<ch.length;i+=10)energy+=ch[i]*ch[i];
+ energy=Math.sqrt(energy/(ch.length/10));
+ // autocorrelation pitch on loudest 0.5s window
+ let bestStart=0,bestE=0;const win=Math.floor(sr*0.5);
+ for(let s0=0;s0+win<ch.length;s0+=win){let e=0;for(let i=0;i<win;i+=10)e+=ch[s0+i]*ch[s0+i];if(e>bestE){bestE=e;bestStart=s0;}}
+ const seg=ch.slice(bestStart,bestStart+win);
+ let pitch=0,bestCorr=0;
+ for(let lag=Math.floor(sr/400);lag<Math.floor(sr/60);lag++){
+   let corr=0;for(let i=0;i<seg.length-lag;i+=4)corr+=seg[i]*seg[i+lag];
+   if(corr>bestCorr){bestCorr=corr;pitch=sr/lag;}
+ }
+ const rate=pitch?Math.max(.7,Math.min(1.4,pitch/200)):1;
+ voiceProfile={name:'Scanned: '+file.name,rate:+rate.toFixed(2),
+   filter:pitch>220?2800:pitch<130?600:1200,type:pitch>220?'highpass':'lowpass',pitch:Math.round(pitch)};
+ const scan={file:file.name,duration:+buf.duration.toFixed(2),pitchHz:Math.round(pitch),
+   energy:+energy.toFixed(4),profile:voiceProfile};
+ $('py').value='# Voice scanner (upload, no mic)\nscan = '+JSON.stringify(scan,null,4)+'\nprint("scan", scan)';
+ if(window.syncNB)window.syncNB();
+ await mayaWriteVoiceCode('Voice scanned from '+file.name,voiceProfile,null);
+ out.textContent='Voice scanned: pitch '+Math.round(pitch)+' Hz · profile saved — type words, hit Speak, Maya speaks in it.';
+ // play upload tracked
+ await playTracked(file, {rate:1,type:'allpass'});
+}
+
 async function uploadFile(file){
  if(!file)return;
  const name=file.name, ext=name.split('.').pop().toLowerCase();
+ if(file.type.startsWith('audio/')||['mp3','wav','m4a','ogg','flac'].includes(ext)){await scanVoice(file);return;}
  const out=$('jsout');
  try{
    if(['glb','gltf','obj','stl'].includes(ext)){
