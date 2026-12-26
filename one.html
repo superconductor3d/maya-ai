@@ -182,8 +182,34 @@ function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').inn
 async function build3d(){
  const prompt=$('m').value.trim(); if(!prompt)return;
  const btn=document.querySelector('.hyperbar button'); const old=btn.textContent;
- if(/head|face|profile/i.test(prompt)&&!/house|car|table|chair|castle|rocket|dragon|city|tree|boat|plane|robot|dog|cat|horse/i.test(prompt)){
-   if(window.__vfBuild)window.__vfBuild(prompt); return;
+ if(/head|face|profile/i.test(prompt)){
+   // Maya AI writes the code herself (maya-ai backend), not Muse.
+   // Her code goes into script.js and runs in the grid. Head stays until her code loads it.
+   btn.textContent='Maya writing code…';
+   try{
+     const ask='You are the VoiceForge code AI. Write ONLY JavaScript code, no explanation, no markdown fences. '+
+     'The code runs with THREE, scene, group already defined. It must load the detailed head model exactly like this pipeline: '+
+     'const loader = new THREE.GLTFLoader(); loader.load("model/head.glb", (g) => { const obj = g.scene; '+
+     'obj.traverse((o) => { if (!o.isMesh) return; o.material = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: 0.55 }); '+
+     'const wire = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: 0x111111, wireframe: true, transparent: true, opacity: 0.38 })); '+
+     'wire.position.copy(o.position); wire.rotation.copy(o.rotation); wire.scale.copy(o.scale); o.parent.add(wire); }); '+
+     'const b = new THREE.Box3().setFromObject(obj); const sz = b.getSize(new THREE.Vector3()); const c = b.getCenter(new THREE.Vector3()); const sc = 2.15 / Math.max(sz.x, sz.y, sz.z); obj.scale.setScalar(sc); obj.position.set(-c.x*sc, -c.y*sc, -c.z*sc); obj.rotation.y = -1.15; group.clear(); group.add(obj); }); '+
+     'Before the loader, define const head = { nose: 1.00, lips: 1.00, chin: 1.00, jaw: 1.00, eyes: 1.00 }; '+
+     'adjust those numbers from the user request (bigger nose = nose 1.35, smaller = 0.75, etc.) and add a comment line naming the request. '+
+     'User request: '+prompt;
+     const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+     const j=await r.json();
+     let code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+     if(!code.includes('head.glb'))throw new Error('Maya code missing head model');
+     $('js').value='// Written by Maya AI from: '+prompt+'\n'+code;
+     const m=code.match(/nose:\s*([\d.]+)[\s\S]*?lips:\s*([\d.]+)[\s\S]*?chin:\s*([\d.]+)[\s\S]*?jaw:\s*([\d.]+)[\s\S]*?eyes:\s*([\d.]+)/);
+     if(m)$('py').value='# Written by Maya AI from: '+prompt+'\nhead = {\n    "nose": '+m[1]+',\n    "lips": '+m[2]+',\n    "chin": '+m[3]+',\n    "jaw": '+m[4]+',\n    "eyes": '+m[5]+',\n}\nprint("head", head)';
+     if(window.syncNB)window.syncNB();
+     new Function('THREE','scene','group',code)(window.THREE,window.__scene,window.__group);
+     $('jsout').textContent='Maya wrote the code and it is running the head.';
+   }catch(e){ $('jsout').textContent='Kept head — Maya code failed: '+(e.message||e); }
+   btn.textContent=old; return;
  }
  // Generator matches the head code exactly: a real GLB model loaded with
  // THREE.GLTFLoader, gray sculpt material, black wireframe grid overlay.
