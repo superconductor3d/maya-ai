@@ -226,8 +226,149 @@ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').r
 function hiHtml(s){return esc(s).replace(/([\w-]+)=(&quot;[^&]*?&quot;)/g,'\u0001$1\u0002$2\u0003').replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/\u0001([\w-]+)\u0002(&quot;[^&]*?&quot;)\u0003/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
 function hiCss(s){return esc(s).replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1</span>$2').replace(/(:\s*)([^;{}]+)/g,'$1<span class="val">$2</span>')}
 function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
+
+/* SketchUp/Blender/ZBrush-style model editor.
+   Functions input through AI input, displayed on 3D screen.
+   Fullscreen: in-depth sidebar pops up on side.
+   Charlie OCR parametric measurements shown in sidebar. */
+const editState={scale:1,sx:1,sy:1,sz:1,rot:0,color:null,texture:null,metal:0,rough:.55,wire:true,warp:0,twist:0,bend:0,taper:0};
+function meshes(){const a=[];if(window.__group)window.__group.traverse(o=>{if(o.isMesh&&!o.material.wireframe)a.push(o);});return a;}
+function wireMeshes(){const a=[];if(window.__group)window.__group.traverse(o=>{if(o.isMesh&&o.material.wireframe)a.push(o);});return a;}
+function makeTexture(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ if(kind==='wood'){x.fillStyle='#8b5a2b';x.fillRect(0,0,256,256);for(let i=0;i<40;i++){x.strokeStyle='rgba(60,35,10,'+(0.2+Math.random()*0.4)+')';x.beginPath();x.moveTo(0,i*7+Math.random()*4);x.bezierCurveTo(80,i*7+6,170,i*7-6,256,i*7+3);x.stroke();}}
+ else if(kind==='metal'){const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#d7dde6');g.addColorStop(.5,'#7d8794');g.addColorStop(1,'#e6ecf3');x.fillStyle=g;x.fillRect(0,0,256,256);for(let i=0;i<300;i++){x.fillStyle='rgba(255,255,255,.15)';x.fillRect(Math.random()*256,Math.random()*256,20,1);}}
+ else if(kind==='marble'){x.fillStyle='#f2f2f0';x.fillRect(0,0,256,256);for(let i=0;i<18;i++){x.strokeStyle='rgba(90,90,100,.45)';x.beginPath();let px=Math.random()*256;x.moveTo(px,0);for(let y=0;y<256;y+=32){px+=(Math.random()-.5)*40;x.lineTo(px,y);}x.stroke();}}
+ else if(kind==='checker'){for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#111':'#eee';x.fillRect(i*32,j*32,32,32);}}
+ else if(kind==='granite'){x.fillStyle='#2b2f36';x.fillRect(0,0,256,256);for(let i=0;i<2500;i++){x.fillStyle=['#fff','#9aa3ad','#4b5563','#c9d1d9'][i%4];x.fillRect(Math.random()*256,Math.random()*256,2,2);}}
+ else{ // noise / clay
+   x.fillStyle='#b0654a';x.fillRect(0,0,256,256);for(let i=0;i<2000;i++){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(Math.random()*256,Math.random()*256,3,3);}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
+}
+function applyEdit(){
+ const g=window.__group;if(!g)return;
+ g.scale.set(editState.scale*editState.sx,editState.scale*editState.sy,editState.scale*editState.sz);
+ g.rotation.y=editState.rot;
+ meshes().forEach(m=>{
+   if(!m.material||!m.material.color)return;
+   if(editState.color)m.material.color.set(editState.color);
+   if(editState.texture!==undefined)m.material.map=editState.texture?makeTexture(editState.texture):null;
+   if('metalness' in m.material)m.material.metalness=editState.metal;
+   if('roughness' in m.material)m.material.roughness=editState.rough;
+   m.material.needsUpdate=true;
+ });
+ wireMeshes().forEach(m=>m.visible=editState.wire);
+ updateMeasure();
+}
+function warpModel(){
+ meshes().concat(wireMeshes()).forEach(m=>{
+   const pos=m.geometry.attributes.position;if(!pos)return;
+   if(!m.geometry.userData.orig)m.geometry.userData.orig=pos.array.slice();
+   const o=m.geometry.userData.orig;
+   for(let i=0;i<pos.count;i++){
+     let x=o[i*3],y=o[i*3+1],z=o[i*3+2];
+     const t=editState.twist*y,ct=Math.cos(t),st=Math.sin(t);
+     let nx=x*ct-z*st,nz=x*st+z*ct;
+     nx+=editState.bend*y*y;
+     const tap=1+editState.taper*y;
+     nx*=tap;nz*=tap;
+     nx+=Math.sin(y*8)*editState.warp;
+     pos.setXYZ(i,nx,y,nz);
+   }
+   pos.needsUpdate=true;m.geometry.computeVertexNormals();
+ });
+}
+function updateMeasure(){
+ const el=document.getElementById('measureOut');if(!el||!window.__group)return;
+ const b=new THREE.Box3().setFromObject(window.__group),sz=b.getSize(new THREE.Vector3());
+ el.textContent='Size X '+sz.x.toFixed(2)+' · Y '+sz.y.toFixed(2)+' · Z '+sz.z.toFixed(2)+' · meshes '+meshes().length;
+}
+function editCodeDisplay(cmd){
+ $('js').value='// Written by Maya AI — model edit: '+cmd+'\n'+
+ 'const edit = '+JSON.stringify(editState,null,2)+';\n'+
+ 'group.scale.set(edit.scale*edit.sx, edit.scale*edit.sy, edit.scale*edit.sz);\n'+
+ 'group.rotation.y = edit.rot;\n'+
+ '// color / texture / metalness / roughness applied to every mesh\n'+
+ '// warp: twist '+editState.twist+' bend '+editState.bend+' taper '+editState.taper+' wave '+editState.warp+'\n'+
+ 'applyEdit(); warpModel();';
+ $('py').value='# Written by Maya AI — model edit: '+cmd+'\nedit = '+JSON.stringify(editState,null,4)+'\nprint("edit", edit)';
+ if(window.syncNB)window.syncNB();
+}
+/* AI input edit commands: return true if handled as edit */
+function tryEditCommand(prompt){
+ const q=prompt.toLowerCase();let hit=false;
+ const num=(re,d)=>{const m=q.match(re);return m?parseFloat(m[1]):d;};
+ if(/\b(bigger|larger|scale up|grow)\b/.test(q)){editState.scale*=num(/(\d+(?:\.\d+)?)\s*x/,1.25);hit=true;}
+ if(/\b(smaller|shrink|scale down)\b/.test(q)){editState.scale/=num(/(\d+(?:\.\d+)?)\s*x/,1.25);hit=true;}
+ if(/stretch.*(tall|up|height|vertical)|taller/.test(q)){editState.sy*=1.3;hit=true;}
+ if(/stretch.*(wide|width)|wider/.test(q)){editState.sx*=1.3;hit=true;}
+ if(/stretch.*(deep|depth|long)|longer/.test(q)){editState.sz*=1.3;hit=true;}
+ if(/\b(flatten|squash)\b/.test(q)){editState.sy*=.7;hit=true;}
+ if(/\btwist\b/.test(q)){editState.twist+=.6;hit=true;}
+ if(/\bbend\b/.test(q)){editState.bend+=.25;hit=true;}
+ if(/\btaper\b/.test(q)){editState.taper+=.25;hit=true;}
+ if(/\bwarp\b/.test(q)){editState.warp+=.05;editState.twist+=.3;hit=true;}
+ if(/\brotate|spin\b/.test(q)){editState.rot+=Math.PI/4;hit=true;}
+ if(/mirror|flip/.test(q)){editState.sx*=-1;hit=true;}
+ if(/wireframe (off|hide)|hide wire/.test(q)){editState.wire=false;hit=true;}
+ if(/wireframe (on|show)|show wire/.test(q)){editState.wire=true;hit=true;}
+ const colors={red:'#dc2626',blue:'#2563eb',green:'#16a34a',gold:'#d4af37',silver:'#c0c6ce',black:'#111111',white:'#f8fafc',orange:'#f97316',purple:'#9333ea',pink:'#ec4899',brown:'#8b5a2b',gray:'#9a9a9a',grey:'#9a9a9a',yellow:'#eab308',copper:'#b87333'};
+ for(const c in colors)if(new RegExp('\\b'+c+'\\b').test(q)){editState.color=colors[c];hit=true;}
+ for(const t of ['wood','metal','marble','checker','granite','clay'])
+   if(q.includes(t)){editState.texture=t;hit=true;if(t==='metal')editState.metal=.9;}
+ if(/no texture|plain/.test(q)){editState.texture=null;hit=true;}
+ if(/\bshiny|polished\b/.test(q)){editState.rough=.15;editState.metal=.6;hit=true;}
+ if(/\bmatte|rough\b/.test(q)){editState.rough=.9;editState.metal=0;hit=true;}
+ if(/\breset\b/.test(q)&&/edit|model|size/.test(q)){
+   Object.assign(editState,{scale:1,sx:1,sy:1,sz:1,rot:0,color:null,texture:null,metal:0,rough:.55,wire:true,warp:0,twist:0,bend:0,taper:0});
+   meshes().concat(wireMeshes()).forEach(m=>{const pos=m.geometry.attributes.position;
+     if(pos&&m.geometry.userData.orig){pos.array.set(m.geometry.userData.orig);pos.needsUpdate=true;m.geometry.computeVertexNormals();}});
+   hit=true;
+ }
+ if(!hit)return false;
+ warpModel();applyEdit();editCodeDisplay(prompt);
+ $('jsout').textContent='Model edited: '+prompt;
+ return true;
+}
+/* Fullscreen in-depth sidebar */
+(function(){
+ const host=document.getElementById('model');if(!host)return;
+ const bar=document.createElement('div');bar.id='editSidebar';
+ bar.style.cssText='position:absolute;top:0;right:0;bottom:0;width:190px;z-index:7;background:rgba(5,7,10,.92);color:#e5e7eb;padding:10px;overflow-y:auto;display:none;font-size:12px';
+ bar.innerHTML='<b>Model Editor</b><div id="measureOut" style="color:#7ee787;margin:6px 0"></div>'+
+  [['Size','scale',.2,3,.05],['Stretch X','sx',.2,3,.05],['Stretch Y','sy',.2,3,.05],['Stretch Z','sz',.2,3,.05],
+   ['Rotate','rot',-3.14,3.14,.05],['Twist','twist',-2,2,.05],['Bend','bend',-1,1,.02],['Taper','taper',-1,1,.02],
+   ['Warp','warp',0,.3,.01],['Metal','metal',0,1,.05],['Rough','rough',0,1,.05]]
+  .map(a=>'<label style="display:block;margin:7px 0">'+a[0]+'<input type="range" data-k="'+a[1]+'" min="'+a[2]+'" max="'+a[3]+'" step="'+a[4]+'" style="width:100%"></label>').join('')+
+  '<label style="display:block;margin:7px 0">Color<input type="color" id="editColor" value="#9a9a9a" style="width:100%;height:34px"></label>'+
+  '<label style="display:block;margin:7px 0">Texture<select id="editTex" style="width:100%;padding:7px"><option value="">None</option><option>wood</option><option>metal</option><option>marble</option><option>checker</option><option>granite</option><option>clay</option></select></label>'+
+  '<button id="editWire" style="width:100%;padding:8px;margin:4px 0">Wireframe on/off</button>'+
+  '<button id="editReset" style="width:100%;padding:8px;margin:4px 0">Reset model</button>'+
+  '<div style="color:#9ca3af;margin-top:8px">Or type edits in AI input: bigger, red, wood texture, stretch tall, twist, warp…</div>';
+ host.appendChild(bar);
+ function sync(){
+   bar.querySelectorAll('input[type=range]').forEach(r=>r.value=editState[r.dataset.k]);
+   updateMeasure();
+ }
+ bar.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{
+   editState[r.dataset.k]=parseFloat(r.value);warpModel();applyEdit();editCodeDisplay(r.dataset.k+' '+r.value);
+ });
+ bar.querySelector('#editColor').oninput=e=>{editState.color=e.target.value;applyEdit();editCodeDisplay('color '+e.target.value);};
+ bar.querySelector('#editTex').onchange=e=>{editState.texture=e.target.value||null;applyEdit();editCodeDisplay('texture '+(e.target.value||'none'));};
+ bar.querySelector('#editWire').onclick=()=>{editState.wire=!editState.wire;applyEdit();};
+ bar.querySelector('#editReset').onclick=()=>{tryEditCommand('reset model');sync();};
+ function show(){
+   const fs=document.fullscreenElement||host.classList.contains('full');
+   bar.style.display=fs?'block':'none';if(fs)sync();
+ }
+ document.addEventListener('fullscreenchange',show);
+ new MutationObserver(show).observe(host,{attributes:true,attributeFilter:['class']});
+ setInterval(show,800);
+})();
+
 async function build3d(){
  const prompt=$('m').value.trim(); if(!prompt)return;
+ if(tryEditCommand(prompt))return;
  const btn=document.querySelector('.hyperbar button'); const old=btn.textContent;
  if(/head|face|profile/i.test(prompt)){
    // Maya AI writes the code herself (maya-ai backend), not Muse.
