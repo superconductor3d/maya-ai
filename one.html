@@ -196,7 +196,7 @@ async function build3d(){
   $('jsout').textContent='Built: '+prompt;
  }catch(e){
   if(window.__vfBuild)window.__vfBuild(prompt);
-  $('jsout').textContent='Built locally: '+prompt;
+  $('jsout').textContent='Built locally: '+prompt+' ('+(e.message||e)+')';
  }
  btn.textContent=old;
 }
@@ -231,7 +231,7 @@ async function runPy(){$('pyout').textContent='Loading Python…';
 function auth(){const e=prompt('Email for VoiceForge account:',localStorage.getItem('vfEmail')||'');
  if(e){localStorage.setItem('vfEmail',e);document.querySelector('.signup').textContent='✓ '+e.split('@')[0];alert('Signed in as '+e);}}
 function focusPane(id){document.getElementById('sidebar').classList.remove('open');document.getElementById(id).focus();}
-const _run=run; run=function(){_run(); try{new Function($('js').value)();}catch(e){$('jsout').textContent='Error: '+e.message}
+const _run=run; run=function(){_run(); try{if(!$('js').value.includes('head.glb'))new Function($('js').value)();}catch(e){$('jsout').textContent='Error: '+e.message}
  if(window.__vfBuild&&$('m').value)window.__vfBuild($('m').value);};
 syncNB();
 sync();run();
@@ -340,13 +340,13 @@ function loadHead(){
  new THREE.GLTFLoader().load('model/head.glb',function(g){
   const obj=g.scene;const meshes=[];obj.traverse(function(o){if(o.isMesh)meshes.push(o);});
   meshes.forEach(function(o){
-   o.material=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.55,metalness:.03});
+   o.material=new THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.55,metalness:.03});
    o.castShadow=true;o.receiveShadow=true;
-   const wire=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.38}));
+   const wire=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.25}));
    wire.position.copy(o.position);wire.rotation.copy(o.rotation);wire.scale.copy(o.scale);o.parent.add(wire);
   });
   const b=new THREE.Box3().setFromObject(obj);const c=b.getCenter(new THREE.Vector3());const sz=b.getSize(new THREE.Vector3());
-  const sc=3.15/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);
+  const sc=2.65/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);
   obj.position.set(-c.x*sc,-c.y*sc+.1,-c.z*sc);obj.rotation.y=-1.15;
   headObj=obj;group.clear();group.add(obj);
  },undefined,function(){group.clear();group.add(head());});
@@ -373,6 +373,12 @@ function buildPrompt(prompt){
    g.add(boxPart(.55,1,.08,0,-1.1,D/2+.03)); // door
    g.add(boxPart(.6,.6,.08,-W/4,-.55,D/2+.03));g.add(boxPart(.6,.6,.08,W/4,-.55,D/2+.03)); // windows
    g.rotation.y=-.5;group.add(g);
+ }else if(t.includes('castle')){
+   const g=new THREE.Group();g.add(boxPart(3,1.6,2.4,0,-.8,0,mat));
+   [[-1.5,-1.1],[1.5,-1.1],[-1.5,1.1],[1.5,1.1]].forEach(function(w){
+     g.add(part(new THREE.CylinderGeometry(.45,.5,2.4,18,6),w[0],-.4,w[1],1,1,1));
+     g.add(part(new THREE.ConeGeometry(.6,.9,18,4),w[0],1.25,w[1],1,1,1));});
+   g.add(boxPart(.7,1.1,.1,0,-1.05,1.25));g.rotation.y=-.5;group.add(g);
  }else if(t.includes('car')){
    const g=new THREE.Group();g.add(boxPart(3.4,.75,1.6,0,-1,0,mat));g.add(boxPart(1.8,.7,1.45,-.1,-.35,0,mat));
    [[-1.15,.82],[1.15,.82],[-1.15,-.82],[1.15,-.82]].forEach(function(w){g.add(part(new THREE.CylinderGeometry(.42,.42,.25,20,4),w[0],-1.45,w[1],1,1,1,Math.PI/2,0,0));});
