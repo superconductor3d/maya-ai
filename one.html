@@ -221,8 +221,9 @@ async function build3d(){
    const slug=prompt.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
    let found=null;
    for(const cand of [slug,'realistic-'+slug,slug+'-dog','golden-retriever-'+slug]){
-     try{const h=await fetch('https://mint.gg/free-3d-models/download/'+cand+'.glb',{method:'HEAD'});
-       if(h.ok){found={url:'https://mint.gg/free-3d-models/download/'+cand+'.glb',name:cand,src:'Mint CC0 free models'};break;}}catch(e){}
+     const u='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d?mint='+cand;
+     try{const h=await fetch(u,{method:'HEAD'});
+       if(h.ok){found={url:u,name:cand,src:'Mint CC0 free models'};break;}}catch(e){}
    }
    if(!found){
      try{
