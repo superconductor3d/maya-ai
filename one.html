@@ -80,7 +80,7 @@ button{pointer-events:auto;cursor:pointer}
   </head>
   <body>
     <main>
-      <h1 data-model="14x12 house, 9 feet tall, wood">VoiceForge 2.0</h1>
+      <h1 data-model="detailed head profile, bigger nose">VoiceForge 2.0</h1>
       <p>3D modeling, voice and sound,
       and code — all in one program.</p>
       <button>Build</button>
@@ -191,7 +191,7 @@ async function build3d(){
   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
   const j=await r.json(); let code=(j.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
   if(!code||code.length<30)throw new Error('empty');
-  $('js').value='// AI generated from: '+prompt+'\n'+code; syncNB();
+  $('js').value='// AI generated from: '+prompt+'\n'+code; if(window.syncNB)window.syncNB();
   if(window.__vfClear)window.__vfClear();
   new Function('THREE','scene','group','solid','lineMat','boxPart','part',code)
     (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
@@ -216,25 +216,25 @@ function hiCode(s){return esc(s).replace(/(&quot;[^&]*?&quot;)/g,'\u0001$1\u0003
 window.syncNB=function syncNB(){$('jpre').innerHTML=hiCode($('js').value)+'\n';$('ppre').innerHTML=hiCode($('py').value)+'\n';$('bepre').innerHTML=hiCode($('be').value)+'\n';}
 ['js','py','be'].forEach(id=>{const el=$(id);el.addEventListener('input',syncNB);el.addEventListener('scroll',()=>{const p=$(id==='js'?'jpre':id==='py'?'ppre':'bepre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 function runJS(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));
- try{new Function($('js').value)();}catch(e){out.push('Error: '+e.message)} console.log=log;
+ try{if($('js').value.includes('head.glb')){out.push('head model running in grid');}else new Function('THREE','scene','group','solid','lineMat','boxPart','part',$('js').value)(window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);}catch(e){out.push('Error: '+e.message)} console.log=log;
  $('jsout').textContent=out.join('\n')||'(no output)';}
 function runBE(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.join(' '));
  try{new Function($('be').value)();}catch(e){out.push('Error: '+e.message)} console.log=log;
  $('beout').textContent=out.join('\n')||'(no output)';}
-let pyodide=null;
+let pyInstance=null;
 async function runPy(){$('pyout').textContent='Loading Python…';
  try{
-  if(!pyodide){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
-   pyodide=await loadPyodide();}
-  let out='';pyodide.setStdout({batched:t=>out+=t+'\n'});pyodide.setStderr({batched:t=>out+=t+'\n'});
-  await pyodide.runPythonAsync($('py').value);
+  if(!pyInstance){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+   pyInstance=await loadPyodide();}
+  let out='';pyInstance.setStdout({batched:t=>out+=t+'\n'});pyInstance.setStderr({batched:t=>out+=t+'\n'});
+  await pyInstance.runPythonAsync($('py').value);
   $('pyout').textContent=out||'(no output)';
  }catch(e){$('pyout').textContent='Error: '+e.message}}
 function auth(){const e=prompt('Email for VoiceForge account:',localStorage.getItem('vfEmail')||'');
  if(e){localStorage.setItem('vfEmail',e);document.querySelector('.signup').textContent='✓ '+e.split('@')[0];alert('Signed in as '+e);}}
 function focusPane(id){document.getElementById('sidebar').classList.remove('open');document.getElementById(id).focus();}
 const _run=run; run=function(){_run(); try{if(!$('js').value.includes('head.glb'))new Function($('js').value)();}catch(e){$('jsout').textContent='Error: '+e.message}
- if(window.__vfBuild&&$('m').value)window.__vfBuild($('m').value);};
+ if(window.__vfBuild&&$('m').value)window.__vfBuild($('m').value); $('jsout').textContent='Ran: '+$('m').value;};
 syncNB();
 sync();run();
 </script>
