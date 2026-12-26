@@ -22,10 +22,11 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 .run{background:#22c55e;color:#000;border:0;border-radius:5px;padding:9px 16px;font-weight:800}
 .preview{flex:1;min-height:0;background:#e5e7eb;position:relative;overflow:hidden}
 #stage{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#f8fafc,#dbeafe)}
-#stageCard{width:min(680px,92%);height:92%;background:#111827;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0005;display:flex;flex-direction:column}
+#stageCard{width:min(900px,97%);height:97%;background:#111827;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0005;display:flex;flex-direction:column}
 #stageCard h2{margin:0;padding:12px 16px;color:#fff;font-size:20px}#stageCard p{margin:0;padding:0 16px 10px;color:#cbd5e1;font-size:14px}
 #model{flex:1;width:100%;background:#808080;min-height:160px;position:relative;overflow:hidden;touch-action:none}#model canvas{display:block}
-.stagebar{display:flex;gap:8px;padding:10px;background:#0b0f16}.stagebar input{flex:1;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px;min-width:0}
+.stagebar{display:flex;gap:8px;padding:10px;background:#0b0f16;flex:none}
+.hyperbar{border-top:1px solid #222}.stagebar input{flex:1;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px;min-width:0}
 .stagebar button{background:#22c55e;color:#000;border:0;border-radius:7px;padding:11px 14px;font-weight:800}.stagebar .speak{background:#2563eb;color:#fff}
 .tools{display:none}
 .tools input,.tools textarea{width:100%;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px;margin:0 0 9px;font:inherit}
@@ -125,19 +126,19 @@ console.log("status: live");</textarea></div>
 <section class="preview">
 <div id="stage"><div id="stageCard">
 <div class="previewbar"><span>↻</span><div class="addr">Preview: /</div><button class="run" onclick="run()">▶ Run</button></div>
-<h2 id="stageTitle">VoiceForge 2.0</h2>
-<p id="stageText">3D modeling, voice and sound, and code — all in one program.</p>
+<h2 id="stageTitle" style="display:none">VoiceForge 2.0</h2>
+<p id="stageText" style="display:none">3D modeling, voice and sound, and code — all in one program.</p>
 <div id="model" title="3D model creator"></div>
-<div class="stagebar">
-<input id="m" value="14x12 house, 9 feet tall, wood" aria-label="Describe the 3D model">
-<button onclick="build3d()">Build 3D</button>
-<button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
-</div>
 <section id="sound" style="display:none"><div class="card"></div></section>
 </div></div>
 </section>
 </aside>
 </section>
+<div class="stagebar hyperbar">
+<input id="m" value="14x12 house, 9 feet tall, wood" aria-label="Describe the 3D model">
+<button onclick="build3d()">Build 3D</button>
+<button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
