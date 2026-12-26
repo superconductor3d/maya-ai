@@ -191,24 +191,28 @@ async function build3d(){
  // The detailed head stays in the grid until the generated GLB loads and validates.
  const SPACE='https://microsoft-trellis-2.hf.space';
  async function gradio(endpoint,data){
-   const r=await fetch(SPACE+'/gradio_api/call/v2/'+endpoint,{method:'POST',
-     headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})});
+   const fn={preprocess_image:4,generate_glb:6}[endpoint];
+   const session=Math.random().toString(36).slice(2)+Date.now().toString(36);
+   const r=await fetch(SPACE+'/gradio_api/queue/join',{method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({data:data,fn_index:fn,session_hash:session})});
    if(!r.ok)throw new Error(endpoint+' '+r.status);
-   const j=await r.json(); const id=j.event_id||j.id;
-   for(let i=0;i<120;i++){
-     await new Promise(function(res){setTimeout(res,5000);});
-     const pr=await fetch(SPACE+'/gradio_api/call/'+endpoint+'/'+id);
-     const txt=await pr.text();
-     const lines=txt.split('\n').filter(function(l){return l.startsWith('data:');});
+   const res=await fetch(SPACE+'/gradio_api/queue/data?session_hash='+session);
+   const reader=res.body.getReader(); const dec=new TextDecoder(); let buf='';
+   while(true){
+     const chunk=await reader.read(); if(chunk.done)break;
+     buf+=dec.decode(chunk.value,{stream:true});
+     const lines=buf.split('\n'); buf=lines.pop();
      for(const line of lines){
+       if(!line.startsWith('data:'))continue;
        try{const d=JSON.parse(line.slice(5));
-         if(Array.isArray(d)&&d.length)return d;
-         if(d&&d.output&&d.output.data)return d.output.data;
-       }catch(e){}
+         if(d.msg==='process_completed'&&d.output&&d.output.data)return d.output.data;
+         if(d.msg==='process_completed'&&d.success===false)
+           throw new Error(endpoint+': '+JSON.stringify(d.output||{}).slice(0,160));
+       }catch(e){ if(e.message.startsWith(endpoint))throw e; }
      }
-     if(txt.includes('event: error')||txt.includes('"error"'))throw new Error(endpoint+' generation error');
    }
-   throw new Error(endpoint+' timed out');
+   throw new Error(endpoint+' no result');
  }
  function showCode(glbUrl){
    $('js').value='// AI generated from: '+prompt+'\n'+
