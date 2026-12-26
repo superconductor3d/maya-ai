@@ -21,6 +21,6 @@ function frame(t){
  x.fillStyle='#fff';x.font='700 28px system-ui';x.fillText(q.slice(0,60),44,60);
  requestAnimationFrame(()=>frame(t+.016));
 }
-frame(0);
+localStorage.setItem('maya_model_train',JSON.stringify({prompt:q,at:Date.now()}));frame(0);
 </script>
 </body>
