@@ -53,9 +53,17 @@ header,.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  #model{min-height:0}
  .stagebar{gap:5px;padding:7px}.stagebar input{padding:8px;font-size:12px}.stagebar button{padding:8px 10px;font-size:12px}
 }
+#sidebar{display:none;position:absolute;z-index:20;left:0;top:96px;bottom:0;width:190px;background:#0b0f16;border-right:1px solid #374151;padding:14px;flex-direction:column;gap:8px}
+#sidebar.open{display:flex}#sidebar button,#sidebar a{background:#1f2937;color:#fff;border:0;border-radius:6px;padding:10px;text-align:left;text-decoration:none;font:inherit}
 </style></head><body>
-<header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup">Sign Up</button><button class="login">Log In</button></header>
-<div class="sub"><button class="side">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
+<header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
+<div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
+<aside id="sidebar"><b>VoiceForge</b>
+<button onclick="focusPane('html')">index.html</button><button onclick="focusPane('css')">style.css</button>
+<button onclick="focusPane('js')">script.js</button><button onclick="focusPane('py')">notebook.py</button>
+<button onclick="document.getElementById('bepane').classList.add('open')">backend.js</button>
+<a href="voiceforge.html">Full Studio</a><a href="sound-voice.html">Sound + Voice</a>
+<button onclick="auth()">Account</button></aside>
 <section class="editors">
 <div class="pane"><div class="tab"><span>🟥</span><b>index.html</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="hpre"></pre><textarea id="html" spellcheck="false"><!doctype html>
@@ -142,7 +150,7 @@ console.log("status: live");</textarea></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function hiHtml(s){return esc(s).replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/([\w-]+)=(&quot;[^&]*?&quot;|"[^"]*")/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
+function hiHtml(s){return esc(s).replace(/([\w-]+)=(&quot;[^&]*?&quot;)/g,'\u0001$1\u0002$2\u0003').replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/\u0001([\w-]+)\u0002(&quot;[^&]*?&quot;)\u0003/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
 function hiCss(s){return esc(s).replace(/^([^{}]+)(?=\{)/gm,'<span class="sel">$1</span>').replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1</span>$2').replace(/(:\s*)([^;{}]+)/g,'$1<span class="val">$2</span>')}
 function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
 function build3d(){ if(window.__vfBuild)window.__vfBuild($('m').value); }
@@ -156,7 +164,7 @@ function run(){ const h=$('html').value;
  const bg=($('css').value.match(/background:\s*([^;]+);/)||[])[1]; if(bg)$('stage').style.background=bg.trim();
 }
 ['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
-function hiCode(s){return esc(s).replace(/(\/\/.*|#.*)/g,'<span class="sel">$1</span>').replace(/("[^"]*")/g,'<span class="str">$1</span>').replace(/\b(const|let|var|function|return|print|import|for|in)\b/g,'<span class="tag">$1</span>')}
+function hiCode(s){return esc(s).replace(/(&quot;[^&]*?&quot;)/g,'\u0001$1\u0003').replace(/(\/\/.*|#.*)/g,'<span class="sel">$1</span>').replace(/\b(const|let|var|function|return|print|import|for|in)\b/g,'<span class="tag">$1</span>').replace(/\u0001(&quot;[^&]*?&quot;)\u0003/g,'<span class="str">$1</span>')}
 function syncNB(){$('jpre').innerHTML=hiCode($('js').value)+'\n';$('ppre').innerHTML=hiCode($('py').value)+'\n';$('bepre').innerHTML=hiCode($('be').value)+'\n';}
 ['js','py','be'].forEach(id=>{const el=$(id);el.addEventListener('input',syncNB);el.addEventListener('scroll',()=>{const p=$(id==='js'?'jpre':id==='py'?'ppre':'bepre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 function runJS(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));
@@ -174,6 +182,11 @@ async function runPy(){$('pyout').textContent='Loading Python…';
   await pyodide.runPythonAsync($('py').value);
   $('pyout').textContent=out||'(no output)';
  }catch(e){$('pyout').textContent='Error: '+e.message}}
+function auth(){const e=prompt('Email for VoiceForge account:',localStorage.getItem('vfEmail')||'');
+ if(e){localStorage.setItem('vfEmail',e);document.querySelector('.signup').textContent='✓ '+e.split('@')[0];alert('Signed in as '+e);}}
+function focusPane(id){document.getElementById('sidebar').classList.remove('open');document.getElementById(id).focus();}
+const _run=run; run=function(){_run(); try{new Function($('js').value)();}catch(e){$('jsout').textContent='Error: '+e.message}
+ if(window.__vfBuild&&$('m').value)window.__vfBuild($('m').value);};
 syncNB();
 sync();run();
 </script>
@@ -269,7 +282,48 @@ function head(){
   h.rotation.y=-.95; return h;
 }
 group.add(head());
-window.__vfBuild=function(){group.rotation.y+=Math.PI/4;};
+function boxPart(w,h,d,x,y,z,mat){const g=new THREE.BoxGeometry(w,h,d);const m=new THREE.Mesh(g,mat||solid);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ const l=new THREE.LineSegments(new THREE.EdgesGeometry(g),lineMat);l.position.copy(m.position);
+ const grp=new THREE.Group();grp.add(m);grp.add(l);return grp;}
+function buildPrompt(prompt){
+ const t=(prompt||'').toLowerCase(); group.clear();
+ const colors={wood:0xb08968,red:0xb91c1c,blue:0x2563eb,green:0x16a34a,black:0x374151,white:0xe5e7eb,gold:0xd4af37};
+ let mat=solid; for(const k in colors)if(t.includes(k))mat=new THREE.MeshStandardMaterial({color:colors[k],roughness:.55,metalness:.05});
+ const dims=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/);
+ const W=dims?Math.min(4.4,parseFloat(dims[1])*.28):2.6, D=dims?Math.min(3.6,parseFloat(dims[2])*.28):2.2;
+ const tall=t.match(/(\d+(?:\.\d+)?)\s*(?:feet|ft|foot)/); const H=tall?Math.min(3,parseFloat(tall[1])*.28):1.8;
+ if(t.includes('house')||t.includes('home')||t.includes('building')){
+   const g=new THREE.Group();
+   g.add(boxPart(W,H,D,0,-1.6+H/2,0,mat));
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(W,D)*.72,1,4),mat);
+   roof.position.y=-1.6+H+.5;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+   const rl=new THREE.LineSegments(new THREE.EdgesGeometry(roof.geometry),lineMat);rl.position.copy(roof.position);rl.rotation.copy(roof.rotation);g.add(rl);
+   g.add(boxPart(.55,1,.08,0,-1.1,D/2+.03)); // door
+   g.add(boxPart(.6,.6,.08,-W/4,-.55,D/2+.03));g.add(boxPart(.6,.6,.08,W/4,-.55,D/2+.03)); // windows
+   g.rotation.y=-.5;group.add(g);
+ }else if(t.includes('car')){
+   const g=new THREE.Group();g.add(boxPart(3.4,.75,1.6,0,-1,0,mat));g.add(boxPart(1.8,.7,1.45,-.1,-.35,0,mat));
+   [[-1.15,.82],[1.15,.82],[-1.15,-.82],[1.15,-.82]].forEach(function(w){g.add(part(new THREE.CylinderGeometry(.42,.42,.25,20,4),w[0],-1.45,w[1],1,1,1,Math.PI/2,0,0));});
+   g.rotation.y=-.5;group.add(g);
+ }else if(t.includes('table')){
+   const g=new THREE.Group();g.add(boxPart(3,.18,1.8,0,-.2,0,mat));
+   [[-1.35,-.75],[1.35,-.75],[-1.35,.75],[1.35,.75]].forEach(function(l){g.add(boxPart(.16,1.5,.16,l[0],-1,l[1],mat));});
+   g.rotation.y=-.5;group.add(g);
+ }else if(t.includes('chair')){
+   const g=new THREE.Group();g.add(boxPart(1.5,.16,1.5,0,-.6,0,mat));g.add(boxPart(1.5,1.7,.16,0,.25,-.7,mat));
+   [[-.62,-.62],[.62,-.62],[-.62,.62],[.62,.62]].forEach(function(l){g.add(boxPart(.14,1.1,.14,l[0],-1.2,l[1],mat));});
+   g.rotation.y=-.5;group.add(g);
+ }else if(t.includes('sphere')||t.includes('ball')){
+   group.add(part(new THREE.SphereGeometry(1.35,36,26),0,-.1,0,1,1,1));
+ }else if(t.includes('cylinder')||t.includes('tube')){
+   group.add(part(new THREE.CylinderGeometry(1,1,2.6,32,10),0,-.2,0,1,1,1));
+ }else if(t.includes('box')||t.includes('cube')){
+   const g=new THREE.Group();g.add(boxPart(2.4,2.4,2.4,0,-.3,0,mat));g.rotation.y=-.5;group.add(g);
+ }else{group.add(head());}
+}
+window.__vfBuild=buildPrompt;
+window.model={build:buildPrompt,rotate:function(a){group.rotation.y+=a||.5;},group:group};
 let drag=false,px=0,py=0;
 box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
 box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;});
