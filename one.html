@@ -306,7 +306,23 @@ function head(){
   });
   h.rotation.y=-1.12; return h;
 }
-group.add(head());
+let headObj=null;
+function loadHead(){
+ new THREE.GLTFLoader().load('model/head.glb',function(g){
+  const obj=g.scene;const meshes=[];obj.traverse(function(o){if(o.isMesh)meshes.push(o);});
+  meshes.forEach(function(o){
+   o.material=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.55,metalness:.03});
+   o.castShadow=true;o.receiveShadow=true;
+   const wire=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.38}));
+   wire.position.copy(o.position);wire.rotation.copy(o.rotation);wire.scale.copy(o.scale);o.parent.add(wire);
+  });
+  const b=new THREE.Box3().setFromObject(obj);const c=b.getCenter(new THREE.Vector3());const sz=b.getSize(new THREE.Vector3());
+  const sc=3.15/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);
+  obj.position.set(-c.x*sc,-c.y*sc+.1,-c.z*sc);obj.rotation.y=-1.15;
+  headObj=obj;group.clear();group.add(obj);
+ },undefined,function(){group.clear();group.add(head());});
+}
+loadHead();
 function boxPart(w,h,d,x,y,z,mat){const g=new THREE.BoxGeometry(w,h,d);const m=new THREE.Mesh(g,mat||solid);
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
  const l=new THREE.LineSegments(new THREE.EdgesGeometry(g),lineMat);l.position.copy(m.position);
