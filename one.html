@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>VoiceForge</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#000;color:#e5e7eb;font-family:Inter,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#e5e7eb;font-family:Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
 .logo{font-size:24px}.title{font-weight:800;white-space:nowrap}.pro{background:#facc15;color:#000;font-size:11px;padding:2px 6px;border-radius:3px;font-weight:800}
 .follow{background:#22c55e;color:#000;border:0;border-radius:4px;padding:5px 9px;font-weight:700}.sp{flex:1}.search{color:#9ca3af}.signup{background:#22c55e;border:0;padding:8px 12px;border-radius:4px;font-weight:700}.login{background:#374151;color:#fff;border:0;padding:8px 12px;border-radius:4px}
@@ -34,7 +34,7 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 #model{width:100%;height:150px;border:0;border-radius:8px;background:#000}
 @media(orientation:portrait){.editors{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}}
 @media(max-width:900px){.title{font-size:14px}.search,.follow{display:none}.code pre,.code textarea{font-size:12px;padding:10px}}
-html,body{width:100%;overflow-x:hidden;overflow-y:auto}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 header,.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .code textarea{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:auto;-webkit-user-select:text;user-select:text;pointer-events:auto}
 .stagebar input{font-size:16px;-webkit-user-select:text;user-select:text;pointer-events:auto}
@@ -175,23 +175,23 @@ console.log("status: live");</textarea></div>
 <button onclick="document.getElementById('up').click()">Upload</button>
 <input id="up" type="file" style="display:none" accept="image/*,video/*,audio/*,.glb,.gltf,.obj,.stl,.skp,.step,.stp,.iges,.igs,.dwg,.dxf,.fbx,.dae,.3ds" onchange="uploadFile(this.files[0])">
 </div>
-<section id="voiceSection" style="background:#05070a;border-top:1px solid #222;padding:14px">
-<div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
-<div style="font-weight:700">Voice &amp; Sound</div>
+<section id="voiceSection" style="background:#05070a;border-top:1px solid #222;padding:8px 10px;flex:none">
+<div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:6px">
+
 <input id="voiceText" placeholder="Type words — Maya speaks them" aria-label="Words for Maya to speak"
- style="background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:12px;font-size:16px">
+ style="background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<select id="voicePick" aria-label="Voice" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px">
+<select id="voicePick" aria-label="Voice" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
 <option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option>
 </select>
-<select id="soundPick" aria-label="Free sound" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px">
+<select id="soundPick" aria-label="Free sound" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
 <option value="">No sound</option><option>kick</option><option>snare</option><option>hihat</option><option>cowbell</option><option>piano</option><option>drums</option><option>beat</option><option>guitar</option>
 </select>
-<button onclick="speakInput()" style="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:11px 18px;font-weight:700">Speak</button>
-<button onclick="document.getElementById('up').click()" style="background:#1f2937;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px 18px">Upload voice</button>
+<button onclick="speakInput()" style="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:8px 14px;font-weight:700">Speak</button>
+<button onclick="document.getElementById('up').click()" style="background:#1f2937;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px 14px">Upload voice</button>
 </div>
-<canvas id="wave" style="width:100%;height:64px;background:#0b1220;border:1px solid #1f2937;border-radius:7px"></canvas>
-<div style="color:#9ca3af;font-size:12px">Upload audio to scan a voice (no mic). Maya writes the voice code above; waveform tracks while the model speaks.</div>
+<canvas id="wave" style="width:100%;height:34px;background:#0b1220;border:1px solid #1f2937;border-radius:7px"></canvas>
+
 </div>
 </section>
 <script>
