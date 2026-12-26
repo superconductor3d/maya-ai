@@ -477,7 +477,7 @@ async function build3d(){
    if(found){glbUrl=found.url;}
    else{
      btn.textContent='Maya generating model…';
-     // Maya own image engine (no Pollinations): reference image for 3D generation
+     // Maya own image engine : reference image for 3D generation
      const imgRes=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-image',
        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+', single object, plain white background, studio lighting, full view',seed:Date.now()%100000})});
      if(!imgRes.ok)throw new Error('maya-image '+imgRes.status);
