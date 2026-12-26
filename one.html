@@ -116,7 +116,7 @@ sync();run();
 (function(){
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
-const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.3,5.2);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.25,4.1);
 const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.25));
 const key=new THREE.DirectionalLight(0xffffff,1.5); key.position.set(3,4,5); scene.add(key);
