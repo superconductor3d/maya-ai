@@ -64,6 +64,25 @@ button{pointer-events:auto;cursor:pointer}
  html,body{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
  body{min-height:100dvh}
 }
+
+/* Wider model, smaller voice, landscape scroll (2026-12-25 phone) */
+.editors{flex:.9}
+.preview{flex:1.6}
+#stageCard{width:100%;height:100%;border-radius:0}
+#model{height:auto;min-height:0}
+#voiceSection{padding:4px 6px!important}
+#voiceSection input,#voiceSection select,#voiceSection button{padding:6px 8px!important;font-size:13px!important}
+#voiceSection #voiceText{font-size:16px!important;padding:6px 8px!important}
+#wave{height:16px!important}
+#model.full{position:fixed!important;inset:0!important;z-index:999;width:100vw!important;height:100dvh!important;background:#808080}
+@media (orientation:landscape){
+ html,body{height:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+ body{display:block;min-height:100dvh}
+ .editors{height:42vh;flex:none}
+ .preview{height:72vh;flex:none}
+ #stageCard{width:100%;height:100%}
+ #model{height:100%}
+}
 </style></head><body>
 <header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
 <div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
@@ -576,9 +595,12 @@ async function scanVoice(file){
  b.style.cssText='position:absolute;top:6px;right:6px;z-index:6;background:#000a;color:#fff;border:1px solid #fff6;border-radius:6px;width:30px;height:30px;font-size:16px';
  host.appendChild(b);
  function toggle(){
-   if(document.fullscreenElement)document.exitFullscreen();
-   else if(host.requestFullscreen)host.requestFullscreen();
-   else if(host.webkitRequestFullscreen)host.webkitRequestFullscreen();
+   if(document.fullscreenElement){document.exitFullscreen();host.classList.remove('full');return;}
+   if(host.classList.contains('full')){host.classList.remove('full');window.dispatchEvent(new Event('resize'));return;}
+   const req=host.requestFullscreen||host.webkitRequestFullscreen;
+   if(req){try{const r=req.call(host);if(r&&r.catch)r.catch(()=>host.classList.add('full'));}catch(e){host.classList.add('full');}}
+   else host.classList.add('full');
+   setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
  }
  b.onclick=e=>{e.stopPropagation();toggle();};
  let last=0;
