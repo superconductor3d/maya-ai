@@ -113,87 +113,55 @@ sync();run();
 <script defer src="studio/daw.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
 <script>
+(function(){
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
-const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.3,5.2);
 const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));
-const key=new THREE.DirectionalLight(0xffffff,1.4); key.position.set(3,4,5); scene.add(key);
-const grid=new THREE.GridHelper(8,24,0x333333,0x555555); grid.position.y=-1.55; scene.add(grid);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.25));
+const key=new THREE.DirectionalLight(0xffffff,1.5); key.position.set(3,4,5); scene.add(key);
+const grid=new THREE.GridHelper(8,24,0x333333,0x666666); grid.position.y=-1.6; scene.add(grid);
 const group=new THREE.Group(); scene.add(group);
-const solid=new THREE.MeshStandardMaterial({color:0xb5b5b5,roughness:.55,metalness:.05});
+const solid=new THREE.MeshStandardMaterial({color:0xb8b8b8,roughness:.55,metalness:.05});
 const lineMat=new THREE.LineBasicMaterial({color:0x111111});
-function gridLines(geo,step=1){
-  // quad grid: keep only edges shared by the parametric rows/cols via wireframe of low-seg geometry, diagonals removed by threshold on index pairs
+function gridLines(geo){
   const g=geo.index?geo.toNonIndexed():geo; const pos=g.attributes.position; const pts=[];
-  for(let i=0;i<pos.count;i+=3){for(const[a,b]of[[0,1],[1,2]]){pts.push(pos.getX(i+a),pos.getY(i+a),pos.getZ(i+a),pos.getX(i+b),pos.getY(i+b),pos.getZ(i+b))}}
+  for(let i=0;i<pos.count;i+=3){for(const pr of [[0,1],[1,2]]){const a=pr[0],b=pr[1];pts.push(pos.getX(i+a),pos.getY(i+a),pos.getZ(i+a),pos.getX(i+b),pos.getY(i+b),pos.getZ(i+b));}}
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
   return new THREE.LineSegments(lg,lineMat);
 }
-function part(geo,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
-  const m=new THREE.Mesh(geo,solid); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.rotation.set(rx,ry,rz);
+function part(geo,x,y,z,sx,sy,sz,rx,ry,rz){
+  const m=new THREE.Mesh(geo,solid); m.position.set(x||0,y||0,z||0); m.scale.set(sx||1,sy||1,sz||1); m.rotation.set(rx||0,ry||0,rz||0);
   const l=gridLines(geo); l.position.copy(m.position); l.scale.copy(m.scale); l.rotation.copy(m.rotation);
-  const g=new THREE.Group(); g.add(m,l); return g;
+  const g=new THREE.Group(); g.add(m); g.add(l); return g;
 }
 function head(){
   const h=new THREE.Group();
-  // cranium + face: sphere tapered by vertex shaping
   const skull=new THREE.SphereGeometry(1,28,22); const pa=skull.attributes.position;
   for(let i=0;i<pa.count;i++){let x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);
-    if(y<0){const t=-y; x*=1-.28*t; z*=1-.18*t; if(z>0)z-= .22*t*t;} // jaw/chin taper
-    if(z>0&&y<.25&&y>-.75)z*=.92; // flatten face plane
+    if(y<0){const t=-y; x*=1-.28*t; z*=1-.18*t; if(z>0)z-=.22*t*t;}
+    if(z>0&&y<.25&&y>-.75)z*=.92;
     pa.setXYZ(i,x,y,z);}
   skull.computeVertexNormals();
   h.add(part(skull,0,.35,0,.82,1.02,.9));
-  h.add(part(new THREE.CylinderGeometry(.42,.5,.85,20,6,true),0,-.95,-.05,1,1,.9)); // neck
-  h.add(part(new THREE.ConeGeometry(.16,.5,14,5),0,-.02,.88,1,1,1,Math.PI/2.25,0,0)); // nose
-  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),.8,.28,0,1,1.25,1,0,Math.PI/2,0)); // ear R
-  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),-.8,.28,0,1,1.25,1,0,Math.PI/2,0)); // ear L
-  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),.3,.42,.76,1,.72,1)); // eye R
-  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),-.3,.42,.76,1,.72,1)); // eye L
-  h.add(part(new THREE.TorusGeometry(.2,.035,6,20),0,-.48,.72,1,.42,1)); // lips
+  h.add(part(new THREE.CylinderGeometry(.42,.5,.85,20,6,true),0,-.95,-.05,1,1,.9));
+  h.add(part(new THREE.ConeGeometry(.16,.5,14,5),0,-.02,.88,1,1,1,Math.PI/2.25,0,0));
+  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),.8,.28,0,1,1.25,1,0,Math.PI/2,0));
+  h.add(part(new THREE.TorusGeometry(.17,.055,8,20),-.8,.28,0,1,1.25,1,0,Math.PI/2,0));
+  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),.3,.42,.76,1,.72,1));
+  h.add(part(new THREE.TorusGeometry(.13,.03,6,18),-.3,.42,.76,1,.72,1));
+  h.add(part(new THREE.TorusGeometry(.2,.035,6,20),0,-.48,.72,1,.42,1));
   h.rotation.y=-.55; return h;
 }
 group.add(head());
-window.__vfBuild)window.__vfBuild($('m').value); }
-function run(){ const h=$('html').value;
- const title=(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||[])[1];
- const text=(h.match(/<p[^>]*>([\s\S]*?)<\/p>/i)||[])[1];
- const prompt=(h.match(/data-model=["']([^"']+)["']/i)||[])[1];
- if(title)$('stageTitle').textContent=title.replace(/<[^>]+>/g,'').trim();
- if(text)$('stageText').textContent=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
- if(prompt)$('m').value=prompt;
- const bg=($('css').value.match(/background:\s*([^;]+);/)||[])[1]; if(bg)$('stage').style.background=bg.trim();
-}
-['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
-sync();run();
-</script>
-<script defer src="studio/backend-voice.js"></script>
-<script defer src="studio/sound-studio.js"></script>
-<script defer src="studio/daw.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
-<script>
-const box=document.getElementById('model');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
-const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
-const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));
-const key=new THREE.DirectionalLight(0xffffff,1.4); key.position.set(3,4,5); scene.add(key);
-const grid=new THREE.GridHelper(8,24,0x333333,0x555555); grid.position.y=-1.55; scene.add(grid);
-const group=new THREE.Group(); scene.add(group);
-const wire=new THREE.MeshStandardMaterial({color:0xbdbdbd,wireframe:true,roughness:.55,metalness:.05});
-const solid=new THREE.MeshStandardMaterial({color:0xa8a8a8,roughness:.6,metalness:.05,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-function frame(obj){const b=new THREE.Box3().setFromObject(obj);const c=b.getCenter(new THREE.Vector3());const sz=b.getSize(new THREE.Vector3());const sc=3.1/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);obj.position.set(-c.x*sc,-c.y*sc,-c.z*sc)}
-function show(obj){group.clear();obj.traverse(o=>{if(o.isMesh){o.material=solid;const w=new THREE.Mesh(o.geometry,wire);w.position.copy(o.position);w.rotation.copy(o.rotation);w.scale.copy(o.scale);o.parent.add(w)}});frame(obj);group.add(obj)}
-function fallback(){show(new THREE.Mesh(new THREE.TorusKnotGeometry(1,.32,160,24),solid))}
-new GLTFLoader().load('model/maya-hyper3d.glb',g=>show(g.scene),undefined,fallback);
-window.__vfBuild=()=>{group.rotation.y+=Math.PI/4};
+window.__vfBuild=function(){group.rotation.y+=Math.PI/4;};
 let drag=false,px=0,py=0;
-box.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;box.setPointerCapture(e.pointerId)});
-box.addEventListener('pointermove',e=>{if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY});
-box.addEventListener('pointerup',()=>drag=false);
-function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
-new ResizeObserver(size).observe(box);size();
-(function loop(){requestAnimationFrame(loop);if(!drag)group.rotation.y+=.003;ren.render(scene,cam)})();
+box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
+box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;});
+window.addEventListener('pointerup',function(){drag=false;});
+function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(size).observe(box); size();
+(function loop(){requestAnimationFrame(loop);if(!drag)group.rotation.y+=.003;ren.render(scene,cam);})();
+})();
 </script>
 </body></html>
