@@ -246,7 +246,7 @@ async function build3d(){
    btn.textContent='Building 3D…';
    const pre=await gradio('preprocess_image',[{path:path,meta:{_type:'gradio.FileData'}}]);
    const img=pre[0];
-   const out=await gradio('generate_glb',[img,0,1024,7.5,0.7,12,5.0,7.5,0.5,12,3.0,1.0,0.0,12,3.0,300000,2048]);
+   const out=await gradio('generate_glb',[img,0,'1024',7.5,0.7,12,5.0,7.5,0.5,12,3.0,1.0,0.0,12,3.0,300000,2048]);
    const file=out[0]; const glbUrl=file.url||(SPACE+'/gradio_api/file='+file.path);
    btn.textContent='Loading model…';
    // Load offscreen first; head stays until this validates
