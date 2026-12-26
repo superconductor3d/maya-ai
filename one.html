@@ -36,7 +36,9 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 @media(max-width:900px){.title{font-size:14px}.search,.follow{display:none}.code pre,.code textarea{font-size:12px;padding:10px}}
 html,body{width:100%;overflow:hidden;overscroll-behavior:none}
 header,.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.code textarea,.code pre{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.code textarea{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:auto;-webkit-user-select:text;user-select:text;pointer-events:auto}
+.stagebar input{font-size:16px;-webkit-user-select:text;user-select:text;pointer-events:auto}
+button{pointer-events:auto;cursor:pointer}
 @media(max-width:600px){
  header{height:40px;padding:0 8px;gap:6px}.logo{font-size:17px}.title{font-size:14px}.pro{font-size:9px}
  .signup,.login{padding:5px 8px;font-size:12px;white-space:nowrap}
