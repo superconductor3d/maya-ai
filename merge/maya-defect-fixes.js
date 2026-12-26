@@ -22,3 +22,14 @@
  var obs=new MutationObserver(function(){document.querySelectorAll('button').forEach(function(b){if(/^(Download image|Make video|Download video|Done)$/.test(b.textContent.trim()))b.style.display='none';});});
  obs.observe(document.body,{childList:true,subtree:true});
 })();
+(function(){
+ var st=document.createElement('style');st.textContent='#avatar{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;z-index:0!important}#avatar img,#avatar video{width:100%!important;height:100%!important;object-fit:cover!important}#log{position:fixed!important;left:12px;right:12px;bottom:92px;height:auto!important;max-height:32dvh;z-index:35;background:rgba(0,0,0,.45);border-radius:16px;padding:8px;color:#fff}#talkSheet{z-index:40!important}';document.head.appendChild(st);
+ document.addEventListener('submit',function(e){
+  var input=e.target.querySelector('input');if(!input)return;var t=input.value.trim();if(!t)return;
+  if(/weather|make.*(image|picture|photo|video)|generate.*(image|picture|photo|video)|create.*(image|picture|photo|video)/i.test(t)){
+   e.preventDefault();e.stopImmediatePropagation();input.value='';
+   var m=t.replace(/what is the weather.*in ([a-z ]+?)( today)?\??$/i,'weather in $1');
+   if(window.mayaRoute)window.mayaRoute(m);
+  }
+ },true);
+})();
