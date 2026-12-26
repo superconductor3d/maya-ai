@@ -181,35 +181,60 @@ function hiCss(s){return esc(s).replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1
 function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
 async function build3d(){
  const prompt=$('m').value.trim(); if(!prompt)return;
- const btn=document.querySelector('.hyperbar button'); const old=btn.textContent; btn.textContent='Generating…';
- // head stays the detailed sculpted model
- if(/head|face|profile/i.test(prompt)&&!/house|car|table|chair|castle|rocket|dragon|city|tree|boat|plane|robot/i.test(prompt)){
-   if(window.__vfBuild)window.__vfBuild(prompt); btn.textContent=old; return;
+ const btn=document.querySelector('.hyperbar button'); const old=btn.textContent;
+ if(/head|face|profile/i.test(prompt)&&!/house|car|table|chair|castle|rocket|dragon|city|tree|boat|plane|robot|dog|cat|horse/i.test(prompt)){
+   if(window.__vfBuild)window.__vfBuild(prompt); return;
  }
- try{
-  const ask='Write ONLY JavaScript code, no markdown, no explanation. It runs in a Three.js r147 page with variables already defined: THREE, scene, group (THREE.Group, already cleared), solid (gray material), lineMat (black line material), boxPart(w,h,d,x,y,z,mat) returns a gridded box group, part(geometry,x,y,z,sx,sy,sz,rx,ry,rz) returns a gridded mesh group. Build this as a REALISTIC detailed sculpted 3D model like a professional 3D scan: smooth curved surfaces with high segment counts (SphereGeometry/CylinderGeometry/LatheGeometry/TubeGeometry with 48+ segments), tapered and beveled forms, layered detail parts, natural proportions, gray sculpt material with black wireframe grid overlay on every mesh, centered near origin, sitting on y=-1.6 floor, about 3 units tall, add everything to group: '+prompt+'. Use at least 25 parts for detail, smooth shading, no plain boxes except where the object truly is boxy; add a wireframe copy (MeshBasicMaterial color 0x111111 wireframe transparent opacity 0.25) over every mesh so it has the same grid topology look as the detailed head. Do not create renderer/camera/scene. Do not use imports, fetch, or external assets.';
-  const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
-  const j=await r.json(); let code=(j.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
-  if(!code||code.length<30)throw new Error('empty');
-  $('js').value='// AI generated from: '+prompt+'\n'+code; if(window.syncNB)window.syncNB();
-  if(window.__vfClear)window.__vfClear();
-  new Function('THREE','scene','group','solid','lineMat','boxPart','part',code)
-    (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
-  $('jsout').textContent='Built: '+prompt;
- }catch(e){
-  try{
-   const ask2='Your previous JavaScript failed with error: '+(e.message||e)+'. Rewrite ONLY corrected JavaScript, no markdown. Variables defined: THREE, scene, group, solid, lineMat, boxPart(w,h,d,x,y,z,mat), part(geometry,x,y,z,sx,sy,sz,rx,ry,rz). Build realistic detailed sculpted model, smooth high-segment geometry, gray + black wireframe overlay, centered, floor y=-1.6, 3 units tall, add to group: '+prompt;
-   const r2=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask2})});
-   const j2=await r2.json(); let code2=(j2.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
-   $('js').value='// AI generated from: '+prompt+'\n'+code2; if(window.syncNB)window.syncNB();
-   if(window.__vfClear)window.__vfClear();
-   new Function('THREE','scene','group','solid','lineMat','boxPart','part',code2)
-     (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
-   $('jsout').textContent='Built: '+prompt;
-  }catch(e2){
-  if(window.__vfBuild)window.__vfBuild(prompt);
-  $('jsout').textContent='Built locally: '+prompt+' ('+(e2.message||e2)+')'; }
+ // Advanced generator: plan -> code -> test-build offscreen -> validate detail -> only then swap.
+ // The detailed head stays in the grid until a generated model passes the detail bar.
+ const helpers='Variables defined: THREE, scene, group (add everything to group), solid, lineMat, '
+  +'boxPart(w,h,d,x,y,z,mat), part(geometry,x,y,z,sx,sy,sz,rx,ry,rz) gridded mesh, '
+  +'sculpt(geometry,x,y,z,sx,sy,sz,rx,ry,rz) smooth gray sculpt mesh with black wireframe grid overlay. ';
+ const rules='Write ONLY JavaScript, no markdown. Build a REALISTIC detailed sculpted model like a professional 3D scan, '
+  +'matching the detailed head quality: at least 25 sculpt() parts, smooth high-segment geometry (48+ segments: '
+  +'Sphere, Cylinder, Lathe, Tube, Torus, Cone), tapered/beveled/layered forms, natural proportions and pose, '
+  +'every part positioned in 3D space forming one coherent object (not stacked primitives), centered at origin, '
+  +'floor y=-1.6, about 3 units tall, rotated y=-0.5. No renderer/camera/scene/imports/fetch/external assets. Model: ';
+ async function askAI(msg){
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+   const j=await r.json(); return (j.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
  }
+ function testBuild(code){
+   const test=new window.THREE.Group();
+   new Function('THREE','scene','group','solid','lineMat','boxPart','part','sculpt',code)
+     (window.THREE,window.__scene,test,window.__solid,window.__lineMat,window.__boxPart,window.__part,window.__sculpt);
+   let meshes=0,verts=0;
+   test.traverse(function(o){if(o.isMesh){meshes++;
+     const pos=o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;
+     if(pos)verts+=pos.count;}});
+   const box=new window.THREE.Box3().setFromObject(test);
+   const size=box.getSize(new window.THREE.Vector3());
+   return {test:test,meshes:meshes,verts:verts,size:size,
+     pass:meshes>=20&&verts>=4000&&size.x>0.8&&size.y>0.8&&size.z>0.4};
+ }
+ let lastErr='';
+ for(let attempt=1;attempt<=3;attempt++){
+   btn.textContent='Generating '+attempt+'/3…';
+   try{
+     const code=await askAI(helpers+rules+prompt+
+       (lastErr?'. Previous attempt failed validation: '+lastErr+'. Fix it with more detailed sculpted parts.':''));
+     if(!code||code.length<100)throw new Error('empty code');
+     $('js').value='// AI generated from: '+prompt+'\n'+code;
+     if(window.syncNB)window.syncNB();
+     const res=testBuild(code);
+     if(res.pass){
+       window.__group.clear();
+       while(res.test.children.length)window.__group.add(res.test.children[0]);
+       $('jsout').textContent='Built: '+prompt+' ('+res.meshes+' parts, '+res.verts+' vertices)';
+       btn.textContent=old; return;
+     }
+     lastErr='only '+res.meshes+' parts / '+res.verts+' vertices, size '+
+       res.size.x.toFixed(1)+'x'+res.size.y.toFixed(1)+'x'+res.size.z.toFixed(1);
+   }catch(e){ lastErr=e.message||String(e); }
+ }
+ // Never replace the detailed head with a poor model
+ $('jsout').textContent='Kept detailed head — generator not detailed enough yet for: '+prompt+' ('+lastErr+')';
  btn.textContent=old;
 }
 function run(){ const h=$('html').value;
@@ -438,7 +463,14 @@ function syncSliders(){const HP=window.__hp;syncCode();
   window.__hp[pr[1]]=el.value/100;if(headObj){const HP=window.__hp;headObj.scale.set(.397*HP.jaw,.397,.397*HP.nose);}else loadHead();});});
 window.model={build:buildPrompt,rotate:function(a){group.rotation.y+=a||.5;},group:group};
 window.__scene=scene;window.__group=group;window.__solid=solid;window.__lineMat=lineMat;
-window.__boxPart=boxPart;window.__part=part;window.__vfClear=function(){group.clear();cam.position.z=6.2;cam.position.y=.2;};
+window.__boxPart=boxPart;window.__part=part;
+window.__sculpt=function(geo,x,y,z,sx,sy,sz,rx,ry,rz){
+ const g=new THREE.Group();
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.55,metalness:.03}));
+ m.castShadow=true;m.receiveShadow=true;g.add(m);
+ const w=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.25}));
+ g.add(w);g.position.set(x||0,y||0,z||0);g.scale.set(sx||1,sy||1,sz||1);
+ g.rotation.set(rx||0,ry||0,rz||0);return g;};window.__vfClear=function(){group.clear();cam.position.z=6.2;cam.position.y=.2;};
 let drag=false,px=0,py=0;
 box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
 box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;});
