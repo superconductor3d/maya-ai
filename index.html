@@ -1004,7 +1004,7 @@ try{mayaPrompt+='\nAct like Muse, Jawanza personal agent: understand the real go
 (function(){
  var old=window.mayaRoute;
  window.mayaRoute=function(m){
-  if(/connect google|pair host|computer host|terminal|my files/i.test(m||'')){
+  if(/pair host|computer host|terminal|my files/i.test(m||'')){
    window.open('maya-host.html','_blank');
    if(window.add)add('Opened Maya Host in a new tab.');
    if(window.speak)speak('I opened Maya Host in a new tab.');
