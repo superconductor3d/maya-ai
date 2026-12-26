@@ -206,9 +206,9 @@ console.log("status: live");</textarea></div>
  style="background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <select id="voicePick" aria-label="Voice" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
-<option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option><option>Gemini Kore</option><option>Gemini Puck</option><option>Gemini Charon</option><option>Gemini Fenrir</option><option>Gemini Aoede</option><option>Gemini Leda</option><option>Gemini Orus</option><option>Gemini Zephyr</option>
+<option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option><option>Gemini Zephyr</option><option>Gemini Puck</option><option>Gemini Charon</option><option>Gemini Kore</option><option>Gemini Fenrir</option><option>Gemini Leda</option><option>Gemini Orus</option><option>Gemini Aoede</option><option>Gemini Callirrhoe</option><option>Gemini Autonoe</option><option>Gemini Enceladus</option><option>Gemini Iapetus</option><option>Gemini Umbriel</option><option>Gemini Algieba</option><option>Gemini Despina</option><option>Gemini Erinome</option><option>Gemini Algenib</option><option>Gemini Rasalgethi</option><option>Gemini Laomedeia</option><option>Gemini Achernar</option><option>Gemini Alnilam</option><option>Gemini Schedar</option><option>Gemini Gacrux</option><option>Gemini Pulcherrima</option><option>Gemini Achird</option><option>Gemini Zubenelgenubi</option><option>Gemini Vindemiatrix</option><option>Gemini Sadachbia</option><option>Gemini Sadaltager</option><option>Gemini Sulafat</option>
 </select>
-<input id="soundSearch" placeholder="Search 7,298 free sounds" aria-label="Search free sound library" oninput="searchSounds(this.value)"
+<input id="soundSearch" placeholder="Search 8,773 free sounds" aria-label="Search free sound library" oninput="searchSounds(this.value)"
  style="flex:1;min-width:130px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
 <select id="soundPick" aria-label="Free sound" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
 <option value="">No sound</option>
@@ -405,6 +405,36 @@ async function build3d(){
  // Poly Haven CC0), Maya AI writes the loader code for the found model.
  // No database match: Maya writes code, image generated, maya-3d converts to GLB.
  btn.textContent='Searching free models…';
+   // Big free model catalog: Poly Haven CC0 522 + Mint ~8,400
+   try{
+     if(!window.__modelCatalog){
+       const base=location.hostname.includes('github.io')?'studio/':'studio/';
+       window.__modelCatalog=await (await fetch(base+'model-library.json')).json();
+     }
+     const q=prompt.toLowerCase();
+     const hit=window.__modelCatalog.find(m=>m[0].toLowerCase()===q)||
+       window.__modelCatalog.find(m=>m[0].toLowerCase().includes(q)&&q.length>3);
+     if(hit&&hit[2].includes('Poly Haven')){
+       const files=await (await fetch('https://api.polyhaven.com/files/'+hit[1])).json();
+       const gltf=files.gltf&&Object.values(files.gltf)[0];
+       const url=gltf&&gltf.gltf&&gltf.gltf.url;
+       if(url){
+         const code='// Written by Maya AI from: '+prompt+'\n// Free model: '+hit[0]+' (Poly Haven CC0)\n'+
+          'const loader = new THREE.GLTFLoader();\nloader.load("'+url+'", (g) => { const obj=g.scene;'+
+          'obj.traverse(o=>{if(!o.isMesh)return;o.material=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:0.55});'+
+          'const wire=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:0.38}));'+
+          'wire.position.copy(o.position);wire.rotation.copy(o.rotation);wire.scale.copy(o.scale);o.parent.add(wire);});'+
+          'const b=new THREE.Box3().setFromObject(obj);const sz=b.getSize(new THREE.Vector3());const c=b.getCenter(new THREE.Vector3());'+
+          'const sc=2.6/Math.max(sz.x,sz.y,sz.z);obj.scale.setScalar(sc);obj.position.set(-c.x*sc,-c.y*sc,-c.z*sc);obj.rotation.y=-0.5;group.clear();group.add(obj);});';
+         $('js').value=code;
+         $('py').value='# Written by Maya AI from: '+prompt+'\nmodel = {"name": "'+hit[0]+'", "source": "Poly Haven CC0"}\nprint(model)';
+         if(window.syncNB)window.syncNB();
+         new Function('THREE','scene','group',code)(window.THREE,window.__scene,window.__group);
+         $('jsout').textContent='Maya wrote the code — '+hit[0]+' from Poly Haven CC0 loading.';
+         btn.textContent=old;return;
+       }
+     }
+   }catch(e){}
  try{
    const slug=prompt.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
    let found=null;
@@ -703,7 +733,15 @@ async function speakInput(){
  try{
    if(soundName){
      out.textContent='Playing free sound: '+soundName+' · waveform tracking';
-     const blob=await (await fetch(soundUrl||SOUND_LIB[soundName])).blob();
+     let blob;
+     if(soundUrl&&soundUrl.endsWith('.js')){
+       const txt=await (await fetch(soundUrl)).text();
+       const m=txt.match(/data:audio\/[^;]+;base64,([A-Za-z0-9+/=]+)/);
+       if(!m)throw new Error('instrument sample not found');
+       const raw=atob(m[1]),arr=new Uint8Array(raw.length);
+       for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+       blob=new Blob([arr],{type:'audio/mpeg'});
+     }else blob=await (await fetch(soundUrl||SOUND_LIB[soundName])).blob();
      await playTracked(blob,{rate:1,type:'allpass'});
    }
    if(presetName&&presetName.startsWith('Gemini ')){
