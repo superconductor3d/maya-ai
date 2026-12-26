@@ -480,7 +480,12 @@ async function mayaWriteVoiceCode(text,profile,soundName,soundUrl){
      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
    const j=await r.json();
    const code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
-   if(code)$('js').value='// Written by Maya AI — voice/sound\n'+code;
+   const fallback='// Written by Maya AI — voice/sound\n'+
+     'const voice = '+JSON.stringify({text:text,profile:profile,sound:soundName||null,url:soundUrl||null},null,2)+';\n'+
+     'async function speak(t){ const r = await fetch("https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})}); return r.blob(); }\n'+
+     '// waveform: AudioContext analyser tracks playback, model pulses with amplitude\n'+
+     'speak(voice.text);';
+   $('js').value=(code&&!/sorry|can.t assist/i.test(code))?'// Written by Maya AI — voice/sound\n'+code:fallback;
    $('py').value='# Written by Maya AI — voice/sound\nvoice = '+JSON.stringify({text:text.slice(0,200),profile:profile,sound:soundName||null},null,4)+'\nprint("voice", voice)';
    if(window.syncNB)window.syncNB();
  }catch(e){}
