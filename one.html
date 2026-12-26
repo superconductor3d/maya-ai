@@ -143,7 +143,15 @@ function head(){
     if(z>0&&y<.25&&y>-.75)z*=.92;
     pa.setXYZ(i,x,y,z);}
   skull.computeVertexNormals();
-  h.add(part(skull,0,.35,0,.82,1.02,.9));
+  const skullMesh=new THREE.Mesh(skull,solid); skullMesh.position.set(0,.35,0); skullMesh.scale.set(.82,1.02,.9); h.add(skullMesh);
+  function shaped(theta,phi){let x=Math.sin(phi)*Math.cos(theta),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(theta);
+    if(y<0){const t=-y;x*=1-.28*t;z*=1-.18*t;if(z>0)z-=.22*t*t;}
+    if(z>0&&y<.25&&y>-.75)z*=.92;
+    return new THREE.Vector3(x*.82,y*1.02+.35,z*.9);}
+  for(let i=1;i<14;i++){const phi=i*Math.PI/14;const pts=[];for(let j=0;j<=64;j++)pts.push(shaped(j/64*Math.PI*2,phi));
+    h.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));}
+  for(let i=0;i<20;i++){const th=i/20*Math.PI*2;const pts=[];for(let j=0;j<=48;j++)pts.push(shaped(th,j/48*Math.PI));
+    h.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));}
   h.add(part(new THREE.CylinderGeometry(.42,.5,.85,20,6,true),0,-.95,-.05,1,1,.9));
   h.add(part(new THREE.ConeGeometry(.16,.5,14,5),0,-.02,.88,1,1,1,Math.PI/2.25,0,0));
   h.add(part(new THREE.TorusGeometry(.17,.055,8,20),.8,.28,0,1,1.25,1,0,Math.PI/2,0));
@@ -161,7 +169,7 @@ box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+
 window.addEventListener('pointerup',function(){drag=false;});
 function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
 new ResizeObserver(size).observe(box); size();
-(function loop(){requestAnimationFrame(loop);if(!drag)group.rotation.y+=.003;ren.render(scene,cam);})();
+(function loop(){requestAnimationFrame(loop);if(!drag)group.rotation.y+=.0008;ren.render(scene,cam);})();
 })();
 </script>
 </body></html>
