@@ -179,6 +179,22 @@ button{pointer-events:auto;cursor:pointer}
  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
 })();
 <!-- maya-auto-v1 -->
+</script><script>
+/* Maya self-redeploy door (password, keys stay in backend vault) */
+(function(){
+ var b=document.createElement('button');b.textContent='Maya redeploy';
+ b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
+ b.onclick=function(){
+   var pw=prompt('Maya deploy password');if(!pw)return;
+   b.textContent='Redeploying…';
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
+   .then(function(r){return r.json();})
+   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
+   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
+ };
+ document.body.appendChild(b);
+})();
 </script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
@@ -1264,4 +1280,20 @@ new ResizeObserver(size).observe(box); size();
  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
 })();
 <!-- maya-auto-v1 -->
+</script><script>
+/* Maya self-redeploy door (password, keys stay in backend vault) */
+(function(){
+ var b=document.createElement('button');b.textContent='Maya redeploy';
+ b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
+ b.onclick=function(){
+   var pw=prompt('Maya deploy password');if(!pw)return;
+   b.textContent='Redeploying…';
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
+   .then(function(r){return r.json();})
+   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
+   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
+ };
+ document.body.appendChild(b);
+})();
 </script></body></html>

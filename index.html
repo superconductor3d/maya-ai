@@ -332,6 +332,22 @@ async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )
  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
 })();
 <!-- maya-auto-v1 -->
+</script><script>
+/* Maya self-redeploy door (password, keys stay in backend vault) */
+(function(){
+ var b=document.createElement('button');b.textContent='Maya redeploy';
+ b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
+ b.onclick=function(){
+   var pw=prompt('Maya deploy password');if(!pw)return;
+   b.textContent='Redeploying…';
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
+   .then(function(r){return r.json();})
+   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
+   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
+ };
+ document.body.appendChild(b);
+})();
 </script></body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
 async function screenControl(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){speak('Screen control needs a computer browser. On your phone, tell me what you see and I will walk you through it.');return;}try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true});var d=overlay();var wrap=document.createElement('div');wrap.style.cssText='flex:1;position:relative;overflow:hidden';var v=document.createElement('video');v.srcObject=stream;v.autoplay=true;v.playsInline=true;v.muted=true;v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';wrap.appendChild(v);var ring=document.createElement('div');ring.style.cssText='position:absolute;width:44px;height:44px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:50%;top:50%;box-shadow:0 0 0 4px rgba(10,132,255,.35)';wrap.appendChild(ring);d.appendChild(wrap);wrap.addEventListener('pointermove',function(e){var r=wrap.getBoundingClientRect();ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';});bar(d,'Stop',function(){stream.getTracks().forEach(function(t){t.stop();});d.remove();});speak('I can see your screen. Move around and tell me what to help with.');}catch(e){speak('Screen sharing was cancelled. Tap Screen control when you are ready.');}}
 return{buildWebsite:buildWebsite,screenControl:screenControl};})();
@@ -1141,4 +1157,20 @@ window.mayaBrowserSound=(function(){
  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
 })();
 <!-- maya-auto-v1 -->
+</script><script>
+/* Maya self-redeploy door (password, keys stay in backend vault) */
+(function(){
+ var b=document.createElement('button');b.textContent='Maya redeploy';
+ b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
+ b.onclick=function(){
+   var pw=prompt('Maya deploy password');if(!pw)return;
+   b.textContent='Redeploying…';
+   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
+   .then(function(r){return r.json();})
+   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
+   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
+ };
+ document.body.appendChild(b);
+})();
 </script></body></html>
