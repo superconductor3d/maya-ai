@@ -1,0 +1,24 @@
+(function(){
+ function cleanMedia(m){return String(m||'').replace(/^(make|generate|create|draw)\s+(me\s+)?(an?\s+)?(image|picture|photo|video)\s*(of\s+)?/i,'').trim()||'Chicago skyline';}
+ function playIdle(){document.querySelectorAll('video').forEach(function(v){v.muted=true;v.loop=true;v.playsInline=true;if(v.paused&&v.readyState>1){var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
+ setInterval(playIdle,1000);playIdle();
+ var old=window.mayaRoute;
+ window.mayaRoute=function(m){
+  var t=String(m||'').trim();
+  if(/weather/i.test(t)&&!/weather in/i.test(t)){
+   fetch('https://api.open-meteo.com/v1/forecast?latitude=41.8781&longitude=-87.6298&current=temperature_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago').then(function(r){return r.json();}).then(function(j){var c=j.current,d=j.daily;var msg='Weather in Chicago: '+Math.round(c.temperature_2m)+' degrees, feels '+Math.round(c.apparent_temperature)+'. High '+Math.round(d.temperature_2m_max[0])+', low '+Math.round(d.temperature_2m_min[0])+'. Rain chance '+d.precipitation_probability_max[0]+' percent. Wind '+Math.round(c.wind_speed_10m)+' miles per hour.';if(window.add)add(msg);if(window.speak)speak(msg);}).catch(function(){if(old)old('weather in Chicago');});
+   return true;
+  }
+  if(/^(make|generate|create|draw)\b.*\b(image|picture|photo)\b/i.test(t)){
+   var p=cleanMedia(t);var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+p);
+   window.open(url,'_blank');if(window.add)add('Image opened in a new tab: '+p);if(window.speak)speak('Making your image in a new tab.');return true;
+  }
+  if(/^(make|generate|create)\b.*\bvideo\b/i.test(t)){
+   var vp=cleanMedia(t);
+   if(window.mayaOpenVideo){if(window.speak)speak('Making your true motion video.');window.mayaOpenVideo.generate(vp).then(function(url){window.open(url,'_blank');}).catch(function(){var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+vp);window.open(url,'_blank');if(window.add)add('Video GPU offline, image scene opened in a new tab: '+vp);});return true;}
+  }
+  return old?old(m):false;
+ };
+ var obs=new MutationObserver(function(){document.querySelectorAll('button').forEach(function(b){if(/^(Download image|Make video|Download video|Done)$/.test(b.textContent.trim()))b.style.display='none';});});
+ obs.observe(document.body,{childList:true,subtree:true});
+})();
