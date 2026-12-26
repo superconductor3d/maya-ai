@@ -477,8 +477,11 @@ async function build3d(){
    if(found){glbUrl=found.url;}
    else{
      btn.textContent='Maya generating model…';
-     const imgUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', single object, plain white background, studio lighting, full view')+'?width=1024&height=1024&nologo=true';
-     const blob=await (await fetch(imgUrl)).blob();
+     // Maya own image engine (no Pollinations): reference image for 3D generation
+     const imgRes=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-image',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+', single object, plain white background, studio lighting, full view',seed:Date.now()%100000})});
+     if(!imgRes.ok)throw new Error('maya-image '+imgRes.status);
+     const blob=await imgRes.blob();
      const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
      const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d',
        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64})});
