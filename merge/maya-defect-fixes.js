@@ -35,3 +35,8 @@
 })();
 
 (function(){var st=document.createElement('style');st.textContent='#avatar img,#avatar video{object-position:center 18%!important}';document.head.appendChild(st);})();
+(function(){
+ function handle(t,input){if(!/weather|make.*(image|picture|photo|video)|generate.*(image|picture|photo|video)|create.*(image|picture|photo|video)/i.test(t))return false;if(input)input.value='';if(window.mayaRoute)window.mayaRoute(t);return true;}
+ document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!/send|↑/i.test(b.textContent))return;var input=document.querySelector('#talkSheet input,input');if(input&&handle(input.value.trim(),input)){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var input=e.target;if(input&&input.tagName==='INPUT'&&handle(input.value.trim(),input)){e.preventDefault();e.stopImmediatePropagation();}},true);
+})();
