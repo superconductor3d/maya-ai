@@ -1,9 +1,98 @@
-<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoiceForge</title>
-<style>body{margin:0;background:#05070a;color:#fff;font-family:system-ui}header{padding:14px 20px;background:#080b10;border-bottom:1px solid #1c2533}main{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100vh - 60px)}@media(max-width:700px){main{grid-template-columns:1fr;height:auto}}.pane{border-right:1px solid #1c2533;padding:14px;overflow:auto}textarea{width:100%;height:45%;background:#0b0f16;color:#9be7ff;border:0;padding:14px;font-family:monospace;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700}iframe{width:100%;height:45%;border:0;background:#000}input{width:100%;padding:12px;background:#0b0f16;color:#fff;border:1px solid #333;border-radius:8px;box-sizing:border-box}</style>
-<header><b>VoiceForge</b> · 3D Modeling · Voice + Sound · Code</header>
-<main>
-<div class="pane"><h3>3D + Voice + Sound</h3><input id="m" placeholder="14x12 house wood"><button onclick="f.src='voiceforge.html'">Build 3D</button><iframe id="f"></iframe><textarea id="t">Hello from VoiceForge</textarea><button onclick="BackendVoice(t.value)">Speak</button><section id="sound"><div class="card"></div></section></div>
-<div class="pane"><h3>Code</h3><textarea id="c"><h1>Hello</h1></textarea><button onclick="run()">Run</button><iframe id="o"></iframe></div>
-</main>
-<script defer src="studio/backend-voice.js"></script><script defer src="studio/sound-studio.js"></script><script defer src="studio/daw.js"></script>
-<script>function run(){o.srcdoc=c.value}</script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoiceForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#e5e7eb;font-family:Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
+.logo{font-size:24px}.title{font-weight:800;white-space:nowrap}.pro{background:#facc15;color:#000;font-size:11px;padding:2px 6px;border-radius:3px;font-weight:800}
+.follow{background:#22c55e;color:#000;border:0;border-radius:4px;padding:5px 9px;font-weight:700}.sp{flex:1}.search{color:#9ca3af}.signup{background:#22c55e;border:0;padding:8px 12px;border-radius:4px;font-weight:700}.login{background:#374151;color:#fff;border:0;padding:8px 12px;border-radius:4px}
+.sub{height:44px;background:#0a0a0a;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #1f2937;flex:none}.side{background:#1f2937;color:#fff;border:0;border-radius:5px;padding:8px 12px}.icon{background:#1f2937;border:0;color:#fff;border-radius:5px;padding:8px 11px}.heart{color:#fb7185}
+.editors{flex:1.15;display:grid;grid-template-columns:1fr 1fr;min-height:0;background:#0d1117}
+.pane{min-width:0;display:flex;flex-direction:column;border-right:1px solid #30363d}.pane:last-child{border-right:0}
+.tab{height:38px;background:#161b22;border-top:2px solid #22c55e;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;flex:none}.tab b{font-weight:600}.x{color:#9ca3af}.expand{margin-left:auto;color:#9ca3af}
+.code{position:relative;flex:1;min-height:0;background:#0d1117}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 14px 14px 18px;font:14px/1.55 "SFMono-Regular",Consolas,monospace;white-space:pre-wrap;word-break:break-word;overflow:auto}
+.code pre{pointer-events:none;color:#e6edf3}.code textarea{background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;-webkit-text-fill-color:transparent}
+.tag{color:#7ee787}.attr{color:#79c0ff}.str{color:#a5d6ff}.prop{color:#79c0ff}.val{color:#a5d6ff}.sel{color:#d2a8ff}.num{color:#79c0ff}
+.previewbar{height:46px;background:#050505;border-top:1px solid #222;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
+.previewbar .addr{flex:1;background:#111827;border:1px solid #374151;border-radius:6px;padding:8px 12px;color:#9ca3af;font-size:14px}
+.run{background:#22c55e;color:#000;border:0;border-radius:5px;padding:9px 16px;font-weight:800}
+.preview{flex:1;min-height:0;display:grid;grid-template-columns:1.4fr 1fr;background:#e5e7eb}
+#out{width:100%;height:100%;border:0;background:#fff}
+.tools{background:#0b0f16;color:#fff;padding:14px;overflow:auto;border-left:1px solid #222}.tools h3{margin:4px 0 10px;font-size:15px;letter-spacing:.04em}
+.tools input,.tools textarea{width:100%;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px;margin:0 0 9px;font:inherit}
+.tools button{background:#2563eb;color:#fff;border:0;border-radius:7px;padding:11px 14px;font-weight:700;margin:0 6px 12px 0}
+#model{width:100%;height:150px;border:0;border-radius:8px;background:#000}
+@media(max-width:700px){.title{font-size:14px}.search,.follow{display:none}.preview{grid-template-columns:1fr 1fr}.code pre,.code textarea{font-size:12px;padding:10px}}
+</style></head><body>
+<header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup">Sign Up</button><button class="login">Log In</button></header>
+<div class="sub"><button class="side">▦ Sidebar</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
+<section class="editors">
+<div class="pane"><div class="tab"><span>🟥</span><b>index.html</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+<div class="code"><pre id="hpre"></pre><textarea id="html" spellcheck="false"><!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <title>VoiceForge</title>
+  </head>
+  <body>
+    <main>
+      <h1>VoiceForge 2.0</h1>
+      <p>3D modeling, voice and sound,
+      and code — all in one program.</p>
+      <button>Build</button>
+    </main>
+  </body>
+</html></textarea></div></div>
+<div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+<div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Lato", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: #222;
+  background: #eee;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+main {
+  text-align: center;
+  padding: 2rem;
+}</textarea></div></div>
+</section>
+<div class="previewbar"><span>↻</span><div class="addr">Preview: /</div><button class="run" onclick="run()">▶ Run</button></div>
+<section class="preview">
+<iframe id="out" title="Preview"></iframe>
+<aside class="tools">
+<h3>3D MODELING</h3>
+<input id="m" placeholder="14x12 house, 9 feet tall, wood">
+<button onclick="document.getElementById('model').src='voiceforge.html'">Build 3D</button>
+<iframe id="model" title="3D modeling"></iframe>
+<h3>VOICE + SOUND</h3>
+<textarea id="t" rows="2">Hello from VoiceForge</textarea>
+<button onclick="BackendVoice(document.getElementById('t').value)">Speak</button>
+<section id="sound"><div class="card"></div></section>
+</aside>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function hiHtml(s){return esc(s).replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/([\w-]+)=(&quot;[^&]*?&quot;|"[^"]*")/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
+function hiCss(s){return esc(s).replace(/^([^{}]+)(?=\{)/gm,'<span class="sel">$1</span>').replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1</span>$2').replace(/(:\s*)([^;{}]+)/g,'$1<span class="val">$2</span>')}
+function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
+function run(){ let h=$('html').value; const style='<style>'+$('css').value+'</style>'; $('out').srcdoc=h.includes('</head>')?h.replace('</head>',style+'</head>'):style+h; }
+['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
+sync();run();
+</script>
+<script defer src="studio/backend-voice.js"></script>
+<script defer src="studio/sound-studio.js"></script>
+<script defer src="studio/daw.js"></script>
+</body></html>
