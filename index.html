@@ -1031,4 +1031,19 @@ window.mayaBrowserSound=(function(){
   }).catch(function(){clearTimeout(timer);finish(false);});
  };
 })();
+</script><script>
+/* Maya loading veil while voice generates, animation keeps moving. */
+(function(){
+ var veil=document.createElement('div');
+ veil.textContent='Maya is thinking…';
+ veil.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,.55);color:#fff;padding:8px 16px;border-radius:999px;font:700 14px system-ui;display:none;pointer-events:none';
+ document.body.appendChild(veil);
+ var old=window.speak;
+ window.speak=function(t){
+  veil.style.display='block';
+  if(window.mayaAnim)mayaAnim('thinking');
+  old(t);
+  setTimeout(function(){veil.style.display='none';},6500);
+ };
+})();
 </script></body></html>
