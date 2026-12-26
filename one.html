@@ -84,7 +84,7 @@ main {
 <button onclick="build3d()">Build 3D</button>
 <button class="speak" onclick="BackendVoice(document.getElementById('stageText').textContent)">Speak</button>
 </div>
-<section id="sound"><div class="card"></div></section>
+<section id="sound" style="display:none"><div class="card"></div></section>
 </div></div>
 </section>
 </aside>
@@ -103,8 +103,7 @@ function run(){ const h=$('html').value;
  if(title)$('stageTitle').textContent=title.replace(/<[^>]+>/g,'').trim();
  if(text)$('stageText').textContent=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
  if(prompt)$('m').value=prompt;
- let css=$('css').value.replace(/\bbody\b/g,'#stage').replace(/\bmain\b/g,'#stageCard');
- let st=$('stageStyle'); if(!st){st=document.createElement('style');st.id='stageStyle';document.head.appendChild(st)} st.textContent=css;
+ const bg=($('css').value.match(/background:\s*([^;]+);/)||[])[1]; if(bg)$('stage').style.background=bg.trim();
 }
 ['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 sync();run();
@@ -112,9 +111,8 @@ sync();run();
 <script defer src="studio/backend-voice.js"></script>
 <script defer src="studio/sound-studio.js"></script>
 <script defer src="studio/daw.js"></script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.147.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.147.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script>
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
@@ -165,8 +163,7 @@ function run(){ const h=$('html').value;
  if(title)$('stageTitle').textContent=title.replace(/<[^>]+>/g,'').trim();
  if(text)$('stageText').textContent=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
  if(prompt)$('m').value=prompt;
- let css=$('css').value.replace(/\bbody\b/g,'#stage').replace(/\bmain\b/g,'#stageCard');
- let st=$('stageStyle'); if(!st){st=document.createElement('style');st.id='stageStyle';document.head.appendChild(st)} st.textContent=css;
+ const bg=($('css').value.match(/background:\s*([^;]+);/)||[])[1]; if(bg)$('stage').style.background=bg.trim();
 }
 ['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 sync();run();
@@ -174,9 +171,8 @@ sync();run();
 <script defer src="studio/backend-voice.js"></script>
 <script defer src="studio/sound-studio.js"></script>
 <script defer src="studio/daw.js"></script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.147.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.147.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script>
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.4,5);
