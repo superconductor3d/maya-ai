@@ -1,0 +1,18 @@
+<!doctype html><title>Maya Host</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="background:#000;color:#fff;font-family:system-ui;padding:24px">
+<h1>Maya Host</h1>
+<p>Separate from Maya. Connect Google here, or pair a computer host with your approval.</p>
+<button id="google" style="width:100%;padding:16px;border-radius:999px;border:0;background:#fff;color:#111;font-weight:900;font-size:17px">Connect Google</button>
+<button id="pair" style="width:100%;padding:16px;margin-top:12px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font-weight:900;font-size:17px">Pair computer host</button>
+<pre id="out"></pre>
+<script>
+const out=document.getElementById('out');
+document.getElementById('google').onclick=()=>{out.textContent='Open Maya and ask: connect Google. Approve only scopes you want.';window.open('https://superconductor3d.github.io/maya-ai/','_blank');};
+document.getElementById('pair').onclick=()=>{
+ const code=Math.random().toString(36).slice(2,8).toUpperCase();
+ localStorage.setItem('maya_host_pair',code);
+ out.textContent='Pairing code: '+code+'\nInstall/run the Maya host on your computer and enter this code. Host only runs commands you approve.';
+};
+</script>
+</body>
