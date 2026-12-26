@@ -189,31 +189,7 @@ async function build3d(){
  // THREE.GLTFLoader, gray sculpt material, black wireframe grid overlay.
  // Pipeline: prompt -> reference image -> TRELLIS.2 image-to-3D GLB -> same loader as head.
  // The detailed head stays in the grid until the generated GLB loads and validates.
- const SPACE='https://trellis-community-trellis.hf.space';
- async function gradio(endpoint,data){
-   const fn={start_session:4,preprocess_image:8,generate_and_extract_glb:11}[endpoint];
-   const session=window.__vfSession||(window.__vfSession=Math.random().toString(36).slice(2)+Date.now().toString(36));
-   const r=await fetch(SPACE+'/gradio_api/queue/join',{method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({data:data,fn_index:fn,session_hash:session})});
-   if(!r.ok)throw new Error(endpoint+' '+r.status);
-   const res=await fetch(SPACE+'/gradio_api/queue/data?session_hash='+session);
-   const reader=res.body.getReader(); const dec=new TextDecoder(); let buf='';
-   while(true){
-     const chunk=await reader.read(); if(chunk.done)break;
-     buf+=dec.decode(chunk.value,{stream:true});
-     const lines=buf.split('\n'); buf=lines.pop();
-     for(const line of lines){
-       if(!line.startsWith('data:'))continue;
-       try{const d=JSON.parse(line.slice(5));
-         if(d.msg==='process_completed'&&d.output&&d.output.data)return d.output.data;
-         if(d.msg==='process_completed'&&d.success===false)
-           throw new Error(endpoint+': '+JSON.stringify(d.output||{}).slice(0,160));
-       }catch(e){ if(e.message.startsWith(endpoint))throw e; }
-     }
-   }
-   throw new Error(endpoint+' no result');
- }
+ const BACKEND='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d';
  function showCode(glbUrl){
    $('js').value='// AI generated from: '+prompt+'\n'+
    '// Same code as the head: GLB + gray sculpt + wireframe grid\n'+
@@ -232,23 +208,12 @@ async function build3d(){
    if(window.syncNB)window.syncNB();
  }
  try{
-   btn.textContent='Generating image…';
-   const imgUrl='https://image.pollinations.ai/prompt/'+
-     encodeURIComponent(prompt+', single object, plain white background, studio lighting, full view')+
-     '?width=1024&height=1024&nologo=true';
-   const imgRes=await fetch(imgUrl); if(!imgRes.ok)throw new Error('image '+imgRes.status);
-   const blob=await imgRes.blob();
-   btn.textContent='Uploading…';
-   const fd=new FormData(); fd.append('files',blob,'prompt.png');
-   const up=await fetch(SPACE+'/gradio_api/upload',{method:'POST',body:fd});
-   if(!up.ok)throw new Error('upload '+up.status);
-   const paths=await up.json(); const path=Array.isArray(paths)?paths[0]:paths.path;
    btn.textContent='Building 3D…';
-   try{await gradio('start_session',[]);}catch(e){}
-   const pre=await gradio('preprocess_image',[{path:path,meta:{_type:'gradio.FileData'}}]);
-   const out=await gradio('generate_and_extract_glb',[pre[0],[],0,7.5,12,3.0,12,'stochastic',0.95,1024]);
-   const file=out.find(function(f){return f&&((f.path||'').endsWith('.glb')||(f.url||'').includes('.glb'));})||out[0];
-   const glbUrl=file.url||(SPACE+'/gradio_api/file='+file.path);
+   const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({prompt:prompt})});
+   const j=await r.json();
+   if(!j.glb)throw new Error(j.error||'no model returned');
+   const glbUrl=j.glb;
    btn.textContent='Loading model…';
    // Load offscreen first; head stays until this validates
    await new Promise(function(resolve,reject){
