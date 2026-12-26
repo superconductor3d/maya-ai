@@ -278,6 +278,112 @@ async function build3d(){
  }catch(e){ $('jsout').textContent='Kept current model — failed: '+(e.message||e); }
  btn.textContent=old;
 }
+
+/* Charlie Ornamental OCR scanner + parametric 3D, uploads only (no camera).
+   Tesseract OCR (lazy), contrast-enhanced canvas, Sobel edge bounds,
+   voxel-extruded parametric model from the scanned silhouette. */
+let tessPromise=null;
+function loadTesseract(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(tessPromise)return tessPromise;
+ tessPromise=new Promise((resolve,reject)=>{
+   const sc=document.createElement('script');
+   sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+   sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('OCR library did not load'));
+   sc.onerror=()=>{tessPromise=null;reject(new Error('OCR library could not be downloaded'));};
+   document.head.appendChild(sc);
+ });
+ return tessPromise;
+}
+function enhancedCanvas(img){
+ const targetW=Math.min(2200,Math.max(1400,img.naturalWidth));
+ const scale=targetW/img.naturalWidth;
+ const c=document.createElement('canvas');
+ c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+ const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+ try{
+   const d=x.getImageData(0,0,c.width,c.height),px=d.data;let min=255,max=0;
+   const grays=new Uint8ClampedArray(c.width*c.height);
+   for(let i=0;i<grays.length;i++){const g=0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2];grays[i]=g;if(g<min)min=g;if(g>max)max=g;}
+   const range=Math.max(1,max-min);
+   for(let i=0;i<grays.length;i++){const g=Math.max(0,Math.min(255,(grays[i]-min)*255/range));px[i*4]=px[i*4+1]=px[i*4+2]=g;}
+   x.putImageData(d,0,0);
+ }catch(e){}
+ return c;
+}
+function scanBounds(img){
+ const W=160,H=Math.max(40,Math.round(160*img.naturalHeight/img.naturalWidth));
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+ const d=x.getImageData(0,0,W,H).data;
+ const gray=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++)gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+ const mask=new Uint8Array(W*H);let x0=W,y0=H,x1=0,y1=0,count=0;
+ for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){
+   const gx=-gray[(yy-1)*W+xx-1]-2*gray[yy*W+xx-1]-gray[(yy+1)*W+xx-1]+gray[(yy-1)*W+xx+1]+2*gray[yy*W+xx+1]+gray[(yy+1)*W+xx+1];
+   const gy=-gray[(yy-1)*W+xx-1]-2*gray[(yy-1)*W+xx]-gray[(yy-1)*W+xx+1]+gray[(yy+1)*W+xx-1]+2*gray[(yy+1)*W+xx]+gray[(yy+1)*W+xx+1];
+   if(Math.hypot(gx,gy)>90){mask[yy*W+xx]=1;count++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
+ }
+ return {W,H,mask,bounds:{x0:x0/W,y0:y0/H,x1:x1/W,y1:y1/H},aspect:img.naturalWidth/img.naturalHeight,edgeCount:count};
+}
+function voxelModel(scan){
+ const group=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.55});
+ const wireMat=new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.25});
+ const step=3,cell=2.6/scan.W;
+ for(let yy=0;yy<scan.H;yy+=step)for(let xx=0;xx<scan.W;xx+=step){
+   let hit=0;for(let dy=0;dy<step;dy++)for(let dx=0;dx<step;dx++)if(scan.mask[(yy+dy)*scan.W+xx+dx])hit++;
+   if(hit<2)continue;
+   const depth=0.25+0.5*(hit/(step*step));
+   const geo=new THREE.BoxGeometry(cell*step*0.92,cell*step*0.92,depth);
+   const m=new THREE.Mesh(geo,mat);
+   m.position.set((xx/scan.W-0.5)*2.6,(0.5-yy/scan.H)*2.6/scan.aspect,0);
+   const w=new THREE.Mesh(geo,wireMat);w.position.copy(m.position);
+   group.add(m);group.add(w);
+ }
+ return group;
+}
+async function scanUpload(file,blob){
+ const out=$('jsout');out.textContent='OCR scanning upload…';
+ const img=new Image();img.src=URL.createObjectURL(blob);
+ await new Promise((r,j)=>{img.onload=r;img.onerror=j;});
+ const scan=scanBounds(img);
+ let text='',numbers=[];
+ try{
+   const T=await loadTesseract();
+   const res=await T.recognize(enhancedCanvas(img),'eng');
+   text=(res.data.text||'').trim();
+   numbers=(text.match(/\d+(?:\.\d+)?/g)||[]).slice(0,24);
+ }catch(e){text='(OCR unavailable: '+(e.message||e)+')';}
+ const scanData={file:file.name,ocrText:text.slice(0,500),numbers:numbers,
+   bounds:scan.bounds,aspect:+scan.aspect.toFixed(3),edges:scan.edgeCount};
+ $('py').value='# Charlie OCR scanner (upload)\nscan = '+JSON.stringify(scanData,null,4).replace(/"/g,'"')+'\nprint("scan", scan)';
+ if(window.syncNB)window.syncNB();
+ // Maya writes code from the scan; parametric voxel model runs in grid
+ try{
+   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no fences. THREE, scene, group defined. '+
+     'Write code that builds a parametric 3D model from this OCR scan of an uploaded image: '+JSON.stringify(scanData)+
+     ' Use gray MeshStandardMaterial 0x9a9a9a and black wireframe. First comment: Written by Maya AI from OCR scan.';
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask})});
+   const j=await r.json();
+   const code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(code)$('js').value='// Written by Maya AI from OCR scan: '+file.name+'\n'+code;
+ }catch(e){}
+ if(window.syncNB)window.syncNB();
+ window.__group.clear();window.__group.add(voxelModel(scan));
+ out.textContent='OCR scan done: '+(numbers.length?('numbers '+numbers.join(', ')):'no numbers')+
+   ' · parametric 3D from scanned silhouette running.';
+ return scanData;
+}
+
+async function videoFrame(file){
+ const v=document.createElement('video');v.src=URL.createObjectURL(file);v.muted=true;
+ await new Promise(r=>{v.onloadeddata=r;});v.currentTime=Math.min(1,(v.duration||2)/2);
+ await new Promise(r=>{v.onseeked=r;});
+ const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
+ cv.getContext('2d').drawImage(v,0,0);return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
 async function uploadFile(file){
  if(!file)return;
  const name=file.name, ext=name.split('.').pop().toLowerCase();
@@ -300,7 +406,7 @@ async function uploadFile(file){
      else if(ext==='stl')new THREE.STLLoader().load(url,g=>done(new THREE.Mesh(g)));
      else new THREE.GLTFLoader().load(url,g=>done(g.scene));
    }else if(file.type.startsWith('image/')||file.type.startsWith('video/')){
-     out.textContent='Maya converting upload to 3D…';
+     await scanUpload(file,file.type.startsWith('image/')?file:await videoFrame(file)); out.textContent='OCR done — Maya converting upload to 3D…';
      let blob=file;
      if(file.type.startsWith('video/')){
        const v=document.createElement('video');v.src=URL.createObjectURL(file);v.muted=true;
