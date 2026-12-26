@@ -334,7 +334,7 @@ function tryEditCommand(prompt){
 (function(){
  const host=document.getElementById('model');if(!host)return;
  const bar=document.createElement('div');bar.id='editSidebar';
- bar.style.cssText='position:absolute;top:0;right:0;bottom:0;width:190px;z-index:7;background:rgba(5,7,10,.92);color:#e5e7eb;padding:10px;overflow-y:auto;display:none;font-size:12px';
+ bar.style.cssText='position:absolute;top:44px;right:0;bottom:0;width:190px;z-index:7;background:rgba(5,7,10,.92);color:#e5e7eb;padding:10px;overflow-y:auto;display:none;font-size:12px';
  bar.innerHTML='<b>Model Editor</b><div id="measureOut" style="color:#7ee787;margin:6px 0"></div>'+
   [['Size','scale',.2,3,.05],['Stretch X','sx',.2,3,.05],['Stretch Y','sy',.2,3,.05],['Stretch Z','sz',.2,3,.05],
    ['Rotate','rot',-3.14,3.14,.05],['Twist','twist',-2,2,.05],['Bend','bend',-1,1,.02],['Taper','taper',-1,1,.02],
@@ -348,6 +348,8 @@ function tryEditCommand(prompt){
  host.appendChild(bar);
  function sync(){
    bar.querySelectorAll('input[type=range]').forEach(r=>r.value=editState[r.dataset.k]);
+   if(editState.color)bar.querySelector('#editColor').value=editState.color;
+   bar.querySelector('#editTex').value=editState.texture||'';
    updateMeasure();
  }
  bar.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{
