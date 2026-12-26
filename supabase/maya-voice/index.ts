@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "Authorization": "Bearer " + openai, "Content-Type": "application/json" },
         body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "nova", input: clean,
-          instructions: "Warm confident Black woman from Chicago, mid-30s, natural conversational English, friendly and clear." }),
+          instructions: "Sound like Gemini Kore: firm warm African American woman from Chicago, mid-30s, clear natural conversational English, friendly, confident, smooth pace." }),
       });
       if (!t.ok) return new Response("Voice failed " + t.status, { status: 502, headers: cors });
       return new Response(t.body, { headers: { ...cors, "Content-Type": "audio/mpeg" } });
