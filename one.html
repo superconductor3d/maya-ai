@@ -221,13 +221,13 @@ function runJS(){const out=[];const log=console.log;console.log=(...a)=>out.push
 function runBE(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.join(' '));
  try{new Function($('be').value)();}catch(e){out.push('Error: '+e.message)} console.log=log;
  $('beout').textContent=out.join('\n')||'(no output)';}
-let pyInstance=null;
+window.vfPy=null;
 async function runPy(){$('pyout').textContent='Loading Python…';
  try{
-  if(!pyInstance){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
-   pyInstance=await loadPyodide();}
-  let out='';pyInstance.setStdout({batched:t=>out+=t+'\n'});pyInstance.setStderr({batched:t=>out+=t+'\n'});
-  await pyInstance.runPythonAsync($('py').value);
+  if(!window.vfPy){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+   window.vfPy=await loadPyodide();}
+  let out='';window.vfPy.setStdout({batched:t=>out+=t+'\n'});window.vfPy.setStderr({batched:t=>out+=t+'\n'});
+  await window.vfPy.runPythonAsync($('py').value);
   $('pyout').textContent=out||'(no output)';
  }catch(e){$('pyout').textContent='Error: '+e.message}}
 function auth(){const e=prompt('Email for VoiceForge account:',localStorage.getItem('vfEmail')||'');
