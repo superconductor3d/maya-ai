@@ -5,8 +5,10 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 .logo{font-size:24px}.title{font-weight:800;white-space:nowrap}.pro{background:#facc15;color:#000;font-size:11px;padding:2px 6px;border-radius:3px;font-weight:800}
 .follow{background:#22c55e;color:#000;border:0;border-radius:4px;padding:5px 9px;font-weight:700}.sp{flex:1}.search{color:#9ca3af}.signup{background:#22c55e;border:0;padding:8px 12px;border-radius:4px;font-weight:700}.login{background:#374151;color:#fff;border:0;padding:8px 12px;border-radius:4px}
 .sub{height:44px;background:#0a0a0a;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #1f2937;flex:none}.side{background:#1f2937;color:#fff;border:0;border-radius:5px;padding:8px 12px}.icon{background:#1f2937;border:0;color:#fff;border-radius:5px;padding:8px 11px}.heart{color:#fb7185}
-.editors{flex:1.15;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;min-height:0;background:#0d1117;position:relative}
-.pane.open{position:absolute;inset:0;z-index:5;background:#0d1117}
+.editors{flex:1.15;display:grid;grid-template-columns:1fr 1fr 1fr;min-height:0;background:#0d1117;position:relative}
+.pane.open{position:absolute;inset:0;z-index:5;background:#0d1117;display:flex!important}
+#pypane,#bepane{display:none}
+.nbtab{background:#1f2937;color:#fff;border:1px solid #374151;border-radius:5px;padding:7px 11px;font-weight:700;cursor:pointer}
 .nbout{background:#05070a;color:#7ee787;font:12px/1.5 monospace;padding:8px 12px;min-height:34px;max-height:90px;overflow:auto;white-space:pre-wrap;border-top:1px solid #30363d}
 .nbrun{background:#22c55e;color:#000;border:0;border-radius:4px;padding:4px 10px;font-weight:800;cursor:pointer}
 .pane{min-width:0;display:flex;flex-direction:column;border-right:1px solid #30363d}.pane:last-child{border-right:0}
@@ -29,10 +31,10 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 .tools input,.tools textarea{width:100%;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:11px;margin:0 0 9px;font:inherit}
 .tools button{background:#2563eb;color:#fff;border:0;border-radius:7px;padding:11px 14px;font-weight:700;margin:0 6px 12px 0}
 #model{width:100%;height:150px;border:0;border-radius:8px;background:#000}
-@media(max-width:900px){.editors{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.title{font-size:14px}.search,.follow{display:none}.code pre,.code textarea{font-size:12px;padding:10px}}
+@media(max-width:900px){.editors{grid-template-columns:1fr 1fr 1fr}.title{font-size:14px}.search,.follow{display:none}.code pre,.code textarea{font-size:12px;padding:10px}}
 </style></head><body>
 <header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup">Sign Up</button><button class="login">Log In</button></header>
-<div class="sub"><button class="side">▦ Sidebar</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
+<div class="sub"><button class="side">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
 <section class="editors">
 <div class="pane"><div class="tab"><span>🟥</span><b>index.html</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="hpre"></pre><textarea id="html" spellcheck="false"><!doctype html>
@@ -91,6 +93,14 @@ rows, cols = 30, 44
 print(model, rows * cols)
 print("VoiceForge Python running")</textarea></div>
 <div class="nbout" id="pyout">Output…</div></div>
+<div class="pane" id="bepane"><div class="tab" onclick="document.getElementById('bepane').classList.toggle('open')"><span>⚙</span><b>backend.js</b><span class="x">×</span><span class="expand"><button class="nbrun" onclick="event.stopPropagation();runBE()">▶ Run</button></span></div>
+<div class="code"><pre id="bepre"></pre><textarea id="be" spellcheck="false">// Backend notebook
+// Voice + AI server functions
+const voice = "maya-voice";
+const brain = "maya-ai";
+console.log("backend:", voice, brain);
+console.log("status: live");</textarea></div>
+<div class="nbout" id="beout">Output…</div></div>
 </section>
 <section class="preview">
 <div id="stage"><div id="stageCard">
@@ -126,11 +136,14 @@ function run(){ const h=$('html').value;
 }
 ['html','css'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>{sync();run()});el.addEventListener('scroll',()=>{const p=$(id==='html'?'hpre':'cpre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 function hiCode(s){return esc(s).replace(/(\/\/.*|#.*)/g,'<span class="sel">$1</span>').replace(/("[^"]*")/g,'<span class="str">$1</span>').replace(/\b(const|let|var|function|return|print|import|for|in)\b/g,'<span class="tag">$1</span>')}
-function syncNB(){$('jpre').innerHTML=hiCode($('js').value)+'\n';$('ppre').innerHTML=hiCode($('py').value)+'\n';}
-['js','py'].forEach(id=>{const el=$(id);el.addEventListener('input',syncNB);el.addEventListener('scroll',()=>{const p=$(id==='js'?'jpre':'ppre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
+function syncNB(){$('jpre').innerHTML=hiCode($('js').value)+'\n';$('ppre').innerHTML=hiCode($('py').value)+'\n';$('bepre').innerHTML=hiCode($('be').value)+'\n';}
+['js','py','be'].forEach(id=>{const el=$(id);el.addEventListener('input',syncNB);el.addEventListener('scroll',()=>{const p=$(id==='js'?'jpre':id==='py'?'ppre':'bepre');p.scrollTop=el.scrollTop;p.scrollLeft=el.scrollLeft})});
 function runJS(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));
  try{new Function($('js').value)();}catch(e){out.push('Error: '+e.message)} console.log=log;
  $('jsout').textContent=out.join('\n')||'(no output)';}
+function runBE(){const out=[];const log=console.log;console.log=(...a)=>out.push(a.join(' '));
+ try{new Function($('be').value)();}catch(e){out.push('Error: '+e.message)} console.log=log;
+ $('beout').textContent=out.join('\n')||'(no output)';}
 let pyodide=null;
 async function runPy(){$('pyout').textContent='Loading Python…';
  try{
