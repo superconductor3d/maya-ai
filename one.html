@@ -184,8 +184,10 @@ console.log("status: live");</textarea></div>
 <select id="voicePick" aria-label="Voice" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
 <option>Maya</option><option>Warm</option><option>Deep</option><option>Bright</option><option>Robot</option><option>Child</option>
 </select>
+<input id="soundSearch" placeholder="Search 7,298 free sounds" aria-label="Search free sound library" oninput="searchSounds(this.value)"
+ style="flex:1;min-width:130px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px;font-size:16px">
 <select id="soundPick" aria-label="Free sound" style="flex:1;min-width:120px;background:#111827;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px">
-<option value="">No sound</option><option>kick</option><option>snare</option><option>hihat</option><option>cowbell</option><option>piano</option><option>drums</option><option>beat</option><option>guitar</option>
+<option value="">No sound</option>
 </select>
 <button onclick="speakInput()" style="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:8px 14px;font-weight:700">Speak</button>
 <button onclick="document.getElementById('up').click()" style="background:#1f2937;color:#fff;border:1px solid #374151;border-radius:7px;padding:8px 14px">Upload voice</button>
@@ -462,11 +464,11 @@ async function playTracked(blob,profile){
  cancelAnimationFrame(waveRAF);
  if(window.__group)window.__group.scale.set(1,1,1);
 }
-async function mayaWriteVoiceCode(text,profile,soundName){
+async function mayaWriteVoiceCode(text,profile,soundName,soundUrl){
  try{
    const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no fences. '+
      'Code speaks this text with the maya-voice backend and tracks waveform: "'+text.slice(0,200)+'". '+
-     'Voice profile: '+JSON.stringify(profile)+(soundName?('. Sound library sample: '+soundName+' '+SOUND_LIB[soundName]):'')+
+     'Voice profile: '+JSON.stringify(profile)+(soundName?('. Sound library sample: '+soundName+' '+(soundUrl||SOUND_LIB[soundName]||'')):'')+
      '. Show fetch POST to https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice, '+
      'AudioContext analyser waveform drawing, model pulse with amplitude. First comment: Written by Maya AI.';
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
@@ -478,18 +480,44 @@ async function mayaWriteVoiceCode(text,profile,soundName){
    if(window.syncNB)window.syncNB();
  }catch(e){}
 }
+
+/* Big free sound library: Tone.js/Berklee + LMMS DAW + Hydrogen DAW +
+   VCSL free instruments. Catalog lazy-loads on first search (fast page). */
+let soundCatalog=null;
+async function loadSoundCatalog(){
+ if(soundCatalog)return soundCatalog;
+ const base=location.hostname.includes('github.io')?'studio/':'studio/';
+ const r=await fetch(base+'sound-library.json');
+ soundCatalog=await r.json();return soundCatalog;
+}
+async function searchSounds(q){
+ const pick=$('soundPick');q=(q||'').trim().toLowerCase();
+ if(q.length<2){pick.innerHTML='<option value="">No sound</option>';return;}
+ pick.innerHTML='<option value="">Searching library…</option>';
+ try{
+  const cat=await loadSoundCatalog();
+  const hits=cat.filter(i=>(i[0]+' '+i[2]).toLowerCase().includes(q)).slice(0,60);
+  pick.innerHTML='<option value="">No sound</option>'+hits.map(i=>
+    '<option value="'+i[1].replace(/"/g,'&quot;')+'" data-name="'+i[0].replace(/"/g,'&quot;')+'">'+i[0]+' · '+i[2]+'</option>').join('');
+  if(hits.length)pick.selectedIndex=1;
+  $('jsout').textContent=hits.length?('Library: '+hits.length+' sounds for "'+q+'" — hit Speak to play + voice.'):'No library sound for "'+q+'"';
+ }catch(e){pick.innerHTML='<option value="">Library failed to load</option>';}
+}
+
 async function speakInput(){
  const text=($('voiceText')&&$('voiceText').value.trim())||$('m').value.trim()||'Hello from VoiceForge';
  const out=$('jsout');
  const presetName=($('voicePick')&&$('voicePick').value)||Object.keys(VOICE_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
  if(presetName)voiceProfile={name:presetName,...VOICE_LIB[presetName]};
- const soundName=($('soundPick')&&$('soundPick').value)||Object.keys(SOUND_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
+ const soundSel=$('soundPick');
+ const soundUrl=soundSel&&soundSel.value.startsWith('http')?soundSel.value:null;
+ const soundName=soundUrl?(soundSel.options[soundSel.selectedIndex].dataset.name||'library sound'):Object.keys(SOUND_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
  out.textContent='Maya writing voice code…';
- await mayaWriteVoiceCode(text,voiceProfile,soundName);
+ await mayaWriteVoiceCode(text,voiceProfile,soundName,soundUrl);
  try{
    if(soundName){
      out.textContent='Playing free sound: '+soundName+' · waveform tracking';
-     const blob=await (await fetch(SOUND_LIB[soundName])).blob();
+     const blob=await (await fetch(soundUrl||SOUND_LIB[soundName])).blob();
      await playTracked(blob,{rate:1,type:'allpass'});
    }
    out.textContent='Maya speaking ('+voiceProfile.name+') · waveform tracking';
