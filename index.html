@@ -262,109 +262,7 @@ window.mayaMiniBrowser=function(title,srcdoc,url){var frame=document.createEleme
 window.mayaTools=(function(){
 function overlay(title){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;min-height:320px';var card=window.mayaCard(title||'Maya mini browser',d);d.remove=function(){card.remove();};return d;}
 function bar(d,label,cb){var b=document.createElement('div');b.style.cssText='display:flex;gap:10px;padding:12px;justify-content:center;background:#111';var btn=document.createElement('button');btn.textContent=label;btn.style.cssText='background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';btn.onclick=cb;b.appendChild(btn);d.appendChild(b);return b;}
-async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )?website( for| about)?/i,'').trim()||'a beautiful modern landing page';speak('Building your website now. Give me a second.');function show(html){var d=overlay();var frame=document.createElement('iframe');frame.style.cssText='flex:1;width:100%;border:0;background:#fff';frame.srcdoc=html;d.appendChild(frame);var b=bar(d,'Download site',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='maya-website.html';a.click();});var done=document.createElement('button');done.textContent='Done';done.style.cssText='background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';done.onclick=function(){d.remove();};b.appendChild(done);}function fallback(){var title=p.replace(/</g,'');return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{margin:0;font-family:system-ui;background:#0a0a0a;color:#fff}main{max-width:900px;margin:auto;padding:64px 24px;text-align:center}h1{font-size:52px}.btn{background:#0a84ff;color:#fff;padding:16px 32px;border-radius:999px;display:inline-block;font-weight:800}</style></head><body><main><h1>'+title+'</h1><p>Built by Maya AI.</p><p class="btn">Get started</p></main><script>
-/* Maya Tor automation: she reroutes herself.
-   Checks her permanent onion, shows Tor door, auto-updates if it ever changes. */
-(function(){
- var FALLBACK='6wizxv4lpohbzcqvzb22u2dl4y2czvhwoh2rfxigmhl6ygxgqmecxbyd.onion';
- function show(onion){
-   window.__mayaOnion=onion;
-   var a=document.getElementById('mayaTorLink');
-   if(!a){
-     a=document.createElement('a');a.id='mayaTorLink';
-     a.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111827;color:#c4b5fd;border:1px solid #7c3aed;border-radius:999px;padding:6px 10px;font-size:11px;text-decoration:none';
-     document.body.appendChild(a);
-   }
-   a.href='http://'+onion+'/';a.textContent='🧅 Maya on Tor';
-   a.title=onion;
- }
- function check(){
-   fetch('https://tor-codepen-production.up.railway.app/onion.txt',{cache:'no-store'})
-    .then(function(r){return r.text();})
-    .then(function(t){var m=t.match(/[a-z2-7]{56}\.onion/);show(m?m[0]:FALLBACK);})
-    .catch(function(){show(FALLBACK);});
- }
- check();setInterval(check,300000);
-})();
-</script><script>
-/* Maya automation inside Maya: self-checks, auto-fallbacks, auto-update.
-   Plain limit: a web page cannot redeploy servers or hold secret keys;
-   server redeploy stays with Muse automation. Everything page-side is hers. */
-(function(){
- var ENDPOINTS={
-  brain:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
-  gemini:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
-  voice:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
-  models:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d'
- };
- window.__mayaAuto={status:{},lastCheck:null};
- function dot(){
-   var d=document.getElementById('mayaAutoDot');
-   if(!d){d=document.createElement('div');d.id='mayaAutoDot';
-     d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:#111827;color:#a7f3d0;border:1px solid #065f46;border-radius:999px;padding:6px 10px;font-size:11px';
-     d.textContent='Maya auto ●';document.body.appendChild(d);}
-   return d;
- }
- function checkAll(){
-   var names=Object.keys(ENDPOINTS),done=0,ok=0;
-   names.forEach(function(n){
-     fetch(ENDPOINTS[n],{method:'OPTIONS'}).then(function(r){
-       window.__mayaAuto.status[n]=r.ok||r.status<500;if(window.__mayaAuto.status[n])ok++;
-     }).catch(function(){window.__mayaAuto.status[n]=false;})
-     .finally(function(){done++;if(done===names.length){
-       window.__mayaAuto.lastCheck=new Date().toISOString();
-       dot().textContent='Maya auto ● '+ok+'/'+names.length;
-       dot().title=JSON.stringify(window.__mayaAuto.status);
-     }});
-   });
- }
- function versionCheck(){
-   // Auto-update: if a newer page is live, reload once (not while typing)
-   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();})
-   .then(function(html){
-     var m=html.match(/maya-auto-v(\d+)/),cur=document.documentElement.innerHTML.match(/maya-auto-v(\d+)/);
-     if(m&&cur&&+m[1]>+cur[1]&&!document.activeElement.value)location.reload();
-   }).catch(function(){});
- }
- checkAll();setInterval(checkAll,300000);
- setInterval(versionCheck,900000);
- window.addEventListener('online',checkAll);
- document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
-})();
-<!-- maya-auto-v1 -->
-</script><script>
-/* Maya self-redeploy door (password, keys stay in backend vault) */
-(function(){
- var b=document.createElement('button');b.textContent='Maya redeploy';
- b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
- b.onclick=function(){
-   var pw=prompt('Maya deploy password');if(!pw)return;
-   b.textContent='Redeploying…';
-   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
-   .then(function(r){return r.json();})
-   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
-   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
- };
- document.body.appendChild(b);
-})();
-</script><script>
-/* Maya auto-redeploy: no button. Checks on load + daily while open.
-   Redeploys Railway every 6 days, before trial/reset windows. */
-(function(){
- var KEY='maya_last_auto_redeploy',SIX=6*24*3600*1000;
- function maybe(){
-   var last=+localStorage.getItem(KEY)||0;
-   if(Date.now()-last<SIX)return;
-   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auto'})})
-   .then(function(r){return r.json();})
-   .then(function(j){if(/auto-redeployed/.test(j.reply||''))localStorage.setItem(KEY,Date.now());})
-   .catch(function(){});
- }
- maybe();setInterval(maybe,24*3600*1000);
-})();
-</script></body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
+async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )?website( for| about)?/i,'').trim()||'a beautiful modern landing page';speak('Building your website now. Give me a second.');function show(html){var d=overlay();var frame=document.createElement('iframe');frame.style.cssText='flex:1;width:100%;border:0;background:#fff';frame.srcdoc=html;d.appendChild(frame);var b=bar(d,'Download site',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='maya-website.html';a.click();});var done=document.createElement('button');done.textContent='Done';done.style.cssText='background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';done.onclick=function(){d.remove();};b.appendChild(done);}function fallback(){var title=p.replace(/</g,'');return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{margin:0;font-family:system-ui;background:#0a0a0a;color:#fff}main{max-width:900px;margin:auto;padding:64px 24px;text-align:center}h1{font-size:52px}.btn{background:#0a84ff;color:#fff;padding:16px 32px;border-radius:999px;display:inline-block;font-weight:800}</style></head><body><main><h1>'+title+'</h1><p>Built by Maya AI.</p><p class="btn">Get started</p></main></body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
 async function screenControl(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){speak('Screen control needs a computer browser. On your phone, tell me what you see and I will walk you through it.');return;}try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true});var d=overlay();var wrap=document.createElement('div');wrap.style.cssText='flex:1;position:relative;overflow:hidden';var v=document.createElement('video');v.srcObject=stream;v.autoplay=true;v.playsInline=true;v.muted=true;v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';wrap.appendChild(v);var ring=document.createElement('div');ring.style.cssText='position:absolute;width:44px;height:44px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:50%;top:50%;box-shadow:0 0 0 4px rgba(10,132,255,.35)';wrap.appendChild(ring);d.appendChild(wrap);wrap.addEventListener('pointermove',function(e){var r=wrap.getBoundingClientRect();ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';});bar(d,'Stop',function(){stream.getTracks().forEach(function(t){t.stop();});d.remove();});speak('I can see your screen. Move around and tell me what to help with.');}catch(e){speak('Screen sharing was cancelled. Tap Screen control when you are ready.');}}
 return{buildWebsite:buildWebsite,screenControl:screenControl};})();
 (document.getElementById('buildSiteBtn')||{}).onclick=function(){var sheet=document.getElementById('talkSheet');if(sheet)sheet.style.display='none';window.mayaTools.buildWebsite(q.value.trim());};
@@ -693,7 +591,7 @@ window.mayaResponseFirst=(function(){
 
 
 /* Maya unblocker: legit multi-route fallbacks, no bot-check bypass.
-   Brain: Gemini -> maya-ai -> DuckDuckGo Instant Answer + Wikipedia.
+   Brain: maya-ai -> Gemini -> DuckDuckGo Instant Answer + Wikipedia.
    Browser: embed -> DuckDuckGo search card + open full.
    Voice: ElevenLabs only, silent fail, words stay on screen. */
 window.mayaUnblock=(function(){
@@ -715,16 +613,13 @@ window.mayaUnblock=(function(){
   }).catch(function(){return '';});
  }
  function brain(message){
-  /* Maya powered by Gemini first (Google AI), maya-ai fallback.
-     Her voice on this site stays exactly hers. */
-  var persona='You are Maya, a warm funny Black woman from Chicago, English only, natural and smart like Gemini. Answer helpfully and conversationally. User: '+message;
-  return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
-   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:persona})})
-  .then(function(r){return r.json();}).then(function(j){
-   if(j&&j.reply&&!/busy|error|503|resource/i.test(j.reply))return j.reply;throw new Error('gemini busy');})
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
+  .then(function(r){return r.json();}).then(function(j){if(j&&j.reply)return j.reply;throw new Error('empty');})
   .catch(function(){
-   return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
-   .then(function(r){return r.json();}).then(function(j){if(j&&j.reply)return j.reply;throw new Error('empty');});
+   return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
+   .then(function(r){return r.json();}).then(function(j){
+    if(j&&j.reply&&!/busy|error|503/i.test(j.reply))return j.reply;throw new Error('gemini busy');});
   })
   .catch(function(){return Promise.all([ddg(message),wiki(message)]).then(function(x){
    var facts=(x[0]+'\n'+x[1]).trim();
@@ -1102,107 +997,5 @@ window.mayaBrowserSound=(function(){
    if(window.mayaAnim)mayaAnim(state==='talking'?'talking':'thinking');
   }
  },40);
-})();
-</script><script>
-/* Maya Tor automation: she reroutes herself.
-   Checks her permanent onion, shows Tor door, auto-updates if it ever changes. */
-(function(){
- var FALLBACK='6wizxv4lpohbzcqvzb22u2dl4y2czvhwoh2rfxigmhl6ygxgqmecxbyd.onion';
- function show(onion){
-   window.__mayaOnion=onion;
-   var a=document.getElementById('mayaTorLink');
-   if(!a){
-     a=document.createElement('a');a.id='mayaTorLink';
-     a.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111827;color:#c4b5fd;border:1px solid #7c3aed;border-radius:999px;padding:6px 10px;font-size:11px;text-decoration:none';
-     document.body.appendChild(a);
-   }
-   a.href='http://'+onion+'/';a.textContent='🧅 Maya on Tor';
-   a.title=onion;
- }
- function check(){
-   fetch('https://tor-codepen-production.up.railway.app/onion.txt',{cache:'no-store'})
-    .then(function(r){return r.text();})
-    .then(function(t){var m=t.match(/[a-z2-7]{56}\.onion/);show(m?m[0]:FALLBACK);})
-    .catch(function(){show(FALLBACK);});
- }
- check();setInterval(check,300000);
-})();
-</script><script>
-/* Maya automation inside Maya: self-checks, auto-fallbacks, auto-update.
-   Plain limit: a web page cannot redeploy servers or hold secret keys;
-   server redeploy stays with Muse automation. Everything page-side is hers. */
-(function(){
- var ENDPOINTS={
-  brain:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
-  gemini:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
-  voice:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',
-  models:'https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-3d'
- };
- window.__mayaAuto={status:{},lastCheck:null};
- function dot(){
-   var d=document.getElementById('mayaAutoDot');
-   if(!d){d=document.createElement('div');d.id='mayaAutoDot';
-     d.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:#111827;color:#a7f3d0;border:1px solid #065f46;border-radius:999px;padding:6px 10px;font-size:11px';
-     d.textContent='Maya auto ●';document.body.appendChild(d);}
-   return d;
- }
- function checkAll(){
-   var names=Object.keys(ENDPOINTS),done=0,ok=0;
-   names.forEach(function(n){
-     fetch(ENDPOINTS[n],{method:'OPTIONS'}).then(function(r){
-       window.__mayaAuto.status[n]=r.ok||r.status<500;if(window.__mayaAuto.status[n])ok++;
-     }).catch(function(){window.__mayaAuto.status[n]=false;})
-     .finally(function(){done++;if(done===names.length){
-       window.__mayaAuto.lastCheck=new Date().toISOString();
-       dot().textContent='Maya auto ● '+ok+'/'+names.length;
-       dot().title=JSON.stringify(window.__mayaAuto.status);
-     }});
-   });
- }
- function versionCheck(){
-   // Auto-update: if a newer page is live, reload once (not while typing)
-   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();})
-   .then(function(html){
-     var m=html.match(/maya-auto-v(\d+)/),cur=document.documentElement.innerHTML.match(/maya-auto-v(\d+)/);
-     if(m&&cur&&+m[1]>+cur[1]&&!document.activeElement.value)location.reload();
-   }).catch(function(){});
- }
- checkAll();setInterval(checkAll,300000);
- setInterval(versionCheck,900000);
- window.addEventListener('online',checkAll);
- document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAll();});
-})();
-<!-- maya-auto-v1 -->
-</script><script>
-/* Maya self-redeploy door (password, keys stay in backend vault) */
-(function(){
- var b=document.createElement('button');b.textContent='Maya redeploy';
- b.style.cssText='position:fixed;right:8px;bottom:40px;z-index:9999;background:#111827;color:#fde68a;border:1px solid #92400e;border-radius:999px;padding:6px 10px;font-size:11px';
- b.onclick=function(){
-   var pw=prompt('Maya deploy password');if(!pw)return;
-   b.textContent='Redeploying…';
-   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action:'railway'})})
-   .then(function(r){return r.json();})
-   .then(function(j){alert(j.reply||'Done');b.textContent='Maya redeploy';})
-   .catch(function(){alert('Deploy door unreachable');b.textContent='Maya redeploy';});
- };
- document.body.appendChild(b);
-})();
-</script><script>
-/* Maya auto-redeploy: no button. Checks on load + daily while open.
-   Redeploys Railway every 6 days, before trial/reset windows. */
-(function(){
- var KEY='maya_last_auto_redeploy',SIX=6*24*3600*1000;
- function maybe(){
-   var last=+localStorage.getItem(KEY)||0;
-   if(Date.now()-last<SIX)return;
-   fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-deploy',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auto'})})
-   .then(function(r){return r.json();})
-   .then(function(j){if(/auto-redeployed/.test(j.reply||''))localStorage.setItem(KEY,Date.now());})
-   .catch(function(){});
- }
- maybe();setInterval(maybe,24*3600*1000);
 })();
 </script></body></html>
