@@ -59,6 +59,11 @@ button{pointer-events:auto;cursor:pointer}
 #sidebar.open{display:flex}#sidebar button,#sidebar a{background:#1f2937;color:#fff;border:0;border-radius:6px;padding:10px;text-align:left;text-decoration:none;font:inherit}
 #editbar{display:flex;gap:10px;overflow-x:auto;background:#05070a;color:#cbd5e1;padding:7px 10px;font-size:11px;flex:none}
 #editbar label{display:flex;align-items:center;gap:5px;white-space:nowrap}#editbar input{width:74px;accent-color:#22c55e}
+
+@media (orientation:landscape){
+ html,body{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ body{min-height:100dvh}
+}
 </style></head><body>
 <header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
 <div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
