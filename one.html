@@ -197,8 +197,18 @@ async function build3d(){
     (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
   $('jsout').textContent='Built: '+prompt;
  }catch(e){
+  try{
+   const ask2='Your previous JavaScript failed with error: '+(e.message||e)+'. Rewrite ONLY corrected JavaScript, no markdown. Variables defined: THREE, scene, group, solid, lineMat, boxPart(w,h,d,x,y,z,mat), part(geometry,x,y,z,sx,sy,sz,rx,ry,rz). Build realistic detailed sculpted model, smooth high-segment geometry, gray + black wireframe overlay, centered, floor y=-1.6, 3 units tall, add to group: '+prompt;
+   const r2=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:ask2})});
+   const j2=await r2.json(); let code2=(j2.reply||'').replace(/```(?:javascript|js)?/g,'').trim();
+   $('js').value='// AI generated from: '+prompt+'\n'+code2; if(window.syncNB)window.syncNB();
+   if(window.__vfClear)window.__vfClear();
+   new Function('THREE','scene','group','solid','lineMat','boxPart','part',code2)
+     (window.THREE,window.__scene,window.__group,window.__solid,window.__lineMat,window.__boxPart,window.__part);
+   $('jsout').textContent='Built: '+prompt;
+  }catch(e2){
   if(window.__vfBuild)window.__vfBuild(prompt);
-  $('jsout').textContent='Built locally: '+prompt+' ('+(e.message||e)+')';
+  $('jsout').textContent='Built locally: '+prompt+' ('+(e2.message||e2)+')'; }
  }
  btn.textContent=old;
 }
