@@ -998,4 +998,38 @@ window.mayaBrowserSound=(function(){
   }
  },40);
 })();
+</script><script>
+/* Maya Gemini female voice Kore, Chicago style. */
+(function(){
+ var audio=new Audio();audio.playsInline=true;var q=[],playing=false;
+ function wavUrl(b64){
+  var bin=atob(b64),pcm=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+  var rate=24000,buf=new ArrayBuffer(44+pcm.length),v=new DataView(buf);
+  function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+  str(0,'RIFF');v.setUint32(4,36+pcm.length,true);str(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  str(36,'data');v.setUint32(40,pcm.length,true);
+  new Uint8Array(buf,44).set(pcm);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+ }
+ function next(){
+  var t=q.shift();if(!t){playing=false;if(window.mayaAnim)mayaAnim('thinking');return;}
+  playing=true;
+  fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'tts',voice:'Kore',message:'Say this in a warm confident African American woman from Chicago voice, natural and friendly: '+t.slice(0,850)})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+   if(!d.audioBase64)throw new Error('no audio');
+   audio.src=wavUrl(d.audioBase64);
+   audio.onplaying=function(){if(window.mayaAnim)mayaAnim('talking');};
+   audio.onended=next;audio.onerror=next;return audio.play();
+  }).catch(next);
+ }
+ window.speak=function(text){
+  var c=String(text||'').trim();if(!c)return;
+  q.push.apply(q,c.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[c]);
+  if(!playing)next();
+ };
+})();
 </script></body></html>
