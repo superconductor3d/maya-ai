@@ -262,37 +262,7 @@ window.mayaMiniBrowser=function(title,srcdoc,url){var frame=document.createEleme
 window.mayaTools=(function(){
 function overlay(title){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;min-height:320px';var card=window.mayaCard(title||'Maya mini browser',d);d.remove=function(){card.remove();};return d;}
 function bar(d,label,cb){var b=document.createElement('div');b.style.cssText='display:flex;gap:10px;padding:12px;justify-content:center;background:#111';var btn=document.createElement('button');btn.textContent=label;btn.style.cssText='background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';btn.onclick=cb;b.appendChild(btn);d.appendChild(b);return b;}
-async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )?website( for| about)?/i,'').trim()||'a beautiful modern landing page';speak('Building your website now. Give me a second.');function show(html){window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');if(window.add)add('Website opened in a new tab.');return;var d=overlay();var frame=document.createElement('iframe');frame.style.cssText='flex:1;width:100%;border:0;background:#fff';frame.srcdoc=html;d.appendChild(frame);var b=bar(d,'Download site',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='maya-website.html';a.click();});var done=document.createElement('button');done.textContent='Done';done.style.cssText='background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';done.onclick=function(){d.remove();};b.appendChild(done);}function fallback(){var title=p.replace(/</g,'');return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{margin:0;font-family:system-ui;background:#0a0a0a;color:#fff}main{max-width:900px;margin:auto;padding:64px 24px;text-align:center}h1{font-size:52px}.btn{background:#0a84ff;color:#fff;padding:16px 32px;border-radius:999px;display:inline-block;font-weight:800}</style></head><body><main><h1>'+title+'</h1><p>Built by Maya AI.</p><p class="btn">Get started</p></main><style>
-#profileChip{opacity:.55;transform:scale(.82);transform-origin:top right}
-body{background:#000 url(avatar.webp) center/cover no-repeat}
-</style><script>
-/* Maya defect fixes Dec 26: idle motion, weather default, exact media new tab, no extra pills. */
-(function(){
- function cleanMedia(m){return String(m||'').replace(/^(make|generate|create|draw)\s+(me\s+)?(an?\s+)?(image|picture|photo|video)\s*(of\s+)?/i,'').trim()||'Chicago skyline';}
- function playIdle(){document.querySelectorAll('video').forEach(function(v){v.muted=true;v.loop=true;v.playsInline=true;if(v.paused&&v.readyState>1){var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
- setInterval(playIdle,1000);playIdle();
- var old=window.mayaRoute;
- window.mayaRoute=function(m){
-  var t=String(m||'').trim();
-  if(/weather/i.test(t)&&!/weather in/i.test(t)){
-   fetch('https://api.open-meteo.com/v1/forecast?latitude=41.8781&longitude=-87.6298&current=temperature_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago').then(function(r){return r.json();}).then(function(j){var c=j.current,d=j.daily;var msg='Weather in Chicago: '+Math.round(c.temperature_2m)+' degrees, feels '+Math.round(c.apparent_temperature)+'. High '+Math.round(d.temperature_2m_max[0])+', low '+Math.round(d.temperature_2m_min[0])+'. Rain chance '+d.precipitation_probability_max[0]+' percent. Wind '+Math.round(c.wind_speed_10m)+' miles per hour.';if(window.add)add(msg);if(window.speak)speak(msg);}).catch(function(){if(old)old('weather in Chicago');});
-   return true;
-  }
-  if(/^(make|generate|create|draw)\b.*\b(image|picture|photo)\b/i.test(t)){
-   var p=cleanMedia(t);var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+p);
-   window.open(url,'_blank');if(window.add)add('Image opened in a new tab: '+p);if(window.speak)speak('Making your image in a new tab.');return true;
-  }
-  if(/^(make|generate|create)\b.*\bvideo\b/i.test(t)){
-   var vp=cleanMedia(t);
-   if(window.mayaOpenVideo){if(window.speak)speak('Making your true motion video.');window.mayaOpenVideo.generate(vp).then(function(url){window.open(url,'_blank');}).catch(function(){var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+vp);window.open(url,'_blank');if(window.add)add('Video GPU offline, image scene opened in a new tab: '+vp);});return true;}
-  }
-  return old?old(m):false;
- };
- var obs=new MutationObserver(function(){document.querySelectorAll('button').forEach(function(b){if(/^(Download image|Make video|Download video|Done)$/.test(b.textContent.trim()))b.style.display='none';});});
- obs.observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-</body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
+async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )?website( for| about)?/i,'').trim()||'a beautiful modern landing page';speak('Building your website now. Give me a second.');function show(html){window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');if(window.add)add('Website opened in a new tab.');return;var d=overlay();var frame=document.createElement('iframe');frame.style.cssText='flex:1;width:100%;border:0;background:#fff';frame.srcdoc=html;d.appendChild(frame);var b=bar(d,'Download site',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='maya-website.html';a.click();});var done=document.createElement('button');done.textContent='Done';done.style.cssText='background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';done.onclick=function(){d.remove();};b.appendChild(done);}function fallback(){var title=p.replace(/</g,'');return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{margin:0;font-family:system-ui;background:#0a0a0a;color:#fff}main{max-width:900px;margin:auto;padding:64px 24px;text-align:center}h1{font-size:52px}.btn{background:#0a84ff;color:#fff;padding:16px 32px;border-radius:999px;display:inline-block;font-weight:800}</style></head><body><main><h1>'+title+'</h1><p>Built by Maya AI.</p><p class="btn">Get started</p></main></body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
 async function screenControl(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){speak('Screen control needs a computer browser. On your phone, tell me what you see and I will walk you through it.');return;}try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true});var d=overlay();var wrap=document.createElement('div');wrap.style.cssText='flex:1;position:relative;overflow:hidden';var v=document.createElement('video');v.srcObject=stream;v.autoplay=true;v.playsInline=true;v.muted=true;v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';wrap.appendChild(v);var ring=document.createElement('div');ring.style.cssText='position:absolute;width:44px;height:44px;border:3px solid #0a84ff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:50%;top:50%;box-shadow:0 0 0 4px rgba(10,132,255,.35)';wrap.appendChild(ring);d.appendChild(wrap);wrap.addEventListener('pointermove',function(e){var r=wrap.getBoundingClientRect();ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';});bar(d,'Stop',function(){stream.getTracks().forEach(function(t){t.stop();});d.remove();});speak('I can see your screen. Move around and tell me what to help with.');}catch(e){speak('Screen sharing was cancelled. Tap Screen control when you are ready.');}}
 return{buildWebsite:buildWebsite,screenControl:screenControl};})();
 (document.getElementById('buildSiteBtn')||{}).onclick=function(){var sheet=document.getElementById('talkSheet');if(sheet)sheet.style.display='none';window.mayaTools.buildWebsite(q.value.trim());};
@@ -998,6 +968,37 @@ body{background:#000}
 #talkSheet{background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))!important;border:0!important}
 #talkSheet input{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
 #talkSheet button{border-radius:999px!important}
+</style>async function buildWebsite(prompt){var p=(prompt||'').replace(/build (me )?(a )?website( for| about)?/i,'').trim()||'a beautiful modern landing page';speak('Building your website now. Give me a second.');function show(html){window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');if(window.add)add('Website opened in a new tab.');return;var d=overlay();var frame=document.createElement('iframe');frame.style.cssText='flex:1;width:100%;border:0;background:#fff';frame.srcdoc=html;d.appendChild(frame);var b=bar(d,'Download site',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='maya-website.html';a.click();});var done=document.createElement('button');done.textContent='Done';done.style.cssText='background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer';done.onclick=function(){d.remove();};b.appendChild(done);}function fallback(){var title=p.replace(/</g,'');return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{margin:0;font-family:system-ui;background:#0a0a0a;color:#fff}main{max-width:900px;margin:auto;padding:64px 24px;text-align:center}h1{font-size:52px}.btn{background:#0a84ff;color:#fff;padding:16px 32px;border-radius:999px;display:inline-block;font-weight:800}</style></head><body><main><h1>'+title+'</h1><p>Built by Maya AI.</p><p class="btn">Get started</p></main><style>
+#profileChip{opacity:.55;transform:scale(.82);transform-origin:top right}
+body{background:#000 url(avatar.webp) center/cover no-repeat}
+</style><script>
+/* Maya defect fixes Dec 26: idle motion, weather default, exact media new tab, no extra pills. */
+(function(){
+ function cleanMedia(m){return String(m||'').replace(/^(make|generate|create|draw)\s+(me\s+)?(an?\s+)?(image|picture|photo|video)\s*(of\s+)?/i,'').trim()||'Chicago skyline';}
+ function playIdle(){document.querySelectorAll('video').forEach(function(v){v.muted=true;v.loop=true;v.playsInline=true;if(v.paused&&v.readyState>1){var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
+ setInterval(playIdle,1000);playIdle();
+ var old=window.mayaRoute;
+ window.mayaRoute=function(m){
+  var t=String(m||'').trim();
+  if(/weather/i.test(t)&&!/weather in/i.test(t)){
+   fetch('https://api.open-meteo.com/v1/forecast?latitude=41.8781&longitude=-87.6298&current=temperature_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago').then(function(r){return r.json();}).then(function(j){var c=j.current,d=j.daily;var msg='Weather in Chicago: '+Math.round(c.temperature_2m)+' degrees, feels '+Math.round(c.apparent_temperature)+'. High '+Math.round(d.temperature_2m_max[0])+', low '+Math.round(d.temperature_2m_min[0])+'. Rain chance '+d.precipitation_probability_max[0]+' percent. Wind '+Math.round(c.wind_speed_10m)+' miles per hour.';if(window.add)add(msg);if(window.speak)speak(msg);}).catch(function(){if(old)old('weather in Chicago');});
+   return true;
+  }
+  if(/^(make|generate|create|draw)\b.*\b(image|picture|photo)\b/i.test(t)){
+   var p=cleanMedia(t);var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+p);
+   window.open(url,'_blank');if(window.add)add('Image opened in a new tab: '+p);if(window.speak)speak('Making your image in a new tab.');return true;
+  }
+  if(/^(make|generate|create)\b.*\bvideo\b/i.test(t)){
+   var vp=cleanMedia(t);
+   if(window.mayaOpenVideo){if(window.speak)speak('Making your true motion video.');window.mayaOpenVideo.generate(vp).then(function(url){window.open(url,'_blank');}).catch(function(){var url='https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+vp);window.open(url,'_blank');if(window.add)add('Video GPU offline, image scene opened in a new tab: '+vp);});return true;}
+  }
+  return old?old(m):false;
+ };
+ var obs=new MutationObserver(function(){document.querySelectorAll('button').forEach(function(b){if(/^(Download image|Make video|Download video|Done)$/.test(b.textContent.trim()))b.style.display='none';});});
+ obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body></html>';}try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Build a complete single-file HTML website (inline CSS and JS, no external files) for: '+p+'. Reply with ONLY the full HTML code starting <!DOCTYPE html>, no markdown, no explanation.'})});var data=await r.json();var html=(data.reply||'').replace(/```html?/gi,'').replace(/```/g,'').trim();var idx=html.toLowerCase().indexOf('<!doctype');if(idx>0)html=html.slice(idx);if(!/<html/i.test(html))html=fallback();show(html);speak('Your website is ready. Tap Download site to save it.');}catch(e){show(fallback());speak('Your website is ready. Tap Download site to save it.');}}
 </style><style>
 #profileChip{opacity:.55;transform:scale(.82);transform-origin:top right}
 body{background:#000 url(avatar.webp) center/cover no-repeat}
@@ -1028,4 +1029,5 @@ body{background:#000 url(avatar.webp) center/cover no-repeat}
  obs.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+</body></html>
 </body></html>
