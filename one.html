@@ -112,14 +112,19 @@ sync();run();
 <script defer src="studio/sound-studio.js"></script>
 <script defer src="studio/daw.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 const box=document.getElementById('model');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x808080);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,.25,4.1);
-const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.15;
+ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; box.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.25));
-const key=new THREE.DirectionalLight(0xffffff,1.5); key.position.set(3,4,5); scene.add(key);
+const key=new THREE.DirectionalLight(0xffffff,1.6); key.position.set(3,4,5); key.castShadow=true; scene.add(key);
+const rim=new THREE.DirectionalLight(0xbfd4ff,.9); rim.position.set(-4,2,-4); scene.add(rim);
+const fill=new THREE.PointLight(0xffe0b3,.5,20); fill.position.set(-2,0,4); scene.add(fill);
 const grid=new THREE.GridHelper(8,24,0x333333,0x666666); grid.position.y=-1.6; scene.add(grid);
 const group=new THREE.Group(); scene.add(group);
 const solid=new THREE.MeshStandardMaterial({color:0xb8b8b8,roughness:.55,metalness:.05});
@@ -161,12 +166,29 @@ function head(){
   h.add(part(new THREE.TorusGeometry(.2,.035,6,20),0,-.48,.72,1,.42,1));
   h.rotation.y=-.55; return h;
 }
-group.add(head());
+const wireMat=new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.16});
+const edgeMat=new THREE.LineBasicMaterial({color:0x0a0a0a,transparent:true,opacity:.6});
+function detailed(obj){
+  const meshes=[]; obj.traverse(function(o){if(o.isMesh)meshes.push(o);});
+  meshes.forEach(function(o){
+    o.material=new THREE.MeshStandardMaterial({color:0xbdbdbd,roughness:.48,metalness:.04,flatShading:false});
+    o.castShadow=true; o.receiveShadow=true;
+    const wire=new THREE.Mesh(o.geometry,wireMat); wire.position.copy(o.position); wire.rotation.copy(o.rotation); wire.scale.copy(o.scale); o.parent.add(wire);
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,16),edgeMat);
+    edges.position.copy(o.position); edges.rotation.copy(o.rotation); edges.scale.copy(o.scale); o.parent.add(edges);
+  });
+  const b=new THREE.Box3().setFromObject(obj); const c=b.getCenter(new THREE.Vector3()); const sz=b.getSize(new THREE.Vector3());
+  const sc=3.3/Math.max(sz.x,sz.y,sz.z); obj.scale.setScalar(sc);
+  obj.position.set(-c.x*sc,-c.y*sc,-c.z*sc); obj.rotation.y=-.5;
+  return obj;
+}
+new THREE.GLTFLoader().load('model/maya-hyper3d.glb',function(g){group.add(detailed(g.scene));},undefined,function(){group.add(head());});
 window.__vfBuild=function(){group.rotation.y+=Math.PI/4;};
 let drag=false,px=0,py=0;
 box.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
 box.addEventListener('pointermove',function(e){if(!drag)return;group.rotation.y+=(e.clientX-px)*.01;group.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;});
 window.addEventListener('pointerup',function(){drag=false;});
+box.addEventListener('wheel',function(e){e.preventDefault();cam.position.z=Math.max(2.2,Math.min(8,cam.position.z+e.deltaY*.005));},{passive:false});
 function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
 new ResizeObserver(size).observe(box); size();
 (function loop(){requestAnimationFrame(loop);if(!drag)group.rotation.y+=.0008;ren.render(scene,cam);})();
