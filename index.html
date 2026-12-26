@@ -591,7 +591,7 @@ window.mayaResponseFirst=(function(){
 
 
 /* Maya unblocker: legit multi-route fallbacks, no bot-check bypass.
-   Brain: maya-ai -> Gemini -> DuckDuckGo Instant Answer + Wikipedia.
+   Brain: Gemini -> maya-ai -> DuckDuckGo Instant Answer + Wikipedia.
    Browser: embed -> DuckDuckGo search card + open full.
    Voice: ElevenLabs only, silent fail, words stay on screen. */
 window.mayaUnblock=(function(){
@@ -613,13 +613,16 @@ window.mayaUnblock=(function(){
   }).catch(function(){return '';});
  }
  function brain(message){
-  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
-  .then(function(r){return r.json();}).then(function(j){if(j&&j.reply)return j.reply;throw new Error('empty');})
+  /* Maya powered by Gemini first (Google AI), maya-ai fallback.
+     Her voice on this site stays exactly hers. */
+  var persona='You are Maya, a warm funny Black woman from Chicago, English only, natural and smart like Gemini. Answer helpfully and conversationally. User: '+message;
+  return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
+   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:persona})})
+  .then(function(r){return r.json();}).then(function(j){
+   if(j&&j.reply&&!/busy|error|503|resource/i.test(j.reply))return j.reply;throw new Error('gemini busy');})
   .catch(function(){
-   return fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-gemini',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
-   .then(function(r){return r.json();}).then(function(j){
-    if(j&&j.reply&&!/busy|error|503/i.test(j.reply))return j.reply;throw new Error('gemini busy');});
+   return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})
+   .then(function(r){return r.json();}).then(function(j){if(j&&j.reply)return j.reply;throw new Error('empty');});
   })
   .catch(function(){return Promise.all([ddg(message),wiki(message)]).then(function(x){
    var facts=(x[0]+'\n'+x[1]).trim();
