@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoiceForge</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>VoiceForge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#e5e7eb;font-family:Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
@@ -33,6 +33,25 @@ header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;
 #model{width:100%;height:150px;border:0;border-radius:8px;background:#000}
 @media(orientation:portrait){.editors{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}}
 @media(max-width:900px){.title{font-size:14px}.search,.follow{display:none}.code pre,.code textarea{font-size:12px;padding:10px}}
+html,body{width:100%;overflow:hidden;overscroll-behavior:none}
+header,.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.code textarea,.code pre{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+@media(max-width:600px){
+ header{height:40px;padding:0 8px;gap:6px}.logo{font-size:17px}.title{font-size:14px}.pro{font-size:9px}
+ .signup,.login{padding:5px 8px;font-size:12px;white-space:nowrap}
+ .sub{height:36px;padding:0 6px;gap:5px}.side,.nbtab,.icon{padding:5px 8px;font-size:11px;white-space:nowrap}
+ .editors{flex:1.25}
+ .tab{height:27px;padding:0 7px;font-size:11px;gap:4px}
+ .code pre,.code textarea{font-size:10.5px;line-height:1.45;padding:7px}
+ .nbout{min-height:22px;max-height:44px;font-size:10px;padding:4px 7px}
+ .nbrun{padding:2px 7px;font-size:11px}
+ .previewbar{height:36px;padding:0 8px;gap:6px}.previewbar .addr{padding:5px 8px;font-size:12px}.run{padding:6px 11px;font-size:12px}
+ #stageCard{width:97%;height:98%;border-radius:10px}
+ #stageCard h2{font-size:16px;padding:7px 11px 0}
+ #stageCard p{font-size:11.5px;padding:0 11px 6px;line-height:1.35}
+ #model{min-height:0}
+ .stagebar{gap:5px;padding:7px}.stagebar input{padding:8px;font-size:12px}.stagebar button{padding:8px 10px;font-size:12px}
+}
 </style></head><body>
 <header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup">Sign Up</button><button class="login">Log In</button></header>
 <div class="sub"><button class="side">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
@@ -121,7 +140,7 @@ console.log("status: live");</textarea></div>
 </section>
 <script>
 const $=id=>document.getElementById(id);
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function hiHtml(s){return esc(s).replace(/(&lt;\/?)([a-zA-Z!][\w-]*)/g,'$1<span class="tag">$2</span>').replace(/([\w-]+)=(&quot;[^&]*?&quot;|"[^"]*")/g,'<span class="attr">$1</span>=<span class="str">$2</span>')}
 function hiCss(s){return esc(s).replace(/^([^{}]+)(?=\{)/gm,'<span class="sel">$1</span>').replace(/([\w-]+)(\s*:)/g,'<span class="prop">$1</span>$2').replace(/(:\s*)([^;{}]+)/g,'$1<span class="val">$2</span>')}
 function sync(){ $('hpre').innerHTML=hiHtml($('html').value)+'\n'; $('cpre').innerHTML=hiCss($('css').value)+'\n'; }
