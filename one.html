@@ -189,9 +189,9 @@ async function build3d(){
  // THREE.GLTFLoader, gray sculpt material, black wireframe grid overlay.
  // Pipeline: prompt -> reference image -> TRELLIS.2 image-to-3D GLB -> same loader as head.
  // The detailed head stays in the grid until the generated GLB loads and validates.
- const SPACE='https://microsoft-trellis-2.hf.space';
+ const SPACE='https://teckedd-trellis-studio.hf.space';
  async function gradio(endpoint,data){
-   const fn={preprocess_image:4,generate_glb:6}[endpoint];
+   const fn={generate_glb:3}[endpoint];
    const session=Math.random().toString(36).slice(2)+Date.now().toString(36);
    const r=await fetch(SPACE+'/gradio_api/queue/join',{method:'POST',
      headers:{'Content-Type':'application/json'},
@@ -244,9 +244,7 @@ async function build3d(){
    if(!up.ok)throw new Error('upload '+up.status);
    const paths=await up.json(); const path=Array.isArray(paths)?paths[0]:paths.path;
    btn.textContent='Building 3D…';
-   const pre=await gradio('preprocess_image',[{path:path,meta:{_type:'gradio.FileData'}}]);
-   const img=pre[0];
-   const out=await gradio('generate_glb',[img,0,'1024',7.5,0.7,12,5.0,7.5,0.5,12,3.0,1.0,0.0,12,3.0,300000,2048]);
+   const out=await gradio('generate_glb',[{path:path,meta:{_type:'gradio.FileData'}},true,42,'1024','Balanced']);
    const file=out[0]; const glbUrl=file.url||(SPACE+'/gradio_api/file='+file.path);
    btn.textContent='Loading model…';
    // Load offscreen first; head stays until this validates
