@@ -10,7 +10,7 @@
 <label>Camera zoom</label><input id="zoom" type="range" min="0.5" max="2" step="0.01" value="1">
 <label>Physics gravity</label><input id="grav" type="range" min="0" max="2000" step="10" value="900">
 <p id="status">Layers: background · character · foreground · lip-sync mouth track</p>
-<textarea id="code" placeholder="Scene code (Maya writes here)"></textarea>
+<div id="frameStrip" style="display:flex;gap:4px;overflow-x:auto"></div><textarea id="code" placeholder="Scene code (Maya writes here)"></textarea>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');let playing=false,t0=0,offset=0;
 const q=new URLSearchParams(location.search);
@@ -56,5 +56,18 @@ document.getElementById("exportBtn").onclick=()=>{
  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='animation.webm';a.click()};
  rec.start();play.onclick();setTimeout(()=>rec.stop(),6000);status.textContent='Recording 6s video…';
 };
-draw(0);if(q.get('prompt'))gen.onclick();
+draw(0);
+ async function multiFrames(){
+  const N=+q.get('multi')||8,prompt=document.getElementById('prompt').value;
+  status.textContent='Maya generating '+N+' photos, one scene, sorted timeline…';
+  for(let i=0;i<N;i++){
+   try{const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+', animation frame '+(i+1)+' of '+N+', consistent character, same scene/style, pose '+(i+1),seed:2000+i})});
+   if(!r.ok)throw new Error(r.status);
+   const img=document.createElement('img');img.src=URL.createObjectURL(await r.blob());img.style.cssText='height:90px;border-radius:6px';img.title='Frame '+(i+1);frameStrip.appendChild(img);
+   status.textContent='Frame '+(i+1)+'/'+N+' sorted timeline (photo composite, animation+3D smoothing, voice/sound on export)';
+   }catch(e){status.textContent='Frame '+(i+1)+' failed '+e.message;break;}
+  }
+  play.onclick();
+ }
+ if(q.get('auto')==='1')multiFrames();else if(q.get('prompt'))gen.onclick();
 </script></body></html>
