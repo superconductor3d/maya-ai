@@ -4,7 +4,7 @@
 <body><h1>🎬 Animation Studio</h1>
 <p>Developer animation studio — outside Maya. Maya sends a prompt/scene here, studio renders actual code animation.</p>
 <textarea id="prompt" placeholder="Describe animation: bouncing ball, waving character, talking head lip-sync..."></textarea>
-<div class="row"><button id="gen">Maya Generate</button><button id="play">▶ Play</button><button id="pause">⏸ Pause</button><button id="export">Export Video</button></div>
+<div class="row"><button id="gen">Maya Generate</button><button id="play">▶ Play</button><button id="pause">⏸ Pause</button><button id="exportBtn">Export Video</button></div>
 <canvas id="c" width="960" height="540"></canvas>
 <label>Timeline <span id="tlabel">0.0s</span></label><input id="time" type="range" min="0" max="6" step="0.01" value="0">
 <label>Camera zoom</label><input id="zoom" type="range" min="0.5" max="2" step="0.01" value="1">
@@ -51,7 +51,7 @@ gen.onclick=async()=>{
  }catch(e){status.textContent='Maya unreachable, built-in scene playing'}
  play.onclick();
 };
-export.onclick=()=>{
+document.getElementById("exportBtn").onclick=()=>{
  const s=c.captureStream(30),rec=new MediaRecorder(s,{mimeType:'video/webm'}),ch=[];
  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='animation.webm';a.click()};
  rec.start();play.onclick();setTimeout(()=>rec.stop(),6000);status.textContent='Recording 6s video…';
