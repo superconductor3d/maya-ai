@@ -19,7 +19,7 @@ if(q.get('code'))document.getElementById('code').value=q.get('code');
 function draw(t){
  x.fillStyle='#000';x.fillRect(0,0,960,540);
  var f=window._frames||[];
- if(f.length){var pos=(t*0.8)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=1;x.drawImage(img,0,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,0,0,960,540);x.globalAlpha=1;}
+ if(f.length){var pos=(t*4)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=1;x.drawImage(img,0,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,0,0,960,540);x.globalAlpha=1;}
  else{x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);}
  document.getElementById('tlabel').textContent=(t%6).toFixed(1)+'s';document.getElementById('time').value=t%6;
 }
@@ -44,7 +44,7 @@ document.getElementById("exportBtn").onclick=()=>{
 };
 x.fillStyle='#000';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);
  async function multiFrames(){
-  const N=+q.get('multi')||8,prompt=document.getElementById('prompt').value;
+  const N=+q.get('multi')||24,prompt=document.getElementById('prompt').value;
   status.textContent='Maya generating '+N+' photos, one scene, sorted timeline…';
   for(let i=0;i<N;i++){
    try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', EXACT same person same face same hair same clothes same background same camera angle same lighting, only body position changes slightly, continuous video frame '+(i+1)+' of '+N+', no scene change no person change));
