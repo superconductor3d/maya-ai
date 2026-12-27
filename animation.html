@@ -19,7 +19,7 @@ if(q.get('code'))document.getElementById('code').value=q.get('code');
 function draw(t){
  x.fillStyle='#000';x.fillRect(0,0,960,540);
  var f=window._frames||[];
- if(f.length){var pos=(t*4)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=1;x.drawImage(img,0,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,0,0,960,540);x.globalAlpha=1;}
+ if(f.length){var pos=(t*4)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=.25;x.drawImage(f[(i-1+f.length)%f.length],-8,0,960,540);x.globalAlpha=1;x.drawImage(img,fr*12,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,(fr-1)*12,0,960,540);x.globalAlpha=.2;x.drawImage(f[(i+2)%f.length],8,0,960,540);x.globalAlpha=1;}
  else{x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);}
  document.getElementById('tlabel').textContent=(t%6).toFixed(1)+'s';document.getElementById('time').value=t%6;
 }
