@@ -156,6 +156,14 @@ button{pointer-events:auto;cursor:pointer}
   const prompt=$('animPrompt').value||'bounce spin';
   ['bounce','spin','wave','dance','lip-sync'].forEach(m=>{if(prompt.toLowerCase().includes(m.split('-')[0]))$('animMode').value=m});
   $('animStatus').textContent='Maya writing animation code…';
+  // Anime.js (MIT, free) sorted timeline: actions sorted by time, code auto-created
+  const acts=[['bounce',0],['spin',1.5],['wave',3],['dance',4],['lip-sync',5]].filter(a=>prompt.toLowerCase().includes(a[0].split('-')[0]));
+  const sorted=(acts.length?acts:[['bounce',0],['spin',2]]).sort((a,b)=>a[1]-b[1]);
+  const tlCode='// Anime.js sorted animation timeline (auto-created)\nconst tl = anime.timeline({loop:true});\n'+sorted.map(a=>'tl.add({targets:group.position,duration:1200,easing:"easeInOutQuad"},'+(a[1]*1000)+'); // '+a[0]).join('\n');
+  document.getElementById('js').value=tlCode;
+  if(window.anime&&window.__group){const g=window.__group;const tl=anime.timeline({loop:true});
+   sorted.forEach(a=>{tl.add({targets:g.rotation,y:'+='+(a[0]==='spin'?6.28:0.8),duration:1200,easing:'easeInOutQuad'},a[1]*1000);
+   tl.add({targets:g.position,y:'+='+(a[0]==='bounce'?0.6:0.15),duration:600,direction:'alternate',easing:'easeOutQuad'},a[1]*1000);});}
   try{
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
    const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
@@ -173,7 +181,7 @@ button{pointer-events:auto;cursor:pointer}
  if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
 })();
 </script>
-</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
@@ -1238,6 +1246,14 @@ new ResizeObserver(size).observe(box); size();
   const prompt=$('animPrompt').value||'bounce spin';
   ['bounce','spin','wave','dance','lip-sync'].forEach(m=>{if(prompt.toLowerCase().includes(m.split('-')[0]))$('animMode').value=m});
   $('animStatus').textContent='Maya writing animation code…';
+  // Anime.js (MIT, free) sorted timeline: actions sorted by time, code auto-created
+  const acts=[['bounce',0],['spin',1.5],['wave',3],['dance',4],['lip-sync',5]].filter(a=>prompt.toLowerCase().includes(a[0].split('-')[0]));
+  const sorted=(acts.length?acts:[['bounce',0],['spin',2]]).sort((a,b)=>a[1]-b[1]);
+  const tlCode='// Anime.js sorted animation timeline (auto-created)\nconst tl = anime.timeline({loop:true});\n'+sorted.map(a=>'tl.add({targets:group.position,duration:1200,easing:"easeInOutQuad"},'+(a[1]*1000)+'); // '+a[0]).join('\n');
+  document.getElementById('js').value=tlCode;
+  if(window.anime&&window.__group){const g=window.__group;const tl=anime.timeline({loop:true});
+   sorted.forEach(a=>{tl.add({targets:g.rotation,y:'+='+(a[0]==='spin'?6.28:0.8),duration:1200,easing:'easeInOutQuad'},a[1]*1000);
+   tl.add({targets:g.position,y:'+='+(a[0]==='bounce'?0.6:0.15),duration:600,direction:'alternate',easing:'easeOutQuad'},a[1]*1000);});}
   try{
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
    const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
@@ -1255,4 +1271,4 @@ new ResizeObserver(size).observe(box); size();
  if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
 })();
 </script>
-</body></html>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script></body></html>
