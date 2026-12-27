@@ -171,9 +171,18 @@ button{pointer-events:auto;cursor:pointer}
   }catch(e){$('animStatus').textContent='Built-in animation running'}
   $('animPlay').onclick();
  };
- $('animExport').onclick=()=>{
+ $('animExport').onclick=async()=>{
   const cv=document.querySelector('canvas');if(!cv)return;
-  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'}),ch=[];
+  // Voice/sound code: Maya voice + sound synced into video export
+  let stream=cv.captureStream(30);
+  try{
+   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+   const words=(document.querySelector('#voiceText,#speakText')||{}).value||$('animPrompt').value||'Animation';
+   const vr=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:words})});
+   if(vr.ok){const buf=await ac.decodeAudioData(await vr.arrayBuffer());const src=ac.createBufferSource();src.buffer=buf;src.connect(dest);src.connect(ac.destination);src.start();}
+   stream=new MediaStream([...stream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+  }catch(e){}
+  const rec=new MediaRecorder(stream,{mimeType:'video/webm'}),ch=[];
   rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='voiceforge-animation.webm';a.click()};
   rec.start();$('animPlay').onclick();setTimeout(()=>rec.stop(),6000);$('animStatus').textContent='Recording 6s…';
  };
@@ -1279,9 +1288,18 @@ new ResizeObserver(size).observe(box); size();
   }catch(e){$('animStatus').textContent='Built-in animation running'}
   $('animPlay').onclick();
  };
- $('animExport').onclick=()=>{
+ $('animExport').onclick=async()=>{
   const cv=document.querySelector('canvas');if(!cv)return;
-  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'}),ch=[];
+  // Voice/sound code: Maya voice + sound synced into video export
+  let stream=cv.captureStream(30);
+  try{
+   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+   const words=(document.querySelector('#voiceText,#speakText')||{}).value||$('animPrompt').value||'Animation';
+   const vr=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:words})});
+   if(vr.ok){const buf=await ac.decodeAudioData(await vr.arrayBuffer());const src=ac.createBufferSource();src.buffer=buf;src.connect(dest);src.connect(ac.destination);src.start();}
+   stream=new MediaStream([...stream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+  }catch(e){}
+  const rec=new MediaRecorder(stream,{mimeType:'video/webm'}),ch=[];
   rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='voiceforge-animation.webm';a.click()};
   rec.start();$('animPlay').onclick();setTimeout(()=>rec.stop(),6000);$('animStatus').textContent='Recording 6s…';
  };
