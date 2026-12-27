@@ -193,7 +193,7 @@ button{pointer-events:auto;cursor:pointer}
   document.getElementById('js').value='// Maya multi-generate sorted frame timeline\nconst frames='+N+'; // consistent photos sorted 1..'+N+'\n// Honest label: photo composite, not true motion';
  };
  const q=new URLSearchParams(location.search);
- if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
+ if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>{if(/video/i.test(q.get('animate')))$('animFrames').onclick();else $('animGen').onclick();},1500);} // ask Maya make a video -> multi-generate several photos of one scene -> sorted timeline
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script></body>
@@ -1298,7 +1298,7 @@ new ResizeObserver(size).observe(box); size();
   document.getElementById('js').value='// Maya multi-generate sorted frame timeline\nconst frames='+N+'; // consistent photos sorted 1..'+N+'\n// Honest label: photo composite, not true motion';
  };
  const q=new URLSearchParams(location.search);
- if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
+ if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>{if(/video/i.test(q.get('animate')))$('animFrames').onclick();else $('animGen').onclick();},1500);} // ask Maya make a video -> multi-generate several photos of one scene -> sorted timeline
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script></body></html>
