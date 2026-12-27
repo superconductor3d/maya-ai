@@ -190,6 +190,9 @@ button{pointer-events:auto;cursor:pointer}
     $('animStatus').textContent='Frame '+(i+1)+'/'+N+' (photo composite timeline, not true motion)';
    }catch(e){$('animStatus').textContent='Frame '+(i+1)+' failed: '+e.message;break;}
   }
+  // Animation + 3D modeling code help: smooth motion, camera/depth on shared 3D group
+  const smoothHelp=()=>{if(window.anime&&window.__group){anime({targets:window.__group.rotation,y:'+=3.14',duration:6000,easing:'easeInOutSine'});anime({targets:window.__group.position,y:'+=0.3',duration:3000,direction:'alternate',easing:'easeInOutSine'});}};
+  smoothHelp();
   document.getElementById('js').value='// Maya multi-generate sorted frame timeline\nconst frames='+N+'; // consistent photos sorted 1..'+N+'\n// Honest label: photo composite, not true motion';
  };
  const q=new URLSearchParams(location.search);
@@ -1295,6 +1298,9 @@ new ResizeObserver(size).observe(box); size();
     $('animStatus').textContent='Frame '+(i+1)+'/'+N+' (photo composite timeline, not true motion)';
    }catch(e){$('animStatus').textContent='Frame '+(i+1)+' failed: '+e.message;break;}
   }
+  // Animation + 3D modeling code help: smooth motion, camera/depth on shared 3D group
+  const smoothHelp=()=>{if(window.anime&&window.__group){anime({targets:window.__group.rotation,y:'+=3.14',duration:6000,easing:'easeInOutSine'});anime({targets:window.__group.position,y:'+=0.3',duration:3000,direction:'alternate',easing:'easeInOutSine'});}};
+  smoothHelp();
   document.getElementById('js').value='// Maya multi-generate sorted frame timeline\nconst frames='+N+'; // consistent photos sorted 1..'+N+'\n// Honest label: photo composite, not true motion';
  };
  const q=new URLSearchParams(location.search);
