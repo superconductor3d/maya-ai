@@ -167,7 +167,7 @@ button{pointer-events:auto;cursor:pointer}
   try{
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
    const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
-   if(code){document.getElementById('js').value='// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
+   if(code){document.getElementById('js').value=document.getElementById('js').value+'\n// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
   }catch(e){$('animStatus').textContent='Built-in animation running'}
   $('animPlay').onclick();
  };
@@ -1284,7 +1284,7 @@ new ResizeObserver(size).observe(box); size();
   try{
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
    const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
-   if(code){document.getElementById('js').value='// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
+   if(code){document.getElementById('js').value=document.getElementById('js').value+'\n// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
   }catch(e){$('animStatus').textContent='Built-in animation running'}
   $('animPlay').onclick();
  };
