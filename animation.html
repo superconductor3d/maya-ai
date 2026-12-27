@@ -19,7 +19,7 @@ if(q.get('code'))document.getElementById('code').value=q.get('code');
 function draw(t){
  x.fillStyle='#000';x.fillRect(0,0,960,540);
  var f=window._frames||[];
- if(f.length){var img=f[Math.floor(t*2)%f.length];var z=1+0.04*Math.sin(t);x.save();x.translate(480,270);x.scale(z,z);x.drawImage(img,-480,-270,960,540);x.restore();}
+ if(f.length){var pos=(t*0.8)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=1;x.drawImage(img,0,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,0,0,960,540);x.globalAlpha=1;}
  else{x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);}
  document.getElementById('tlabel').textContent=(t%6).toFixed(1)+'s';document.getElementById('time').value=t%6;
 }
@@ -47,7 +47,7 @@ x.fillStyle='#000';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='32px syste
   const N=+q.get('multi')||8,prompt=document.getElementById('prompt').value;
   status.textContent='Maya generating '+N+' photos, one scene, sorted timeline…';
   for(let i=0;i<N;i++){
-   try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', same character same scene same clothes same background, motion pose '+(i+1)+' of '+N));
+   try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', EXACT same person same face same hair same clothes same background same camera angle same lighting, only body position changes slightly, continuous video frame '+(i+1)+' of '+N+', no scene change no person change));
    if(!r.ok)throw new Error(r.status);
    const img=document.createElement('img');img.src=URL.createObjectURL(await r.blob());img.style.cssText='height:90px;border-radius:6px';window._frames=window._frames||[];window._frames.push(img);img.onload=()=>{x.drawImage(img,0,0,960,540)};img.title='Frame '+(i+1);frameStrip.appendChild(img);
    status.textContent='Frame '+(i+1)+'/'+N+' sorted timeline (photo composite, animation+3D smoothing, voice/sound on export)';
