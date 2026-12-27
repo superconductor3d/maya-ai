@@ -125,7 +125,55 @@ button{pointer-events:auto;cursor:pointer}
  }
  maybe();setInterval(maybe,24*3600*1000);
 })();
-</script></body>
+</script>
+<!-- Animation Studio integrated with 3D modeling: shared scene/group/code -->
+<div id="animBar" style="background:#111827;color:#e5e7eb;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+ <b>🎬 Animation</b>
+ <input id="animPrompt" placeholder="Animate: bounce spin wave dance" style="flex:1;min-width:140px;padding:8px;border-radius:8px">
+ <button id="animGen">Maya Animate</button><button id="animPlay">▶</button><button id="animStop">⏸</button>
+ <input id="animTime" type="range" min="0" max="6" step="0.01" value="0" style="flex:1">
+ <select id="animMode"><option>bounce</option><option>spin</option><option>wave</option><option>dance</option><option>lip-sync</option></select>
+ <button id="animExport">Export Video</button><span id="animStatus"></span>
+</div>
+<script>
+(function(){
+ let playing=false,t0=0,off=0,base=null;
+ const $=id=>document.getElementById(id);
+ function frame(t){
+  const g=window.__group;if(!g)return;
+  if(!base)base={y:g.position.y,ry:g.rotation.y,s:g.scale.x};
+  const m=$('animMode').value;
+  g.position.y=base.y+(m==='bounce'||m==='dance'?Math.abs(Math.sin(t*3))*0.5:Math.sin(t*2)*0.12);
+  g.rotation.y=base.ry+(m==='spin'?t*1.6:m==='wave'?Math.sin(t*2)*0.5:m==='dance'?Math.sin(t*4)*0.7:0);
+  const s=base.s*(m==='lip-sync'?1+Math.abs(Math.sin(t*9))*0.06:1+Math.sin(t*3)*0.03);
+  g.scale.set(s,s,s);$('animTime').value=t%6;
+ }
+ function loop(ts){if(!playing)return;frame(off+(ts-t0)/1000);requestAnimationFrame(loop)}
+ $('animPlay').onclick=()=>{playing=true;t0=performance.now();requestAnimationFrame(loop)};
+ $('animStop').onclick=()=>{playing=false;off=+$('animTime').value};
+ $('animTime').oninput=()=>{off=+$('animTime').value;frame(off)};
+ $('animGen').onclick=async()=>{
+  const prompt=$('animPrompt').value||'bounce spin';
+  ['bounce','spin','wave','dance','lip-sync'].forEach(m=>{if(prompt.toLowerCase().includes(m.split('-')[0]))$('animMode').value=m});
+  $('animStatus').textContent='Maya writing animation code…';
+  try{
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
+   const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(code){document.getElementById('js').value='// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
+  }catch(e){$('animStatus').textContent='Built-in animation running'}
+  $('animPlay').onclick();
+ };
+ $('animExport').onclick=()=>{
+  const cv=document.querySelector('canvas');if(!cv)return;
+  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'}),ch=[];
+  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='voiceforge-animation.webm';a.click()};
+  rec.start();$('animPlay').onclick();setTimeout(()=>rec.stop(),6000);$('animStatus').textContent='Recording 6s…';
+ };
+ const q=new URLSearchParams(location.search);
+ if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
+})();
+</script>
+</body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
@@ -1159,4 +1207,52 @@ new ResizeObserver(size).observe(box); size();
  }
  maybe();setInterval(maybe,24*3600*1000);
 })();
-</script></body></html>
+</script>
+<!-- Animation Studio integrated with 3D modeling: shared scene/group/code -->
+<div id="animBar" style="background:#111827;color:#e5e7eb;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+ <b>🎬 Animation</b>
+ <input id="animPrompt" placeholder="Animate: bounce spin wave dance" style="flex:1;min-width:140px;padding:8px;border-radius:8px">
+ <button id="animGen">Maya Animate</button><button id="animPlay">▶</button><button id="animStop">⏸</button>
+ <input id="animTime" type="range" min="0" max="6" step="0.01" value="0" style="flex:1">
+ <select id="animMode"><option>bounce</option><option>spin</option><option>wave</option><option>dance</option><option>lip-sync</option></select>
+ <button id="animExport">Export Video</button><span id="animStatus"></span>
+</div>
+<script>
+(function(){
+ let playing=false,t0=0,off=0,base=null;
+ const $=id=>document.getElementById(id);
+ function frame(t){
+  const g=window.__group;if(!g)return;
+  if(!base)base={y:g.position.y,ry:g.rotation.y,s:g.scale.x};
+  const m=$('animMode').value;
+  g.position.y=base.y+(m==='bounce'||m==='dance'?Math.abs(Math.sin(t*3))*0.5:Math.sin(t*2)*0.12);
+  g.rotation.y=base.ry+(m==='spin'?t*1.6:m==='wave'?Math.sin(t*2)*0.5:m==='dance'?Math.sin(t*4)*0.7:0);
+  const s=base.s*(m==='lip-sync'?1+Math.abs(Math.sin(t*9))*0.06:1+Math.sin(t*3)*0.03);
+  g.scale.set(s,s,s);$('animTime').value=t%6;
+ }
+ function loop(ts){if(!playing)return;frame(off+(ts-t0)/1000);requestAnimationFrame(loop)}
+ $('animPlay').onclick=()=>{playing=true;t0=performance.now();requestAnimationFrame(loop)};
+ $('animStop').onclick=()=>{playing=false;off=+$('animTime').value};
+ $('animTime').oninput=()=>{off=+$('animTime').value;frame(off)};
+ $('animGen').onclick=async()=>{
+  const prompt=$('animPrompt').value||'bounce spin';
+  ['bounce','spin','wave','dance','lip-sync'].forEach(m=>{if(prompt.toLowerCase().includes(m.split('-')[0]))$('animMode').value=m});
+  $('animStatus').textContent='Maya writing animation code…';
+  try{
+   const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Write ONLY JavaScript, no fences, animate THREE group over t seconds: '+prompt+'. group, THREE defined.'})});
+   const j=await r.json(),code=(j.reply||'').replace(/```(javascript|js)?/g,'').trim();
+   if(code){document.getElementById('js').value='// Maya animation: '+prompt+'\n'+code;$('animStatus').textContent='Maya animation running in 3D scene';}
+  }catch(e){$('animStatus').textContent='Built-in animation running'}
+  $('animPlay').onclick();
+ };
+ $('animExport').onclick=()=>{
+  const cv=document.querySelector('canvas');if(!cv)return;
+  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:'video/webm'}),ch=[];
+  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='voiceforge-animation.webm';a.click()};
+  rec.start();$('animPlay').onclick();setTimeout(()=>rec.stop(),6000);$('animStatus').textContent='Recording 6s…';
+ };
+ const q=new URLSearchParams(location.search);
+ if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>$('animGen').onclick(),1500);}
+})();
+</script>
+</body></html>
