@@ -45,7 +45,7 @@ document.getElementById("exportBtn").onclick=()=>{
 x.fillStyle='#000';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);
  async function multiFrames(){
   const N=+q.get('multi')||24,prompt=document.getElementById('prompt').value;
-  status.textContent='Maya herself: real talking/waving animation…';var v=document.createElement('video');v.src='anim/talking.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;window._mayaVideo=v;v.play();window._frames=[v];
+  status.textContent='Maya herself: real talking/waving animation…';var v=document.createElement('video');v.src='anim/talking.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;window._mayaVideo=v;v.play();v.style.cssText='width:100%;aspect-ratio:16/9;background:#000;border-radius:12px';c.replaceWith(v);window._frames=[v];
   for(let i=0;i<0;i++){
    try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', EXACT same person same face same hair same clothes same background same camera angle same lighting, only body position changes slightly, continuous video frame '+(i+1)+' of '+N+', no scene change no person change'));
    if(!r.ok)throw new Error(r.status);
