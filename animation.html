@@ -56,14 +56,14 @@ document.getElementById("exportBtn").onclick=()=>{
  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='animation.webm';a.click()};
  rec.start();play.onclick();setTimeout(()=>rec.stop(),6000);status.textContent='Recording 6s video…';
 };
-draw(0);
+x.fillStyle='#000';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);
  async function multiFrames(){
   const N=+q.get('multi')||8,prompt=document.getElementById('prompt').value;
   status.textContent='Maya generating '+N+' photos, one scene, sorted timeline…';
   for(let i=0;i<N;i++){
-   try{const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+', animation frame '+(i+1)+' of '+N+', consistent character, same scene/style, pose '+(i+1),seed:2000+i})});
+   try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', same character same scene same clothes same background, motion pose '+(i+1)+' of '+N));
    if(!r.ok)throw new Error(r.status);
-   const img=document.createElement('img');img.src=URL.createObjectURL(await r.blob());img.style.cssText='height:90px;border-radius:6px';img.title='Frame '+(i+1);frameStrip.appendChild(img);
+   const img=document.createElement('img');img.src=URL.createObjectURL(await r.blob());img.style.cssText='height:90px;border-radius:6px';window._frames=window._frames||[];window._frames.push(img);img.onload=()=>{x.drawImage(img,0,0,960,540)};img.title='Frame '+(i+1);frameStrip.appendChild(img);
    status.textContent='Frame '+(i+1)+'/'+N+' sorted timeline (photo composite, animation+3D smoothing, voice/sound on export)';
    }catch(e){status.textContent='Frame '+(i+1)+' failed '+e.message;break;}
   }
