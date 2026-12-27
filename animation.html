@@ -17,25 +17,11 @@ const q=new URLSearchParams(location.search);
 if(q.get('prompt'))document.getElementById('prompt').value=q.get('prompt');
 if(q.get('code'))document.getElementById('code').value=q.get('code');
 function draw(t){
- const z=+zoom.value,g=+grav.value;x.save();x.clearRect(0,0,960,540);x.translate(480,270);x.scale(z,z);x.translate(-480,-270);
- let gr=x.createLinearGradient(0,0,0,540);gr.addColorStop(0,'#1e3a5f');gr.addColorStop(1,'#0b0f14');x.fillStyle=gr;x.fillRect(0,0,960,540);
- x.fillStyle='#fbbf24';x.beginPath();x.arc(850,80,36,0,7);x.fill();
- x.fillStyle='#14532d';x.fillRect(0,440,960,100);
- // physics ball keyframes
- let bx=120+((t*140)%720),by=440-Math.abs(Math.sin(t*3))*180*(g/900);
- x.fillStyle='#ef4444';x.beginPath();x.arc(bx,by,34,0,7);x.fill();
- // character layer: body, waving arm, lip-sync mouth
- let cx=480,cy=330+Math.sin(t*2)*8;
- x.fillStyle='#8d5524';x.beginPath();x.arc(cx,cy-90,52,0,7);x.fill();
- x.fillStyle='#111';x.beginPath();x.arc(cx,cy-118,54,Math.PI,0);x.fill();
- x.fillStyle='#fff';x.beginPath();x.arc(cx-18,cy-95,7,0,7);x.arc(cx+18,cy-95,7,0,7);x.fill();
- let mouth=6+Math.abs(Math.sin(t*9))*16;
- x.fillStyle='#7f1d1d';x.beginPath();x.ellipse(cx,cy-58,16,mouth,0,0,7);x.fill();
- x.strokeStyle='#2563eb';x.lineWidth=34;x.beginPath();x.moveTo(cx,cy-30);x.lineTo(cx,cy+90);x.stroke();
- x.strokeStyle='#8d5524';x.lineWidth=16;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+90,cy-70+Math.sin(t*6)*28);x.stroke();
- x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-80,cy+50);x.stroke();
- x.fillStyle='#fff';x.font='28px system-ui';x.fillText(document.getElementById('prompt').value.slice(0,48)||'Animation Studio',30,50);
- x.restore();document.getElementById('tlabel').textContent=t.toFixed(1)+'s';document.getElementById('time').value=t%6;
+ x.fillStyle='#000';x.fillRect(0,0,960,540);
+ const f=window._frames||[];
+ if(f.length){const img=f[Math.floor(t*2)%f.length];if(img.complete)x.drawImage(img,0,0,960,540);}
+ else{x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);}
+ document.getElementById('tlabel').textContent=t.toFixed(1)+'s';document.getElementById('time').value=t%6;
 }
 function loop(ts){if(!playing)return;let t=offset+(ts-t0)/1000;draw(t);requestAnimationFrame(loop)}
 play.onclick=()=>{playing=true;t0=performance.now();requestAnimationFrame(loop)};
