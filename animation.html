@@ -19,7 +19,7 @@ if(q.get('code'))document.getElementById('code').value=q.get('code');
 function draw(t){
  x.fillStyle='#000';x.fillRect(0,0,960,540);
  var f=window._frames||[];
- if(f.length){var pos=(t*4)%f.length,i=Math.floor(pos),fr=pos-i,img=f[i],nxt=f[(i+1)%f.length];x.globalAlpha=.25;x.drawImage(f[(i-1+f.length)%f.length],-8,0,960,540);x.globalAlpha=1;x.drawImage(img,fr*12,0,960,540);x.globalAlpha=fr;x.drawImage(nxt,(fr-1)*12,0,960,540);x.globalAlpha=.2;x.drawImage(f[(i+2)%f.length],8,0,960,540);x.globalAlpha=1;}
+ if(f.length){var img=f[0],z=1+((t%6)/6)*.35,bob=Math.sin(t*6)*8;x.save();x.translate(480,270+bob);x.scale(z,z);x.drawImage(img,-480,-270,960,540);x.restore();}
  else{x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);}
  document.getElementById('tlabel').textContent=(t%6).toFixed(1)+'s';document.getElementById('time').value=t%6;
 }
@@ -45,8 +45,8 @@ document.getElementById("exportBtn").onclick=()=>{
 x.fillStyle='#000';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='32px system-ui';x.fillText('Generating photorealistic frames…',260,270);
  async function multiFrames(){
   const N=+q.get('multi')||24,prompt=document.getElementById('prompt').value;
-  status.textContent='Maya generating '+N+' photos, one scene, sorted timeline…';
-  for(let i=0;i<N;i++){
+  status.textContent='Maya generating 1 same-person base photo, code in-betweens make video…';
+  for(let i=0;i<1;i++){
    try{const r=await fetch('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent('photorealistic ultra detailed real camera photo, '+prompt+', animation frame '+(i+1)+' of '+N+', EXACT same person same face same hair same clothes same background same camera angle same lighting, only body position changes slightly, continuous video frame '+(i+1)+' of '+N+', no scene change no person change'));
    if(!r.ok)throw new Error(r.status);
    const img=document.createElement('img');img.src=URL.createObjectURL(await r.blob());img.style.cssText='height:90px;border-radius:6px';window._frames=window._frames||[];window._frames.push(img);img.onload=()=>{x.drawImage(img,0,0,960,540)};img.title='Frame '+(i+1);frameStrip.appendChild(img);
