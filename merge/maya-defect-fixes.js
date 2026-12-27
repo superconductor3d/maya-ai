@@ -41,3 +41,4 @@
  document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var input=e.target;if(input&&input.tagName==='INPUT'&&handle(input.value.trim(),input)){e.preventDefault();e.stopImmediatePropagation();}},true);
 })();
 (function(){var st=document.createElement('style');st.textContent='#avatar img,#avatar video{object-fit:contain!important;object-position:center top!important;background:#000}';document.head.appendChild(st);})();
+(function(){var old=window.mayaRoute;window.mayaRoute=function(m){var t=String(m||'').trim();if(/make.*video|generate.*video|create.*video/i.test(t)){var p=t.replace(/.*video/i,'').trim()||'Maya talking and waving';window.open('animation.html?prompt='+encodeURIComponent(p)+'&multi=8&auto=1','_blank');if(window.add)add('Video animation timeline opened in VoiceForge: '+p);if(window.speak)speak('Making your video animation timeline in VoiceForge.');return true;}return old?old(m):false;};})();
