@@ -83,7 +83,11 @@ button{pointer-events:auto;cursor:pointer}
  #stageCard{width:100%;height:100%}
  #model{height:100%}
 }
-body{background:#082048 url(blueprint-bg.png) center/cover fixed !important}
+body{background:#082048 url(blueprint-bg.png) center/cover fixed !important;width:100vw}
+.editors,.codeGrid,#editors{height:42vh!important;min-height:42vh}
+#preview,#modelWrap,.preview{height:52vh!important;min-height:52vh}
+#animBar,.voiceBar,#voiceSection{transform:scale(.82);transform-origin:top center;margin-top:-18px}
+
 </style></head><body><div id="forgeIntro" style="position:fixed;inset:0;z-index:9999;background:#082048 url(blueprint-bg.png) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui;text-align:center;transition:opacity .6s"><img src="bookmark.png" style="width:180px;border-radius:28px;box-shadow:0 0 60px #0ff"><h1 style="font-size:44px;margin:16px 0 4px">3D Forge</h1><p>3D modeling · voice · sound · code</p></div><script>setTimeout(()=>{const i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(()=>i.remove(),650)}},2200)</script>
 <header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
 <div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button> <a href="animation.html" target="_blank" style="color:#fbbf24;font-weight:700">🎬 Animation Studio</a><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
