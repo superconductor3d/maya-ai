@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="bookmark.png"><link rel="apple-touch-icon" href="bookmark.png"><meta name="apple-mobile-web-app-title" content="3D Forge"><title>VoiceForge</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="bookmark.png"><link rel="apple-touch-icon" href="bookmark.png"><meta name="apple-mobile-web-app-title" content="3D Forge"><title>3D Forge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#e5e7eb;font-family:Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{height:52px;background:#050505;border-bottom:1px solid #222;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
@@ -92,9 +92,9 @@ html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden;-web
 html,body{height:auto!important;min-height:100%;overflow-y:scroll!important;overflow-x:hidden;-webkit-overflow-scrolling:touch}body{display:block!important;padding-bottom:120px}
 *{touch-action:pan-y}textarea,input{font-size:16px}
 </style></head><body><div id="forgeIntro" style="position:fixed;inset:0;z-index:9999;background:#082048 url(blueprint-bg.png) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui;text-align:center;transition:opacity .6s"><img src="bookmark.png" style="width:180px;border-radius:28px;box-shadow:0 0 60px #0ff"><h1 style="font-size:44px;margin:16px 0 4px">3D Forge</h1><p>3D modeling · voice · sound · code</p></div><script>setTimeout(()=>{const i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(()=>i.remove(),650)}},2200)</script>
-<header><span class="logo">⬡</span><span class="title">VoiceForge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
+<header><span class="logo">⬡</span><span class="title">3D Forge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
 <div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button> <a href="animation.html" target="_blank" style="color:#fbbf24;font-weight:700">🎬 Animation Studio</a><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
-<aside id="sidebar"><b>VoiceForge</b>
+<aside id="sidebar"><b>3D Forge</b>
 <button onclick="focusPane('html')">index.html</button><button onclick="focusPane('css')">style.css</button>
 <button onclick="focusPane('js')">script.js</button><button onclick="focusPane('py')">notebook.py</button>
 <button onclick="document.getElementById('bepane').classList.add('open')">backend.js</button>
@@ -108,11 +108,11 @@ html,body{height:auto!important;min-height:100%;overflow-y:scroll!important;over
     <meta charset="UTF-8" />
     <meta name="viewport"
       content="width=device-width, initial-scale=1.0" />
-    <title>VoiceForge</title>
+    <title>3D Forge</title>
   </head>
   <body>
     <main>
-      <h1 data-model="detailed head profile, bigger nose">VoiceForge 2.0</h1>
+      <h1 data-model="detailed head profile, bigger nose">3D Forge 2.0</h1>
       <p>3D modeling, voice and sound,
       and code — all in one program.</p>
       <button>Build</button>
@@ -291,7 +291,7 @@ console.log("status: live");</textarea></div>
 <section class="preview">
 <div id="stage"><div id="stageCard">
 <div class="previewbar"><span>↻</span><div class="addr">Preview: /</div><button class="run" onclick="run()">▶ Run</button></div>
-<h2 id="stageTitle" style="display:none">VoiceForge 2.0</h2>
+<h2 id="stageTitle" style="display:none">3D Forge 2.0</h2>
 <p id="stageText" style="display:none">3D modeling, voice and sound, and code — all in one program.</p>
 <div id="model" title="3D model creator"></div>
 <section id="sound" style="display:none"><div class="card"></div></section>
@@ -484,7 +484,7 @@ async function build3d(){
    // Her code goes into script.js and runs in the grid. Head stays until her code loads it.
    btn.textContent='Maya writing code…';
    try{
-     const ask='You are the VoiceForge code AI. Write ONLY JavaScript code, no explanation, no markdown fences. '+
+     const ask='You are the 3D Forge code AI. Write ONLY JavaScript code, no explanation, no markdown fences. '+
      'The code runs with THREE, scene, group already defined. It must load the detailed head model exactly like this pipeline: '+
      'const loader = new THREE.GLTFLoader(); loader.load("model/head.glb", (g) => { const obj = g.scene; '+
      'obj.traverse((o) => { if (!o.isMesh) return; o.material = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: 0.55 }); '+
@@ -581,7 +581,7 @@ async function build3d(){
      found={url:glbUrl,name:slug,src:'Maya generated'};
    }
    btn.textContent='Maya writing code…';
-   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no explanation, no fences. '+
+   const ask='You are the 3D Forge code AI. Write ONLY JavaScript, no explanation, no fences. '+
      'THREE, scene, group are defined. Load this free 3D model and display it gray with black wireframe, '+
      'scaled to fit (Box3, scale 2.6/max size, centered), rotation.y=-0.5, group.clear() only inside the load callback: '+
      'const loader = new THREE.GLTFLoader(); loader.load("'+glbUrl+'", (g) => { const obj = g.scene; '+
@@ -689,7 +689,7 @@ async function scanUpload(file,blob){
  if(window.syncNB)window.syncNB();
  // Maya writes code from the scan; parametric voxel model runs in grid
  try{
-   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no fences. THREE, scene, group defined. '+
+   const ask='You are the 3D Forge code AI. Write ONLY JavaScript, no fences. THREE, scene, group defined. '+
      'Write code that builds a parametric 3D model from this OCR scan of an uploaded image: '+JSON.stringify(scanData)+
      ' Use gray MeshStandardMaterial 0x9a9a9a and black wireframe. First comment: Written by Maya AI from OCR scan.';
    const r=await fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',
@@ -780,7 +780,7 @@ async function playTracked(blob,profile){
 }
 async function mayaWriteVoiceCode(text,profile,soundName,soundUrl){
  try{
-   const ask='You are the VoiceForge code AI. Write ONLY JavaScript, no fences. '+
+   const ask='You are the 3D Forge code AI. Write ONLY JavaScript, no fences. '+
      'Code speaks this text with the maya-voice backend and tracks waveform: "'+text.slice(0,200)+'". '+
      'Voice profile: '+JSON.stringify(profile)+(soundName?('. Sound library sample: '+soundName+' '+(soundUrl||SOUND_LIB[soundName]||'')):'')+
      '. Show fetch POST to https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice, '+
@@ -831,7 +831,7 @@ async function searchSounds(q){
 }
 
 async function speakInput(){
- const text=($('voiceText')&&$('voiceText').value.trim())||$('m').value.trim()||'Hello from VoiceForge';
+ const text=($('voiceText')&&$('voiceText').value.trim())||$('m').value.trim()||'Hello from 3D Forge';
  const out=$('jsout');
  const presetName=($('voicePick')&&$('voicePick').value)||Object.keys(VOICE_LIB).find(n=>new RegExp('\\b'+n+'\\b','i').test(text));
  if(presetName)voiceProfile={name:presetName,...VOICE_LIB[presetName]};
@@ -1016,7 +1016,7 @@ async function runPy(){$('pyout').textContent='Loading Python…';
   await window.vfPy.runPythonAsync($('py').value);
   $('pyout').textContent=out||'(no output)';
  }catch(e){$('pyout').textContent='Error: '+e.message}}
-function auth(){const e=prompt('Email for VoiceForge account:',localStorage.getItem('vfEmail')||'');
+function auth(){const e=prompt('Email for 3D Forge account:',localStorage.getItem('vfEmail')||'');
  if(e){localStorage.setItem('vfEmail',e);document.querySelector('.signup').textContent='✓ '+e.split('@')[0];alert('Signed in as '+e);}}
 function focusPane(id){document.getElementById('sidebar').classList.remove('open');document.getElementById(id).focus();}
 const _run=run; run=function(){_run(); try{if(!$('js').value.includes('head.glb'))new Function($('js').value)();}catch(e){$('jsout').textContent='Error: '+e.message}
