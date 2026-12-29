@@ -221,7 +221,15 @@ html,body{height:auto!important;min-height:100%;overflow-y:scroll!important;over
  if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>{if(/video/i.test(q.get('animate')))$('animFrames').onclick();else $('animGen').onclick();},1500);} // ask Maya make a video -> multi-generate several photos of one scene -> sorted timeline
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script><script>/*combineVoiceAnim*/window.addEventListener('load',()=>{const v=document.getElementById('voiceSection'),a=document.getElementById('animBar');if(v&&a){a.appendChild(v);v.style.width='100%';}})</script></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script><script>/*combineVoiceAnim*/window.addEventListener('load',()=>{const v=document.getElementById('voiceSection'),a=document.getElementById('animBar');if(v&&a){a.appendChild(v);v.style.width='100%';}})</script><script>/*fullscreenOptions*/window.addEventListener('load',()=>{
+ const host=document.getElementById('model');if(!host)return;
+ const box=document.createElement('div');box.id='fsOptions';
+ box.style.cssText='position:absolute;left:6px;top:44px;bottom:6px;width:min(320px,82vw);overflow-y:auto;background:#000c;border-radius:10px;padding:6px;z-index:7;display:none';
+ host.appendChild(box);
+ document.querySelectorAll('.hyperbar,#voiceSection,#animBar').forEach(el=>box.appendChild(el));
+ function show(){const fs=document.fullscreenElement||host.classList.contains('full');box.style.display=fs?'block':'none';}
+ document.addEventListener('fullscreenchange',show);setInterval(show,600);show();
+})</script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
