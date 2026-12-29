@@ -220,7 +220,7 @@ html,body{height:auto!important;min-height:100%;overflow-y:scroll!important;over
  if(q.get('animate')){$('animPrompt').value=q.get('animate');setTimeout(()=>{if(/video/i.test(q.get('animate')))$('animFrames').onclick();else $('animGen').onclick();},1500);} // ask Maya make a video -> multi-generate several photos of one scene -> sorted timeline
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script><script>/*combineVoiceAnim*/window.addEventListener('load',()=>{const v=document.getElementById('voiceSection'),a=document.getElementById('animBar');if(v&&a){a.appendChild(v);v.style.width='100%';}})</script></body>
 </html></textarea></div></div>
 <div class="pane"><div class="tab"><span>🟦</span><b>style.css</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <div class="code"><pre id="cpre"></pre><textarea id="css" spellcheck="false">*,
