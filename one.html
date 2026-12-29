@@ -458,6 +458,7 @@ function tryEditCommand(prompt){
   '<button id="editReset" style="width:100%;padding:8px;margin:4px 0">Reset model</button>'+
   '<div style="color:#9ca3af;margin-top:8px">Or type edits in AI input: bigger, red, wood texture, stretch tall, twist, warp…</div>';
  host.appendChild(bar);
+ setTimeout(()=>{const top=document.getElementById('fsTop');document.querySelectorAll('.hyperbar,#voiceSection,#animBar').forEach(el=>top.appendChild(el));},500);
  function sync(){
    bar.querySelectorAll('input[type=range]').forEach(r=>r.value=editState[r.dataset.k]);
    if(editState.color)bar.querySelector('#editColor').value=editState.color;
