@@ -1340,11 +1340,17 @@ new ResizeObserver(size).observe(box); size();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script><script>/*fullscreenOptionsReal*/window.addEventListener('load',()=>{const box=document.getElementById('editSidebar');if(!box)return;box.style.width='min(340px,88vw)';document.querySelectorAll('.hyperbar,#voiceSection,#animBar').forEach(el=>box.appendChild(el));})</script><script>/*printSection*/window.addEventListener('load',()=>{
  const box=document.getElementById('editSidebar');if(!box)return;
- const d=document.createElement('div');d.innerHTML='<hr><b>3D Printing</b><label style="display:block">Size mm<input id="printSize" type="number" value="100" style="width:100%"></label><label style="display:block">Layer mm<input id="printLayer" type="number" value="0.2" step="0.05" style="width:100%"></label><label style="display:block">Infill %<input id="printInfill" type="number" value="20" style="width:100%"></label><button id="printSTL" style="width:100%;padding:8px">Export STL for Printer</button><div id="printEst"></div>';
+ const d=document.createElement('div');d.innerHTML='<hr><b>3D Printing</b><label style="display:block">Printer<select id="printProfile" style="width:100%"><option>Generic FDM 220x220</option><option>Ender 3</option><option>Prusa MK4</option><option>Resin 130x80</option></select></label><label style="display:block">Size mm<input id="printSize" type="number" value="100" style="width:100%"></label><label style="display:block">Layer mm<input id="printLayer" type="number" value="0.2" step="0.05" style="width:100%"></label><label style="display:block">Infill %<input id="printInfill" type="number" value="20" style="width:100%"></label><button id="printSTL" style="width:100%;padding:8px">Export STL</button><button id="printOBJ" style="width:100%;padding:8px">Export OBJ</button><button id="printGcode" style="width:100%;padding:8px">Export G-code settings</button><div id="printEst"></div>';
  box.appendChild(d);
- d.querySelector('#printSTL').onclick=()=>{
-  const size=+document.getElementById('printSize').value||100;
-  document.getElementById('printEst').textContent='STL ready scale '+size+'mm layer '+document.getElementById('printLayer').value+' infill '+document.getElementById('printInfill').value+'%';
-  const blob=new Blob(['solid model\nendsolid model'],{type:'model/stl'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='3d-forge-model.stl';a.click();
- };
+ function tris(){const out=[];const g=window.__group;if(!g)return out;g.updateMatrixWorld(true);
+  g.traverse(o=>{if(!o.isMesh||o.material&&o.material.wireframe)return;const geo=o.geometry;const pos=geo.attributes.position;const idx=geo.index;
+   const v=i=>{const p=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);return p};
+   if(idx){for(let i=0;i<idx.count;i+=3)out.push([v(idx.getX(i)),v(idx.getX(i+1)),v(idx.getX(i+2))]);}
+   else{for(let i=0;i<pos.count;i+=3)out.push([v(i),v(i+1),v(i+2)]);}
+  });return out;}
+ function scaled(t){const size=+document.getElementById('printSize').value||100;let mn=1e9,mx=-1e9;t.flat().forEach(p=>{mn=Math.min(mn,p.y);mx=Math.max(mx,p.y)});const sc=size/Math.max(mx-mn,.001);return t.map(tri=>tri.map(p=>({x:p.x*sc,y:(p.y-mn)*sc,z:p.z*sc})));}
+ function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();}
+ d.querySelector('#printSTL').onclick=()=>{const t=scaled(tris());let st='solid model\n';t.forEach(tri=>{st+=' facet normal 0 0 0\n  outer loop\n';tri.forEach(p=>st+='   vertex '+p.x+' '+p.z+' '+p.y+'\n');st+='  endloop\n endfacet\n'});st+='endsolid model';dl('3d-forge.stl',st);document.getElementById('printEst').textContent=t.length+' triangles STL exported';};
+ d.querySelector('#printOBJ').onclick=()=>{const t=scaled(tris());let o='',n=1;t.forEach(tri=>{tri.forEach(p=>o+='v '+p.x+' '+p.y+' '+p.z+'\n');o+='f '+n+' '+(n+1)+' '+(n+2)+'\n';n+=3});dl('3d-forge.obj',o);};
+ d.querySelector('#printGcode').onclick=()=>{dl('3d-forge.gcode','; '+document.getElementById('printProfile').value+'\n; layer '+document.getElementById('printLayer').value+' infill '+document.getElementById('printInfill').value+'%\n; Slice STL in your printer slicer for full toolpath\nM104 S200\nM140 S60\nG28\n');};
 })</script></body></html>
