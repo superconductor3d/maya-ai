@@ -7,7 +7,7 @@ var greet=["Yoo what's good, I'm Maya. Ask me anything hard, I break it down mad
 var audio=new Audio();audio.playsInline=true;
 function add(t){var d=document.createElement('div');d.textContent=t;log.appendChild(d);log.scrollTop=99999;}
 function speak(t){fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(r=>r.blob()).then(b=>{audio.src=URL.createObjectURL(b);audio.playbackRate=1.08;audio.play();maya.src='anim/talking.webp';audio.onended=function(){maya.src='anim/listening.webp';};});}
-maya.onclick=function(){var g=greet[Math.floor(Math.random()*greet.length)];add(g);speak(g);};
+document.addEventListener('touchstart',function(){audio.play().catch(()=>{});},{once:true});maya.onclick=function(){var g=greet[Math.floor(Math.random()*greet.length)];add(g);speak(g);};
 f.onsubmit=function(e){e.preventDefault();var m=q.value.trim();if(!m)return;q.value='';q.blur();add('You: '+m);
 if(/screen/i.test(m)){navigator.mediaDevices.getDisplayMedia({video:true}).then(function(){add('Maya: Screen shared fam.');speak('Screen shared fam.');});return;}
 if(/search|google it|find/i.test(m)){window.open('https://duckduckgo.com/?q='+encodeURIComponent(m),'_blank');return;}
