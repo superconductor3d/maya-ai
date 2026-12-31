@@ -15,3 +15,12 @@ if(typeof module!=='undefined')module.exports={parseMaat,queryMaat,balanceMaat};
 function checksumMaat(src){let h=0;for(const ch of src)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(16)}
 function bootstrapMaat(){return {primes:[2,3,5,7,11,13],grid:[23,73],bits:1679,atoms:[1,6,7,8,15],symbols:{claim:'statement',verdict:'truth level'}}}
 if(typeof module!=='undefined')module.exports.checksumMaat=checksumMaat,module.exports.bootstrapMaat=bootstrapMaat;
+// Truth generates code: types are epistemic states, lying is error.
+function typeCheckMaat(c){if(c.verdict==='proven'&&(!c.source||c.source==='theory'))throw new Error('false-as-proven');
+ if(c.connections&&c.connections.every(x=>x.type==='pattern')&&c.verdict==='proven')throw new Error('pattern-as-proof');
+ if(!c.ordinary)throw new Error('unbalanced: ordinary required');
+ if(!c.test)c.verdict='unfalsifiable';
+ return c}
+function warrantMaat(edges){const w={documented:3,science:3,pattern:1,theory:0,unverified:0};return Math.min(...edges.map(e=>w[e]??0))}
+function fixpointMaat(claims){let passes=0,changed=true;while(changed&&passes<10){changed=false;passes++;for(const c of claims){const v=c.verdict;typeCheckMaat(c);if(c.verdict!==v)changed=true}}return {claims,passes}}
+if(typeof module!=='undefined')Object.assign(module.exports,{typeCheckMaat,warrantMaat,fixpointMaat});
