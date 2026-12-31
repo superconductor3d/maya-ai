@@ -42,3 +42,6 @@ if(typeof module!=='undefined')Object.assign(module.exports,{torusPoint,digitalR
 function modularCircuit(mult=2,mod=9,start=1,steps=12){const s=[];let n=start;for(let i=0;i<steps;i++){s.push(n);n=(n*mult)%mod}return s}
 const COIL_ANGLES=[0,40,80,120,160];
 if(typeof module!=='undefined')Object.assign(module.exports,{modularCircuit,COIL_ANGLES});
+function digitalRoot(n){return n===0?0:((n-1)%9)+1}
+function threeSix(){const s=[];let n=3;for(let i=0;i<6;i++){s.push(n);n=digitalRoot(n*2)}return s} // 3 6 flip, 9 keeper
+if(typeof module!=='undefined')Object.assign(module.exports,{digitalRoot,threeSix});
