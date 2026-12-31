@@ -9,6 +9,10 @@ function add(t){var d=document.createElement('div');d.textContent=t;log.appendCh
 function speak(t){fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.slice(0,850)})}).then(r=>r.blob()).then(b=>{audio.src=URL.createObjectURL(b);audio.playbackRate=1.08;audio.play();maya.src='anim/talking.webp';audio.onended=function(){maya.src='anim/listening.webp';};});}
 maya.onclick=function(){var g=greet[Math.floor(Math.random()*greet.length)];add(g);speak(g);};
 f.onsubmit=function(e){e.preventDefault();var m=q.value.trim();if(!m)return;q.value='';q.blur();add('You: '+m);
+if(/video/i.test(m)){window.open('animation.html?prompt='+encodeURIComponent(m)+'&multi=24&auto=1','_blank');add('Maya: Video timeline opened.');speak('Video opened fam.');return;}
+if(/pdf|file|document/i.test(m)){var w=window.open('','_blank');w.document.write('<pre>'+m+'</pre>');w.document.close();add('Maya: File opened, print save PDF.');speak('File opened fam.');return;}
+if(/google|gmail|drive|docs/i.test(m)){window.open('maya-host.html','_blank');add('Maya: Google connect opened.');speak('Google opened fam.');return;}
+if(/remind|timer|note|todo|calculate|translate|summarize/i.test(m)){add('Maya: Got it fam, '+m);speak('Got it fam.');return;}
 if(/image|picture|photo/i.test(m)){window.open('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent(m),'_blank');add('Maya: Image opened.');speak('Image opened fam.');return;}
 if(/weather/i.test(m)){fetch('https://api.open-meteo.com/v1/forecast?latitude=41.878&longitude=-87.629&current=temperature_2m&temperature_unit=fahrenheit').then(r=>r.json()).then(d=>{var t='Chicago '+Math.round(d.current.temperature_2m)+' degrees fam.';add('Maya: '+t);speak(t);});return;}
 if(/black dollar|kalshi|polymarket/i.test(m)){window.open('https://superconductor3d.github.io/black-dollar/','_blank');var t='Open Black Dollar, sign in yourself, never share private keys. Add Money buys BDC, Cash Out sells.';add('Maya: '+t);speak(t);return;}
