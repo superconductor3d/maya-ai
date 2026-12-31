@@ -75,3 +75,4 @@ window.mayaGenAlpha+=' LISTEN LITERAL: user words exact, do not flip meaning. If
 (function(){var st=document.createElement('style');st.textContent='#avatar img,#avatar video,body>img{object-fit:cover!important;object-position:center 20%!important;transform:scale(.82)!important;transform-origin:center 30%!important;background:#000!important}body{background:#000!important}';document.head.appendChild(st);})();
 window.mayaGenAlpha+=' SPEED: answer short first sentence fast, simple, slang. Long only if asked deeper.';
 (function(){setInterval(function(){document.querySelectorAll('audio').forEach(function(a){a.playbackRate=1.08;});},500);})();
+(function(){var st=document.createElement('style');st.textContent='#avatar{opacity:0!important}body>video{display:none!important}';document.head.appendChild(st);})();
