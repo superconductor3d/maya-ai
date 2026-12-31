@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maya Admin</title>
+<style>body{margin:0;font-family:-apple-system,sans-serif;background:#111;color:#fff}main{max-width:720px;margin:auto;padding:32px 20px}button,a.btn{background:#fff;color:#111;border:0;border-radius:999px;padding:14px 22px;font-weight:700;text-decoration:none;display:inline-block;margin:8px 8px 0 0;cursor:pointer}.card{background:#1d1d1d;border-radius:20px;padding:22px;margin:16px 0}</style>
+<script src="https://accounts.google.com/gsi/client"></script></head><body><main>
+<h1>Maya Admin</h1><p id=status>Sign in with an owner email.</p>
+<button id=login>Sign in with Google</button>
+<div class=card><h2>Owner admin logins</h2><ul>
+<li>jawanzacharles@gmail.com</li><li>superconductor3dllc@gmail.com</li>
+<li>thisisjazzmetal@gmail.com</li><li>JawanzaCharles30@gmail.com</li></ul>
+<p>Each email is an admin login: free unlimited Maya, demo limit bypass.</p></div>
+<div id=panel style="display:none" class=card><h2>Admin panel</h2>
+<a class=btn href="./?owner=jawanza">Open Maya unlimited</a>
+<a class=btn href="business.html">Business page</a>
+<button onclick="localStorage.removeItem('mayaDemo');alert('Demo counter reset on this device')">Reset demo counter</button>
+</div></main>
+<script>
+var OWNERS=['jawanzacharles@gmail.com','superconductor3dllc@gmail.com','thisisjazzmetal@gmail.com','jawanzacharles30@gmail.com'];
+document.getElementById('login').onclick=function(){
+ var tc=google.accounts.oauth2.initTokenClient({client_id:'489325214615-9q0ngn7kpd7iut71mufv1s8ij2c13qno.apps.googleusercontent.com',scope:'openid email profile',
+ callback:function(r){if(!r.access_token)return;fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}).then(function(x){return x.json();}).then(function(u){
+  if(u.email&&OWNERS.indexOf(u.email.toLowerCase())>=0){localStorage.setItem('mayaOwner','1');localStorage.setItem('mayaAdmin',u.email.toLowerCase());document.getElementById('status').textContent='Admin: '+u.email+' — free unlimited.';document.getElementById('panel').style.display='block';}
+  else document.getElementById('status').textContent='Not an owner email: '+(u.email||'unknown');
+ });}});
+ tc.requestAccessToken();
+};
+if(localStorage.getItem('mayaAdmin')){document.getElementById('status').textContent='Admin: '+localStorage.getItem('mayaAdmin');document.getElementById('panel').style.display='block';}
+</script></body></html>
