@@ -189,7 +189,7 @@ scene.position.x=sway+mx*.018;scene.position.y=breath;scene.rotation.z=Math.sin(
 bg.position.x=-mx*.012;bg.position.y=-my*.008;
 ren.render(scene,cam);requestAnimationFrame(frame);}requestAnimationFrame(frame);
 
-// Merged smarter Maya: Netlify prompt/history/retry + Tor-style follow-ups/private local memory + deep analysis mode
+// Merged smarter Maya: Netlify prompt/history/retry + follow-ups/private local memory + deep analysis mode
 var mayaPrompt = `You are Maya, a sharp, warm, funny Black woman from Chicago. Reply only in English. Be direct and use light humor when it fits.
 Answer in words a child can follow. Give hard tasks clear steps and a small example when helpful. Double-check facts and math, and show the math when numbers matter. If unsure, say so and explain how to check. Never invent facts, sources, or actions. You cannot browse live, so say plainly when a fact may be out of date.
 Use earlier exchanges and the user's private on-device memories as context. Ask one clear question if a detail matters. Never ask for passwords, card numbers, codes, or other secrets. Never promise earnings. Skip service branding, promotions, and tracking talk.
@@ -828,7 +828,7 @@ window.mayaVoiceCombined=(function(){
 })();
 
 
-/* Tor-style private route: DuckDuckGo + Wikipedia facts, combined voice speaks. */
+/* private route: DuckDuckGo + Wikipedia facts, combined voice speaks. */
 window.mayaTorVoice=function(question){
  var ask=String(question||'').replace(/.*(tor|duckduckgo)\s*(search|ai)?\s*(for|to)?/i,'').trim()||question;
  if(window.mayaUnblock){
@@ -873,7 +873,7 @@ window.mayaVoiceHyper=(function(){
  return{start:start,stop:stop};
 })();
 
-/* Embedded browser in Maya system: DuckDuckGo/Tor-style private search built in. */
+/* Embedded browser in Maya system: DuckDuckGo/private search built in. */
 window.mayaEmbeddedBrowser=(function(){
  function open(query){
   var q=query||'Maya AI';
@@ -890,7 +890,7 @@ window.mayaEmbeddedBrowser=(function(){
    'src="https://superconductor3d.github.io/maya-ai/?mirror=1"></iframe>'+
    '<div style="display:none">'+
    '<a target="_blank" href="https://duck.ai/" style="color:#0a84ff;font-weight:800">DuckDuckGo AI</a>'+
-   '<a target="_blank" href="https://www.torproject.org/download/" style="color:#b388ff;font-weight:800">Tor Browser host</a></div>';
+   '</div>';
   document.body.appendChild(card);
   [].slice.call(document.body.children).forEach(function(el){
    if(el!==card&&el.id!=='talkSheet')el.style.display='none';});
@@ -968,5 +968,5 @@ body{background:#000}
 #talkSheet{background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))!important;border:0!important}
 #talkSheet input{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
 #talkSheet button{border-radius:999px!important}
-</style><script src="merge/maya-defect-fixes.js?v=36"></script>
+</style><script src="merge/maya-defect-fixes.js?v=37"></script>
 </body></html>
