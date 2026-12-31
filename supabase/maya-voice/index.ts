@@ -10,7 +10,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const INSTRUCTION =
-  "Voice: a mature Black woman from Chicago, authentically Black Chicago voice and cadence, AAVE rhythm and intonation natural from lived culture, unmistakably female, warm feminine timbre with a light husky raspy edge, firm and confident, not too soft, " +
+  "Voice: a mature Black woman from Chicago, authentically Black voice, heavy strong Southern Black accent and cadence with Chicago real-talk, AAVE rhythm and intonation natural from lived culture, unmistakably female, warm feminine timbre with a light husky raspy edge, firm and confident, not too soft, " +
   "funny like she is about to laugh the entire time, confident attitude, old-school soul warmth, " +
   "real-talk Black Chicago cadence, church-and-block warmth, auntie-teacher energy, natural and never a caricature, original voice not any celebrity. " +
   "Overall pitch very high, bright and feminine, lifted high above natural with a lively lifted tone, never low or deep. " +
