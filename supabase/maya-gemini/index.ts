@@ -10,7 +10,7 @@ Deno.serve(async(req)=>{
   if(!key)return new Response(JSON.stringify({reply:'Gemini not configured'}),{status:503,headers:{...cors,'Content-Type':'application/json'}});
   const call=async(model:string,payload:any)=>{
    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
-    {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});
+    {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
    return {r,j:await r.json()};
   };
   if(mode==='tts'){
@@ -37,14 +37,16 @@ Deno.serve(async(req)=>{
    return new Response(JSON.stringify({reply:'Gemini image unavailable'}),{status:503,headers:{...cors,'Content-Type':'application/json'}});
   }
   const parts=[{text:String(message||'Describe this image simply.').slice(0,12000)},
-   ...(imageBase64?[{inlineData:{mimeType:mimeType||'image/jpeg',data:String(imageBase64).slice(0,4000000)}}]:[])];
+   ...(imageBase64?[{inline_data:{mime_type:mimeType||'image/jpeg',data:String(imageBase64).slice(0,4000000)}}]:[])];
   let last='';
-  for(const model of ['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){
-   const {r,j}=await call(model,{contents:[{parts}]});
+  for(const model of ['gemini-3-flash-preview','gemini-flash-latest','gemini-2.5-flash']){
+   try{
+   const {r,j}=await call(model,{contents:[{parts}],generationConfig:{maxOutputTokens:800}});
    const reply=j?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text).join('');
-   if(reply)return new Response(JSON.stringify({reply,model}),{headers:{...cors,'Content-Type':'application/json'}});
-   last=j?.error?.message||String(r.status);
-   if(r.status!==503&&r.status!==404)break;
+   if(reply)return new Response(JSON.stringify({reply,model,vision:!!imageBase64}),{headers:{...cors,'Content-Type':'application/json'}});
+   last=(j?.error?.message||String(r.status))+' ['+model+']';
+   if(![404,429,500,503].includes(r.status))break;
+   }catch(e){last=String(e)+' ['+model+']';}
   }
   return new Response(JSON.stringify({reply:'Gemini busy right now. ('+last+')'}),{headers:{...cors,'Content-Type':'application/json'}});
  }catch(e){return new Response(JSON.stringify({reply:'Gemini error: '+String(e)}),{status:500,headers:{...cors,'Content-Type':'application/json'}});}
