@@ -5,7 +5,7 @@ Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
  try{
   const body=await req.json();
-  const {message,imageBase64,mimeType,mode,voice}=body;
+  const message=body.message||body.prompt,imageBase64=body.imageBase64||body.frame,{mimeType,mode,voice}=body;
   const key=Deno.env.get('GEMINI_API_KEY');
   if(!key)return new Response(JSON.stringify({reply:'Gemini not configured'}),{status:503,headers:{...cors,'Content-Type':'application/json'}});
   const call=async(model:string,payload:any)=>{

@@ -8,7 +8,10 @@ const cors = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const { message, imageBase64, mimeType } = await req.json();
+    const body = await req.json();
+    const message = body.message || body.prompt;
+    const imageBase64 = body.imageBase64 || body.frame;
+    const mimeType = body.mimeType;
     if (!message || typeof message !== "string") {
       return Response.json({ reply: "Ask me something and I'll help." }, { headers: cors });
     }
