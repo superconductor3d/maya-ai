@@ -24,4 +24,4 @@ if(/website|site/i.test(m)){var w=window.open('','_blank');fetch('https://nrthmg
 if(/maps|directions/i.test(m)){window.open('https://www.google.com/maps/search/'+encodeURIComponent(m),'_blank');}
 fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Maya slang, Jawanza generation, Chicago Baltimore DMV NY light, Gen Alpha light, literal listening, mad simple, short first. User: '+m})}).then(r=>r.json()).then(d=>{var t=d.reply||"What's good fam";add('Maya: '+t);speak(t);}).catch(()=>{var t="What's good fam, I got you.";add(t);speak(t);});};
 up.onchange=function(){var f=up.files[0];if(!f)return;window.mayaFile=f;add("Uploaded: "+f.name);speak("Got it fam, ask me read it.");};
-</script>
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
