@@ -885,7 +885,7 @@ window.mayaEmbeddedBrowser=(function(){
    '<div style="display:none">'+
    '<input id="mayaBrowserQ" value="'+q.replace(/"/g,'')+'" style="flex:1;background:#000;color:#fff;border:1px solid #333;border-radius:999px;padding:11px 14px">'+
    '<button id="mayaBrowserGo" style="background:#0a84ff;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900">Go</button></div>'+
-   '<iframe id="mayaBrowserFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" '+
+   '<iframe id="mayaBrowserFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="autoplay; microphone" '+
    'style="width:100vw;height:100dvh;border:0;border-radius:0;background:#000;display:block" '+
    'src="https://superconductor3d.github.io/maya-ai/?mirror=1"></iframe>'+
    '<div style="display:none">'+
@@ -968,5 +968,5 @@ body{background:#000}
 #talkSheet{background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))!important;border:0!important}
 #talkSheet input{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
 #talkSheet button{border-radius:999px!important}
-</style><script src="merge/maya-defect-fixes.js?v=32"></script>
+</style><script src="merge/maya-defect-fixes.js?v=33"></script>
 </body></html>
