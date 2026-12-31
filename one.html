@@ -96,6 +96,13 @@ html,body{height:auto!important;min-height:100%;overflow-y:scroll!important;over
 #animBar,.voiceBar{margin-top:36px!important;transform:scale(.78);transform-origin:top center}
 .hyperbar,#animBar{margin-top:48px!important;position:relative;z-index:1;clear:both}
 #animBar,.voiceBar,#voiceSection{transform:none!important;margin-top:24px!important;position:relative!important;clear:both!important}.hyperbar{margin-bottom:24px!important;position:relative;z-index:2}
+#editSidebar{width:min(360px,92vw)!important;background:linear-gradient(180deg,#0b1220,#111827)!important;border-left:1px solid #1f6feb;border-radius:16px 0 0 16px;padding:14px!important}
+#editSidebar input,#editSidebar select,#editSidebar button{border-radius:12px!important}
+#editSidebar .hyperbar{display:flex;flex-wrap:wrap;gap:8px}
+#editSidebar #m{flex:1 1 100%;min-height:44px;font-size:16px;padding:12px;transition:all .25s}
+#editSidebar #m:focus{min-height:96px;font-size:18px;white-space:normal}
+#editSidebar #voiceText:focus,#editSidebar #animPrompt:focus{min-height:80px;font-size:17px}
+#editSidebar button{padding:10px 12px;font-weight:700}
 </style></head><body><div id="forgeIntro" style="position:fixed;inset:0;z-index:9999;background:#082048 url(blueprint-bg.png) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui;text-align:center;transition:opacity .6s"><img src="bookmark.png" style="width:180px;border-radius:28px;box-shadow:0 0 60px #0ff"><h1 style="font-size:44px;margin:16px 0 4px">3D Forge</h1><p>3D modeling · voice · sound · code</p></div><script>setTimeout(()=>{const i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(()=>i.remove(),650)}},2200)</script>
 <header><span class="logo">⬡</span><span class="title">3D Forge <span class="pro">PRO</span></span><button class="follow">+ Follow</button><span class="sp"></span><span class="search">⌕ Search</span><button class="signup" onclick="auth()">Sign Up</button><button class="login" onclick="auth()">Log In</button></header>
 <div class="sub"><button class="side" onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button><button class="nbtab" onclick="document.getElementById('pypane').classList.toggle('open')">🐍 Python Notebook</button><button class="nbtab" onclick="document.getElementById('bepane').classList.toggle('open')">⚙ Backend</button> <a href="animation.html" target="_blank" style="color:#fbbf24;font-weight:700">🎬 Animation Studio</a><span class="sp"></span><button class="icon heart">♥</button><button class="icon">▦</button><button class="icon">↗</button></div>
