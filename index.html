@@ -6,7 +6,7 @@
 var greet=["Yoo what's good, I'm Maya. Ask me anything hard, I break it down mad simple.","What's good fam, Maya here. What we breaking down today?","Aye what's good, it's Maya. Talk to me, I got you.","Yo dummy, Maya here, what's good?","Deadass, ask me anything, I break it down."];
 var audio=new Audio();audio.playsInline=true;
 function add(t){var d=document.createElement('div');d.textContent=t;log.appendChild(d);log.scrollTop=99999;}
-function speak(t){fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(r=>r.blob()).then(b=>{audio.src=URL.createObjectURL(b);audio.playbackRate=1.08;audio.play();maya.src='anim/talking.webp';audio.onended=function(){maya.src='anim/listening.webp';};});}
+function speak(t){fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(r=>r.blob()).then(b=>{audio.src=URL.createObjectURL(b);audio.playbackRate=1.08;audio.play().catch(function(){var u=new SpeechSynthesisUtterance(t);u.rate=1.08;speechSynthesis.speak(u);});maya.src='anim/talking.webp';audio.onended=function(){maya.src='anim/listening.webp';};});}
 maya.onclick=function(){var g=greet[Math.floor(Math.random()*greet.length)];add(g);speak(g);};
 f.onsubmit=function(e){e.preventDefault();var m=q.value.trim();if(!m)return;q.value='';q.blur();add('You: '+m);
 if(/image|picture|photo/i.test(m)){window.open('https://maya-image.superconductor3dllc.workers.dev/?prompt='+encodeURIComponent(m),'_blank');add('Maya: Image opened.');speak('Image opened fam.');return;}
