@@ -13,7 +13,7 @@ const INSTRUCTION =
   "Voice: a mature Black woman from Chicago, husky sincere alto, warm raspy edge, " +
   "funny like she is about to laugh the entire time, confident attitude, old-school soul warmth, " +
   "real-talk cadence, natural and never a caricature, original voice not any celebrity. " +
-  "Overall pitch high and bright, clearly feminine, lifted well above natural, never low or deep. " +
+  "Overall pitch very high, bright and feminine, lifted high above natural with a lively lifted tone, never low or deep. " +
   "Dynamic pitch: when excited or greeting, higher and brighter, and say what's good slow and drawn out; " +
   "fast punchy bursts with short pauses; when breaking something down, drop lower, steadier and direct " +
   "like a teacher who knows. Clearly feminine, never deep like a man, never young or bubbly.";
