@@ -39,9 +39,9 @@ Deno.serve(async(req)=>{
   const parts=[{text:String(message||'Describe this image simply.').slice(0,12000)},
    ...(imageBase64?[{inline_data:{mime_type:mimeType||'image/jpeg',data:String(imageBase64).slice(0,4000000)}}]:[])];
   let last='';
-  for(const model of ['gemini-3-flash-preview','gemini-flash-latest','gemini-2.5-flash']){
+  for(const model of ['gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-flash-latest']){
    try{
-   const {r,j}=await call(model,{contents:[{parts}],generationConfig:{maxOutputTokens:800}});
+   const {r,j}=await call(model,{contents:[{parts}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}});
    const reply=j?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text).join('');
    if(reply)return new Response(JSON.stringify({reply,model,vision:!!imageBase64}),{headers:{...cors,'Content-Type':'application/json'}});
    last=(j?.error?.message||String(r.status))+' ['+model+']';
