@@ -29,3 +29,7 @@ const CODE_BRIDGES={javascript:'function',python:'def',c:'int',java:'class',rust
 function translateMaat(code,from,to){return {from,to,maat:{claim:code.slice(0,80),verdict:'documented',source:from},note:'same meaning, MAAT truth type carried'}}
 function detectCode(code){for(const[k,v]of Object.entries(CODE_BRIDGES))if(code.includes(v))return k;return 'unknown'}
 if(typeof module!=='undefined')Object.assign(module.exports,{CODE_BRIDGES,translateMaat,detectCode});
+// Vortex math: real modular arithmetic, typed pattern/theory not proof.
+function vortexCircuit(){const seq=[];let n=1;for(let i=0;i<6;i++){seq.push(n);n=(n*2)%9||9}return seq} // 1 2 4 8 7 5
+const SACRED={torus:'𓇳',flower:'✿',platonic:'△',cyclic142857:[142857,285714,428571,571428,714285,857142],tesla369:{verdict:'unproven',note:'no primary source for quote'}};
+if(typeof module!=='undefined')Object.assign(module.exports,{vortexCircuit,SACRED});
