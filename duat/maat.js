@@ -25,7 +25,7 @@ function warrantMaat(edges){const w={documented:3,science:3,pattern:1,theory:0,u
 function fixpointMaat(claims){let passes=0,changed=true;while(changed&&passes<10){changed=false;passes++;for(const c of claims){const v=c.verdict;typeCheckMaat(c);if(c.verdict!==v)changed=true}}return {claims,passes}}
 if(typeof module!=='undefined')Object.assign(module.exports,{typeCheckMaat,warrantMaat,fixpointMaat});
 // MAAT connects all known codes, spoken in different language: universal translator.
-const CODE_BRIDGES={javascript:'function',python:'def',c:'int',java:'class',rust:'fn',go:'func',sql:'SELECT',html:'<',binary:'01',morse:'.-',dna:'ACGT',hieroglyph:'𓂀',math:'∑'};
+const CODE_BRIDGES={javascript:'function',python:'def',c:'int',java:'class',rust:'fn',go:'func',sql:'SELECT',html:'<',binary:'01',morse:'.-',dna:'ACGT',hieroglyph:'𓂀',math:'∑',tor:'onion',tor_address:'.onion'};
 function translateMaat(code,from,to){return {from,to,maat:{claim:code.slice(0,80),verdict:'documented',source:from},note:'same meaning, MAAT truth type carried'}}
 function detectCode(code){for(const[k,v]of Object.entries(CODE_BRIDGES))if(code.includes(v))return k;return 'unknown'}
 if(typeof module!=='undefined')Object.assign(module.exports,{CODE_BRIDGES,translateMaat,detectCode});
