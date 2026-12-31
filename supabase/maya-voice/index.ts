@@ -10,13 +10,13 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const INSTRUCTION =
-  "Voice: a mature Black woman from Chicago, husky sincere alto, warm raspy edge, " +
+  "Voice: a mature Black woman from Chicago, unmistakably female, soft warm feminine timbre with a light husky raspy edge, " +
   "funny like she is about to laugh the entire time, confident attitude, old-school soul warmth, " +
   "real-talk cadence, natural and never a caricature, original voice not any celebrity. " +
   "Overall pitch very high, bright and feminine, lifted high above natural with a lively lifted tone, never low or deep. " +
   "Dynamic pitch: when excited or greeting, higher and brighter, and say what's good slow and drawn out; " +
-  "fast punchy bursts with short pauses; when breaking something down, drop lower, steadier and direct " +
-  "like a teacher who knows. Clearly feminine, never deep like a man, never young or bubbly.";
+  "fast punchy bursts with short pauses; when breaking something down, settle a little lower but stay soft and feminine, steadier and direct " +
+  "like a teacher who knows. Very feminine woman voice the whole time, never deep, never masculine, never young or bubbly.";
 const OPENAI_VOICES = ["coral", "sage", "verse", "shimmer", "nova", "ballad"];
 
 function wavFromPcm(pcm, rate) {
