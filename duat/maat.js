@@ -33,3 +33,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{CODE_BRIDGES,transl
 function vortexCircuit(){const seq=[];let n=1;for(let i=0;i<6;i++){seq.push(n);n=(n*2)%9||9}return seq} // 1 2 4 8 7 5
 const SACRED={torus:'𓇳',flower:'✿',platonic:'△',cyclic142857:[142857,285714,428571,571428,714285,857142],tesla369:{verdict:'unproven',note:'no primary source for quote'}};
 if(typeof module!=='undefined')Object.assign(module.exports,{vortexCircuit,SACRED});
+// Vortex torus reference: MiD-AwE/Vortex-Based-Math 2012 prior art, own clean code.
+function torusPoint(u,v,R=50,r=18){return {x:(R+r*Math.cos(v))*Math.cos(u),y:(R+r*Math.cos(v))*Math.sin(u),z:r*Math.sin(v)}}
+function digitalRootSkin(){const g=[];for(let i=1;i<=9;i++){g.push([]);for(let j=1;j<=9;j++)g[i-1].push(((i*j-1)%9)+1)}return g}
+function doublingPath(){return vortexCircuit().map((n,i)=>({n,sector:i*4,point:torusPoint(i*Math.PI/3,n)}))}
+if(typeof module!=='undefined')Object.assign(module.exports,{torusPoint,digitalRootSkin,doublingPath});
