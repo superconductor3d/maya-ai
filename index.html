@@ -646,17 +646,6 @@ window.mayaUnblock=(function(){
    else{add('Yoo what's good, I'm Maya. Ask me anything hard, I break it down mad simple.');speak('Yoo what's good, I'm Maya. Ask me anything hard, I break it down mad simple.');}
    return true;}
   if(m&&/download (maya|her|tor)|maya download/i.test(m)){
-   window.open('bundle/maya-tor/open-maya-in-tor.html','_blank');
-   add('Maya + Tor download page opened. No zip file.');return true;}
-  if(m&&/tor browser|get tor|install tor/i.test(m)){
-   if(window.mayaMiniBrowser)window.mayaMiniBrowser('🧅 Tor Browser',
-    '<div style="padding:14px;line-height:1.6">Official Tor Browser host app. Install it, then open Maya inside Tor for the real Tor network.<br><br>'+
-    '<a target="_blank" href="https://www.torproject.org/download/" style="background:#7d4698;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;display:inline-block">Get Tor Browser</a> '+
-    '<a target="_blank" href="https://apps.apple.com/us/app/onion-browser/id519296448" style="background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;display:inline-block">Onion Browser iPhone</a><br><br>'+
-    'Maya page to open inside Tor:<br><b>superconductor3d.github.io/maya-ai</b></div>');
-   return true;}
-  if(m&&/duckduckgo ai|duck ai|use duck/i.test(m)){duckAI(m.replace(/.*(duckduckgo ai|duck ai|use duck)\s*(to|for)?/i,''));return true;}
-  return oldRoute?oldRoute(m):false;
  };
  /* Browser embed blocker: if iframe stays blank, offer DDG + open full */
  setInterval(function(){
@@ -968,5 +957,5 @@ body{background:#000}
 #talkSheet{background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))!important;border:0!important}
 #talkSheet input{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
 #talkSheet button{border-radius:999px!important}
-</style><script src="merge/maya-defect-fixes.js?v=37"></script>
+</style><script src="merge/maya-defect-fixes.js?v=38"></script>
 </body></html>
