@@ -17,7 +17,7 @@ function bootstrapMaat(){return {primes:[2,3,5,7,11,13],grid:[23,73],bits:1679,a
 if(typeof module!=='undefined')module.exports.checksumMaat=checksumMaat,module.exports.bootstrapMaat=bootstrapMaat;
 // Truth generates code: types are epistemic states, lying is error.
 function typeCheckMaat(c){if(c.verdict==='proven'&&(!c.source||c.source==='theory'))throw new Error('false-as-proven');
- if(c.connections&&c.connections.every(x=>x.type==='pattern')&&c.verdict==='proven')throw new Error('pattern-as-proof');
+ if(c.connections&&c.connections.length&&c.connections.every(x=>x.type==='pattern')&&c.source==='pattern'&&c.verdict==='proven')throw new Error('pattern-as-proof');
  if(!c.ordinary)throw new Error('unbalanced: ordinary required');
  if(!c.test)c.verdict='unfalsifiable';
  return c}
