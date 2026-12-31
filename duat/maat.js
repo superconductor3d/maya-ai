@@ -11,3 +11,7 @@ function parseMaat(src){const claims=[];let cur=null;for(const raw of src.split(
 function queryMaat(claims,q){q=q.toLowerCase();return claims.filter(c=>JSON.stringify(c).toLowerCase().includes(q))}
 function balanceMaat(c){return {peace:true,truth:!!c.source&&!!c.verdict,justice:c.evidence_against.length>0||c.verdict==='proven',balance:!!c.ordinary}}
 if(typeof module!=='undefined')module.exports={parseMaat,queryMaat,balanceMaat};
+
+function checksumMaat(src){let h=0;for(const ch of src)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(16)}
+function bootstrapMaat(){return {primes:[2,3,5,7,11,13],grid:[23,73],bits:1679,atoms:[1,6,7,8,15],symbols:{claim:'statement',verdict:'truth level'}}}
+if(typeof module!=='undefined')module.exports.checksumMaat=checksumMaat,module.exports.bootstrapMaat=bootstrapMaat;

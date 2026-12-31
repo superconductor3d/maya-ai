@@ -3,3 +3,7 @@ Maya Ancient Assessment Truth — underworld/ancient-styled executable DSL.
 Truth rule: no claim without source + verdict. Fields: source date verdict confidence ordinary test theory evidence_for evidence_against connects via documented|science|pattern|theory|unverified.
 Verdicts: proven documented probable unproven contradicted unfalsifiable.
 Balance check: Peace Truth Justice Balance. JSON translator: parseMaat returns JSON claims; queryMaat searches; importer loads ledger .maat without code change.
+
+## Alien-code principles in MAAT
+Self-describing bootstrap like Arecibo: primes/semiprime grid (23x73=1679 bits, 1974), binary, atomic numbers, symbols defined inside message, redundancy, checksum. Every MAAT statement carries verdict — truth level inside message, no outside dictionary needed.
+Maya explains mad simple: no verified alien code received; Arecibo sent by humans; Voyager Golden Record; Wow! signal unexplained; DNA codon analogy labeled analogy.
