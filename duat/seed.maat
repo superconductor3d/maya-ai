@@ -1,0 +1,15 @@
+claim "Moors ruled parts of Iberia for centuries" {
+ source "documented history" date "711-1492" verdict "proven" confidence "high"
+ ordinary "Al-Andalus states governed much of Iberia" test "primary records"
+ connects "Duat" via pattern
+}
+claim "Cosmos is a mind" {
+ source "Jawanza theory" date "2026" verdict "unfalsifiable" confidence "theory"
+ ordinary "waves and information everywhere" test "prediction required"
+ connects "radio waves" via theory
+}
+claim "MKUltra experiments happened" {
+ source "declassified CIA records" date "1953-1973" verdict "proven" confidence "high"
+ ordinary "documented program" evidence_for "Church Committee"
+ connects "hypnosis" via documented
+}
