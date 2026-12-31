@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Maya voice test</title>
+<style>body{margin:0;background:#000;color:#fff;font-family:system-ui}#maya{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;object-position:center 20%}#panel{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.72);border-radius:16px;padding:12px;z-index:2}button{border:0;border-radius:999px;background:#fff;color:#000;padding:10px 14px;font-weight:900;margin:3px}input{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #ffffff44;background:rgba(0,0,0,.65);color:#fff;padding:12px;font-size:16px;margin-bottom:8px}#log{font-size:14px;opacity:.9;margin-top:8px}</style>
+<img id=maya src="anim/listening.webp" alt=Maya>
+<div id=panel>
+<input id=t value="What's good... it's Maya. Nah, for real, let me break it down mad simple so everybody get it.">
+<div>
+<button data-v="coral">Coral</button><button data-v="sage">Sage</button><button data-v="verse">Verse</button><button data-engine="gemini" data-g="Sulafat">Gemini warm</button><button data-engine="gemini" data-g="Gacrux">Gemini mature</button><button id=def>Default</button>
+</div><div id=log>Tap a voice. Talking face moves only while audio plays.</div></div>
+<script>
+var audio=new Audio();audio.playsInline=true;
+function speak(payload){
+  log.textContent='Loading voice...';
+  fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(function(r){log.textContent='Voice route: '+(r.headers.get('X-Maya-Voice')||'current live (no header yet)')+' status '+r.status;if(!r.ok)throw new Error('voice '+r.status);return r.blob();})
+  .then(function(b){audio.src=URL.createObjectURL(b);audio.playbackRate=1.0;
+    audio.onplay=function(){maya.src='anim/talking.webp';};
+    audio.onended=audio.onerror=function(){maya.src='anim/listening.webp';};
+    return audio.play();})
+  .catch(function(e){maya.src='anim/listening.webp';log.textContent='Failed: '+e.message;});
+}
+document.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=function(){speak({text:t.value,voice:b.dataset.v,engine:'openai'});};});
+document.querySelectorAll('button[data-engine]').forEach(function(b){b.onclick=function(){speak({text:t.value,engine:'gemini',gvoice:b.dataset.g});};});
+def.onclick=function(){speak({text:t.value});};
+</script>
