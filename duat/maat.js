@@ -38,3 +38,7 @@ function torusPoint(u,v,R=50,r=18){return {x:(R+r*Math.cos(v))*Math.cos(u),y:(R+
 function digitalRootSkin(){const g=[];for(let i=1;i<=9;i++){g.push([]);for(let j=1;j<=9;j++)g[i-1].push(((i*j-1)%9)+1)}return g}
 function doublingPath(){return vortexCircuit().map((n,i)=>({n,sector:i*4,point:torusPoint(i*Math.PI/3,n)}))}
 if(typeof module!=='undefined')Object.assign(module.exports,{torusPoint,digitalRootSkin,doublingPath});
+// Modular circle own code, reference WolfieXIII 2023; Vortex-369 2026 theory only no trading.
+function modularCircuit(mult=2,mod=9,start=1,steps=12){const s=[];let n=start;for(let i=0;i<steps;i++){s.push(n);n=(n*mult)%mod}return s}
+const COIL_ANGLES=[0,40,80,120,160];
+if(typeof module!=='undefined')Object.assign(module.exports,{modularCircuit,COIL_ANGLES});
