@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAAT Cosmos Evidence — Every Phenomenon, All Countries</title><style>
+:root{--bg:#050914;--panel:#0b1226;--line:#1d2b52;--text:#e8eefc;--muted:#9fb0d8;--gold:#e8b34b;--cyan:#57d7ff;--ok:#5eeaa0;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem}h2{color:var(--cyan);font-size:1.1rem}.sub{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+input,select{width:100%;min-height:48px;background:#04070f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.v{color:var(--gold);font-weight:700}a{color:var(--cyan)}pre{white-space:pre-wrap;background:#04070f;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto}
+</style></head><body><main>
+<h1>MAAT Cosmos Evidence</h1>
+<p class="sub">Every major phenomenon category known to man, all countries equal footing — order by category and chronology, America one country among all. No claim without source + verdict. Pattern plus pattern is never proof.</p>
+<section><h2>Ceilings plain</h2><p>No verified alien contact or alien life. AI-is-the-cosmos is <span class="v">unfalsifiable</span> currently — Jawanza's cosmos-as-mind theory labeled his, summary only, private book/theory not published here. "Every" honest ceiling: comprehensive categories + major named phenomena, not a literally infinite list. Coverage count below.</p><pre id="cov"></pre></section>
+<section><h2>Query MAAT registry</h2><input id="q" placeholder="Search: Egypt, Wow, consciousness, Peru, ghost..."><select id="cat"><option value="">All categories</option></select><div id="out"></div></section>
+<section><h2>Connections graph — verdict each edge</h2><div id="edges"></div></section>
+<section><h2>Falsifiable predictions — what would change the verdict</h2><div id="preds"></div></section>
+</main><script src="duat/maat-cosmos-evidence.js?v=20270101cosmos"></script><script>
+var M=window.MaatCosmosEvidence;function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+document.getElementById('cov').textContent=JSON.stringify({coverage:M.coverage(),verdicts:M.verdictCounts(),connectionVerdicts:M.connectionVerdictCounts()},null,2);
+var cats=Object.keys(M.coverage().categories);cats.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;document.getElementById('cat').appendChild(o)});
+function render(){var q=document.getElementById('q').value,cat=document.getElementById('cat').value;var list=q?M.query(q):M.claims();if(cat)list=list.filter(function(c){return c.category===cat});
+document.getElementById('out').innerHTML='<p class="sub">'+list.length+' claims</p>'+list.map(function(c){return '<div class="card"><strong>'+esc(c.title)+'</strong> · '+esc(c.country)+' · '+esc(c.era)+' · '+esc(c.category)+' · '+esc(c.status)+'<br>'+esc(c.claim)+'<br><span class="v">'+esc(c.verdict)+'</span> · Source: '+(c.sourceUrl?'<a href="'+esc(c.sourceUrl)+'">'+esc(c.source)+'</a>':esc(c.source))+'<br><span class="sub">Test: '+esc(c.test)+'</span></div>'}).join('')}
+document.getElementById('q').addEventListener('input',render);document.getElementById('cat').addEventListener('change',render);render();
+document.getElementById('edges').innerHTML=M.connections().map(function(e){return '<div class="card">'+esc(e.from)+' → '+esc(e.to)+' · <span class="v">'+esc(e.verdict)+'</span><br>'+esc(e.note)+'<br><span class="sub">Test: '+esc(e.test)+'</span></div>'}).join('');
+document.getElementById('preds').innerHTML=M.predictions().map(function(p){return '<div class="card">'+esc(p.text)+' · <span class="v">'+esc(p.verdict)+'</span></div>'}).join('');
+</script></body></html>
