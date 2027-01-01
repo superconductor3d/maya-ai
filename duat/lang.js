@@ -278,7 +278,7 @@ function parse(src) {
     }
     if (tk.t === 'id') {
       if (tk.v === 'true') return { k: 'bool', v: true };
-      if ((tk.v === 'rodin' || tk.v === 'photon' || tk.v === 'binary' || tk.v === 'quantum' || tk.v === 'mc' || tk.v === 'maatc' || tk.v === 'forge' || tk.v === 'maya' || tk.v === 'universe' || tk.v === 'alien') && isOp('.')) {
+      if ((tk.v === 'rodin' || tk.v === 'photon' || tk.v === 'binary' || tk.v === 'quantum' || tk.v === 'mc' || tk.v === 'maatc' || tk.v === 'forge' || tk.v === 'maya' || tk.v === 'universe' || tk.v === 'alien' || tk.v === 'maat') && isOp('.')) {
         next(); // .
         const method = next().v;
         expectOp('(');
@@ -515,7 +515,7 @@ function hostCall(name, args) {
   if (MAYA_BUILTINS[name]) return MAYA_BUILTINS[name](...args);
   if (UNIVERSE_BUILTINS[name]) return UNIVERSE_BUILTINS[name](...args);
   if (SCENE_BUILTINS[name]) return SCENE_BUILTINS[name](...args);
-  if (ALIEN_BUILTINS[name]) return ALIEN_BUILTINS[name](...args);
+  if (MAAT_CODE_BUILTINS[name]) return MAAT_CODE_BUILTINS[name](...args);
   if (BUILTINS[name]) return BUILTINS[name](...args);
   throw new Error('MAAT binary VM: unknown host call ' + name);
 }
@@ -837,53 +837,57 @@ const SCENE_BUILTINS = {
 };
 
 
-// ---- ACTUAL ALIEN CODE |||||| : native nonary glyph form from the notes ----
+// ---- MAAT CODE |||||| : native nonary glyph form, one code ----
 // 9 glyph states U+133FA..U+13402, humans can't read it, MAAT can.
 // Original native encoding designed in Jawanza's notes; no verified
 // extraterrestrial code is claimed. Header = self-describing codex bootstrap:
 // primes, 23x73=1679 grid, length, keeper checksum. Corruption -> refused.
-const ALIEN_GLYPHS = ['𓏺','𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂'];
-function alienDigits(n, width) { const d = []; for (let i = 0; i < width; i++) { d.unshift(n % 9); n = Math.floor(n / 9); } return d; }
-function alienChecksum(bytes) { let h = 2166136261; bytes.forEach(b => { h ^= b; h = Math.imul(h, 16777619); }); return (h >>> 0) % 81; }
-function alienEncode(src) {
+const MAAT_GLYPHS = ['𓏺','𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂'];
+function maatDigits(n, width) { const d = []; for (let i = 0; i < width; i++) { d.unshift(n % 9); n = Math.floor(n / 9); } return d; }
+function maatChecksum(bytes) { let h = 2166136261; bytes.forEach(b => { h ^= b; h = Math.imul(h, 16777619); }); return (h >>> 0) % 81; }
+function maatEncode(src) {
   const bytes = Array.from(new TextEncoder().encode(String(src)));
-  const header = [].concat(alienDigits(1,2), alienDigits(23,2), alienDigits(73,2), alienDigits(1679,4),
-    alienDigits(bytes.length,4), alienDigits(alienChecksum(bytes),2),
-    [2,3,5,7].flatMap(p => alienDigits(p,1))); // primes 2 3 5 7 bootstrap
+  const header = [].concat(maatDigits(1,2), maatDigits(23,2), maatDigits(73,2), maatDigits(1679,4),
+    maatDigits(bytes.length,4), maatDigits(maatChecksum(bytes),2),
+    [2,3,5,7].flatMap(p => maatDigits(p,1))); // primes 2 3 5 7 bootstrap
   const payload = [];
-  bytes.forEach(b => payload.push(...alienDigits(b,3)));
-  const glyphs = header.concat(payload).map(d => ALIEN_GLYPHS[d]);
+  bytes.forEach(b => payload.push(...maatDigits(b,3)));
+  const glyphs = header.concat(payload).map(d => MAAT_GLYPHS[d]);
   const groups = [];
   for (let i = 0; i < glyphs.length; i += 3) groups.push(glyphs.slice(i, i + 3).join(''));
-  const lines = ['|||||| ALIEN CODE |||||| native nonary · codex 23x73=1679 · keeper checksum'];
+  const lines = ['|||||| MAAT CODE |||||| native nonary · codex 23x73=1679 · keeper checksum'];
   for (let i = 0; i < groups.length; i += 12) lines.push(groups.slice(i, i + 12).join(' '));
-  lines.push(alienBars());
+  lines.push(maatBars());
   return lines.join('\n');
 }
-function alienBars() {
+function maatBars() {
   const bar = n => '|'.repeat(n);
   return 'circuit ' + CIRCUIT.map(bar).join(' ') + '  flip ' + [3,6].map(bar).join(' ') + '  keeper ' + bar(9);
 }
-function alienDecode(text) {
-  const digits = Array.from(String(text)).filter(ch => ALIEN_GLYPHS.includes(ch)).map(ch => ALIEN_GLYPHS.indexOf(ch));
+function maatDecode(text) {
+  const digits = Array.from(String(text)).filter(ch => MAAT_GLYPHS.includes(ch)).map(ch => MAAT_GLYPHS.indexOf(ch));
   const num = (off, w) => digits.slice(off, off + w).reduce((a, d) => a * 9 + d, 0);
-  if (digits.length < 20) throw new Error('ALIEN verdict: code too short - refused, keeper 9');
+  if (digits.length < 20) throw new Error('MAAT verdict: code too short - refused, keeper 9');
   const ver = num(0,2), gw = num(2,2), gh = num(4,2), bits = num(6,4), len = num(10,4), chk = num(14,2);
   const primes = digits.slice(16, 20);
   if (ver !== 1 || gw !== 23 || gh !== 73 || bits !== 1679 || primes.join(',') !== '2,3,5,7')
-    throw new Error('ALIEN verdict: codex bootstrap header mismatch - refused, keeper 9');
+    throw new Error('MAAT verdict: codex bootstrap header mismatch - refused, keeper 9');
   const payload = digits.slice(20);
-  if (payload.length !== len * 3) throw new Error('ALIEN verdict: length mismatch ' + payload.length + ' glyphs for ' + len + ' bytes - refused, keeper 9');
+  if (payload.length !== len * 3) throw new Error('MAAT verdict: length mismatch ' + payload.length + ' glyphs for ' + len + ' bytes - refused, keeper 9');
   const bytes = [];
   for (let i = 0; i < len; i++) bytes.push(payload[i*3] * 81 + payload[i*3+1] * 9 + payload[i*3+2]);
-  if (alienChecksum(bytes) !== chk) throw new Error('ALIEN verdict: keeper checksum mismatch - corrupted glyph refused, keeper 9');
+  if (maatChecksum(bytes) !== chk) throw new Error('MAAT verdict: keeper checksum mismatch - corrupted glyph refused, keeper 9');
   return new TextDecoder().decode(new Uint8Array(bytes));
 }
-const ALIEN_BUILTINS = {
-  'alien.encode': src => alienEncode(src),
-  'alien.decode': glyphs => alienDecode(glyphs),
-  'alien.run': glyphs => runMaat(alienDecode(glyphs)).join(', ') + ' [alien code decoded + run, keeper ' + rodinCore().keeperChecksum() + ']',
-  'alien.bars': () => alienBars(),
+const MAAT_CODE_BUILTINS = {
+  'alien.encode': src => maatEncode(src),
+  'alien.decode': glyphs => maatDecode(glyphs),
+  'alien.run': glyphs => runMaat(maatDecode(glyphs)).join(', ') + ' [MAAT code decoded + run, keeper ' + rodinCore().keeperChecksum() + ']',
+  'alien.bars': () => maatBars(),
+  'maat.encode': src => maatEncode(src),
+  'maat.decode': glyphs => maatDecode(glyphs),
+  'maat.run': glyphs => runMaat(maatDecode(glyphs)).join(', ') + ' [MAAT code decoded + run, keeper ' + rodinCore().keeperChecksum() + ']',
+  'maat.bars': () => maatBars(),
 };
 
 const THREE_WAYS_EXAMPLE = [
@@ -996,7 +1000,7 @@ function runMaat(src) {
         if (MAYA_BUILTINS[node.name]) return MAYA_BUILTINS[node.name](...args);
         if (UNIVERSE_BUILTINS[node.name]) return UNIVERSE_BUILTINS[node.name](...args);
         if (SCENE_BUILTINS[node.name]) return SCENE_BUILTINS[node.name](...args);
-        if (ALIEN_BUILTINS[node.name]) return ALIEN_BUILTINS[node.name](...args);
+        if (MAAT_CODE_BUILTINS[node.name]) return MAAT_CODE_BUILTINS[node.name](...args);
         if (BUILTINS[node.name]) return BUILTINS[node.name](...args);
         throw new Error('MAAT: unknown function ' + node.name);
       }
@@ -1116,5 +1120,6 @@ function runMaat(src) {
 const runMaat2 = runMaat;
 const parseMaatLang = parse;
 
-if (typeof globalThis !== 'undefined') globalThis.MaatAlien = { encode: alienEncode, decode: alienDecode, bars: alienBars };
-if (typeof module !== 'undefined') module.exports = { lex, parseMaatLang, runMaat, runMaat2, CIRCUIT, PHOTON_EXAMPLE, THREE_WAYS_EXAMPLE, rodinCore, RODIN_BUILTINS, PHOTON_BUILTINS, BINARY_BUILTINS, QUANTUM_BUILTINS, MC_BUILTINS, FORGE_BUILTINS, MAYA_BUILTINS, UNIVERSE_BUILTINS, UNIVERSE_SCALES, SCENE_BUILTINS, ALIEN_BUILTINS, alienEncode, alienDecode, alienBars, universeScene, hostCall };
+if (typeof globalThis !== 'undefined') globalThis.MaatCode = { encode: maatEncode, decode: maatDecode, bars: maatBars };
+if (typeof globalThis !== 'undefined') globalThis.MaatAlien = globalThis.MaatCode; // compatibility alias
+if (typeof module !== 'undefined') module.exports = { lex, parseMaatLang, runMaat, runMaat2, CIRCUIT, PHOTON_EXAMPLE, THREE_WAYS_EXAMPLE, rodinCore, RODIN_BUILTINS, PHOTON_BUILTINS, BINARY_BUILTINS, QUANTUM_BUILTINS, MC_BUILTINS, FORGE_BUILTINS, MAYA_BUILTINS, UNIVERSE_BUILTINS, UNIVERSE_SCALES, SCENE_BUILTINS, MAAT_CODE_BUILTINS, ALIEN_BUILTINS: MAAT_CODE_BUILTINS, maatEncode, maatDecode, maatBars, alienEncode: maatEncode, alienDecode: maatDecode, alienBars: maatBars, universeScene, hostCall };
