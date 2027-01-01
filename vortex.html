@@ -693,7 +693,7 @@ print rodin.keeper();</textarea>
     <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3;cursor:pointer"><input type="checkbox" id="autoRunToggle" checked> Auto-run — code runs itself, simpler every generation</label>
     <button type="button" id="autoRunBtn" aria-pressed="true" style="background:#1d5c3d;color:#eafff2;border:1px solid #2e7d55;border-radius:8px;padding:7px 14px;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer">Stop auto-run</button>
     <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3">Speed <select id="autoRunSpeed" aria-label="Auto-run speed" style="background:#0a1428;color:#e6edf3;border:1px solid #2a3a55;border-radius:8px;padding:7px 10px;font:700 13px ui-monospace,Menlo,monospace"><option value="250">0.25s</option><option value="500">0.5s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="8000">8s</option><option value="60000">60s</option></select></label>
-    <span style="flex:1 1 100%;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">Fast speeds (0.25s/0.5s) use more CPU, battery, and heat. At fixed point the loop holds on a 60s heartbeat instead of spinning uselessly, whatever speed is selected. Backend loop runs 50 generations per scheduled run.</span>
+    <span style="flex:1 1 100%;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">Fast speeds (0.25s/0.5s) use more CPU, battery, and heat. At fixed point the loop holds on a 60s heartbeat instead of spinning uselessly, whatever speed is selected. Backend loop batch size is set in the Backend Control panel below (default 500 generations per scheduled run).</span>
     <span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">AUTO-RUN · starting · keeper 9</span>
   </div>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Output</b><span class="x">×</span></div>
@@ -1106,6 +1106,149 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
 .then(function(s){el.textContent='Backend loop ONLINE — generation '+s.generation+', '+s.symbols+' symbols, accuracy '+(s.accuracy==null?'n/a':(s.accuracy*100).toFixed(2)+'%')+', '+s.status+', last run '+s.timestamp+', keeper 9, glyph kept.';})
 .catch(function(){el.textContent='Backend loop OFFLINE — no maat-backend-state.json deployed yet; in-page self-run still active, keeper 9.';});})();
+</script>
+
+<div id="maatBackendControl">
+<h3>Backend Control — Site Controls the Backend Loop</h3>
+<p>Start or pause the backend loop, set its batch size, generation target, and speed mode. The backend runner reads <code>maat-backend-control.json</code> fresh every scheduled run and obeys it: paused advances exactly 0 generations.</p>
+<p style="font-size:13px;color:#f5c542">Honest transport: this is a static GitHub Pages site — the page cannot write server files directly. Panel changes save locally in this browser immediately (local preview) and apply to the scheduled backend when the exported <code>maat-backend-control.json</code> is deployed with the site — control applies on next deploy for the scheduled loop. The live endpoint below (Supabase Edge Function, source in <code>duat/supabase/maat-backend-loop/</code>) triggers a backend batch immediately once deployed and its URL pasted in; until then it reads OFFLINE — it is not faked as live.</p>
+<p>
+<button type="button" class="scrBtn" id="bcStart">Start backend</button>
+<button type="button" class="scrBtn" id="bcPause">Pause backend</button>
+<label>Batch size <select id="bcBatch"><option>50</option><option>100</option><option selected>500</option><option>1000</option></select> generations/run</label>
+<label>Generations target <input id="bcTarget" type="number" min="1" placeholder="none" style="width:110px"></label>
+<label>Speed mode <select id="bcMode"><option value="normal" selected>normal</option><option value="fast">fast</option><option value="eco">eco (batch cap 50)</option></select></label>
+</p>
+<p>
+<button type="button" class="scrBtn" id="bcExport">Export maat-backend-control.json for deploy</button>
+<button type="button" class="scrBtn" id="bcCopy">Copy control JSON</button>
+</p>
+<p>
+<label>Live endpoint URL <input id="bcEndpoint" type="url" placeholder="https://&lt;project&gt;.supabase.co/functions/v1/maat-backend-loop" style="width:min(520px,90vw)"></label>
+</p>
+<p>
+<button type="button" class="scrBtn" id="bcLoopNow">Loop backend now</button>
+<button type="button" class="scrBtn" id="bcAutoStart">Start auto-loop</button>
+<button type="button" class="scrBtn" id="bcAutoStop">Stop auto-loop</button>
+<label>Auto-loop every <select id="bcAutoEvery"><option value="5">5s</option><option value="15" selected>15s</option><option value="60">60s</option><option value="300">5 min</option></select></label>
+<button type="button" class="scrBtn" id="bcLocalLoop">Run local fallback (in-page only)</button>
+</p>
+<div id="bcEndpointStatus" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Live endpoint OFFLINE — not deployed yet. Deploy step: <code>supabase functions deploy maat-backend-loop --no-verify-jwt</code>, then paste the function URL above. Until then the scheduled backend loop and in-page self-run continue; nothing is faked as live, keeper 9.</div>
+<script>
+(function(){
+var urlEl=document.getElementById('bcEndpoint'),st=document.getElementById('bcEndpointStatus');
+if(!urlEl||!st)return;
+var KEY='maatBackendEndpoint';
+try{urlEl.value=localStorage.getItem(KEY)||'';}catch(e){}
+var timer=null,calls=0;
+function ctl(){
+  var t=parseInt(document.getElementById('bcTarget').value,10);
+  return {enabled:window.__bcEnabled!==false,
+    batchSize:parseInt(document.getElementById('bcBatch').value,10)||500,
+    generationsTarget:t>0?t:null,
+    mode:document.getElementById('bcMode').value,keeper:9};
+}
+function offline(){
+  st.textContent='Live endpoint OFFLINE — not deployed yet. Deploy step: supabase functions deploy maat-backend-loop --no-verify-jwt, then paste the function URL above. Scheduled backend loop + in-page self-run continue; nothing faked as live, keeper 9.';
+}
+function loopNow(){
+  var url=urlEl.value.trim();
+  try{localStorage.setItem(KEY,url);}catch(e){}
+  if(!url){offline();return Promise.resolve(null);}
+  var c=ctl();calls++;
+  st.textContent='Calling live endpoint (call '+calls+') — batch '+c.batchSize+', '+(c.enabled?'running':'PAUSED')+'…';
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({batch:c.batchSize,control:c})})
+  .then(function(r){return r.json().then(function(s){return{ok:r.ok,status:r.status,s:s};});})
+  .then(function(r){
+    if(!r.ok){st.textContent='Live endpoint error '+r.status+': '+((r.s&&r.s.error)||'unknown')+' — keeper 9.';return r.s;}
+    st.textContent='Live endpoint ONLINE — generation '+r.s.generation+', +'+(r.s.generationsThisRun||0)+
+      ' this call, '+r.s.symbols+' symbols, accuracy '+(r.s.accuracy==null?'n/a':(r.s.accuracy*100).toFixed(2)+'%')+
+      ', '+r.s.status+', '+(r.s.controlApplied||'')+' keeper 9.';
+    return r.s;})
+  .catch(function(e){st.textContent='Live endpoint OFFLINE — call failed ('+e.message+'). Check the URL is deployed: supabase functions deploy maat-backend-loop --no-verify-jwt. Scheduled loop continues, keeper 9.';return null;});
+}
+document.getElementById('bcLoopNow').onclick=loopNow;
+document.getElementById('bcAutoStart').onclick=function(){
+  if(timer)clearInterval(timer);
+  var secs=parseInt(document.getElementById('bcAutoEvery').value,10)||15;
+  loopNow();
+  timer=setInterval(loopNow,secs*1000);
+  st.textContent+=' Auto-loop ON: site calls the endpoint every '+secs+'s while this page is open.';
+};
+document.getElementById('bcAutoStop').onclick=function(){
+  if(timer){clearInterval(timer);timer=null;}
+  st.textContent='Auto-loop OFF. Scheduled backend loop continues without the page, keeper 9.';
+};
+document.getElementById('bcLocalLoop').onclick=function(){
+  // Honest local fallback: in-page only, does not touch the backend.
+  var src=document.getElementById('src'),before=src?src.value.length:0,next=null;
+  if(src&&window.MaatCode&&window.MaatCode.simplify){
+    try{next=window.MaatCode.simplify(src.value);src.value=next;}catch(e){}
+  }
+  st.textContent='Local fallback (in-page only, backend untouched): notebook code '+
+    before+' -> '+(next?next.length:before)+' symbols, glyph kept, keeper 9.';
+};
+window.__bcLoopNow=loopNow;
+if(!urlEl.value)offline();
+})();
+</script>
+<div id="bcStatus" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Backend control: checking deployed control + backend state…</div>
+<pre id="bcJson" aria-label="Control JSON preview"></pre>
+</div>
+<script>
+(function(){
+var statusEl=document.getElementById('bcStatus'),jsonEl=document.getElementById('bcJson');
+if(!statusEl)return;
+var KEY='maatBackendControl';
+var local=null; try{local=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+var deployed=null,state=null;
+function ctl(){
+  var t=parseInt(document.getElementById('bcTarget').value,10);
+  return {format:'maat-backend-control/1',
+    enabled:window.__bcEnabled!==false,
+    batchSize:parseInt(document.getElementById('bcBatch').value,10)||500,
+    generationsTarget:t>0?t:null,
+    mode:document.getElementById('bcMode').value,
+    keeper:9,updatedAt:new Date().toISOString()};
+}
+function describe(c,label){
+  if(!c)return label+': none';
+  return label+': '+(c.enabled===false?'PAUSED':'RUNNING')+', batch '+(c.batchSize||500)+
+    '/run, target '+(c.generationsTarget||'none')+', mode '+(c.mode||'normal');
+}
+function render(){
+  var c=ctl(); jsonEl.textContent=JSON.stringify(c,null,2);
+  var obey=state&&state.control?(' Backend last obeyed: '+describe(state.control,'control')+
+    ' — applied: '+(state.controlApplied||state.status)+', generation '+state.generation+', '+state.status+'.'):'';
+  statusEl.textContent=describe(deployed,'Deployed control')+'. '+describe(local,'Local intent (this browser)')+
+    '. '+describe(c,'Panel now')+'.'+obey+
+    ' Export + deploy the JSON for panel changes to reach the backend; until then they are local preview only, keeper 9.';
+}
+function save(){var c=ctl();local=c;try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}render();}
+function applyToPanel(c){
+  if(!c)return; window.__bcEnabled=c.enabled!==false;
+  var b=document.getElementById('bcBatch'); if([50,100,500,1000].indexOf(c.batchSize)>=0)b.value=String(c.batchSize);
+  document.getElementById('bcTarget').value=c.generationsTarget||'';
+  if(c.mode)document.getElementById('bcMode').value=c.mode;
+}
+document.getElementById('bcStart').onclick=function(){window.__bcEnabled=true;save();};
+document.getElementById('bcPause').onclick=function(){window.__bcEnabled=false;save();};
+['bcBatch','bcTarget','bcMode'].forEach(function(id){
+  document.getElementById(id).addEventListener('change',save);});
+document.getElementById('bcExport').onclick=function(){
+  save();var blob=new Blob([JSON.stringify(ctl(),null,2)+'\n'],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='maat-backend-control.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
+document.getElementById('bcCopy').onclick=function(){
+  save();if(navigator.clipboard)navigator.clipboard.writeText(JSON.stringify(ctl(),null,2));};
+applyToPanel(local); render();
+fetch('maat-backend-control.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(c){deployed=c;if(!local)applyToPanel(c);render();})
+.catch(function(){deployed=null;render();});
+fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(s){state=s;render();}).catch(function(){state=null;render();});
+})();
 </script>
 <pre id="maatTapOut" aria-live="polite"></pre>
 <div id="maatSpeedPanel">
