@@ -248,16 +248,16 @@ var SECTIONS=[
   '<label>Circuit</label><canvas id="qCircuit"></canvas>'+
   '<label>State probabilities |0&gt;..|8&gt;</label><canvas id="qProbs"></canvas>'+
   '<div class="out" id="quantOut"></div>'},
- {id:'maatc',tab:'C→MAAT-C',title:'C rewritten using MAAT: MAAT-C systems language',
-  body:'<p>Typed vars, pointers into Rodin RAM, arrays, structs, alloc/free with keeper-9 bounds+checksum safety — out-of-bounds refused with a verdict, C would corrupt. MAAT-C → MAAT → bytecode → Rodin CPU. Working systems subset, not full ISO C.</p>'+
+ {id:'maatc',tab:'C→MAAT',title:'C rewritten using MAAT: MAAT systems language',
+  body:'<p>Typed vars, pointers into Rodin RAM, arrays, structs, alloc/free with keeper-9 bounds+checksum safety — out-of-bounds refused with a verdict, C would corrupt. MAAT → MAAT → bytecode → Rodin CPU. Working systems subset, not full ISO C.</p>'+
   '<label>Example</label><select id="mcExample"><option value="hello">Hello world</option><option value="fibonacci">Fibonacci</option>'+
   '<option value="pointers">Pointers / arrays / struct / storage</option><option value="safety">Safety: out-of-bounds attempt</option>'+
   '<option value="denoise">Photon denoise kernel</option></select>'+
   '<textarea class="code" id="mcSrc" spellcheck="false" style="min-height:220px"></textarea>'+
-  '<button class="act" id="mcRun" type="button">▶ Run MAAT-C</button>'+
-  '<button class="alt" id="mcBinary" type="button">Compile MAAT-C to binary + run VM</button>'+
+  '<button class="act" id="mcRun" type="button">▶ Run MAAT</button>'+
+  '<button class="alt" id="mcBinary" type="button">Compile MAAT to binary + run VM</button>'+
   '<div class="out" id="mcOut"></div><label>Transpiled MAAT code</label><div class="out" id="mcMaat"></div>'+
-  '<table><tr><th></th><th>C</th><th>MAAT-C</th></tr>'+
+  '<table><tr><th></th><th>C</th><th>MAAT</th></tr>'+
   '<tr><td>Memory safety</td><td>none: OOB corrupts/crashes</td><td>keeper-9 bounds+checksum verdict, refused</td></tr>'+
   '<tr><td>Truth</td><td>no verdicts</td><td>MAAT verdicts native</td></tr>'+
   '<tr><td>Machine</td><td>CPU + separate GPU/drive</td><td>Rodin one core CPU+GPU+drive+RAM</td></tr>'+
@@ -604,7 +604,7 @@ $('wasmBtn').onclick=async function(){
   refreshRodin();
 };
 
-// ---------- MAAT-C ----------
+// ---------- MAAT ----------
 $('mcSrc').value=MaatC.EXAMPLES.hello;
 $('mcExample').onchange=function(){$('mcSrc').value=MaatC.EXAMPLES[$('mcExample').value];$('mcOut').textContent='Example loaded. Tap Run.'};
 $('mcRun').onclick=function(){
@@ -626,7 +626,7 @@ $('mcBinary').onclick=function(){
       if(MaatBinary.DEFAULT_HOST[name])return MaatBinary.DEFAULT_HOST[name].apply(null,args);
       throw new Error('unknown host call '+name);
     }});
-    $('mcOut').textContent='MAAT-C -> MAAT -> '+c.byteCount+' byte binary -> Rodin CPU VM:\n'+r.output.join('\n')+'\nkeeper '+core.keeperChecksum();
+    $('mcOut').textContent='MAAT -> MAAT -> '+c.byteCount+' byte binary -> Rodin CPU VM:\n'+r.output.join('\n')+'\nkeeper '+core.keeperChecksum();
   }catch(e){$('mcOut').textContent='VERDICT: '+e.message}
   refreshRodin();
 };
