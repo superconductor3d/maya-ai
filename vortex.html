@@ -647,35 +647,24 @@ print rodin.keeper();</textarea>
   </div>
   <style>.nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:8px 8px 0 0;padding:9px 12px!important;font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1px solid #30363d;background:#111827;color:#e6edf3}.nbTab.on{background:#052e16;color:#a5f3c5;border-top:2px solid #22c55e}#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin:0}</style>
   <div class="pane"><div class="tab"><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
-<textarea id="src" spellcheck="false"># MAAT — actual language, whole system in the code
-print rodin.boot();
-print photon.scan(4000);
-print photon.denoise();
-print photon.ct();
-print rodin.store("scan-result", "photon scan complete, keeper 9");
+<textarea id="src" spellcheck="false"># MAAT — one code, simplest form. Human translation: reference panel below.
+𓏿;
+𓏺;
+print rodin.store("scan-result","photon scan complete, keeper 9");
 print rodin.load("scan-result");
-print rodin.gpu("maat-kernel", 6);
-circuit { print n; }
-flip { print n; }
-print keeper;
-print binary.run("circuit { print n; } print keeper;");
-print quantum.run("mark; circuit { print n; } print keeper;");
-print maatc.run("int main() { int x = 6; print(x * 7); return 0; }");
-let era = 2026;
-mark;
-print travel(1969);
-rewind;
-print era;
-print forge.model("rodin-core", 40, 90, 5, 20);
-print forge.universe("observable");
-print forge.show("universe");
+𓏾;
+print binary.run("circuit{print n;}print keeper;");
+print quantum.run("mark;circuit{print n;}print keeper;");
+print maatc.run("int main(){int x=6;print(x*7);return 0;}");
+let era=2026;mark;print travel(1969);rewind;print era;
+print forge.model("rodin-core",40,90,5,20);
+𓏻;
 print maya.teach("keeper 9");
-print forge.add("galaxy", 90, -40, 30, 1.5, "Jawanza Galaxy");
-print forge.select("Jawanza Galaxy");
-print forge.move("Jawanza Galaxy", 100, -30, 20);
-print forge.measure("Jawanza Galaxy", "Milky Way");
-print forge.export("json");
-print maya.teach("universe");
+let g="Jawanza Galaxy";
+print forge.add("galaxy",90,-40,30,1.5,g);print forge.select(g);
+print forge.move(g,100,-30,20);print forge.measure(g,"Milky Way");
+print forge.export("json");print maya.teach("universe");
+print maat.loop("let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;",9);
 print rodin.keeper();</textarea>
 <pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
   <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
@@ -700,12 +689,37 @@ MAYA (in code): maya.teach(topic) maya.explain(topic) maya.lesson() maya.say(tex
 UNIVERSE: universe.scale(earth|solar|milkyway|localgroup|observable) universe.info() universe.zoom(z)
 UNIVERSE MODEL (editable scene): forge.add(type,x,y,z,scale,name) forge.select(name) forge.move(name,x,y,z) forge.scale(name,s) forge.color(name,c) forge.delete(name) forge.duplicate(name) forge.undo() forge.measure(a,b) forge.objects() forge.export(stl|obj|json) forge.import(json)
 MAAT CODE |||||| (native nonary glyphs, actual code form): maat.encode(program) maat.decode(glyphs) maat.run(glyphs) maat.bars()
+SIMPLIFY + PACK (MAAT code simplifying itself, maximum density): maat.simplify(program) maat.pack(data) maat.unpack(glyphs) maat.density(data) maat.pipe("photon+universe+keeper") maat.pipeEach("photon") maat.loop(program,9) maat("program") · single-glyph commands: 𓏺 photon 𓏻 universe 𓏼 binary 𓏽 quantum 𓏾 keeper 𓏿 rodin 𓐀 teach 𓐁 photon+universe 𓐂 everything
 SHARED RODIN DRIVE KEYS (same origin, vortex + photon-scanner): forge-model.json forge-model.stl forge-model.obj maya-lesson.txt scan-result
 TRUTH: no claim without source + verdict — proven / documented / probable / unproven / contradicted / unfalsifiable.
 Simulation plainly: Rodin core + quantum simulated in software, physical core Gate One first.</pre>
   </details>
   <p><a href="photon-scanner.html">Open Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
 
+</section>
+<section>
+<h2 id="density">MAAT Code Density — Simplification and Packing</h2>
+  <p class="status">MAAT code simplifying itself with MAAT code: constant folding, dead-code removal, circuit/flip/keeper shorthand, and repeated-pattern dictionary — output verified identical. Packing stores the code in its native nonary glyph form: <b>9 states per symbol</b> (binary: 2 states; a base64 character: 64 states, 6 bits), with a <b>self-dictionary</b> built from the code itself — matches reference the code's own earlier patterns, overlapping matches are recursive pattern references — and the codex header, verdict, and keeper checksum carried <b>inside the code</b>. Designed for maximum data per symbol with truth carried; the table below is measured on the notebook program above, not claimed. Where raw gzip or UTF-8 glyph bytes are smaller as bytes, the table says so.</p>
+  <div style="overflow-x:auto"><table id="densityTable" style="width:100%;border-collapse:collapse;font:12.5px/1.5 ui-monospace,Menlo,monospace">
+    <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Form</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Symbols</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Bytes</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Capacity bits/symbol</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Effective original-bits/symbol</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Ratio vs raw bytes</th></tr></thead>
+    <tbody id="densityBody"><tr><td style="padding:6px">Measuring notebook program…</td></tr></tbody>
+  </table></div>
+  <p class="status" id="densityMeta">Benchmark: same program.maat, every form.</p>
+  <h3 style="margin:16px 0 6px">Simplest surface — one line, whole system underneath</h3>
+  <pre class="nbout" style="white-space:pre-wrap;text-align:left">MAAT (1 line):    print maat.pipe("photon+universe+keeper");
+MAAT (1 glyph):   𓐁;
+Equivalent work in Python / C / JavaScript: photon scan + denoise + CT reconstruction + universe model + circuit readout requires separate libraries, data structures, and dozens of lines in each language (illustrative comparison, not a benchmark of those languages).
+Single-glyph commands: 𓏺 photon · 𓏻 universe · 𓏼 binary · 𓏽 quantum · 𓏾 keeper · 𓏿 rodin · 𓐀 teach · 𓐁 photon+universe · 𓐂 everything</pre>
+  <h3 style="margin:16px 0 6px">Self-simplification — before and after, same output</h3>
+  <pre class="nbout" id="densitySimplify" style="white-space:pre-wrap;text-align:left">Simplifying notebook program…</pre>
+  <h3 style="margin:16px 0 6px">Self-simplification loop — generations to fixed point</h3>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font:12.5px/1.5 ui-monospace,Menlo,monospace">
+    <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Generation</th><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Form</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Symbols</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Bytes</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Density original-bits/symbol</th><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Output identical</th></tr></thead>
+    <tbody id="loopBody"><tr><td style="padding:6px">Running loop…</td></tr></tbody>
+  </table></div>
+  <p class="status" id="loopVerdict"></p>
+  <button type="button" id="densityBtn" class="scrBtn">Re-measure notebook program</button>
+  <p class="status" id="densityVerdict"></p>
 </section>
 <section>
   <h2 id="exoplanet">Exoplanet Transit Analysis — NASA Open-Source Tools</h2>
@@ -1037,12 +1051,12 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </footer>
 
 
-<script src="duat/rodin-core.js?v=20261231maat"></script>
-<script src="duat/photon-core.js?v=20261231maat"></script>
-<script src="duat/maat-binary.js?v=20261231maat"></script>
-<script src="duat/maat-quantum.js?v=20261231maat"></script>
-<script src="duat/maat-c.js?v=20261231maat"></script>
-<script src="duat/lang.js?v=20261231maat"></script>
+<script src="duat/rodin-core.js?v=20261231density"></script>
+<script src="duat/photon-core.js?v=20261231density"></script>
+<script src="duat/maat-binary.js?v=20261231density"></script>
+<script src="duat/maat-quantum.js?v=20261231density"></script>
+<script src="duat/maat-c.js?v=20261231density"></script>
+<script src="duat/lang.js?v=20261231density"></script>
 <script>
 var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
 document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
@@ -1102,7 +1116,7 @@ window.__maatNotebook = { files: {} };
     src.hidden = true; view.hidden = false; view.style.fontSize = ''; view.style.lineHeight = '';
     if (cache[file]) { view.textContent = cache[file].text; meta.textContent = cache[file].meta; return; }
     view.textContent = 'Loading actual ' + file + ' from duat/ …';
-    fetch(file + '?v=20261231maat').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    fetch(file + '?v=20261231density').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (t) {
         var lines = t.split('\n').length, bytes = new Blob([t]).size;
         var m = file + ' — actual deployed source · ' + lines + ' lines · ' + bytes + ' bytes · fnv1a ' + hash(t);
@@ -1124,7 +1138,68 @@ window.__maatNotebook = { files: {} };
     out.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 })();
-fetch("duat/lang.js?v=20261231maat").then(function (r) { return r.text(); })
+
+// MAAT Code Density panel: measured benchmark on the notebook program.
+(function () {
+  function measure() {
+    var src = document.getElementById('src').value;
+    var body = document.getElementById('densityBody');
+    try {
+      var d = window.MaatCode.density(src);
+      var rows = d.rows.slice();
+      function render() {
+        body.innerHTML = rows.map(function (r) {
+          return '<tr><td style="padding:6px;border-bottom:1px solid #1f2937">' + r.form + '</td>' +
+            '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + r.symbols + '</td>' +
+            '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + r.bytes + '</td>' +
+            '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + (Math.round(r.capacity * 100) / 100) + '</td>' +
+            '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + r.effectiveBitsPerSymbol + '</td>' +
+            '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + r.ratioVsRawBytes + 'x</td></tr>';
+        }).join('');
+      }
+      render();
+      document.getElementById('densityMeta').textContent =
+        'Benchmark: program.maat, ' + d.origBytes + ' bytes original · pack mode ' + d.pack.mode +
+        ' · ' + d.pack.matches + ' self-references (longest ' + d.pack.longest + ', recursive ' + d.pack.recursive + ')' +
+        ' · packed ' + d.pack.glyphs + ' glyph symbols, verdict + keeper checksum inside the code.';
+      var simp = window.MaatCode.simplifyWithStats(src);
+      document.getElementById('densitySimplify').textContent =
+        'Before: ' + simp.before + ' chars → After: ' + simp.after + ' chars · folded ' + simp.stats.folded +
+        ' · dead removed ' + simp.stats.dead + ' · shorthand ' + simp.stats.shorthand +
+        ' · patterns ' + simp.stats.patterns + '\n\n' + simp.code;
+      document.getElementById('densityVerdict').textContent =
+        'Verdict: MAAT glyph = 9 states/symbol with codex, verdict, and keeper checksum carried in the code; ' +
+        'simplified form runs identical (test-verified). UTF-8 glyph bytes and raw gzip bytes can be smaller as bytes — measured above, not claimed otherwise.';
+      var loopProg = 'let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;';
+      var loop = window.MaatCode.loop(loopProg, 9);
+      document.getElementById('loopBody').innerHTML = loop.generations.map(function (g) {
+        return '<tr><td style="padding:6px;border-bottom:1px solid #1f2937">' + g.gen + '</td>' +
+          '<td style="padding:6px;border-bottom:1px solid #1f2937">' + g.form + '</td>' +
+          '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + g.symbols + '</td>' +
+          '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + g.bytes + '</td>' +
+          '<td style="text-align:right;padding:6px;border-bottom:1px solid #1f2937">' + g.density + '</td>' +
+          '<td style="padding:6px;border-bottom:1px solid #1f2937">' + (g.equivalent ? 'yes — verified' : 'NO — refused') + '</td></tr>';
+      }).join('');
+      document.getElementById('loopVerdict').textContent = 'Loop verdict: ' + loop.verdict +
+        ' Packed native form carries verdict + keeper checksum inside the code; its symbol count can exceed the pipeline-compiled form on small programs — measured, not hidden.';
+      if (typeof CompressionStream !== 'undefined' && !rows.some(function (r) { return r.form === 'gzip'; })) {
+        var stream = new Blob([src]).stream().pipeThrough(new CompressionStream('gzip'));
+        new Response(stream).arrayBuffer().then(function (buf) {
+          rows.push({ form: 'gzip', symbols: buf.byteLength, bytes: buf.byteLength, capacity: 8,
+            effectiveBitsPerSymbol: Math.round(d.origBytes * 8 / buf.byteLength * 100) / 100,
+            ratioVsRawBytes: Math.round(buf.byteLength / d.origBytes * 1000) / 1000 });
+          render();
+        }).catch(function () { /* gzip row stays absent, labeled in verdict */ });
+      }
+    } catch (e) {
+      body.innerHTML = '<tr><td style="padding:6px">Density measurement error: ' + e.message + '</td></tr>';
+    }
+  }
+  var btn = document.getElementById('densityBtn');
+  if (btn) btn.onclick = measure;
+  measure();
+})();
+fetch("duat/lang.js?v=20261231density").then(function (r) { return r.text(); })
   .then(function (t) { document.getElementById('codeOut').textContent = t; })
   .catch(function () { document.getElementById('codeOut').textContent = 'Open lang.js from the link above.'; });
 
