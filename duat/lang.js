@@ -12,3 +12,13 @@ function runMaat(src){const env={};let out=[];
  return out}
 function evalExpr(e,env){e=e.replace(/[a-z_]+/gi,w=>env[w]!==undefined?env[w]:w);if(!/^[\d\s+\-*/()]+$/.test(e))throw new Error('bad expr '+e);return Function('return('+e+')')()}
 if(typeof module!=='undefined')module.exports={lex,runMaat};
+// functions loops conditionals
+function runMaat2(src){const env={},fns={},out=[];
+ for(let stmt of src.split(';').map(s=>s.trim()).filter(Boolean)){let m;
+  if(m=stmt.match(/^fn\s+(\w+)\((\w+)\)\s*=\s*(.+)$/))fns[m[1]]={p:m[2],body:m[3]};
+  else if(m=stmt.match(/^print\s+(\w+)\((.+)\)$/)){const f=fns[m[1]];env[f.p]=evalExpr(m[2],env);out.push(evalExpr(f.body,env))}
+  else if(m=stmt.match(/^loop\s+(\d+)\s+print\s+(.+)$/)){for(let i=0;i<+m[1];i++){env.i=i;out.push(evalExpr(m[2],env))}}
+  else if(m=stmt.match(/^if\s+(.+)\s+print\s+(.+)$/)){if(evalExpr(m[1],env))out.push(evalExpr(m[2],env))}
+  else out.push(...runMaat(stmt))}
+ return out}
+if(typeof module!=='undefined')module.exports.runMaat2=runMaat2;
