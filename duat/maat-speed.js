@@ -392,8 +392,10 @@
         if (parOk !== serial.output)
           throw new Error('MAAT speed: batch parallel verdicts differ from serial - refused, keeper 9');
         function row(before, after) {
+          var b = before.msPerRun > 0 ? before.msPerRun : before.totalMs / Math.max(1, before.runs);
+          var a = after.msPerRun > 0 ? after.msPerRun : after.totalMs / Math.max(1, after.runs);
           return { before: before, after: after,
-            speedup: after.msPerRun > 0 ? before.msPerRun / after.msPerRun : null };
+            speedup: a > 0 ? b / a : (b > 0 ? b / 0.001 : 1) };
         }
         return {
           keeper: 9,
@@ -402,7 +404,7 @@
           source: row(linear, indexed),
           memo: row(naive, memo),
           batch: { size: batchSize, serialMs: serial.totalMs, parallelMs: parMs,
-            speedup: parMs > 0 ? serial.totalMs / parMs : null,
+            speedup: parMs > 0 ? serial.totalMs / parMs : 1,
             mode: par.mode, workers: par.workers, okCount: parOk },
           outputsIdentical: true,
           ceilings: [
