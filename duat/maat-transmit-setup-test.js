@@ -23,4 +23,5 @@ t('outreach draft not sent',/Jawanza Charles/.test(M.OUTREACH_DRAFT.body)&&/not 
 t('club guest plan keeper',M.clubGuestPlan().keeper===9&&M.clubGuestPlan().transmitted===false);
 t('register free only',M.REGISTER_FREE.length===6&&M.registerFreePlan().totalCost===0&&M.registerFreePlan().accountsCreated===false&&M.REGISTER_FREE.every(x=>x.cost.includes('$0')));
 t('register excluded paid brief',M.REGISTER_EXCLUDED_PAID.length>=3&&/FCC application fee/.test(M.REGISTER_EXCLUDED_PAID[0]));
+t('carriers all routes nothing sent',M.CARRIERS.length===6&&M.carriersPlan().sent===0&&M.carriersPlan().transmitted===false&&M.CARRIERS.some(x=>/ARISS/.test(x.name))&&M.CARRIERS.some(x=>/Zenodo/.test(x.name)));
 console.log(`maat-transmit-setup-test: ${p}/${p+f} passed`);process.exit(f?1:0);
