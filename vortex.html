@@ -255,6 +255,13 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:1
 section.card>h2{cursor:pointer}
 section.card.closed>*:not(h2){display:none!important}
 section.card.flash{box-shadow:0 0 34px rgba(0,255,170,.85),inset 0 0 40px rgba(0,255,170,.2)!important;border-color:#00ffaa!important}
+
+/* === MODELER MAIN === */
+#modelCanvas{width:100%!important;height:68vh!important;min-height:420px;display:block}
+@media(max-width:760px){#modelCanvas{height:58vh!important;min-height:340px}}
+#modelTabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 2px;scrollbar-width:none}
+#modelTabs::-webkit-scrollbar{display:none}
+#back3d{position:fixed;right:12px;bottom:16px;z-index:70;border-radius:50%!important;width:60px;height:60px;min-height:60px!important;font-size:1.3rem!important;padding:0!important}
 </style>
 </head>
 <body><nav id="symTabs" aria-label="Sections"><button class="symTab" data-target="all"><span class="sym">✦</span>All</button><button class="symTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab" data-target="modeler"><span class="sym">◉</span>3D</button><button class="symTab" data-target="timetravel"><span class="sym">⏳</span>Time</button><button class="symTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab" data-target="truth"><span class="sym">☥</span>Truth</button><button class="symTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab" data-target="photon"><span class="sym">⌖</span>Scanner</button><button class="symTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab" data-target="everything"><span class="sym">✧</span>All of it</button><button class="symTab" data-target="closeall"><span class="sym">▸</span>Close all</button></nav>
@@ -361,39 +368,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   
 </section>
 <section>
-<h2 id="run">Run MAAT — functions, loops, conditionals</h2>
-  <p>Vortex is the control flow: <code>circuit</code> loops 1-2-4-8-7-5, <code>flip</code> branches 3↔6, <code>keeper</code> is 9, the still point. Edit it and run it right here.</p>
-  <div class="pane"><div class="tab"><span>🟩</span><b>program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
-<textarea id="src" spellcheck="false">fn add(a, b) { return a + b; }
-fn fact(n) {
-  if (n &lt;= 1) { return 1; }
-  return n * fact(n - 1);
-}
-print add(20, 22);
-print fact(5);
-let total = 0;
-for i in 1..5 { total = total + i; }
-print total;
-circuit { print n; }
-flip { print n; }
-print keeper;
-let era = 2026;
-mark;
-era = 1969;
-print era;
-rewind;
-print era;
-timeline { era = 3000; print era; }
-print era;
-print sequence();</textarea></div>
-  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
-  <pre class="nbout" id="out">Output shows here.</pre>
-
-  
-</section>
-<section>
-  <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2>
+  <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2><nav id="modelTabs" aria-label="Modeler features"><button class="symTab modelTab" data-target="modeler"><span class="sym">✦</span>Universe</button><button class="symTab modelTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab modelTab" data-target="photon"><span class="sym">⌖</span>Photon</button><button class="symTab modelTab" data-target="vmCanvas"><span class="sym">☥</span>Visual Math</button><button class="symTab modelTab" data-target="console"><span class="sym">⏳</span>Time</button><button class="symTab modelTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab modelTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab modelTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab modelTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab modelTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab modelTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab modelTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab modelTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab modelTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab modelTab" data-target="fullscreen"><span class="sym">⛶</span>Fullscreen</button></nav><p class="sub">The 3D modeler is the main part of this site. Every feature opens from its tabs, like 3D Forge.</p>
   <p class="status">The whole page is the code and the 3D modeler. Drag the model to turn it. The model displays everything: layered spheres, horizontal coil ring, levitating core, lattice chip, acoustic carriers, photon ring, dimensional window. Change the MAAT code, run it, the model answers.</p>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>model.maat</b><span class="x">×</span></div>
   <textarea id="modelSrc" spellcheck="false" style="width:100%;min-height:130px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;box-sizing:border-box">let era = 1969;
@@ -459,6 +434,38 @@ print era;</textarea>
     <label>Stars <input id="mStars" type="range" min="0" max="100" value="60"></label>
     <label>Orbit rings <input id="mOrbits" type="range" min="0" max="9" value="5"></label>
   </div>
+</section>
+<section>
+<h2 id="run">Run MAAT — functions, loops, conditionals</h2>
+  <p>Vortex is the control flow: <code>circuit</code> loops 1-2-4-8-7-5, <code>flip</code> branches 3↔6, <code>keeper</code> is 9, the still point. Edit it and run it right here.</p>
+  <div class="pane"><div class="tab"><span>🟩</span><b>program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+<textarea id="src" spellcheck="false">fn add(a, b) { return a + b; }
+fn fact(n) {
+  if (n &lt;= 1) { return 1; }
+  return n * fact(n - 1);
+}
+print add(20, 22);
+print fact(5);
+let total = 0;
+for i in 1..5 { total = total + i; }
+print total;
+circuit { print n; }
+flip { print n; }
+print keeper;
+let era = 2026;
+mark;
+era = 1969;
+print era;
+rewind;
+print era;
+timeline { era = 3000; print era; }
+print era;
+print sequence();</textarea></div>
+  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
+  <pre class="nbout" id="out">Output shows here.</pre>
+
+  
 </section>
 <section>
   <h2 id="exoplanet">🪐 Exoplanet Hunter — NASA tools in the universe designer</h2>
@@ -1918,6 +1925,24 @@ requestAnimationFrame(frame);
   h.title='Tap to open / close';
   h.addEventListener('click',function(){h.parentElement.classList.toggle('closed')});
  });
+})();
+</script>
+
+<script>
+(function(){
+ var bar=document.getElementById('modelTabs');
+ function openTarget(t){
+  if(t==='fullscreen'){var c=document.getElementById('modelCanvas');if(c&&c.requestFullscreen)c.requestFullscreen();return}
+  var el=document.getElementById(t);if(!el)return;
+  var sec=el.closest('section')||el;sec.classList.remove('closed');
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  sec.classList.add('flash');setTimeout(function(){sec.classList.remove('flash')},1600);
+ }
+ if(bar)bar.addEventListener('click',function(e){var b=e.target.closest('.modelTab');if(!b)return;
+  bar.querySelectorAll('.modelTab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  openTarget(b.dataset.target);});
+ var back=document.createElement('button');back.id='back3d';back.textContent='◉';back.title='Back to 3D modeler';
+ back.onclick=function(){openTarget('modeler')};document.body.appendChild(back);
 })();
 </script>
 </body>
