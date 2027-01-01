@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson — Maya</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1720;color:#f4f7ff;text-align:center;padding:20px 16px 48px}
+.wrap{max-width:640px;margin:0 auto}h1{font-size:34px;margin:8px 0 4px}.sub{font-size:20px;color:#bcd0e8;margin:0 0 16px}
+.bar{height:16px;background:#1e3448;border-radius:99px;overflow:hidden;margin:14px 0}#fill{height:100%;width:0;background:#0ea5e9;transition:width .3s}#count{font-size:20px;font-weight:700}
+#step{background:#162636;border-radius:28px;padding:34px 24px;min-height:320px;display:flex;flex-direction:column;justify-content:center}
+#emoji{font-size:80px;line-height:1.1}#head{font-size:32px;font-weight:800;margin:14px 0 10px;overflow-wrap:anywhere}#body{font-size:25px;line-height:1.5;overflow-wrap:anywhere}
+#opts{display:grid;gap:14px;margin-top:16px}button.big,a.big{display:flex;align-items:center;justify-content:center;min-height:72px;border:0;border-radius:20px;padding:16px;font-size:23px;font-weight:800;cursor:pointer;text-decoration:none;color:#fff;background:#1e3448;width:100%}
+button.big:active,a.big:active{transform:scale(.98)}.main{background:#0284c7!important}.right{background:#16a34a!important}.wrong{background:#dc2626!important}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}a.big{font-size:20px;min-height:64px}
+#msg{font-size:23px;min-height:34px;margin:18px 0 0;font-weight:800}
+</style></head><body><main class="wrap">
+<a class="big" href="index.html" style="min-height:56px">← Maya Home</a>
+<h1 id="title">📖 Lesson</h1><p class="sub">One simple step at a time. Tap Next when you are ready.</p>
+<div id="count"></div><div class="bar"><div id="fill"></div></div>
+<section id="step"><div id="emoji">⭐</div><div id="head"></div><div id="body"></div></section>
+<div id="opts"></div><p id="msg" role="status"></p>
+<div class="row"><button class="big" onclick="move(-1)">← Back</button><button class="big main" id="nextBtn" onclick="move(1)">Next →</button></div>
+<div class="row"><button class="big" onclick="restart()">↺ Start over</button><button class="big" onclick="speak()">🔊 Read to me</button></div>
+<nav class="nav"><a class="big" id="flashcardsLink" href="flashcards.html">🃏 Flashcards</a><a class="big" id="battleLink" href="battle.html">⚔️ Battle</a><a class="big" id="gameLink" href="game.html">🎮 Game</a><a class="big" href="index.html">🏠 Home</a></nav>
+</main><script>
+var topic=(new URLSearchParams(location.search).get('topic')||'learning').trim().slice(0,60)||'learning';
+var T=topic.charAt(0).toUpperCase()+topic.slice(1);
+document.title=T+' Lesson — Maya';document.getElementById('title').textContent='📖 '+T+' Lesson';
+['flashcards','battle','game'].forEach(function(n){document.getElementById(n+'Link').href=n+'.html?topic='+encodeURIComponent(topic)});
+var LESSONS={
+animals:[['🦁','Animals are alive','Animals eat, grow, move, and have babies.'],['🐘','Big and small','An elephant is the biggest land animal. A mouse is tiny!'],['🦉','Day and night','Some animals, like owls, are awake at night.'],['🦋','Animals change','A caterpillar grows and becomes a butterfly.'],['❓','Quick check','Which animal roars?','Lion',['Lion','Frog','Duck']]],
+french:[['👋','Bonjour','Bonjour means Hello. Say it: bon-ZHOOR.'],['🙏','Merci','Merci means Thank you.'],['🐱','Chat','Chat means Cat. Chien means Dog.'],['💧','Eau','Eau means Water.'],['❓','Quick check','How do you say Hello in French?','Bonjour',['Merci','Bonjour','Chat']]],
+spanish:[['👋','Hola','Hola means Hello. Say it: OH-lah.'],['🙏','Gracias','Gracias means Thank you.'],['🐱','Gato','Gato means Cat. Perro means Dog.'],['💧','Agua','Agua means Water.'],['❓','Quick check','How do you say Hello in Spanish?','Hola',['Gracias','Hola','Gato']]],
+japanese:[['👋','Konnichiwa','Konnichiwa means Hello.'],['🙏','Arigatou','Arigatou means Thank you.'],['🐱','Neko','Neko means Cat. Inu means Dog.'],['🌸','Sakura','Sakura means cherry blossom.'],['❓','Quick check','Neko means…','Cat',['Cat','Dog','Water']]],
+gravity:[['🌍','Gravity is a pull','Gravity pulls things toward each other.'],['🍎','Things fall down','Earth pulls an apple down. That is gravity!'],['🌕','The Moon stays close','Earth gravity holds the Moon in orbit.'],['🚀','Floating in space','Astronauts float because they fall around Earth.'],['❓','Quick check','What pulls an apple down?','Gravity',['Wind','Gravity','Magic']]],
+math:[['➕','Adding','2 + 3 = 5. We put groups together.'],['➖','Taking away','9 - 4 = 5. We take some away.'],['✖️','Times','3 x 4 = 12. That is 3 groups of 4.'],['➗','Sharing','12 / 3 = 4. We share into 3 groups.'],['❓','Quick check','3 x 4 = ?','12',['7','12','14']]],
+space:[['☀️','The Sun','The Sun is at the center of our solar system.'],['🌍','Earth','Earth is our home planet.'],['🔴','Mars','Mars is called the Red Planet.'],['🌕','The Moon','The Moon goes around Earth.'],['❓','Quick check','Which planet is red?','Mars',['Earth','Mars','Venus']]],
+music:[['🎵','Notes','Music is made of notes, high and low.'],['🥁','Beat','Drums keep the beat. Clap along!'],['🎹','Piano','A piano has black and white keys.'],['🔊','Tempo','Tempo is how fast or slow music is.'],['❓','Quick check','Tempo means…','How fast or slow',['How loud','How fast or slow','How big']]]};
+function stepsFor(t){var k=t.toLowerCase();for(var key in LESSONS){if(k.indexOf(key)>-1)return LESSONS[key]}return [
+['⭐','Welcome to '+t,'Today we learn '+t+', one small step at a time. No rush!'],
+['💡','The big idea','Ask: what is '+t+' in one simple sentence? Say your sentence out loud.'],
+['🔍','Look closer','Name one example of '+t+' from real life. Examples make ideas easy.'],
+['🎯','Practice','Try one tiny task with '+t+'. Small wins build big skills.'],
+['🧠','Remember','Teach '+t+' to a friend in your own words. Teaching helps you remember.'],
+['❓','Quick check','What is the best way to learn '+t+'?','One small step at a time',['One small step at a time','Give up','Never practice']]];}
+var steps=stepsFor(topic),i=0;
+function show(){var s=steps[i];document.getElementById('emoji').textContent=s[0];document.getElementById('head').textContent=s[1];document.getElementById('body').textContent=s[2];
+document.getElementById('count').textContent='Step '+(i+1)+' of '+steps.length;document.getElementById('fill').style.width=((i+1)/steps.length*100)+'%';
+document.getElementById('nextBtn').textContent=i===steps.length-1?'🏁 Finish':'Next →';
+var box=document.getElementById('opts');box.innerHTML='';document.getElementById('msg').textContent='';
+if(s[3]){s[4].forEach(function(o){var b=document.createElement('button');b.className='big';b.textContent=o;b.onclick=function(){check(b,o,s[3])};box.appendChild(b)})}}
+function check(btn,pick,right){var btns=document.querySelectorAll('#opts button');btns.forEach(function(b){if(b.textContent===right)b.classList.add('right')});
+if(pick===right){document.getElementById('msg').textContent='🎉 Yes! Great job! Tap Finish.'}else{btn.classList.add('wrong');document.getElementById('msg').textContent='💪 Good try! The green one is right.'}}
+function move(d){if(d>0&&i===steps.length-1){document.getElementById('emoji').textContent='🏆';document.getElementById('head').textContent='You did it!';document.getElementById('body').textContent='You finished the '+T+' lesson. Now try Flashcards, Battle, or the Game below!';document.getElementById('opts').innerHTML='';document.getElementById('msg').textContent='⭐⭐⭐';return}i=Math.max(0,Math.min(steps.length-1,i+d));show()}
+function restart(){i=0;show();document.getElementById('msg').textContent='↺ Back to the start!'}
+function speak(){try{var u=new SpeechSynthesisUtterance(document.getElementById('head').textContent+'. '+document.getElementById('body').textContent);u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);document.getElementById('msg').textContent='🔊 Reading…'}catch(e){document.getElementById('msg').textContent='Sound is not available here.'}}
+show();
+</script></body></html>
