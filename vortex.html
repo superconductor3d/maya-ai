@@ -479,6 +479,7 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 <script src="duat/maat-stdlib.js?v=20261231all4"></script>
 <script src="duat/maat-relay.js?v=20261231relay"></script>
 <script src="duat/lang.js?v=20261231relay"></script>
+<script src="duat/maat-autorun.js?v=20270101autorun"></script>
 </head>
 <body>
 <div id="forgeIntro"><div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="150" height="150"></div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
@@ -688,6 +689,11 @@ print rodin.keeper();</textarea>
   <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
   <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
   <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">Run</button></div>
+  <div id="autoRunBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px">
+    <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3;cursor:pointer"><input type="checkbox" id="autoRunToggle" checked> Auto-run — code runs itself, simpler every generation</label>
+    <button type="button" id="autoRunBtn" aria-pressed="true" style="background:#1d5c3d;color:#eafff2;border:1px solid #2e7d55;border-radius:8px;padding:7px 14px;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer">Stop auto-run</button>
+    <span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">AUTO-RUN · starting · keeper 9</span>
+  </div>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Output</b><span class="x">×</span></div>
   <pre class="nbout" id="out">Output shows here.</pre>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><b>Maya Lesson — Generated from MAAT Code</b><span class="x">×</span></div>
@@ -1092,7 +1098,75 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 <button type="button" class="scrBtn maatTap" data-prog='print maat.selfLoop("let x=2+3;print x;print keeper;");'>𓐁 Self-Loop</button>
 </p>
 <label><input type="checkbox" id="selfLoopToggle" checked> Code loops itself simpler every Run (original preserved in chain, glyph kept)</label>
+<div id="maatBackendStatus" aria-live="polite">Backend loop: checking state…</div>
+<script>
+(function(){var el=document.getElementById('maatBackendStatus');if(!el)return;
+fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(s){el.textContent='Backend loop ONLINE — generation '+s.generation+', '+s.symbols+' symbols, accuracy '+(s.accuracy==null?'n/a':(s.accuracy*100).toFixed(2)+'%')+', '+s.status+', last run '+s.timestamp+', keeper 9, glyph kept.';})
+.catch(function(){el.textContent='Backend loop OFFLINE — no maat-backend-state.json deployed yet; in-page self-run still active, keeper 9.';});})();
+</script>
 <pre id="maatTapOut" aria-live="polite"></pre>
+<div id="maatSpeedPanel">
+<h3>MAAT Speed Over Time</h3>
+<p>Backend self-run history, measured every generation — run time and symbols per generation, keeper 9. History recording began at generation 5; earlier generations have no measured run time and are not backfilled.</p>
+<div id="maatSpeedLatest" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Speed history: checking state…</div>
+<div id="maatSpeedChart" role="img" aria-label="Line chart of backend run time and symbols per generation"></div>
+<div style="overflow-x:auto"><table id="maatSpeedTable"><thead><tr><th>Generation</th><th>Time (UTC)</th><th>Run (ms)</th><th>Symbols</th><th>Accuracy</th><th>Status</th><th>Keeper</th></tr></thead><tbody id="maatSpeedRows"><tr><td colspan="7">Checking state…</td></tr></tbody></table></div>
+<p id="maatSpeedNote" style="font-size:13px;color:#9fb3c8"></p>
+</div>
+<script>
+(function(){
+var latest=document.getElementById('maatSpeedLatest'),chart=document.getElementById('maatSpeedChart'),
+rows=document.getElementById('maatSpeedRows'),note=document.getElementById('maatSpeedNote');
+if(!latest||!chart||!rows)return;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v,d){return v==null||!isFinite(v)?'n/a':Number(v).toFixed(d==null?1:d);}
+function pct(v){return v==null||!isFinite(v)?'n/a':(v*100).toFixed(2)+'%';}
+function offline(msg){latest.textContent='MAAT Speed Over Time OFFLINE — '+msg;
+chart.innerHTML='';rows.innerHTML='<tr><td colspan="7">OFFLINE — no speed history available, keeper 9.</td></tr>';
+if(note)note.textContent='In-page self-run still active; backend history appears once maat-backend-state.json is deployed.';}
+function series(hist,key,color,label){
+var vals=hist.map(function(h){return h[key];}).filter(function(v){return v!=null&&isFinite(v);});
+if(!vals.length)return'';
+var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),W=640,H=220,P=34;
+function x(i){return hist.length<2?W/2:P+(W-2*P)*i/(hist.length-1);}
+function y(v){return max===min?H/2:H-P-(H-2*P)*(v-min)/(max-min);}
+var pts=[],circles='';
+hist.forEach(function(h,i){if(h[key]==null||!isFinite(h[key]))return;
+pts.push(x(i).toFixed(1)+','+y(h[key]).toFixed(1));
+circles+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(h[key]).toFixed(1)+'" r="3.5" fill="'+color+'"><title>gen '+esc(h.generation)+' '+esc(label)+' '+esc(h[key])+'</title></circle>';});
+var line=pts.length>1?'<polyline fill="none" stroke="'+color+'" stroke-width="2.5" points="'+pts.join(' ')+'"/>':'';
+return line+circles;}
+function render(s){
+var hist=(s&&Array.isArray(s.history)?s.history:[]).filter(function(h){return h&&h.generation!=null;});
+if(!hist.length){offline('state has no recorded history yet.');return;}
+var last=hist[hist.length-1],prev=hist.length>1?hist[hist.length-2]:null,delta='';
+if(prev){
+var dMs=last.runMs-prev.runMs,dSym=last.symbols-prev.symbols,
+dAcc=(last.accuracy==null||prev.accuracy==null)?null:(last.accuracy-prev.accuracy)*100;
+delta=' vs gen '+prev.generation+': '+(dMs<0?num(-dMs)+' ms faster':dMs>0?num(dMs)+' ms slower':'same run time')+
+', '+(dSym<0?(-dSym)+' symbols simpler':dSym>0?dSym+' symbols larger':'same symbols')+
+', '+(dAcc==null?'accuracy n/a':dAcc>0?num(dAcc,2)+' pts smarter':dAcc<0?num(-dAcc,2)+' pts lower accuracy':'same accuracy')+'.';
+}
+latest.textContent='Latest update — generation '+last.generation+', run '+num(last.runMs)+' ms, '+last.symbols+
+' symbols, accuracy '+pct(last.accuracy)+', '+last.status+', '+last.timestamp+', keeper 9.'+delta+
+(last.status==='fixed-point-held'?' Fixed point held: code is not getting simpler right now; run-time and accuracy changes are measurement variation, not claimed progress.':'');
+chart.innerHTML='<svg viewBox="0 0 640 220" width="100%" style="max-width:720px;display:block;background:#0a1428;border:1px solid #2a3a55;border-radius:8px" role="img" aria-label="Run milliseconds and symbols by generation">'+
+'<line x1="34" y1="186" x2="606" y2="186" stroke="#2a3a55"/><line x1="34" y1="34" x2="34" y2="186" stroke="#2a3a55"/>'+
+series(hist,'runMs','#f5c542','run ms')+series(hist,'symbols','#7fd4ff','symbols')+
+'<text x="40" y="24" fill="#f5c542" font-size="13" font-family="ui-monospace,monospace">run ms</text>'+
+'<text x="120" y="24" fill="#7fd4ff" font-size="13" font-family="ui-monospace,monospace">symbols</text>'+
+'<text x="40" y="208" fill="#9fb3c8" font-size="12" font-family="ui-monospace,monospace">gen '+esc(hist[0].generation)+'</text>'+
+'<text x="540" y="208" fill="#9fb3c8" font-size="12" font-family="ui-monospace,monospace">gen '+esc(last.generation)+'</text></svg>';
+rows.innerHTML=hist.slice(-20).reverse().map(function(h){
+return '<tr><td>'+esc(h.generation)+'</td><td>'+esc(h.timestamp)+'</td><td>'+num(h.runMs)+'</td><td>'+
+esc(h.symbols)+'</td><td>'+pct(h.accuracy)+'</td><td>'+esc(h.status)+'</td><td>'+esc(h.keeper==null?9:h.keeper)+'</td></tr>';}).join('');
+if(note)note.textContent='Showing latest '+Math.min(20,hist.length)+' of '+hist.length+' recorded generations (history capped at 200). Each series is scaled to its own range; read exact values in the table.';
+}
+fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(render).catch(function(){offline('no maat-backend-state.json deployed yet.');});
+})();
+</script>
 <h3>Weakness / Fix Table</h3>
 <table><thead><tr><th>Weakness</th><th>Fix in this build</th><th>Status</th></tr></thead><tbody>
 <tr><td>Borrowed ground</td><td>Compiler written in MAAT, 85.2% self-hosted, byte-identical</td><td>Fixed direction</td></tr>
@@ -3730,6 +3804,12 @@ document.querySelectorAll('.maatTap').forEach(function(b){b.onclick=function(){v
   });
   render();
 })();
+</script>
+<script>
+/* MAAT self-run: notebook code runs itself on page load — generation,
+   visible simplification, learning, chain anchor — no tapping needed.
+   Stop button / toggle / typing / hidden page all pause it. */
+if (window.MaatAutoRun) window.MaatAutoRun.init();
 </script>
 </body>
 </html>
