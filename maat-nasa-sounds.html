@@ -47,6 +47,7 @@ America first: all usable searched US information plugged into code first — NA
 (circuit 1-2-4-8-7-5 gold, flip 3-6 blue, keeper 9 center). Curriculum-bound synthetic features; live Maya untouched.</p>
 <button id="train">Run Training</button><pre id="trainOut">—</pre></section>
 
+<section><h2>7 · World Sources Added Into MAAT — America First, All Countries</h2><p class="sub">Registered in MAAT module WORLD_SOURCES, queryable by code, not just a page. <a href="maat-world-sources.html">Open MAAT World Sources</a></p><div id="worldSummary"></div></section>
 <section><h2>Ceilings</h2><pre>Perseverance: real microphone audio in Martian atmosphere - documented.
 InSight: seismometer vibration sonifications, sped up / pitch-raised - documented.
 Juno Ganymede: radio emissions converted to audio - documented.
@@ -57,7 +58,7 @@ ESA/JAXA/CSA entries link to official pages only; licenses vary, Rosetta comet N
 ISRO/CNSA/Roscosmos: no verified public library found, nothing invented.
 Wow! verdict-only elsewhere, not expanded here.</pre></section>
 </main>
-<script src="duat/maat-nasa-sounds.js"></script>
+<script src="duat/maat-nasa-sounds.js?v=20270101world"></script>
 <script>
 (function(){'use strict';var M=MaatNasaSounds;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -93,6 +94,7 @@ var src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src
 document.getElementById('train').addEventListener('click',function(){var t=M.trainGlyphFeed({});
 document.getElementById('trainOut').textContent='baseline '+(t.baselineAccuracy*100).toFixed(1)+'% -> held-out '+(t.heldOutAccuracy*100).toFixed(1)+'% (train '+t.train+', held-out '+t.heldOut+')\n'+
 t.examples.map(function(e){return e.hz+' Hz -> sector '+e.sector+' '+e.role+' predicted '+e.predicted+' verdict '+e.verdict;}).join('\n')+'\n'+t.mechanism;});
+document.getElementById('worldSummary').innerHTML='<pre>'+M.worldSources().map(function(w){return w.order+'. '+w.country+' · '+w.agency+' · sounds '+w.soundsStatus+' · verdict '+w.verdict;}).join('\n')+'\nworldClaims in MAAT: '+M.worldClaims().length+'</pre>';
 run();
 })();
 </script></body></html>
