@@ -477,7 +477,8 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 <script src="duat/maat-glyphbin.js?v=20261231all4"></script>
 <script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
 <script src="duat/maat-stdlib.js?v=20261231all4"></script>
-<script src="duat/lang.js?v=20261231all4"></script>
+<script src="duat/maat-relay.js?v=20261231relay"></script>
+<script src="duat/lang.js?v=20261231relay"></script>
 </head>
 <body>
 <div id="forgeIntro"><div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="150" height="150"></div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
@@ -676,6 +677,7 @@ let era=2026;mark;print travel(1969);rewind;print era;
 print forge.model("rodin-core",40,90,5,20);
 𓏻;
 print maya.teach("keeper 9");
+print maat.relay.send("𓏺𓏻𓏼 keeper 9");
 let g="Jawanza Galaxy";
 print forge.add("galaxy",90,-40,30,1.5,g);print forge.select(g);
 print forge.move(g,100,-30,20);print forge.measure(g,"Milky Way");
@@ -736,6 +738,23 @@ Single-glyph commands: 𓏺 photon · 𓏻 universe · 𓏼 binary · 𓏽 quant
   <p class="status" id="loopVerdict"></p>
   <button type="button" id="densityBtn" class="scrBtn">Re-measure notebook program</button>
   <p class="status" id="densityVerdict"></p>
+</section>
+<section>
+<h2 id="relay">MAAT Relay Network — Onion Routing with BDC Incentives</h2>
+  <p class="status">Tor-type routing built the MAAT way: the payload is wrapped in one encryption layer per relay, like the layered spheres of the Rodin core, and each relay peels exactly one layer and learns only the next hop. <b>Circuit 1-2-4-8-7-5</b> is the relay-selection order, <b>flip 3-6</b> selects the alternate route, and <b>keeper 9</b> is checked at every hop — a tampered hop fails authentication, is refused, loses honesty in the learning loop, and the route flips. Glyph payloads travel byte-identical. Relays earn <b>simulated BDC credits</b> per verified hop in a local ledger: no keys are held, nothing is signed, spent, or sent, and receipts are prepared-not-sent.</p>
+  <p class="status">Honest limits: this is a <b>relay network simulation</b> with a physical latency model (fiber propagation at 0.66c, relay processing, bandwidth queueing). Paid, learned, cached relays model faster than a Tor-style volunteer baseline — <b>zero lag is impossible</b>, because light speed and layered detours set the floor. Real anonymity needs a real relay network run by many independent operators plus audited cryptography; one device routing through itself hides nothing.</p>
+  <pre class="nbout" id="relayOut" style="white-space:pre-wrap;text-align:left">Loading relay network…</pre>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font:12.5px/1.5 ui-monospace,Menlo,monospace">
+    <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Network (simulation)</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">Median one-way</th><th style="text-align:right;padding:6px;border-bottom:1px solid #30363d">p95 one-way</th><th style="text-align:left;padding:6px;border-bottom:1px solid #30363d">Assumptions</th></tr></thead>
+    <tbody id="relayBody"><tr><td style="padding:6px">Measuring modeled latency…</td></tr></tbody>
+  </table></div>
+  <p class="status" id="relayVerdict"></p>
+  <button type="button" id="relayBtn" class="scrBtn">Send glyph message through relay network</button>
+  <pre class="nbout" style="white-space:pre-wrap;text-align:left">print maat.relay.route();
+print maat.relay.send("𓏺𓏻𓏼 keeper 9");
+print maat.relay.compare();
+print maat.bdc.balance();
+print maat.bdc.receipt();</pre>
 </section>
 <section>
   <h2 id="exoplanet">Exoplanet Transit Analysis — NASA Open-Source Tools</h2>
@@ -3688,6 +3707,29 @@ setInterval(upd,1500);upd();})();
 <script>
 document.querySelectorAll('.maatTap').forEach(function(b){b.onclick=function(){var o=document.getElementById('maatTapOut');try{o.textContent=runMaat(b.dataset.prog).join('\n');if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)o.textContent+='\n'+lines.join('\n');});}catch(e){o.textContent='Error: '+e.message;}};});
 (function(){var rb=document.getElementById('runBtn');if(!rb)return;var orig=rb.onclick;rb.onclick=function(){orig&&orig();var t=document.getElementById('selfLoopToggle');var src=document.getElementById('src');var out=document.getElementById('out');if(t&&t.checked&&src&&window.MaatCode){try{var before=src.value;var next=window.MaatCode.simplify(before);if(next!==before){src.value=next;out.textContent+='\n[self-loop: code simplified '+before.length+' -> '+next.length+' symbols for next run, original in chain, glyph kept, keeper 9]';}else{out.textContent+='\n[self-loop: fixed point held, keeper 9]';}}catch(e){}}if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)out.textContent+='\n'+lines.join('\n');});};})();
+</script>
+<script>
+(function(){
+  function render(){
+    var out=document.getElementById('relayOut'), body=document.getElementById('relayBody'), verdict=document.getElementById('relayVerdict');
+    if(!window.MaatRelay){ if(out) out.textContent='MODULE: maat-relay.js not loaded'; return; }
+    var R=window.MaatRelay, r=R.route({bytes:1024}), f=R.route({bytes:1024,flip:true}), c=R.compareLatency({trials:200,bytes:1024});
+    if(out) out.textContent='MODULE: MaatRelay ONLINE - keeper 9\nCircuit route: '+r.path.join(' -> ')+'\nSectors '+r.sectors.join('-')+' · '+r.totalMs.toFixed(1)+' ms modeled one-way\nFlip route: '+f.path.join(' -> ')+'\nSectors '+f.sectors.join('-')+' · '+f.totalMs.toFixed(1)+' ms modeled one-way\nBDC ledger (simulated): '+JSON.stringify(R.bdcBalance());
+    if(body) body.innerHTML='<tr><td style="padding:6px">MAAT relay (paid, learned)</td><td style="text-align:right;padding:6px">'+c.maatMedianMs+' ms</td><td style="text-align:right;padding:6px">'+c.maatP95Ms+' ms</td><td style="padding:6px">Circuit sectors, tuned relays, learned fastest honest route</td></tr>'
+      +'<tr><td style="padding:6px">Tor-style baseline</td><td style="text-align:right;padding:6px">'+c.torMedianMs+' ms</td><td style="text-align:right;padding:6px">'+c.torP95Ms+' ms</td><td style="padding:6px">3 scattered volunteer hops, 8-25 ms processing, 5-50 Mbps</td></tr>'
+      +'<tr><td style="padding:6px">Fiber light floor</td><td style="text-align:right;padding:6px">'+c.lightFloorMs+' ms</td><td style="text-align:right;padding:6px">—</td><td style="padding:6px">Direct path at 0.66c; no network beats this</td></tr>';
+    if(verdict) verdict.textContent=c.verdict;
+  }
+  var btn=document.getElementById('relayBtn');
+  if(btn) btn.addEventListener('click',function(){
+    var out=document.getElementById('relayOut'); if(!window.MaatRelay||!out) return;
+    window.MaatRelay.sendAsync('𓏺𓏻𓏼𓏽𓏾𓏿𓐀𓐁𓐂 |||||| keeper 9').then(function(s){
+      out.textContent=(s.ok?('Delivered: '+s.delivered+'\nRoute: '+s.route.join(' -> ')+'\n'+s.totalMs+' ms modeled · '+s.algo+'\nReceipt prepared-not-sent · keeper 9'):s.refused);
+      setTimeout(render,4000);
+    });
+  });
+  render();
+})();
 </script>
 </body>
 </html>
