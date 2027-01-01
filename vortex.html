@@ -287,6 +287,12 @@ textarea#modelSrc{min-height:170px}
 #sidebar,#menuBtn{display:none!important;visibility:hidden!important}
 
 .sub,header{display:none!important}
+
+/* === VIDEO PLAYER + WATCH BUTTON === */
+#cosmosVideo{display:block;width:100%;max-width:900px;aspect-ratio:16/9;background:#000;border:1px solid rgba(0,229,255,.65);border-radius:6px;box-shadow:0 0 26px rgba(0,229,255,.35);margin:14px auto}
+.watchBtn{display:block;max-width:900px;margin:12px auto;padding:18px 20px;text-align:center;background:linear-gradient(180deg,#22c55e,#15803d)!important;color:#fff!important;font-size:20px;font-weight:900;letter-spacing:.04em;text-decoration:none;border:1px solid #4ade80;border-radius:8px;box-shadow:0 0 22px rgba(34,197,94,.55)}
+.watchBtn:active{transform:scale(.99)}
+#modelCanvas.fsFallback{position:fixed!important;inset:0;z-index:9998;width:100vw!important;height:100dvh!important;background:#000}
 </style>
 </head>
 <body>
@@ -297,64 +303,9 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 
 
 
-<div class="gh">
-  <div class="gh-top">
-    <span class="gh-burger">☰</span>
-    <span><span class="gh-owner">superconductor3d</span><br><span class="gh-repo">maat-vortex</span> ▾</span>
-    <span class="gh-ava">S3</span>
-  </div>
-  <nav class="gh-tabs" style="margin-top:16px">
-    <a class="active" href="#console">Code</a><a href="#timetravel">Method</a><a href="#book">Book</a><a href="#video">Video</a><a href="#animations">Animations</a><a href="#everything">More ▾</a>
-  </nav>
-  <div class="gh-main">
-    <div class="gh-title"><span class="gh-ava" style="margin:0">S3</span><h2>maat-vortex</h2><span class="gh-public">Public</span></div>
-    <div class="gh-btns">
-      <a class="gh-btn" href="#console">📌 Pin</a>
-      <a class="gh-btn" href="#console">👁 Watch<span class="count">9</span></a>
-      <a class="gh-btn" href="#run">⑂ Fork<span class="count">3·6</span></a>
-      <a class="gh-btn" href="#timetravel">☆ Star</a>
-    </div>
-    <div class="gh-about">
-      <h3 style="color:#fff;margin:0 0 10px">About</h3>
-      <p>🔗 <a href="https://superconductor3d.github.io/maya-ai/vortex.html">superconductor3d.github.io/maya-ai/vortex.html</a></p>
-      <p>⏳ The time travel site — MAAT truth language, vortex control flow, nine subsystems, one working console. Lattice · quiet · light · image · window · return.</p>
-      <p>☆ 9 stars &nbsp; 👁 9 watching &nbsp; ⑂ 3·6 forks</p>
-    </div>
-    <div class="gh-row">
-      <span class="gh-branch">⑂ main ▾</span>
-      <a class="gh-code" href="https://github.com/superconductor3d/maya-ai">Code ▾</a>
-      <span class="gh-branch">···</span>
-    </div>
-    <div class="gh-files">
-      <div class="head"><b>superconductor3d</b> <span style="color:#8b949e">time travel console, language, book and video combined</span></div>
-      <a href="#modeler"><span>📁 modeler/</span><span>code + 3D, everything displayed</span></a>
-      <a href="#console"><span>📁 console/</span><span>working software</span></a>
-      <a href="#run"><span>📄 program.maat</span><span>functions · loops · conditionals</span></a>
-      <a href="duat/lang.js"><span>📄 duat/lang.js</span><span>interpreter</span></a>
-      <a href="duat/maat.js"><span>📄 duat/maat.js</span><span>truth rules</span></a>
-      <a href="#timetravel"><span>📄 time-travel.method</span><span>13 steps</span></a>
-      <a href="#book"><span>📖 book/</span><span>31 chapters + updated edition</span></a>
-      <a href="#video"><span>🎥 video/</span><span>companion film</span></a>
-      <a href="#animations"><span>📁 animations/</span><span>14 visual codes</span></a>
-      <a href="#native"><span>📄 native.glyph</span><span>nonary code</span></a>
-    </div>
-  </div>
-</div>
 <main>
-<section class="hero">
-  <p><a href="./">← Back to Maya</a></p>
-  <h1>⏳ MAAT Vortex — The Time Travel Site</h1>
-  <p class="status">This is the time travel site. The method: qubit-sized mechanical atoms in a lattice, bathed in shaped black noise, positioned by acoustic levitation, read and arranged by photons, stabilized by resonance — lattice, quiet, light, image, window, return. Around it, everything combined: truth language, vortex math, visual code, animations, native glyphs, qudit, codex, the book, the video and the Rodin one core. Circuit <b>1-2-4-8-7-5</b>, flip <b>3↔6</b>, keeper <b>9</b>.</p>
-  <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
-  <nav>
-    <a href="#run">Run the language</a><a href="#truth">Truth</a><a href="#explorer">Explorer</a>
-    <a href="#animations">Animations</a><a href="#book">The book</a><a href="#video">The video</a><a href="#everything">Everything else</a><a href="#native">Native code</a>
-    <a href="#core">Rodin core</a><a href="#code">The code</a>
-  </nav>
-
-  
-</section>
 <section>
+  <p style="display:flex;flex-wrap:wrap;gap:10px"><a href="./">← Back to Maya</a><a href="#video">▶ Watch the video</a><a href="#console">⏳ Time Travel Console</a></p>
   <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2><nav id="modelTabs" aria-label="Modeler features"><button class="symTab modelTab" data-target="modeler"><span class="sym">✦</span>Universe</button><button class="symTab modelTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab modelTab" data-target="photon"><span class="sym">⌖</span>Photon</button><button class="symTab modelTab" data-target="vmCanvas"><span class="sym">☥</span>Visual Math</button><button class="symTab modelTab" data-target="console"><span class="sym">⏳</span>Time</button><button class="symTab modelTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab modelTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab modelTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab modelTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab modelTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab modelTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab modelTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab modelTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab modelTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab modelTab" data-target="fullscreen"><span class="sym">⛶</span>Fullscreen</button></nav><p class="sub">The 3D modeler is the main part of this site. Every feature opens from its tabs, like 3D Forge.</p>
   <p class="status">The whole page is the code and the 3D modeler. Drag the model to turn it. The model displays everything: layered spheres, horizontal coil ring, levitating core, lattice chip, acoustic carriers, photon ring, dimensional window. Change the MAAT code, run it, the model answers.</p>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>model.maat</b><span class="x">×</span></div>
@@ -741,11 +692,11 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   
 </section>
 <section>
-<h2 id="video">The video</h2>
-  <p>The companion film to the book: <b>THE COSMOS REMEMBERS ITSELF</b>, 21:43, narrated from the book's own script — the whole mind, the hidden side, waves, radio, AI, and how the theory can lose. It sits with the full book PDF in Jawanza's private files; say the word and both go public right here on this page.</p>
+<h2 id="video">🎥 The video — watch it here</h2>
+  <p>The companion film to the book: <b>THE COSMOS REMEMBERS ITSELF</b>, extended cut, 30:07, narrated from the book's own script — the whole mind, the hidden side, waves, radio, AI, and how the theory can lose. The film is on this page now: tap play on the player, or use the big green button to open the video file directly.</p>
+  <video id="cosmosVideo" controls preload="metadata" playsinline poster="cosmos-video-poster.jpg" src="cosmos-video.mp4"></video>
+  <a class="watchBtn" href="cosmos-video.mp4" target="_blank" rel="noopener">▶ Watch the video</a>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
-
-  
 </section>
 <section>
 <h2 id="everything">Everything else, connected</h2>
@@ -1919,10 +1870,16 @@ requestAnimationFrame(frame);
 (function(){
  var bar=document.getElementById('modelTabs');
  function openTarget(t){
-  if(t==='fullscreen'){var c=document.getElementById('modelCanvas');if(c&&c.requestFullscreen)c.requestFullscreen();return}
+  if(t==='fullscreen'){var c=document.getElementById('modelCanvas');if(!c)return;
+   if(c.classList.contains('fsFallback')){c.classList.remove('fsFallback');return}
+   var p=c.requestFullscreen?c.requestFullscreen():null;
+   if(p&&p.catch)p.catch(function(){c.classList.add('fsFallback')});
+   else if(!c.requestFullscreen)c.classList.add('fsFallback');
+   return}
   var el=document.getElementById(t);if(!el)return;
   var sec=el.closest('section')||el;sec.classList.remove('closed');
-  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  var dest=(t==='video')?(document.getElementById('cosmosVideo')||sec):sec;
+  dest.scrollIntoView({behavior:'smooth',block:(t==='video'?'center':'start')});
   sec.classList.add('flash');setTimeout(function(){sec.classList.remove('flash')},1600);
  }
  if(bar)bar.addEventListener('click',function(e){var b=e.target.closest('.modelTab');if(!b)return;
@@ -1930,6 +1887,28 @@ requestAnimationFrame(frame);
   openTarget(b.dataset.target);});
  var back=document.createElement('button');back.id='back3d';back.textContent='◉';back.title='Back to 3D modeler';
  back.onclick=function(){openTarget('modeler')};document.body.appendChild(back);
+})();
+</script>
+
+<script>
+(function(){
+ function openAnchor(id){
+  var el=document.getElementById(id);if(!el)return false;
+  var sec=el.closest('section')||el;sec.classList.remove('closed');
+  var d=el.closest('details');if(d)d.open=true;
+  var dest=(id==='video')?(document.getElementById('cosmosVideo')||sec):el;
+  dest.scrollIntoView({behavior:'smooth',block:(id==='video'?'center':'start')});
+  sec.classList.add('flash');setTimeout(function(){sec.classList.remove('flash')},1600);
+  return true;
+ }
+ document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  if(a.id||a.hasAttribute('data-view')||a.hasAttribute('data-vm'))return;
+  a.addEventListener('click',function(e){
+   var id=a.getAttribute('href').slice(1);
+   if(id&&openAnchor(id)){e.preventDefault();history.pushState(null,'','#'+id)}
+  });
+ });
+ if(location.hash.length>1)setTimeout(function(){openAnchor(location.hash.slice(1))},1600);
 })();
 </script>
 </body>
