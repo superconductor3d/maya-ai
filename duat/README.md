@@ -14,3 +14,11 @@ Derivation: unproven+documented evidence+test -> documented; documented+independ
 Blind refereeing: frozen rules before looking, positive controls known-true must pass, null results published with upper limits, claim scorecards. Reference rpinho/aliens codex MIT 2026, 0 confirmed ET signals.
 Derivation: vortex circuit=control flow, 3-6 flip=branch, 9 keeper=invariant, verdicts=types, balance=conservation, underworld/surface=unresolved/resolved, waves=warrant weakening, qudit phase=value, nonary glyph native. Not renamed English.
 Ancient code lineage: Analytical Engine 1843, Plankalkul 1942-45, Assembly, FORTRAN 1957, LISP 1958, COBOL 1959. Ancient human: Wenyan Classical Chinese, Latin Perligata, OM Sanskrit, hieroglyph/cuneiform/runes Unicode. ISO: grc lat egy akk sux san ang. MAAT connects all, original root.
+
+## Language: functions, loops, conditionals
+`lang.js` is a real lexer/parser/interpreter (no eval). Vortex is the control flow:
+`circuit { print n; }` loops 1-2-4-8-7-5, `flip { print n; }` branches 3/6, `keeper` is 9.
+Also: `fn add(a,b) { return a+b; }`, recursion, `if/else`, `while`, `for i in 1..5`, `loop 3 { }`,
+`break`/`continue`, comparisons, `&&`/`||`/`!`, strings, builtins `fib(n) root(n) vortex() flip9(n)`.
+Legacy one-liners still run. Step limit stops infinite loops. Tests: `node duat/test.js` (MAAT 5/5, negative 3/3, lang 13/13).
+Combined page: `vortex.html` — playground, truth, explorer, all 13 animations, book, video, everything hub, native code, Rodin core, raw code. Maya's own page untouched.
