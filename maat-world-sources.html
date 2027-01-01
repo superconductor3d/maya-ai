@@ -11,7 +11,7 @@
 <section><h2>Ceilings</h2><pre>Verified sound libraries: US NASA, ESA, Japan/Canada via joint missions. Other countries: data portals verified or thin/none, sound library none-found-thin, nothing invented.
 Recreation frequencies labeled recreation. Verified audio frequencies: Ingenuity 84 Hz, Rosetta 450 Hz derived.
 Registry in MAAT code, not just this page.</pre></section>
-</main><script src="duat/maat-nasa-sounds.js?v=20270101world"></script><script>
+</main><script src="duat/maat-nasa-sounds.js?v=20270101aprilfools"></script><script>
 (function(){'use strict';var M=MaatNasaSounds;function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function render(list){document.getElementById('world').innerHTML=list.map(function(w){var f=M.WORLD_PROFILES.filter(function(x){return x.id==='world-'+w.id;})[0];
 return '<div class="card"><strong>'+w.order+'. '+esc(w.country)+' · '+esc(w.agency)+'</strong><br><span class="kind">Sounds: '+esc(w.soundsStatus)+' — verdict '+esc(w.verdict)+'</span><br><span class="sub">'+esc(w.soundsNote)+'</span><br>Data: '+(w.dataPortal.url?'<a href="'+w.dataPortal.url+'">'+esc(w.dataPortal.name)+'</a>':esc(w.dataPortal.name)+' (URL not verified)')+'<br><span class="sub">Access: '+esc(w.dataPortal.access)+'</span><br><span class="sub">Frequency into MAAT: '+f.dominantHz+' Hz -> sector '+f.sector+' '+f.role+' -> glyph tone '+f.glyphToneHz+' Hz · '+(f.verified?'verified':'recreation')+'</span><br><span class="sub">Legal transmit: '+esc(w.regulator)+' — '+esc(w.licenseNote)+'</span><br><a href="'+w.sourceUrl+'">Source</a></div>';}).join('');}

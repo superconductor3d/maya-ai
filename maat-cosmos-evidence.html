@@ -12,7 +12,7 @@ input,select{width:100%;min-height:48px;background:#04070f;color:var(--text);bor
 <section><h2>Query MAAT registry</h2><input id="q" placeholder="Search: Egypt, Wow, consciousness, Peru, ghost..."><select id="cat"><option value="">All categories</option></select><div id="out"></div></section>
 <section><h2>Connections graph — verdict each edge</h2><div id="edges"></div></section>
 <section><h2>Falsifiable predictions — what would change the verdict</h2><div id="preds"></div></section>
-</main><script src="duat/maat-cosmos-evidence.js?v=20270101titanfix"></script><script>
+</main><script src="duat/maat-cosmos-evidence.js?v=20270101aprilfools"></script><script>
 var M=window.MaatCosmosEvidence;function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 document.getElementById('cov').textContent=JSON.stringify({coverage:M.coverage(),verdicts:M.verdictCounts(),connectionVerdicts:M.connectionVerdictCounts()},null,2);
 var cats=Object.keys(M.coverage().categories);cats.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;document.getElementById('cat').appendChild(o)});
