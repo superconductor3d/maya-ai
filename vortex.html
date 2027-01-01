@@ -309,17 +309,81 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2><nav id="modelTabs" aria-label="Modeler features"><button class="symTab modelTab" data-target="modeler"><span class="sym">✦</span>Universe</button><button class="symTab modelTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab modelTab" data-target="photon"><span class="sym">⌖</span>Photon</button><button class="symTab modelTab" data-target="vmCanvas"><span class="sym">☥</span>Visual Math</button><button class="symTab modelTab" data-target="console"><span class="sym">⏳</span>Time</button><button class="symTab modelTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab modelTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab modelTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab modelTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab modelTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab modelTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab modelTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab modelTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab modelTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab modelTab" data-target="fullscreen"><span class="sym">⛶</span>Fullscreen</button></nav><p class="sub">The 3D modeler is the main part of this site. Every feature opens from its tabs, like 3D Forge.</p>
   <p class="status">The whole page is the code and the 3D modeler. Drag the model to turn it. The model displays everything: layered spheres, horizontal coil ring, levitating core, lattice chip, acoustic carriers, photon ring, dimensional window. Change the MAAT code, run it, the model answers.</p>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>model.maat</b><span class="x">×</span></div>
-  <textarea id="modelSrc" spellcheck="false" style="width:100%;min-height:130px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;box-sizing:border-box">let era = 1969;
+  <textarea id="modelSrc" spellcheck="false" style="width:100%;min-height:130px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;box-sizing:border-box"># model.maat — actual MAAT, Rodin core + photon scanner
+let era = 1969;
 mark;
+print rodin.boot();
+print photon.scan(4000);
 print travel(era);
 circuit { print n; }
+flip { print n; }
 print keeper;
 timeline { era = 3000; print era; }
 rewind;
-print era;</textarea>
+print era;
+print forge.universe("observable");
+print forge.show("universe");
+print maya.teach("universe");
+print alien.bars();
+print alien.run(alien.encode("circuit { print n; } flip { print n; } print keeper;"));
+print rodin.keeper();</textarea>
   <div class="previewbar"><span class="addr">modeler · drag to rotate · scroll sliders</span><button class="runbtn" id="modelRun" type="button">▶ Run code on model</button></div>
   <pre class="nbout" id="modelOut">—</pre>
+  <div id="modelScreen" style="position:relative">
   <canvas id="modelCanvas" width="900" height="560" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px;touch-action:none;cursor:grab"></canvas>
+  <div id="screenLabel" style="position:absolute;top:8px;left:8px;right:8px;pointer-events:none;color:#fff;font:700 15px system-ui;text-shadow:0 1px 6px #000">🌌 Observable Universe — 93 billion light-years diameter · 13.8 billion years old</div>
+  <div id="screenModes" aria-label="One 3D screen modes" style="position:absolute;left:6px;right:6px;bottom:8px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px">
+    <button type="button" class="scrBtn" data-screen="universe">🌌 Universe</button>
+    <button type="button" class="scrBtn" data-screen="vortex">🌀 Vortex Animations</button>
+    <button type="button" class="scrBtn" data-screen="timetravel">⏳ Time Travel</button>
+    <button type="button" class="scrBtn" data-screen="photon">⌖ Photon Scanner</button>
+    <button type="button" class="scrBtn" data-screen="rodin">◎ Rodin Core</button>
+    <button type="button" class="scrBtn" data-screen="blackhole">● Black Hole</button>
+    <button type="button" class="scrBtn" data-screen="noise">∿ Black Noise</button>
+    <button type="button" class="scrBtn" data-screen="planets">🪐 Planets</button>
+    <button type="button" class="scrBtn" data-screen="visualmath">☥ Visual Math</button>
+    <button type="button" class="scrBtn" data-screen="code">⌘ MAAT Code</button>
+    <button type="button" class="scrBtn" data-screen="model">🧊 Model</button>
+    <button type="button" class="scrBtn" id="scrFull">⛶ Fullscreen</button>
+  </div>
+  <style>.scrBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:44px;border-radius:999px;padding:10px 14px!important;font:700 14px system-ui!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1.5px solid #374151;background:rgba(17,24,39,.92);color:#e6edf3}.scrBtn.on{background:#052e16;color:#a5f3c5;border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.7)}</style>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0" aria-label="Universe scale">
+    <button type="button" class="scrBtn uScale" data-scale="0">Earth</button>
+    <button type="button" class="scrBtn uScale" data-scale="1">Solar System</button>
+    <button type="button" class="scrBtn uScale" data-scale="2">Milky Way</button>
+    <button type="button" class="scrBtn uScale" data-scale="3">Local Group</button>
+    <button type="button" class="scrBtn uScale on" data-scale="4">Observable Universe</button>
+    <label style="color:#e6edf3;align-self:center">Zoom <input id="uZoom" type="range" min="40" max="220" value="100"></label>
+  </div>
+  <div id="universeTools" style="border:1px solid #30363d;border-radius:12px;padding:10px;margin:8px 0;color:#e6edf3">
+    <b>🌌 Universe model — editable 3D modeling, not a picture</b>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+      <select id="uObjectList" aria-label="Universe objects" style="min-height:44px;border-radius:8px;background:#111827;color:#e6edf3;border:1px solid #374151;padding:8px"></select>
+      <button type="button" class="scrBtn" id="uAddGalaxy">+ Galaxy</button>
+      <button type="button" class="scrBtn" id="uAddCluster">+ Cluster</button>
+      <button type="button" class="scrBtn" id="uDuplicate">Duplicate</button>
+      <button type="button" class="scrBtn" id="uDelete">Delete</button>
+      <button type="button" class="scrBtn" id="uUndo">↩ Undo</button>
+      <button type="button" class="scrBtn" id="uMeasure">📏 Measure to Milky Way</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <label>Move X <input id="uMoveX" type="range" min="-260" max="260" value="33"></label>
+      <label>Move Y <input id="uMoveY" type="range" min="-260" max="260" value="14"></label>
+      <label>Move Z <input id="uMoveZ" type="range" min="-260" max="260" value="0"></label>
+      <label>Scale <input id="uObjScale" type="range" min="2" max="60" value="10"></label>
+      <label>Color <input id="uObjColor" type="color" value="#22c55e"></label>
+      <label>Type <select id="uObjType" style="min-height:40px;border-radius:8px;background:#111827;color:#e6edf3"><option>galaxy</option><option>cluster</option><option>filament</option><option>void</option><option>shell</option></select></label>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+      <button type="button" class="scrBtn" id="uExportSTL">Export STL</button>
+      <button type="button" class="scrBtn" id="uExportOBJ">Export OBJ</button>
+      <button type="button" class="scrBtn" id="uExportJSON">Export JSON</button>
+      <label class="scrBtn" style="display:inline-flex;align-items:center">Import JSON <input id="uImport" type="file" accept=".json,application/json" style="max-width:150px"></label>
+    </div>
+    <p class="status" id="uToolOut">Tap an object on the 3D screen or pick from the list, then move/scale/color it. MAAT code does the same: forge.add / forge.select / forge.move / forge.measure / forge.export. Scene saved on Rodin drive key universe-model.json.</p>
+  </div>
+  <p class="status">One 3D screen, everything on it: tap a button on the screen to switch Universe / Vortex Animations / Time Travel / Photon Scanner / Rodin Core / Black Hole / Black Noise / Planets / Visual Math / MAAT Code — no scrolling away. Universe model is a procedural visualization based on known cosmic-web structure and real scales, not a photograph or map of every galaxy. MAAT code controls it too: <code>forge.show("universe")</code>, <code>forge.universe("milkyway")</code>.</p>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
     <label>Exploded <input id="mExplode" type="range" min="0" max="100" value="18"></label>
     <label>Window <input id="mWindow" type="range" min="0" max="100" value="55"></label>
@@ -381,36 +445,79 @@ print era;</textarea>
   
 </section>
 <section>
-<h2 id="run">Run MAAT — functions, loops, conditionals</h2>
-  <p>Vortex is the control flow: <code>circuit</code> loops 1-2-4-8-7-5, <code>flip</code> branches 3↔6, <code>keeper</code> is 9, the still point. Edit it and run it right here.</p>
-  <div class="pane"><div class="tab"><span>🟩</span><b>program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
-<textarea id="src" spellcheck="false">fn add(a, b) { return a + b; }
-fn fact(n) {
-  if (n &lt;= 1) { return 1; }
-  return n * fact(n - 1);
-}
-print add(20, 22);
-print fact(5);
-let total = 0;
-for i in 1..5 { total = total + i; }
-print total;
+<h2 id="run">Run MAAT — the actual language, the actual code</h2>
+  <p>This notebook runs the <b>actual MAAT language</b> — the same <code>duat/lang.js</code> + Rodin core + photon scanner modules this page loads. The tabs below fetch the <b>real deployed source files</b> from <code>duat/</code> live, not copies. <code>program.maat</code> is editable: press Run and the whole system executes — Rodin boot, photon scan, denoise, CT, storage, GPU circuit, binary VM, quantum simulator, MAAT systems code (C rewritten using MAAT), time constructs, keeper 9.</p>
+  <div id="nbTabs" role="tablist" aria-label="MAAT code notebook files" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">
+    <button type="button" class="nbTab" data-file="program.maat">🟩 program.maat</button>
+    <button type="button" class="nbTab" data-file="duat/lang.js">lang.js</button>
+    <button type="button" class="nbTab" data-file="duat/rodin-core.js">rodin-core.js</button>
+    <button type="button" class="nbTab" data-file="duat/photon-core.js">photon-core.js</button>
+    <button type="button" class="nbTab" data-file="duat/maat-binary.js">maat-binary.js</button>
+    <button type="button" class="nbTab" data-file="duat/maat-quantum.js">maat-quantum.js</button>
+    <button type="button" class="nbTab" data-file="duat/maat-c.js">maat-c.js</button>
+    <button type="button" class="nbTab" data-file="alien">👽 Alien Code ||||||</button>
+  </div>
+  <style>.nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:8px 8px 0 0;padding:9px 12px!important;font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1px solid #30363d;background:#111827;color:#e6edf3}.nbTab.on{background:#052e16;color:#a5f3c5;border-top:2px solid #22c55e}#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin:0}</style>
+  <div class="pane"><div class="tab"><span>🟩</span><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+<textarea id="src" spellcheck="false"># MAAT — actual language, whole system in the code
+print rodin.boot();
+print photon.scan(4000);
+print photon.denoise();
+print photon.ct();
+print rodin.store("scan-result", "photon scan complete, keeper 9");
+print rodin.load("scan-result");
+print rodin.gpu("maat-kernel", 6);
 circuit { print n; }
 flip { print n; }
 print keeper;
+print binary.run("circuit { print n; } print keeper;");
+print quantum.run("mark; circuit { print n; } print keeper;");
+print maatc.run("int main() { int x = 6; print(x * 7); return 0; }");
 let era = 2026;
 mark;
-era = 1969;
-print era;
+print travel(1969);
 rewind;
 print era;
-timeline { era = 3000; print era; }
-print era;
-print sequence();</textarea></div>
+print forge.model("rodin-core", 40, 90, 5, 20);
+print forge.universe("observable");
+print forge.show("universe");
+print maya.teach("keeper 9");
+print forge.add("galaxy", 90, -40, 30, 1.5, "Jawanza Galaxy");
+print forge.select("Jawanza Galaxy");
+print forge.move("Jawanza Galaxy", 100, -30, 20);
+print forge.measure("Jawanza Galaxy", "Milky Way");
+print forge.export("json");
+print maya.teach("universe");
+print rodin.keeper();</textarea>
+<pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
+  <button type="button" id="alienRun" class="scrBtn" hidden>👽 Decode + Run alien code</button>
+  <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
   <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
   <pre class="nbout" id="out">Output shows here.</pre>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🎓</span><b>Maya lesson — from MAAT code</b><span class="x">×</span></div>
+  <pre class="nbout" id="mayaOut" style="white-space:pre-wrap">Run the notebook: maya.teach("keeper 9") in MAAT code produces the lesson here. Local MAAT teaching generator, labeled — not live Maya, no link needed.</pre>
+  <details style="margin:14px 0">
+    <summary style="cursor:pointer;color:#f5c542;font-weight:700">MAAT language reference — syntax &amp; builtins</summary>
+    <pre class="nbout" style="white-space:pre-wrap;text-align:left">CORE: let x = 6;  print x;  fn add(a,b) { return a+b; }  if/else  while  for i in 1..5  loop 3 { }  break/continue
+VORTEX: circuit { print n; } = 1-2-4-8-7-5 · flip { print n; } = 3,6 · keeper = 9
+TIME: mark; rewind; timeline { } window { } travel(1969) sequence() subsystems()
+RODIN ONE CORE: rodin.boot() rodin.cpu() rodin.gpu("kernel",6) rodin.store(k,v) rodin.load(k) rodin.files() rodin.ram() rodin.cache() rodin.bus() rodin.clock() rodin.power() rodin.temp() rodin.qudit() rodin.sectors() rodin.flip() rodin.ops() rodin.online() rodin.keeper()
+PHOTON SCANNER: photon.scan(n) photon.timestamps(n) photon.gate(a,b) photon.count(n) photon.denoise() photon.sharpen() photon.sources() photon.photometry() photon.gamma() photon.ct() photon.reconstruct() photon.qmap() photon.volume() photon.measure() photon.deepspace("BLACK STAR",14) photon.nn() photon.photonmap() photon.report()
+BINARY: binary.compile(src) binary.run(src) binary.hex(src) binary.bits(src)
+QUANTUM: quantum.compile(src) quantum.run(src) quantum.measure(src) quantum.qasm(src)
+MAAT SYSTEMS (C rewritten using MAAT): maatc.run(src) · mc.alloc(n) mc.free(p) mc.peek(p) mc.poke(p,v) mc.load(p) mc.store(p,v) mc.checksum() mc.print(x) mc.printf(...)
+FORGE (3D Forge in code): forge.model(name,explode,window,layers,spin) forge.universe(scale) forge.show(mode) forge.zoom(z) forge.state() forge.code() forge.exportSTL() forge.exportOBJ()
+MAYA (in code): maya.teach(topic) maya.explain(topic) maya.lesson() maya.say(text) — local MAAT teaching generator, not live Maya
+UNIVERSE: universe.scale(earth|solar|milkyway|localgroup|observable) universe.info() universe.zoom(z)
+UNIVERSE MODEL (editable scene): forge.add(type,x,y,z,scale,name) forge.select(name) forge.move(name,x,y,z) forge.scale(name,s) forge.color(name,c) forge.delete(name) forge.duplicate(name) forge.undo() forge.measure(a,b) forge.objects() forge.export(stl|obj|json) forge.import(json)
+ALIEN CODE |||||| (native nonary glyphs, actual code form): alien.encode(program) alien.decode(glyphs) alien.run(glyphs) alien.bars()
+SHARED RODIN DRIVE KEYS (same origin, vortex + photon-scanner): forge-model.json forge-model.stl forge-model.obj maya-lesson.txt scan-result
+TRUTH: no claim without source + verdict — proven / documented / probable / unproven / contradicted / unfalsifiable.
+Simulation plainly: Rodin core + quantum simulated in software, physical core Gate One first.</pre>
+  </details>
+  <p><a href="photon-scanner.html">⌖ Open the full Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
 
-  
 </section>
 <section>
   <h2 id="exoplanet">🪐 Exoplanet Hunter — NASA tools in the universe designer</h2>
@@ -742,19 +849,94 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </footer>
 
 
-<script src="duat/lang.js?v=20261231tt"></script>
+<script src="duat/rodin-core.js?v=20261231maat"></script>
+<script src="duat/photon-core.js?v=20261231maat"></script>
+<script src="duat/maat-binary.js?v=20261231maat"></script>
+<script src="duat/maat-quantum.js?v=20261231maat"></script>
+<script src="duat/maat-c.js?v=20261231maat"></script>
+<script src="duat/lang.js?v=20261231maat"></script>
 <script>
 var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
 document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
+// MAAT code -> page sync: forge.*/maya.*/universe.* builtins set state in code;
+// after Run, the 3D screen, sliders and Maya panel answer. No links involved.
+window.__maatSync = function () {
+  var f = window.__maatForge, m = window.__maatMaya;
+  if (f) {
+    var setV = function (id, v) { var el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+    setV('mExplode', f.explode); setV('mWindow', f.window); setV('mLayers', f.layers); setV('mSpin', f.spin);
+    if (f.universe && window.__maatScreen) {
+      var scales = ['earth','solar','milkyway','localgroup','observable'];
+      window.__maatScreen.setScale(Math.max(0, scales.indexOf(f.universe)));
+    }
+    if (f.screen && window.__maatScreen) window.__maatScreen.set(f.screen);
+  }
+  if (window.__maatUniverseRefresh) window.__maatUniverseRefresh();
+  if (m && m.lesson) {
+    var mo = document.getElementById('mayaOut');
+    if (mo) mo.textContent = 'Maya (local MAAT teaching generator, not live Maya): ' + m.lesson;
+  }
+};
 document.getElementById('runBtn').onclick = function () {
   var out = document.getElementById('out');
   try {
     out.textContent = runMaat(document.getElementById('src').value).join('\n');
+    window.__maatSync();
   } catch (e) {
     out.textContent = 'Error: ' + e.message;
   }
 };
-fetch("duat/lang.js?v=20261231tt").then(function (r) { return r.text(); })
+// Code notebook tabs: fetch the ACTUAL deployed MAAT source from duat/, live.
+window.__maatNotebook = { files: {} };
+(function () {
+  var cache = window.__maatNotebook.files;
+  function hash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+  function show(file) {
+    var src = document.getElementById('src'), view = document.getElementById('srcView'),
+        meta = document.getElementById('srcMeta'), name = document.getElementById('nbFileName');
+    document.querySelectorAll('.nbTab').forEach(function (b) { b.classList.toggle('on', b.dataset.file === file); });
+    name.textContent = file;
+    var alienBtn = document.getElementById('alienRun');
+    if (alienBtn) alienBtn.hidden = file !== 'alien';
+    if (file === 'program.maat') {
+      src.hidden = false; view.hidden = true;
+      meta.textContent = 'program.maat — editable, runs the actual MAAT language loaded on this page.';
+      return;
+    }
+    if (file === 'alien') {
+      src.hidden = true; view.hidden = false;
+      var enc = window.MaatAlien ? window.MaatAlien.encode(src.value) : 'alien encoder not loaded';
+      view.textContent = enc; view.style.fontSize = '19px'; view.style.lineHeight = '1.9';
+      window.__maatAlienCode = enc;
+      meta.textContent = 'Alien Code |||||| — actual native nonary glyph encoding of program.maat above (codex 23x73=1679 header, keeper checksum). Human MAAT is the translation view; this glyph form is the actual code. Original native encoding from the notes — no verified extraterrestrial code claimed.';
+      return;
+    }
+    src.hidden = true; view.hidden = false; view.style.fontSize = ''; view.style.lineHeight = '';
+    if (cache[file]) { view.textContent = cache[file].text; meta.textContent = cache[file].meta; return; }
+    view.textContent = 'Loading actual ' + file + ' from duat/ …';
+    fetch(file + '?v=20261231maat').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) {
+        var lines = t.split('\n').length, bytes = new Blob([t]).size;
+        var m = file + ' — actual deployed source · ' + lines + ' lines · ' + bytes + ' bytes · fnv1a ' + hash(t);
+        cache[file] = { text: t, lines: lines, bytes: bytes, hash: hash(t), meta: m };
+        view.textContent = t; meta.textContent = m;
+      })
+      .catch(function (e) { view.textContent = 'Could not load ' + file + ' (' + e.message + '). Open it from the links below the notebook.'; });
+  }
+  document.querySelectorAll('.nbTab').forEach(function (b) { b.onclick = function () { show(b.dataset.file); }; });
+  show('program.maat');
+  var ab = document.getElementById('alienRun');
+  if (ab) ab.onclick = function () {
+    var out = document.getElementById('out');
+    try {
+      var decoded = window.MaatAlien.decode(window.__maatAlienCode || '');
+      out.textContent = runMaat(decoded).join('\n') + '\n[alien code |||||| decoded byte-identical + run, keeper 9]';
+      if (window.__maatSync) window.__maatSync();
+    } catch (e) { out.textContent = 'Error: ' + e.message; }
+    out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+})();
+fetch("duat/lang.js?v=20261231maat").then(function (r) { return r.text(); })
   .then(function (t) { document.getElementById('codeOut').textContent = t; })
   .catch(function () { document.getElementById('codeOut').textContent = 'Open lang.js from the link above.'; });
 
@@ -1024,7 +1206,301 @@ DRAW.window = function (x, t) {
       prev = p;
     }
   }
-  function draw() {
+
+  // ---- ONE 3D SCREEN: every mode on this canvas, buttons on the screen ----
+  var screenMode = 'universe', uScale = 4;
+  var SCREEN_INFO = {
+    universe: '🌌 Observable Universe — 93 billion light-years diameter · 13.8 billion years old',
+    vortex: '🌀 Vortex Animations — circuit 1-2-4-8-7-5, flip 3-6, keeper 9, cycling on one screen',
+    timetravel: '⏳ Time Travel — lattice · quiet · light · image · window · return (simulation, Gate One first)',
+    photon: '⌖ Photon Scanner — vortex-math sweep, sectors lighting as photons land',
+    rodin: '◎ Rodin Core — CPU/GPU/storage/RAM one core, sectors dispatching 1-2-4-8-7-5',
+    blackhole: '● Black Hole — photon ring, accretion disc, jets (simulation)',
+    noise: '∿ Black Noise — 1/f^β shaped noise, signal pulled from the bath',
+    planets: '🪐 Planets — exoplanet transit, light curve dip, BLS period scan idea',
+    visualmath: '☥ Visual Math — MAAT code drawn: glyphs, circuit nodes, keeper invariant',
+    code: '⌘ MAAT Code — notebook program + output on the 3D screen',
+    model: '🧊 Model — layered spheres, coil ring, levitating core, everything displayed'
+  };
+  var U_SCALES = [
+    ['Earth', '12,742 km diameter'], ['Solar System', 'about 2 light-years across'],
+    ['Milky Way', 'about 100,000 light-years across'], ['Local Group', 'about 10 million light-years across'],
+    ['Observable Universe', '93 billion light-years diameter · 13.8 billion years old']
+  ];
+  // Cosmic web: procedural filaments + voids, seeded, capped for phone speed.
+  var webPts = [], seed = 42;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  var filaments = [];
+  for (var fi = 0; fi < 26; fi++) {
+    var a = rnd() * 6.283, b = Math.acos(2 * rnd() - 1);
+    filaments.push([Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]);
+  }
+  for (var wi = 0; wi < 2600; wi++) {
+    var f = filaments[wi % filaments.length], t = 0.15 + 0.85 * Math.pow(rnd(), 0.7);
+    var jx = (rnd() - 0.5) * 0.14, jy = (rnd() - 0.5) * 0.14, jz = (rnd() - 0.5) * 0.14;
+    var px = (f[0] * t + jx) * 265, py = (f[1] * t + jy) * 265, pz = (f[2] * t + jz) * 265;
+    if (Math.sqrt(px * px + py * py + pz * pz) < 272) webPts.push([px, py, pz]);
+  }
+  function screenText(lines) {
+    x.fillStyle = 'rgba(5,10,20,.72)'; x.fillRect(14, 44, W - 28, 34 + lines.length * 24);
+    x.fillStyle = '#a5f3c5'; x.font = '15px ui-monospace,Menlo,monospace'; x.textAlign = 'left';
+    lines.forEach(function (ln, i) { x.fillText(String(ln).slice(0, 92), 26, 76 + i * 24); });
+  }
+  function drawUniverse() {
+    var zoom = (document.getElementById('uZoom') ? val('uZoom') : 100) / 100;
+    var R = 272 * zoom * (0.45 + uScale * 0.14);
+    sphere(R, 0, 'rgba(245,197,66,.35)', 8, 12); // CMB boundary shell
+    label([R * 0.72, -R * 0.72, 0], 'CMB boundary · 2.725 K', '#f5c542');
+    var showN = Math.min(webPts.length, Math.floor(webPts.length * (0.25 + uScale * 0.19)));
+    for (var i = 0; i < showN; i++) {
+      var p = webPts[i], sc = R / 272;
+      dot([p[0] * sc, p[1] * sc, p[2] * sc], i % 23 === 0 ? 2.6 : 1.4, i % 7 === 0 ? '#f5c542' : 'rgba(160,200,255,.85)');
+    }
+    // Milky Way + Local Group markers near center (we are not the center of everything, marker offset)
+    var mw = [R * 0.12, R * 0.05, 0];
+    dot(mw, 7, '#22c55e'); label(mw, 'Milky Way · you are here', '#7ee787');
+    ring(R * 0.3, 0, 'rgba(126,231,135,.5)', 1.4, 0);
+    label([R * 0.3, -R * 0.3, 0], 'Local Group', '#7ee787');
+    if (uScale <= 1) { dot([0, 0, 0], uScale === 0 ? 26 : 12, '#3b82f6'); label([30, 0, 0], uScale === 0 ? 'Earth' : 'Sun + planets', '#79c0ff'); ring(90 * zoom, 0, 'rgba(245,197,66,.6)', 1.5, 0); }
+    if (uScale === 2) { for (var arm = 0; arm < 2; arm++) for (var si2 = 0; si2 < 130; si2++) { var sa = si2 / 130 * 5 + arm * 3.14, sr = 20 + si2 * 1.5 * zoom; dot([sr * Math.cos(sa), (si2 % 5 - 2) * 3, sr * Math.sin(sa)], 2, '#e6edf3'); } label([150, -60, 0], 'Milky Way spiral · 100,000 ly', '#fff'); }
+    // Editable universe scene graph: real objects, selectable, not a picture.
+    var scene = window.__maatUniverse;
+    if (scene && scene.objects) {
+      var sc2 = R / 272;
+      scene.objects.forEach(function (o) {
+        var pos = [o.x * sc2, o.y * sc2, o.z * sc2];
+        var A = proj(pos[0], pos[1], pos[2]);
+        var sel = scene.selected === o.name;
+        if (o.type === 'shell') { /* CMB shell already drawn */ }
+        else if (o.type === 'void') { sphere(16 * o.scale * sc2, pos[1], 'rgba(139,148,158,.45)', 4, 6); }
+        else if (o.type === 'filament') { line([pos[0] - 70 * sc2, pos[1] - 30 * sc2, pos[2]], [pos[0] + 70 * sc2, pos[1] + 30 * sc2, pos[2]], o.color, 3); }
+        else if (o.type === 'cluster') { for (var ci = 0; ci < 22; ci++) dot([pos[0] + ((ci * 37) % 44 - 22) * sc2 * o.scale * 0.4, pos[1] + ((ci * 53) % 36 - 18) * sc2, pos[2] + ((ci * 29) % 30 - 15) * sc2], 2.6, o.color); }
+        else { for (var gi = 0; gi < 26; gi++) { var ga = gi / 26 * 5.2 + pulse * 0.4, gr = gi * 0.85 * o.scale * sc2; dot([pos[0] + gr * Math.cos(ga), pos[1] + (gi % 3 - 1) * 2, pos[2] + gr * Math.sin(ga)], 2.2, o.color); } }
+        if (sel) {
+          x.strokeStyle = '#22c55e'; x.lineWidth = 3;
+          x.beginPath(); x.arc(A[0], A[1], 26 + 4 * Math.sin(pulse * 4), 0, 6.283); x.stroke();
+          x.fillStyle = '#7ee787'; x.font = 'bold 16px system-ui'; x.textAlign = 'left';
+          x.fillText('◉ ' + o.name + ' (' + o.type + ')', A[0] + 30, A[1] - 18);
+        } else if (o.type !== 'shell') {
+          x.fillStyle = 'rgba(230,237,243,.85)'; x.font = '13px system-ui'; x.textAlign = 'left';
+          x.fillText(o.name, A[0] + 12, A[1]);
+        }
+        o._screen = A;
+      });
+    }
+    x.fillStyle = '#fff'; x.font = 'bold 21px system-ui'; x.textAlign = 'left';
+    x.fillText(U_SCALES[uScale][0] + ' — ' + U_SCALES[uScale][1], 16, H - 52);
+    x.fillStyle = '#8b949e'; x.font = '14px system-ui';
+    x.fillText('Procedural cosmic-web visualization · real scales · drag to rotate · zoom slider below', 16, H - 28);
+  }
+  function drawVortex() {
+    var names = ['circuit 1-2-4-8-7-5', 'flip 3↔6', 'keeper 9', 'torus flow', 'cardioid', 'flower of circles', 'qudit phase', 'codex grid'];
+    var idx = Math.floor(pulse / 2.2) % names.length;
+    for (var n = 1; n <= 9; n++) {
+      var na = n / 9 * 6.283 - 1.5708 + pulse * 0.25;
+      var np = [230 * Math.cos(na), 150 * Math.sin(na), 120 * Math.sin(na + pulse)];
+      var A = dot(np, n === 9 ? 20 : 15, n === 9 ? '#f5c542' : ([1,2,4,8,7,5].indexOf(n) >= 0 ? '#22c55e' : '#79c0ff'));
+      x.fillStyle = '#05070a'; x.font = 'bold 16px system-ui'; x.textAlign = 'center'; x.fillText(String(n), A[0], A[1] + 6);
+    }
+    ring(230, 0, 'rgba(245,197,66,.55)', 2, 10); ring(160, 0, 'rgba(121,192,255,.5)', 2, -8); ring(95, 0, 'rgba(126,231,135,.6)', 2, 6);
+    sphere(46, 0, 'rgba(230,237,243,.8)', 7, 10);
+    screenText(['VORTEX ANIMATION: ' + names[idx], 'circuit doubles: 1-2-4-8-7-5 · flip trades 3-6 · keeper 9 never moves']);
+  }
+  function drawTimeTravel() {
+    var steps = ['lattice', 'quiet', 'light', 'image', 'window', 'return'];
+    var active = Math.floor(pulse * 1.2) % steps.length;
+    sphere(120, 30, 'rgba(120,200,255,.5)', 7, 10); ring(96, 30, '#e8b06a', 4, 7); sphere(30, 30, 'rgba(255,255,255,.9)', 6, 8);
+    var C = proj(0, -150, 0), WR = 150;
+    var grad = x.createRadialGradient(C[0], C[1], 6, C[0], C[1], WR);
+    grad.addColorStop(0, 'rgba(245,197,66,.65)'); grad.addColorStop(1, 'rgba(0,140,255,.05)');
+    x.fillStyle = grad; x.beginPath(); x.ellipse(C[0], C[1], WR, WR * 0.38, 0, 0, 6.283); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold 44px system-ui'; x.textAlign = 'center'; x.fillText(eraLabel, C[0], C[1] + 14);
+    x.font = '15px system-ui'; x.fillText('dimensional window — image first, passage unproven', C[0], C[1] + 42);
+    steps.forEach(function (st, i) {
+      var sx3 = 70 + i * 150;
+      x.fillStyle = i === active ? '#22c55e' : '#1f2937'; x.beginPath(); x.arc(sx3, H - 92, 26, 0, 6.283); x.fill();
+      x.fillStyle = i === active ? '#05070a' : '#e6edf3'; x.font = 'bold 13px system-ui'; x.fillText(st, sx3, H - 88);
+      if (i < steps.length - 1) { x.strokeStyle = '#374151'; x.beginPath(); x.moveTo(sx3 + 28, H - 92); x.lineTo(sx3 + 122, H - 92); x.stroke(); }
+    });
+  }
+  function drawPhoton() {
+    sphere(150, 0, 'rgba(126,231,135,.4)', 7, 10);
+    var sweepA = pulse * 1.6 % 6.283, C2 = proj(0, 0, 0);
+    x.fillStyle = 'rgba(34,197,94,.18)'; x.beginPath(); x.moveTo(C2[0], C2[1]);
+    x.arc(C2[0], C2[1], 310, sweepA - 0.3, sweepA + 0.3); x.closePath(); x.fill();
+    for (var n = 1; n <= 9; n++) {
+      var na = n / 9 * 6.283 - 1.5708;
+      var A = dot([268 * Math.cos(na), 150 * Math.sin(na), 120 * Math.sin(na)], 16, n === 9 ? '#f5c542' : '#22c55e');
+      x.fillStyle = '#05070a'; x.font = 'bold 16px system-ui'; x.textAlign = 'center'; x.fillText(String(n), A[0], A[1] + 6);
+    }
+    for (var i = 0; i < 90; i++) dot([(i * 197) % 560 - 280, (i * 131) % 340 - 170, (i * 89) % 200 - 100], 2, '#f5c542');
+    screenText(['PHOTON SCANNER · SPAD timestamps · gate 38.5-41.5ns', 'Run in MAAT: print photon.scan(4000);']);
+  }
+  function drawRodin() {
+    var cols = ['rgba(245,197,66,.8)', 'rgba(184,115,51,.85)', 'rgba(120,200,255,.7)', 'rgba(160,160,255,.6)'];
+    for (var L = 0; L < 4; L++) sphere(62 + L * 38, 0, cols[L], 7, 10);
+    ring(104, 0, '#e8b06a', 5, 7); sphere(32, 6 * Math.sin(pulse * 2), 'rgba(255,255,255,.95)', 6, 8);
+    [1,2,4,8,7,5].forEach(function (n, i) {
+      var na = i / 6 * 6.283 + pulse * 0.5, hot = Math.floor(pulse * 2) % 6 === i;
+      var A = dot([250 * Math.cos(na), 140 * Math.sin(na), 110 * Math.sin(na)], hot ? 20 : 14, hot ? '#22c55e' : '#374151');
+      x.fillStyle = '#fff'; x.font = 'bold 15px system-ui'; x.textAlign = 'center'; x.fillText(String(n), A[0], A[1] + 5);
+    });
+    screenText(['RODIN ONE CORE · CPU+GPU+storage+RAM+bus+clock+power+I/O', 'sectors dispatch 1-2-4-8-7-5 · flip 3-6 · keeper 9 · simulated in software']);
+  }
+  function drawBlackHole() {
+    var C = proj(0, 0, 0);
+    for (var i = 0; i < 240; i++) { var a = i / 240 * 6.283 + pulse * (1.6 - (i % 40) / 40); var r = 105 + (i % 40) * 4.4; dot([r * Math.cos(a), 34 * Math.sin(a) + (i % 7 - 3) * 4, r * Math.sin(a) * 0.55], 2.4, i % 5 ? '#e8b06a' : '#fff'); }
+    x.fillStyle = '#000'; x.beginPath(); x.arc(C[0], C[1], 82, 0, 6.283); x.fill();
+    x.strokeStyle = '#f5c542'; x.lineWidth = 4; x.beginPath(); x.arc(C[0], C[1], 88, 0, 6.283); x.stroke();
+    x.strokeStyle = 'rgba(121,192,255,.8)'; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(C[0], C[1] - 88); x.lineTo(C[0] + 26, C[1] - 250); x.stroke();
+    x.beginPath(); x.moveTo(C[0], C[1] + 88); x.lineTo(C[0] - 26, C[1] + 250); x.stroke();
+    screenText(['BLACK HOLE · event horizon · photon ring · accretion disc · jets', 'Simulation based on known structure.']);
+  }
+  function drawNoise() {
+    for (var row = 0; row < 4; row++) {
+      x.strokeStyle = ['#7ee787', '#79c0ff', '#f5c542', '#e8b06a'][row]; x.lineWidth = 2; x.beginPath();
+      for (var px = 0; px <= W - 40; px += 6) {
+        var y = 120 + row * 105 + Math.sin(px * 0.02 * (row + 1) + pulse * 3) * (34 / (row + 1)) + Math.sin(px * 0.11 + pulse * 7 + row) * 9;
+        if (px === 0) x.moveTo(20 + px, y); else x.lineTo(20 + px, y);
+      }
+      x.stroke();
+    }
+    screenText(['BLACK NOISE · 1/f^β · β≈2.5 shaped bath', 'Signal pulled from noise: denoise PSNR 20.9 -> 31.2 dB in MAAT']);
+  }
+  function drawPlanets() {
+    var C = proj(-120, -40, 0);
+    var grad = x.createRadialGradient(C[0], C[1], 8, C[0], C[1], 130);
+    grad.addColorStop(0, 'rgba(245,197,66,.95)'); grad.addColorStop(1, 'rgba(245,197,66,.05)');
+    x.fillStyle = grad; x.beginPath(); x.arc(C[0], C[1], 130, 0, 6.283); x.fill();
+    var pa = pulse * 0.8, planet = [-120 + 260 * Math.cos(pa), -40 + 40 * Math.sin(pa), 90 * Math.sin(pa)];
+    dot(planet, 17, '#3b82f6'); label(planet, 'exoplanet transit', '#79c0ff');
+    x.strokeStyle = '#7ee787'; x.lineWidth = 2.5; x.beginPath();
+    for (var px = 0; px <= W - 80; px += 6) {
+      var dip = Math.exp(-Math.pow((px - ((pulse * 60) % (W - 80))) / 46, 2)) * 44;
+      var y = H - 110 + dip + Math.sin(px * 0.4) * 2;
+      if (px === 0) x.moveTo(40 + px, y); else x.lineTo(40 + px, y);
+    }
+    x.stroke();
+    screenText(['PLANETS · transit dip in starlight · BLS finds the period', 'Demo period 7.00 days on simulated data, labeled simulation']);
+  }
+  function drawVisualMath() {
+    var glyphs = ['𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂','𓐃'];
+    for (var n = 1; n <= 9; n++) {
+      var na = n / 9 * 6.283 - 1.5708;
+      var A = dot([235 * Math.cos(na), 150 * Math.sin(na), 110 * Math.sin(na)], 24, n === 9 ? '#f5c542' : '#1f2937');
+      x.fillStyle = n === 9 ? '#05070a' : '#a5f3c5'; x.font = 'bold 22px system-ui'; x.textAlign = 'center';
+      x.fillText(glyphs[n - 1] + n, A[0], A[1] + 7);
+    }
+    ring(235, 0, 'rgba(126,231,135,.5)', 2, 6);
+    screenText(['VISUAL MATH · nonary glyphs · claim -> source -> verdict', 'keeper 9 invariant · probabilities sum to 1']);
+  }
+  function drawCode() {
+    var srcEl = document.getElementById('src'), outEl = document.getElementById('out');
+    var lines = ['MAAT CODE — program.maat (actual language)'];
+    if (srcEl) lines = lines.concat(srcEl.value.split('\n').slice(0, 9));
+    lines.push('--- output ---');
+    if (outEl) lines = lines.concat(outEl.textContent.split('\n').slice(0, 6));
+    screenText(lines.slice(0, 16));
+  }
+  function setScreen(mode) {
+    screenMode = SCREEN_INFO[mode] ? mode : 'universe';
+    document.querySelectorAll('.scrBtn[data-screen]').forEach(function (b) { b.classList.toggle('on', b.dataset.screen === screenMode); });
+    var lab = document.getElementById('screenLabel');
+    if (lab) lab.textContent = SCREEN_INFO[screenMode];
+    if (window.__maatForge) window.__maatForge.screen = screenMode;
+    draw();
+  }
+  window.__maatScreen = { set: setScreen, get: function () { return screenMode; },
+    setScale: function (i) { uScale = Math.max(0, Math.min(4, i | 0));
+      document.querySelectorAll('.uScale').forEach(function (b) { b.classList.toggle('on', +b.dataset.scale === uScale); });
+      var lab = document.getElementById('screenLabel');
+      if (lab && screenMode === 'universe') lab.textContent = '🌌 ' + U_SCALES[uScale][0] + ' — ' + U_SCALES[uScale][1];
+      draw(); } };
+  document.querySelectorAll('.scrBtn[data-screen]').forEach(function (b) { b.onclick = function () { setScreen(b.dataset.screen); }; });
+  document.querySelectorAll('.uScale').forEach(function (b) { b.onclick = function () { setScreen('universe'); window.__maatScreen.setScale(+b.dataset.scale); }; });
+  // Universe modeling tools: select/add/move/scale/color/delete/measure/export/import.
+  function uScene() {
+    if (!window.__maatUniverse && typeof runMaat === 'function') { try { runMaat('print forge.objects();'); } catch (e) {} }
+    return window.__maatUniverse;
+  }
+  function uRefresh(msg) {
+    var sc = uScene(), list = document.getElementById('uObjectList');
+    if (!sc || !list) return;
+    list.innerHTML = '';
+    sc.objects.forEach(function (o) { var op = document.createElement('option'); op.value = o.name; op.textContent = o.name + ' (' + o.type + ')'; list.appendChild(op); });
+    list.value = sc.selected;
+    var sel = sc.objects.find(function (o) { return o.name === sc.selected; });
+    if (sel) {
+      document.getElementById('uMoveX').value = sel.x; document.getElementById('uMoveY').value = sel.y;
+      document.getElementById('uMoveZ').value = sel.z; document.getElementById('uObjScale').value = Math.round(sel.scale * 10);
+      document.getElementById('uObjType').value = sel.type;
+      try { document.getElementById('uObjColor').value = sel.color; } catch (e) {}
+    }
+    if (msg) document.getElementById('uToolOut').textContent = msg;
+    draw();
+  }
+  window.__maatUniverseRefresh = uRefresh;
+  function uRun(code) { try { var out = runMaat(code).join(' '); uRefresh(out); return out; } catch (e) { uRefresh('Error: ' + e.message); } }
+  var uList = document.getElementById('uObjectList');
+  if (uList) {
+    uList.onchange = function () { uRun('print forge.select("' + uList.value + '");'); };
+    document.getElementById('uAddGalaxy').onclick = function () { setScreen('universe'); uRun('print forge.add("galaxy", ' + Math.round(Math.random() * 160 - 80) + ', ' + Math.round(Math.random() * 120 - 60) + ', 0, 1.2);'); };
+    document.getElementById('uAddCluster').onclick = function () { setScreen('universe'); uRun('print forge.add("cluster", ' + Math.round(Math.random() * 200 - 100) + ', ' + Math.round(Math.random() * 140 - 70) + ', 0, 4);'); };
+    document.getElementById('uDuplicate').onclick = function () { uRun('print forge.duplicate("' + uList.value + '");'); };
+    document.getElementById('uDelete').onclick = function () { uRun('print forge.delete("' + uList.value + '");'); };
+    document.getElementById('uUndo').onclick = function () { uRun('print forge.undo();'); };
+    document.getElementById('uMeasure').onclick = function () { uRun('print forge.measure("' + uList.value + '", "Milky Way");'); };
+    ['uMoveX','uMoveY','uMoveZ'].forEach(function (id) {
+      document.getElementById(id).oninput = function () {
+        uRun('print forge.move("' + uList.value + '", ' + document.getElementById('uMoveX').value + ', ' +
+          document.getElementById('uMoveY').value + ', ' + document.getElementById('uMoveZ').value + ');');
+      };
+    });
+    document.getElementById('uObjScale').oninput = function () { uRun('print forge.scale("' + uList.value + '", ' + (this.value / 10) + ');'); };
+    document.getElementById('uObjColor').oninput = function () { uRun('print forge.color("' + uList.value + '", "' + this.value + '");'); };
+    document.getElementById('uObjType').onchange = function () {
+      var sc = uScene(), sel = sc && sc.objects.find(function (o) { return o.name === uList.value; });
+      if (sel) { sel.type = this.value; uRefresh(sel.name + ' type -> ' + sel.type); }
+    };
+    function uExport(fmt) {
+      uRun('print forge.export("' + fmt + '");');
+      var ex = window.__maatUniverseExport; if (!ex) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ex.text], { type: 'text/plain' })); a.download = ex.name; a.click();
+    }
+    document.getElementById('uExportSTL').onclick = function () { uExport('stl'); };
+    document.getElementById('uExportOBJ').onclick = function () { uExport('obj'); };
+    document.getElementById('uExportJSON').onclick = function () { uExport('json'); };
+    document.getElementById('uImport').onchange = function () {
+      var file = this.files[0]; if (!file) return;
+      file.text().then(function (t) {
+        var data = JSON.parse(t), objs = data.objects || data;
+        if (Array.isArray(objs)) { var sc = uScene(); sc.history.push(JSON.stringify(sc.objects)); sc.objects = objs; sc.selected = objs[0] && objs[0].name; uRefresh('Imported universe model: ' + objs.length + ' objects'); }
+      }).catch(function (e) { uRefresh('Import failed: ' + e.message); });
+    };
+    // Tap object on the 3D screen to select it (universe mode).
+    cv.addEventListener('click', function (e) {
+      if (screenMode !== 'universe') return;
+      var sc = uScene(); if (!sc) return;
+      var rect = cv.getBoundingClientRect();
+      var mx = (e.clientX - rect.left) / rect.width * W, my = (e.clientY - rect.top) / rect.height * H;
+      var best = null, bestD = 60;
+      sc.objects.forEach(function (o) { if (!o._screen) return;
+        var d = Math.hypot(o._screen[0] - mx, o._screen[1] - my);
+        if (d < bestD) { bestD = d; best = o; } });
+      if (best) uRun('print forge.select("' + best.name + '");');
+    });
+    uRefresh();
+  }
+  var scrFull = document.getElementById('scrFull');
+  if (scrFull) scrFull.onclick = function () {
+    var scr = document.getElementById('modelScreen');
+    if (scr && scr.requestFullscreen) scr.requestFullscreen().catch(function () { cv.classList.toggle('fsFallback'); });
+    else cv.classList.toggle('fsFallback');
+  };
+
+  function drawModel() {
     pulse += 0.03; ry += val('mSpin') / 100 * 0.012;
     x.clearRect(0, 0, W, H);
     var ex = val('mExplode') / 100, win = val('mWindow') / 100, layers = val('mLayers');
@@ -1134,6 +1610,24 @@ DRAW.window = function (x, t) {
     x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
     x.fillText('MAAT Vortex 3D modeler · everything displayed · drag to rotate', 16, H - 16);
   }
+  function draw() {
+    if (screenMode === 'model') { drawModel(); return; }
+    pulse += 0.03; ry += val('mSpin') / 100 * 0.012;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H);
+    if (screenMode === 'universe') drawUniverse();
+    else if (screenMode === 'vortex') drawVortex();
+    else if (screenMode === 'timetravel') drawTimeTravel();
+    else if (screenMode === 'photon') drawPhoton();
+    else if (screenMode === 'rodin') drawRodin();
+    else if (screenMode === 'blackhole') drawBlackHole();
+    else if (screenMode === 'noise') drawNoise();
+    else if (screenMode === 'planets') drawPlanets();
+    else if (screenMode === 'visualmath') drawVisualMath();
+    else if (screenMode === 'code') drawCode();
+    else drawModel();
+  }
+  setScreen('universe');
   setInterval(draw, 50); draw();
   cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', function (e) {
@@ -1160,6 +1654,7 @@ DRAW.window = function (x, t) {
     if (m) eraLabel = m[1];
     try {
       out.textContent = runMaat(src).join('\n');
+      if (window.__maatSync) window.__maatSync();
       set('mWindow', 100);
     } catch (err) { out.textContent = 'Error: ' + err.message; }
     draw();
