@@ -151,6 +151,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   <a href="#exoplanet">🪐 Exoplanets</a>
   <a href="#blackhole">🕳 Black Hole</a>
   <a href="#blacknoise">🔇 Black Noise</a>
+  <a href="#photon">📡 Photon Scanner</a>
   <a href="#console">⏳ Time Console</a>
   <a href="#timetravel">📄 Method</a>
   <a href="#animations">🎬 Animations</a>
@@ -311,6 +312,7 @@ print era;</textarea>
     <a href="#modeler" id="fOBJ">Export OBJ</a>
     <a href="#modeler" id="fShot">Screenshot</a>
     <a href="#modeler" id="fSpeak">🔊 Speak description</a>
+    <a href="#modeler" id="fPhoton">📡 Photon scan on model</a>
     <a href="one.html">⬡ Full 3D Forge</a>
   </nav>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
@@ -384,6 +386,20 @@ lc.plot()</pre>
   </nav>
   <pre class="nbout" id="bnOut" style="white-space:pre-wrap">β = 0 white · β = 1 pink · β = 2 brown · β &gt; 2 black. Slide β and watch the spectrum tilt; play it and hear the quiet get carved.</pre>
   <p><b>Real tools:</b> felixpatzelt/colorednoise generates Gaussian noise with a 1/f^β spectrum — set β &gt; 2 for black noise. Astropy/CCDProc calibrates telescope images and removes dark-current sensor noise and cosmic-ray spikes. NASA's catalog carries aeroacoustic codes like the Rotorcraft Noise Model and OVERFLOW; nasa/pysips extracts mathematical models from noisy datasets; nasa/upsp-processing handles aeroacoustics and high-speed signal processing. Testable next for your bath: shaped noise with controls, interference measured before and after, publish pass or fail.</p>
+</section>
+<section>
+  <h2 id="photon">📡 Photon Scanner — sound, voice and OCR in one</h2>
+  <p class="status">Photons in, truth out. The scanner reads light three ways: OCR reads text from an image, sound analysis reads the room through the microphone, voice speaks the result back. Upload a photo or page, run the photon sweep, and the scanner extracts the text, counts it, and gives a MAAT verdict line.</p>
+  <canvas id="phCanvas" width="900" height="420" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center">
+    <label class="gh-btn" style="cursor:pointer">📷 Upload image<input id="phFile" type="file" accept="image/*" style="display:none"></label>
+    <a class="gh-btn" href="#photon" id="phOCR">📡 Photon sweep + OCR</a>
+    <a class="gh-btn" href="#photon" id="phMic">🎙 Sound scan</a>
+    <a class="gh-btn" href="#photon" id="phVoice">🎤 Voice in</a>
+    <a class="gh-btn" href="#photon" id="phSpeak">🔊 Speak result</a>
+  </div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>📡</span><b>photon scan result</b><span class="x">×</span></div>
+  <pre class="nbout" id="phOut" style="white-space:pre-wrap">Upload an image, then Photon sweep + OCR. Sound scan reads microphone level and spectrum. Voice in transcribes speech where the browser supports it. Plain limits: OCR loads its engine from the internet on first use; microphone needs your permission tap; nothing leaves this page except the OCR engine download.</pre>
 </section>
 <section>
   <h2 id="console">⏳ Time Travel Console — the software</h2>
@@ -833,7 +849,7 @@ DRAW.window = function (x, t) {
 (function () {
   var cv = document.getElementById('modelCanvas'); if (!cv) return;
   var x = cv.getContext('2d'), W = 900, H = 560;
-  var rx = -0.45, ry = 0.6, drag = null, eraLabel = '1969', pulse = 0;
+  var rx = -0.45, ry = 0.6, drag = null, eraLabel = '1969', pulse = 0, photonOn = true;
   function val(id) { return +document.getElementById(id).value; }
   function proj(px, py, pz) {
     var cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
@@ -955,6 +971,38 @@ DRAW.window = function (x, t) {
       x.font = '15px system-ui'; x.fillText('dimensional window — image, not passage', C[0], C[1] + 40);
     }
     label([WR + 8, -150 - ex * 40, 0], 'photon ring', '#f5c542');
+    // photon scanner displayed as vortex math on the model
+    if (photonOn) {
+      var sweepA = pulse * 1.4 % 6.283;
+      var C2 = proj(0, -10, 0);
+      x.fillStyle = 'rgba(34,197,94,.16)';
+      x.beginPath(); x.moveTo(C2[0], C2[1]);
+      x.arc(C2[0], C2[1], 300, sweepA - 0.32, sweepA + 0.32);
+      x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(126,231,135,.9)'; x.lineWidth = 2.5;
+      x.beginPath(); x.moveTo(C2[0], C2[1]);
+      x.lineTo(C2[0] + 300 * Math.cos(sweepA), C2[1] + 300 * Math.sin(sweepA)); x.stroke();
+      var CIRCUIT = [1,2,4,8,7,5];
+      for (var n = 1; n <= 9; n++) {
+        var na = n / 9 * 6.283 - 1.5708;
+        var diff = Math.abs(((na - sweepA) % 6.283 + 6.283) % 6.283);
+        if (diff > 3.1416) diff = 6.283 - diff;
+        var hot = diff < 0.4;
+        var np = [268 * Math.cos(na), -10 + 268 * Math.sin(na) * 0.42, 268 * Math.sin(na) * 0.9];
+        var NA = proj(np[0], np[1], np[2]);
+        var inCircuit = CIRCUIT.indexOf(n) >= 0;
+        x.fillStyle = hot ? '#22c55e' : (n === 9 ? '#f5c542' : (inCircuit ? 'rgba(245,197,66,.85)' : 'rgba(121,192,255,.85)'));
+        x.beginPath(); x.arc(NA[0], NA[1], hot ? 21 : 15, 0, 6.283); x.fill();
+        x.fillStyle = '#05070a'; x.font = 'bold 17px system-ui'; x.textAlign = 'center';
+        x.fillText(String(n), NA[0], NA[1] + 6);
+        if (hot) {
+          x.fillStyle = '#7ee787'; x.font = 'bold 14px system-ui';
+          x.fillText(n === 9 ? 'keeper' : (inCircuit ? 'circuit' : 'flip'), NA[0], NA[1] - 30);
+        }
+      }
+      x.fillStyle = '#7ee787'; x.font = 'bold 15px system-ui'; x.textAlign = 'left';
+      x.fillText('📡 photon scanner · vortex math sweep · OCR / sound / voice', 16, 28);
+    }
     x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
     x.fillText('MAAT Vortex 3D modeler · everything displayed · drag to rotate', 16, H - 16);
   }
@@ -1004,6 +1052,7 @@ DRAW.window = function (x, t) {
     platonic: ['platonic — five perfect solids','Tetrahedron, cube, octahedron, dodecahedron, icosahedron: the only five regular solids. Symmetry the universe keeps reusing, from crystals to orbits.','print root(999); // 9','Math: documented.'],
     codex: ['codex — the 1679-bit message','23 by 73, a semiprime grid: counting, elements, DNA, a human, a telescope. Self-describing code with truth levels inside, for strangers across the dark.','print subsystems();','Arecibo 1974: documented. Alien code received: none verified.'],
     qudit: ['qudit — nine levels at once','A nine-level quantum unit, simulated plainly on a classical computer: superposition, shift gate, probabilities summing to one. Simulation labeled simulation.','let q = 9; print q;','Simulation: working. Hardware: not demonstrated.'],
+    photon: ['photon scanner — vortex math scanning','The photon scanner displayed as vortex math on the 3D modeler: a sweep sector rotating through the nine sectors, lighting the circuit 1-2-4-8-7-5 as it passes, flip pair 3-6 answering across the center, keeper 9 holding still. OCR reads text photons, sound scan reads air, voice reads speech — three photon-and-wave inputs, one verdict.','print travel(1969); // scan, read, verdict','OCR/sound/voice: working browser tools. Scanner-as-vortex: design display.'],
     window: ['window — the dimensional image','Lattice, quiet, light, image, window, return. The photon ring opens on a target era; the observer switch ends it; rewind brings you home. Image first, passage far extension.','print travel(1969);','Software: working simulation. Time travel: not demonstrated. Gate One first.']
   };
   var exploreEl = document.getElementById('animExplore');
@@ -1082,6 +1131,12 @@ DRAW.window = function (x, t) {
     e.preventDefault();
     var a = document.createElement('a');
     a.href = cv.toDataURL('image/png'); a.download = 'maat-vortex-universe.png'; a.click();
+  };
+  document.getElementById('fPhoton').onclick = function (e) {
+    e.preventDefault(); photonOn = !photonOn;
+    e.target.textContent = photonOn ? '📡 Photon scan on model' : '📡 Photon scan off';
+    if (photonOn) showAnim('photon');
+    draw();
   };
   document.getElementById('fSpeak').onclick = function (e) {
     e.preventDefault();
@@ -1269,6 +1324,118 @@ DRAW.window = function (x, t) {
     srcNode.connect(g); g.connect(actx.destination); srcNode.start();
     document.getElementById('bnOut').textContent = 'Playing ' + name(b) + ' at β = ' + b.toFixed(1) +
       '. Higher β: energy piles into low frequencies, the sound gets darker and quieter between swells — the carved quiet. Your bath concept, measured: shape it, control it, compare interference before and after.';
+  };
+})();
+
+
+// ---- Photon Scanner: sound + voice + OCR ----
+(function () {
+  var cv = document.getElementById('phCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 420, img = null, sweep = -1, micData = null, t = 0;
+  var out = document.getElementById('phOut');
+  function draw() {
+    t += 0.03;
+    x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H);
+    for (var si = 0; si < 120; si++) {
+      x.fillStyle = 'rgba(255,255,255,.5)';
+      x.beginPath(); x.arc((si * 733) % W, (si * 389) % H, 1.1, 0, 6.283); x.fill();
+    }
+    if (img) {
+      var s = Math.min((W - 80) / img.width, (H - 90) / img.height);
+      var w = img.width * s, h = img.height * s, ox = (W - w) / 2, oy = 36;
+      x.drawImage(img, ox, oy, w, h);
+      x.strokeStyle = '#22c55e'; x.lineWidth = 2; x.strokeRect(ox, oy, w, h);
+      if (sweep >= 0 && sweep <= 1) {
+        var sy = oy + h * sweep;
+        var g = x.createLinearGradient(0, sy - 26, 0, sy + 26);
+        g.addColorStop(0, 'rgba(34,197,94,0)'); g.addColorStop(0.5, 'rgba(34,197,94,.55)'); g.addColorStop(1, 'rgba(34,197,94,0)');
+        x.fillStyle = g; x.fillRect(ox, sy - 26, w, 52);
+        x.fillStyle = '#7ee787'; x.fillRect(ox, sy - 1.5, w, 3);
+        sweep += 0.008;
+      }
+    } else {
+      x.strokeStyle = '#30363d'; x.setLineDash([8, 8]); x.strokeRect(180, 60, W - 360, H - 150); x.setLineDash([]);
+      x.fillStyle = '#c9d1d9'; x.font = 'bold 22px system-ui'; x.textAlign = 'center';
+      x.fillText('📡 upload an image to scan its photons', W / 2, H / 2 - 10);
+      x.font = '16px system-ui'; x.fillText('OCR text · sound spectrum · voice verdict', W / 2, H / 2 + 24);
+    }
+    if (micData) {
+      for (var i = 0; i < 64; i++) {
+        var v = micData[i] / 255;
+        x.fillStyle = v > 0.7 ? '#f5c542' : '#22c55e';
+        x.fillRect(40 + i * 13, H - 34 - v * 90, 9, v * 90);
+      }
+      x.fillStyle = '#c9d1d9'; x.font = '14px system-ui'; x.textAlign = 'left';
+      x.fillText('sound spectrum — live microphone', 40, H - 136);
+    }
+    x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
+    x.fillText('photon scanner · light in, truth out', 16, H - 12);
+  }
+  setInterval(draw, 50); draw();
+  document.getElementById('phFile').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var im = new Image();
+    im.onload = function () { img = im; sweep = 0; out.textContent = 'Image loaded: ' + f.name + ' (' + im.width + '×' + im.height + '). Run Photon sweep + OCR.'; };
+    im.src = URL.createObjectURL(f);
+  });
+  function loadOCR() {
+    return new Promise(function (res, rej) {
+      if (window.Tesseract) return res(window.Tesseract);
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      sc.onload = function () { res(window.Tesseract); };
+      sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  document.getElementById('phOCR').onclick = function (e) {
+    e.preventDefault();
+    if (!img) { out.textContent = 'Upload an image first — the scanner needs photons.'; return; }
+    sweep = 0;
+    out.textContent = 'Photon sweep running… loading OCR engine…';
+    loadOCR().then(function (T) {
+      return T.recognize(img.src, 'eng');
+    }).then(function (r) {
+      var text = (r.data.text || '').trim();
+      var words = text ? text.split(/\s+/).length : 0;
+      out.textContent = 'OCR complete · ' + words + ' words · confidence ' + Math.round(r.data.confidence || 0) + '%\n\n' +
+        (text || '(no text found in the photons)') +
+        '\n\nMAAT verdict: text extracted is documented from this image; claims inside it still need source + verdict.';
+    }).catch(function (err) {
+      out.textContent = 'OCR could not load or run: ' + (err && err.message ? err.message : err) + '. Check connection and try again.';
+    });
+  };
+  document.getElementById('phMic').onclick = function (e) {
+    e.preventDefault();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { out.textContent = 'Microphone not available in this browser.'; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var ac = new (window.AudioContext || window.webkitAudioContext)();
+      var an = ac.createAnalyser(); an.fftSize = 256;
+      ac.createMediaStreamSource(stream).connect(an);
+      micData = new Uint8Array(an.frequencyBinCount);
+      setInterval(function () { an.getByteFrequencyData(micData); }, 60);
+      out.textContent = 'Sound scan live. Speak or play sound — the spectrum at the bottom of the scanner is your room, measured.';
+    }).catch(function () { out.textContent = 'Microphone permission denied or unavailable.'; });
+  };
+  document.getElementById('phVoice').onclick = function (e) {
+    e.preventDefault();
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { out.textContent = 'Voice recognition not supported in this browser. Sound scan and OCR still work.'; return; }
+    var rec = new SR(); rec.lang = 'en-US';
+    out.textContent = 'Listening… speak now.';
+    rec.onresult = function (ev) {
+      var said = ev.results[0][0].transcript;
+      out.textContent = 'Voice heard: "' + said + '"\nMAAT: a spoken claim still needs source + verdict before it upgrades.';
+    };
+    rec.onerror = function () { out.textContent = 'Voice recognition stopped or was denied.'; };
+    rec.start();
+  };
+  document.getElementById('phSpeak').onclick = function (e) {
+    e.preventDefault();
+    try {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent.slice(0, 600)));
+    } catch (err) { out.textContent += '\nSpeech not available in this browser.'; }
   };
 })();
 
