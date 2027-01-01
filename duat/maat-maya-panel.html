@@ -1,0 +1,21 @@
+<!-- MAAT trains Maya — panel snippet for vortex.html (parent integrates; do not paste into Maya index.html).
+     Requires: maat-maya-training-state.json + maat-maya-training.html deployed at repo root. -->
+<section id="maat-maya-training-panel" style="border:1px solid #1d3a5f;border-radius:10px;padding:16px;margin:14px 0;background:#0a1526;color:#e8f1fc;font-family:ui-monospace,Menlo,Consolas,monospace">
+  <h2 style="color:#d99a4e;letter-spacing:.12em;text-transform:uppercase;font-size:16px;margin:0 0 8px">MAAT Trains Maya</h2>
+  <p id="maat-maya-panel-line" style="color:#9db8d6;margin:0 0 10px">Loading training progress…</p>
+  <p style="margin:0"><a href="maat-maya-training.html" style="color:#57c7ff">Full progress: curriculum, charts, verdict breakdown, feedback examples</a></p>
+  <p style="color:#9db8d6;font-size:13px;margin:10px 0 0">Mechanism plain: deterministic student model trained by MAAT verdict feedback, beside live Maya.
+  Live Maya untouched; wiring trained rules into her needs Jawanza approval. Not human-like learning, not consciousness.</p>
+</section>
+<script>
+(function(){'use strict';var el=document.getElementById('maat-maya-panel-line');if(!el)return;
+var pct=function(x){return (x*100).toFixed(1)+'%';};
+fetch('maat-maya-training-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(s){var b=s.latest.baseline,f=s.latest.final;
+el.textContent='Held-out verdict accuracy '+pct(b.heldOutAccuracy)+' → '+pct(f.heldOutAccuracy)+
+' · refusal rate '+pct(b.refusalRate)+' → '+pct(f.refusalRate)+
+' · source attached '+pct(b.sourceRate)+' → '+pct(f.sourceRate)+
+' · '+s.latest.generations+' generations · recorded '+s.latest.timestamp;})
+.catch(function(){el.textContent='Training state not reachable yet — open the full progress page to run it in-browser.';});
+})();
+</script>
