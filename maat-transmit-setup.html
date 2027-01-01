@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAAT Transmit Setup — All Countries, Legal Route</title><style>body{margin:0;background:#07111f;color:#e8f0f8;font-family:system-ui,sans-serif}main{max-width:900px;margin:auto;padding:20px}section{background:#0d1d33;border:1px solid #2a4a73;border-radius:14px;padding:16px;margin:14px 0}h1{font-size:28px}h2{color:#f0b35e}.warn{color:#ffb3b3;font-weight:700}a{color:#8fd0ff}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2a4a73;padding:6px;text-align:left}button{background:#f0b35e;border:0;padding:10px 14px;border-radius:10px;font-weight:700}pre{white-space:pre-wrap}</style></head><body><main>
+<h1>MAAT Transmit Setup</h1><p>Frequencies translate into MAAT code. Transmitting to a satellite is set up legally — everything possible prepared, personal steps named plain.</p>
+<p class="warn">Transmission status: NOT transmitted. No RF sent. License/callsign TBD — never invented.</p>
+<section><h2>0 · FREE PATH FIRST — $0</h2><div id="free"></div><div id="unavoid"></div><h3>Free space sounds / data sources</h3><div id="freesrc"></div><h3>Paid — OPTIONAL, separated, no pressure</h3><div id="paid"></div></section>
+<section><h2>1 · His personal steps (cannot be done for him)</h2><div id="ceil"></div><div id="accounts"></div></section>
+<section><h2>2 · Home path: United States FCC Technician</h2><div id="us"></div></section>
+<section><h2>3 · All countries equal</h2><div id="countries"></div><div id="recip"></div></section>
+<section><h2>4 · Satellite targets</h2><div id="sats"></div></section>
+<section><h2>5 · Ground station</h2><div id="bom"></div></section>
+<section><h2>6 · Packet + interlocks</h2><button id="pkt">Build packet / check interlocks</button><pre id="out"></pre></section>
+<section><h2>7 · MAAT practice exam</h2><div id="quiz"></div><button id="score">Score practice</button><pre id="qout"></pre></section>
+</main><script src="duat/maat-transmit-setup.js?v=20270101free"></script><script>
+var M=window.MaatTransmit,esc=function(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+free.innerHTML='<ul>'+M.FREE_PATH.map(x=>'<li><a href="'+x.url+'">'+esc(x.item)+'</a> — <b>'+esc(x.cost)+'</b> — '+esc(x.note)+'</li>').join('')+'</ul>';unavoid.innerHTML='<p class="warn">Only unavoidable cost: '+esc(M.UNAVOIDABLE_FEE.item)+' '+esc(M.UNAVOIDABLE_FEE.cost)+' — '+esc(M.UNAVOIDABLE_FEE.note)+'</p>';freesrc.innerHTML=M.FREE_SOURCES.map(x=>'<p><a href="'+x.url+'">'+esc(x.name)+'</a> — '+esc(x.kind)+' — '+esc(x.note)+'</p>').join('');paid.innerHTML='<ul>'+M.PAID_OPTIONAL.map(x=>'<li>'+esc(x.item)+' — '+esc(x.cost)+' — '+esc(x.note)+'</li>').join('')+'</ul>';
+ceil.innerHTML='<ul>'+M.CEILINGS.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+accounts.innerHTML=M.ACCOUNTS.map(a=>'<p><a href="'+a.url+'">'+esc(a.name)+'</a> — '+esc(a.hisStep)+'</p>').join('');
+us.innerHTML='<p>'+esc(M.US_PATH.exam)+' · '+esc(M.US_PATH.pool)+'</p><p>Fees verified '+M.VERIFIED+': exam '+esc(M.US_PATH.fees.examSession)+'; FCC '+esc(M.US_PATH.fees.fccApplication)+'; FRN '+esc(M.US_PATH.fees.frn)+'</p><ol>'+M.US_PATH.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>Topics: '+M.US_PATH.topics.join(', ')+'</p><p>'+esc(M.US_PATH.timeline)+'</p>';
+countries.innerHTML='<table><tr><th>Country</th><th>Regulator</th><th>Route</th><th>IARU</th></tr>'+M.COUNTRIES.map(c=>'<tr><td>'+esc(c.country)+'</td><td>'+esc(c.regulator)+'</td><td>'+esc(c.route)+'</td><td>'+c.iaru+'</td></tr>').join('')+'</table><p>Fees/rules outside US: verify-local, not invented.</p>';
+recip.innerHTML='<p>'+esc(M.RECIPROCAL.cept)+'</p><p>'+esc(M.RECIPROCAL.iarp)+'</p><p>IARU R1 '+esc(M.IARU_REGIONS[1])+'<br>R2 '+esc(M.IARU_REGIONS[2])+'<br>R3 '+esc(M.IARU_REGIONS[3])+'</p>';
+sats.innerHTML='<table><tr><th>Satellite</th><th>Origin</th><th>Up/Down MHz</th><th>Status</th></tr>'+M.SATELLITES.map(s=>'<tr><td><a href="'+s.source+'">'+esc(s.name)+'</a><br>'+esc(s.mode)+'</td><td>'+esc(s.origin)+'</td><td>'+s.uplinkMHz+' / '+s.downlinkMHz+'</td><td>'+esc(s.status)+'</td></tr>').join('')+'</table><p>Pass: Gpredict with current TLEs, check AMSAT status same day, Doppler shifts kHz on LEO — tune through pass.</p>';
+bom.innerHTML=M.BOM.map(b=>'<h3>'+esc(b.tier)+' — '+esc(b.cost)+'</h3><ul>'+b.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'<p>Software: '+M.SOFTWARE.map(s=>esc(s.name)+' ('+esc(s.use)+')').join('; ')+'</p>';
+pkt.onclick=function(){out.textContent=JSON.stringify({packet:M.packet(),interlock:M.interlock({})},null,2)};
+quiz.innerHTML=M.PRACTICE.map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>'+q.a.map((a,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'"> '+esc(a)+'</label><br>').join('')+'</p>').join('');
+score.onclick=function(){var ans=M.PRACTICE.map((q,i)=>{var e=document.querySelector('input[name=q'+i+']:checked');return e?+e.value:-1});qout.textContent=JSON.stringify(M.scorePractice(ans))+' Glyph drill keeper '+M.glyphDrill().keeper;};
+</script></body></html>
