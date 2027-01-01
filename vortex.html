@@ -403,7 +403,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </footer>
 
 
-<script src="duat/lang.js"></script>
+<script src="duat/lang.js?v=20261231tt"></script>
 <script>
 var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
 document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
@@ -415,7 +415,7 @@ document.getElementById('runBtn').onclick = function () {
     out.textContent = 'Error: ' + e.message;
   }
 };
-fetch('duat/lang.js').then(function (r) { return r.text(); })
+fetch("duat/lang.js?v=20261231tt").then(function (r) { return r.text(); })
   .then(function (t) { document.getElementById('codeOut').textContent = t; })
   .catch(function () { document.getElementById('codeOut').textContent = 'Open lang.js from the link above.'; });
 
