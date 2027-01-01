@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAAT NASA Sounds — Verdicts, Frequencies, Black Noise Lab</title>
+<title>MAAT Agency Space Sounds — America First, ESA/JAXA/CSA</title>
 <style>
 :root{--bg:#050914;--panel:#0b1226;--line:#1d2b52;--text:#e8eefc;--muted:#9fb0d8;--gold:#e8b34b;--cyan:#57d7ff;--ok:#5eeaa0;--bad:#ff7a7a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
@@ -13,24 +13,27 @@ select,input[type=range]{min-height:48px}label{display:block;margin:10px 0;color
 canvas{width:100%;height:160px;background:#04070f;border:1px solid var(--line);border-radius:10px}.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
 a{color:var(--cyan)}audio{width:100%;margin:8px 0}.real{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.kind{color:var(--gold)}@media(max-width:640px){table{font-size:.76rem}th,td{padding:5px 4px}}
 </style></head><body><main>
-<h1>MAAT NASA Sounds from Beyond</h1>
+<h1>MAAT Agency Space Sounds — America First</h1>
 <p class="sub">One code: MAAT. Keeper 9. No claim without source + verdict. Source saved:
 <a href="https://www.nasa.gov/sounds-from-beyond/">NASA Sounds from Beyond</a> (accessed 2027-01-01).
-Real NASA audio below streams directly from nasa.gov; no NASA files are downloaded or hosted here. For sound file use policy, see NASA media usage guidelines (linked on the source page). Lab sounds further down are synthesized recreations, labeled plainly and kept separate.</p>
+America first: all usable searched US information plugged into code first — NASA real audio, verdicts, frequencies, black-noise lab, glyph training. Then ESA, ESA/JAXA BepiColombo, NASA/ESA/CSA Webb. Wow! Signal stays verdict-only on its own page, not expanded here. Real NASA audio streams from nasa.gov; agency audio links to official pages only (licenses vary, nothing hosted/hotlinked). Lab sounds are synthesized recreations, labeled plainly.</p>
 
-<section><h2>Real NASA Space Sounds — Play the Actual Files</h2>
+<section><h2>1 · America First — Real NASA Space Sounds, Play the Actual Files</h2>
 <p class="sub">Streamed from NASA. Perseverance = actual microphone audio on Mars. Marsquake = seismometer sonification sped up. Juno = radio emissions converted to audio. Credits per NASA page.</p>
 <div id="realAudio"></div></section>
 
-<section><h2>Verdict Catalog — What Each Sound Actually Is</h2><div id="catalog"></div>
+<section><h2>2 · America — NASA Verdict Catalog</h2><div id="catalog"></div>
 <pre id="claims"></pre></section>
 
-<section><h2>Frequency Table — How Each Frequency Feeds the Code</h2>
-<p class="sub">Dominant Hz maps log-scale to glyph sector 1–9, then glyph tone Hz and detection filter center.
-Only Ingenuity 84 Hz is verified from the NASA page; other frequencies are recreation design values, not measured NASA data.</p>
+<section><h2>3 · Frequencies Into Code — America First, Then Agencies</h2>
+<p class="sub">Dominant Hz maps log-scale to glyph sector 1–9, then glyph tone Hz and detection filter center. US rows first. Verified: Ingenuity 84 Hz (NASA) and Rosetta comet 40–50 millihertz ×~10000 = 400–500 Hz audible (ESA, 450 midpoint). Others recreation design values, not measured agency data.</p>
 <div id="freq"></div></section>
 
-<section><h2>Black Noise Lab — Recreation Test Signals</h2>
+<section><h2>4 · Other Countries — ESA / ESA-JAXA BepiColombo / NASA-ESA-CSA</h2>
+<p class="sub">Official pages verified 2027-01-01. Link-only play: licenses vary per entry, no hosting or hotlink embed. Rosetta comet audio copyright protected, NOT CC. Cluster/Philae CC BY-SA 3.0 IGO. ISRO/CNSA/Roscosmos: no verified public space-sound library found — thin/none, nothing invented.</p>
+<div id="agency"></div></section>
+
+<section><h2>5 · Black Noise Lab — Recreation Test Signals (US + Agency Profiles)</h2>
 <label>Profile <select id="profile"></select></label>
 <label>Noise beta <span id="betaV">2.5</span> (black-noise region)
 <input id="beta" type="range" min="0" max="4" step="0.1" value="2.5" style="width:100%"></label>
@@ -39,7 +42,7 @@ Only Ingenuity 84 Hz is verified from the NASA page; other frequencies are recre
 <button id="run">Synthesize + Detect</button> <button id="play">Play Recreation</button>
 <canvas id="wave" width="880" height="160"></canvas><pre id="labOut">—</pre></section>
 
-<section><h2>Glyph / Sound-Modeler Training Feed</h2>
+<section><h2>6 · Glyph / Sound-Modeler Training Feed</h2>
 <p class="sub">Frequency features train a nearest-centroid student beside Maya: dominant Hz to sector
 (circuit 1-2-4-8-7-5 gold, flip 3-6 blue, keeper 9 center). Curriculum-bound synthetic features; live Maya untouched.</p>
 <button id="train">Run Training</button><pre id="trainOut">—</pre></section>
@@ -49,7 +52,10 @@ InSight: seismometer vibration sonifications, sped up / pitch-raised - documente
 Juno Ganymede: radio emissions converted to audio - documented.
 Sound traveling through vacuum as audio: contradicted.
 Real audio section streams NASA files from nasa.gov; recreations in the lab are synthesized test signals, not NASA recordings.
-Frequency values except Ingenuity 84 Hz are recreation design values.</pre></section>
+Frequency values except Ingenuity 84 Hz and Rosetta 400-500 Hz derived audible shift are recreation design values.
+ESA/JAXA/CSA entries link to official pages only; licenses vary, Rosetta comet NOT CC.
+ISRO/CNSA/Roscosmos: no verified public library found, nothing invented.
+Wow! verdict-only elsewhere, not expanded here.</pre></section>
 </main>
 <script src="duat/maat-nasa-sounds.js"></script>
 <script>
@@ -61,8 +67,10 @@ M.CATALOG.map(function(c){return '<tr><td>'+esc(c.title)+'<br><span style="color
 document.getElementById('claims').textContent=M.CLAIMS.map(function(c){return c.text+' — '+c.verdict;}).join('\n')+
 '\nassertClaim("All NASA space sounds are direct microphone recordings", proven): '+
 JSON.stringify(M.assertClaim('All NASA space sounds are direct microphone recordings','proven'));
-document.getElementById('freq').innerHTML='<table><tr><th>Profile</th><th>Dominant</th><th>Basis</th><th>Sector</th><th>Glyph tone</th><th>Filter</th></tr>'+
-M.FREQ_TABLE.map(function(f){return '<tr><td>'+esc(f.label)+'</td><td>'+f.dominantHz+' Hz<br>'+f.bandHz[0]+'–'+f.bandHz[1]+' Hz</td><td>'+(f.verified?'<span class="ok">verified</span>':'recreation')+'<br>'+esc(f.basis)+'</td><td>'+f.sector+' · '+f.role+'</td><td>'+f.glyphToneHz+' Hz</td><td>'+f.filterCenterHz+' Hz</td></tr>';}).join('')+'</table>';
+document.getElementById('freq').innerHTML='<table><tr><th>Agency</th><th>Profile</th><th>Dominant</th><th>Basis</th><th>Sector</th><th>Glyph tone</th><th>Filter</th></tr>'+
+M.FREQ_TABLE.map(function(f){return '<tr><td>'+esc(f.agency)+'</td><td>'+esc(f.label)+'</td><td>'+f.dominantHz+' Hz<br>'+f.bandHz[0]+'–'+f.bandHz[1]+' Hz</td><td>'+(f.verified?'<span class="ok">verified</span>':'recreation')+'<br>'+esc(f.basis)+'</td><td>'+f.sector+' · '+f.role+'</td><td>'+f.glyphToneHz+' Hz</td><td>'+f.filterCenterHz+' Hz</td></tr>';}).join('')+'</table>';
+document.getElementById('agency').innerHTML=M.AGENCY_CATALOG.map(function(a){var f=M.FREQ_TABLE.filter(function(x){return x.id===a.id;})[0];
+return '<div class="real"><strong>'+esc(a.agency)+' · '+esc(a.title)+'</strong><br><span class="kind">'+esc(a.kind)+' — '+esc(a.verdict)+'</span> · '+esc(a.date)+' · '+esc(a.mission)+'<br><span class="sub">'+esc(a.note)+'</span><br><span class="sub">Frequency into code: '+(f?f.dominantHz+' Hz -> sector '+f.sector+' ('+f.role+') -> glyph tone '+f.glyphToneHz+' Hz · filter '+f.filterCenterHz+' Hz · '+(f.verified?'verified':'recreation'):'')+'</span><br><span class="sub">License: '+esc(a.license)+' · Credit: '+esc(a.credit)+'</span><br><a href="'+a.sourceUrl+'">Official agency page — play there</a></div>';}).join('')+'<p class="sub">'+esc(M.OTHER_AGENCIES.note)+'</p>';
 var sel=document.getElementById('profile');
 Object.keys(M.PROFILES).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=M.PROFILES[id].label;sel.appendChild(o);});
 var last=null,ctx=null;
