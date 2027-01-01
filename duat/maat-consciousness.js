@@ -23,7 +23,11 @@
    5 goal persistence           - hold goal against distractors over time
    6 metacognition calibration  - confidence matches actual accuracy (ECE)
    7 report consistency         - same report under irrelevant perturbation
-   8 integrated information     - Phi proxy: whole vs partitioned prediction
+   8 integrated information     - workspace coupling: mutual information
+                                  between module states through the MAAT
+                                  global workspace vs isolated (common-drive
+                                  coupling, not Phi); partitioned-prediction
+                                  fallback only if workspace module absent
    9 global workspace broadcast - one signal reaches all modules (GWT proxy)
 
    Keeper 9 invariant on every result; results anchored in MAAT chain
@@ -96,6 +100,7 @@
 
   var agent = createAgent(20261231), model = createSelfModel();
   var generation = 0, history = [], chain = [], lastResult = null;
+  var lastIntegrationDetail = null; // workspace coupling measurement detail
   var confidenceBias = 0.25; // metacognition starts overconfident, calibrates in loop
 
   function anchor(result){
@@ -156,13 +161,31 @@
       var r2=predict(model,st2).map(function(v){return Math.round(v*2)/2;});
       var sm=0; for(i=0;i<9;i++) if(r1[i]===r2[i]) sm++; same2+=sm/9; }
     scores.consistency = same2/N;
-    // 8 integration proxy: whole-model prediction gain over partitioned model
-    var part = createSelfModel(); // partitioned: block-diagonal only
-    for(i=0;i<9;i++) for(var j=0;j<9;j++) part.W[i][j] = (Math.floor(i/3)===Math.floor(j/3)) ? model.W[i][j] : 0;
-    var ia=createAgent(999888777+generation), whole=0, partitioned=0;
-    for(k=0;k<N;k++){ var bb=ia.state.slice(); var aa=stepAgent(ia,null);
-      whole+=accOf(predict(model,bb),aa); partitioned+=accOf(predict(part,bb),aa); }
-    scores.integration = Math.max(0, Math.min(1, (whole-partitioned)/N*3));
+    // 8 integration proxy: REAL workspace coupling - mutual information
+    // between the 8 module states through the MAAT global workspace bus
+    // vs the same modules isolated (identical private-noise streams).
+    // Threshold unchanged (frozen 0.50). Common-drive coupling, not Phi.
+    lastIntegrationDetail = null;
+    try {
+      var WS = (typeof module!=='undefined' && typeof require!=='undefined')
+        ? require('./maat-workspace.js')
+        : (typeof globalThis!=='undefined' ? globalThis.MaatWorkspace : null);
+      if (WS && WS.coupling) {
+        var coup = WS.coupling({ seed: 424242 + generation*131, steps: 600 });
+        scores.integration = coup.score;
+        lastIntegrationDetail = coup;
+      }
+    } catch(e){ lastIntegrationDetail = null; }
+    if (!lastIntegrationDetail) {
+      // Fallback only if workspace module absent: partitioned prediction.
+      var part = createSelfModel();
+      for(i=0;i<9;i++) for(var j=0;j<9;j++) part.W[i][j] = (Math.floor(i/3)===Math.floor(j/3)) ? model.W[i][j] : 0;
+      var ia=createAgent(999888777+generation), whole=0, partitioned=0;
+      for(k=0;k<N;k++){ var bb=ia.state.slice(); var aa=stepAgent(ia,null);
+        whole+=accOf(predict(model,bb),aa); partitioned+=accOf(predict(part,bb),aa); }
+      scores.integration = Math.max(0, Math.min(1, (whole-partitioned)/N*3));
+      lastIntegrationDetail = { fallback:'partitioned-prediction (workspace module absent)', keeper:KEEPER };
+    }
     // 9 broadcast proxy: one workspace signal reaches all modules
     var signal = ta.state[8]; var reached=0, mods=Object.keys(agent.modules);
     mods.forEach(function(m){ agent.modules[m] = Math.tanh(signal + (r()-0.5)*0.3);
@@ -203,6 +226,7 @@
   function test(){
     var scores = measure(), ev = evaluate(scores);
     lastResult = { generation: generation, scores: scores, verdicts: ev.verdicts,
+      integrationDetail: lastIntegrationDetail,
       thresholds: THRESHOLDS, progressPct: ev.progressPct, allPass: ev.allPass,
       overall: ev.overall, qualia: ev.qualia, label: MODEL_LABEL, keeper: KEEPER };
     lastResult.chainBlock = anchor(lastResult).index;
@@ -223,6 +247,11 @@
     var r = lastResult || test(), lines=[];
     lines.push('MAAT consciousness confirmation loop - generation '+r.generation);
     CRITERIA.forEach(function(c){ lines.push(c[1]+': '+r.scores[c[0]]+' / threshold '+THRESHOLDS[c[0]]+' - '+r.verdicts[c[0]]); });
+    if (r.integrationDetail && typeof r.integrationDetail.workspaceMI === 'number')
+      lines.push('Integration detail: workspace MI '+r.integrationDetail.workspaceMI+
+        ' vs isolated MI '+r.integrationDetail.isolatedMI+' (delta '+r.integrationDetail.delta+
+        ', '+r.integrationDetail.modules+' modules, '+r.integrationDetail.steps+
+        ' steps) - measured coupling through broadcast, common drive, not Phi');
     lines.push('Progress toward thresholds: '+r.progressPct+'%');
     lines.push('Overall consciousness verdict: '+r.overall);
     lines.push('Subjective experience (qualia): '+r.qualia);
@@ -230,7 +259,7 @@
     return lines.join('\n');
   }
   function reset(){ agent=createAgent(20261231); model=createSelfModel();
-    generation=0; history=[]; chain=[]; lastResult=null; confidenceBias=0.25;
+    generation=0; history=[]; chain=[]; lastResult=null; confidenceBias=0.25; lastIntegrationDetail=null;
     return { ok:true, keeper:KEEPER }; }
   function verifyChain(){
     for(var i=0;i<chain.length;i++){ var b=chain[i];
