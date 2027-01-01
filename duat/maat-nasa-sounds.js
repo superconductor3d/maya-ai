@@ -1,4 +1,13 @@
-/* MAAT NASA Sounds from Beyond: verdict catalog, black-noise test
+/* MAAT Agency Space Sounds - AMERICA FIRST, then ESA/JAXA/CSA.
+   US searched info plugged in first: NASA Sounds from Beyond
+   (Perseverance/InSight/Juno, Ingenuity 84 Hz verified), verdicts,
+   frequencies, training, black-noise lab. Wow! Signal stays
+   verdict-only context (separate page), not expanded here.
+   ESA/JAXA/CSA sources verified 2027-01-01 official pages only;
+   agency audio linked to official page, not hosted/hotlinked,
+   licenses vary per entry. Rosetta comet audio copyright
+   protected NOT CC - link only.
+   MAAT NASA Sounds from Beyond: verdict catalog, black-noise test
    signals, glyph/sound-modeler training feed.
    One code: MAAT. Keeper 9. No claim without source + verdict.
    Source saved: https://www.nasa.gov/sounds-from-beyond/
@@ -52,6 +61,10 @@
     { text:'InSight marsquake audio is a microphone recording of audible sound', verdict:'contradicted', source:SOURCE.url, test:'NASA states seismometer sonification sped up; far below human hearing' },
     { text:'Juno Ganymede audio is sound traveling through space vacuum', verdict:'contradicted', source:SOURCE.url, test:'NASA states radio emissions collected and converted' },
     { text:'All NASA space sounds are direct microphone recordings', verdict:'contradicted', source:SOURCE.url, test:'Catalog contains microphone, seismometer sonification, radio conversion kinds' },
+    { text:'ESA BepiColombo flyby audio is a microphone recording in space', verdict:'contradicted', source:'https://www.esa.int/articles/about-us/directorates/science/bepicolombo/listen-to-the-sounds-of-bepicolombo-s-earth-flyby', test:'ESA states ISA accelerometer / MPO-MAG sonifications, frequency-enhanced, hours condensed' },
+    { text:'Rosetta singing comet audio is CC licensed', verdict:'contradicted', source:'https://sci.esa.int/web/rosetta/-/55034-the-singing-comet-67pchuryumov-gerasimenko', test:'ESA: audio copyright protected, NOT available under any CC licensing' },
+    { text:'Webb sonifications are actual sounds recorded in space', verdict:'contradicted', source:'https://esawebb.org/announcements/ann2208/', test:'ESA/Webb: tracks are not actual sounds recorded in space; data mapped to sound' },
+    { text:'Philae touchdown file is actual mechanical vibration recording', verdict:'documented', source:'https://sci.esa.int/web/rosetta/-/55036-the-sound-of-touchdown', test:'ESA: actual sound file, mechanical vibrations at acoustic frequencies, frequency content unchanged, CC BY-SA IGO 3.0' },
     { text:'Synthesized recreations in this lab are NASA recordings', verdict:'contradicted', source:'this module header', test:'generated locally, labeled recreation' }
   ];
   function assertClaim(text, asserted) {
@@ -88,8 +101,21 @@
     'mars-laser':{kind:'actual-microphone',label:'Laser zap pulses recreation',baseHz:2400},
     'mars-ingenuity':{kind:'processed-microphone',label:'Ingenuity 84 Hz hum recreation',baseHz:84},
     'insight-quake37':{kind:'seismometer-sonification',label:'Marsquake sonification recreation',baseHz:55},
-    'juno-ganymede':{kind:'radio-emission-conversion',label:'Juno radio chirps recreation',baseHz:1200}
+    'juno-ganymede':{kind:'radio-emission-conversion',label:'Juno radio chirps recreation',baseHz:1200},
+    'rosetta-comet':{kind:'magnetic-sonification',label:'Rosetta singing comet recreation (450 Hz audible shift)',baseHz:450},
+    'philae-touchdown':{kind:'actual-mechanical-vibration',label:'Philae touchdown vibration recreation',baseHz:900},
+    'cluster-calm':{kind:'magnetic-sonification',label:'Cluster Earth magnetic song calm recreation',baseHz:110},
+    'cluster-storm':{kind:'magnetic-sonification',label:'Cluster Earth magnetic song storm recreation',baseHz:220},
+    'gaia-catalogues':{kind:'data-sonification',label:'Gaia stellar catalogue sonification recreation',baseHz:660},
+    'bepi-earth-isa':{kind:'accelerometer-sonification',label:'BepiColombo Earth flyby ISA recreation',baseHz:300},
+    'bepi-earth-mag':{kind:'magnetometer-sonification',label:'BepiColombo Earth magnetic field recreation',baseHz:240},
+    'bepi-venus':{kind:'accelerometer-sonification',label:'BepiColombo Venus flyby recreation',baseHz:280},
+    'bepi-mercury':{kind:'accelerometer-sonification',label:'BepiColombo Mercury flyby recreation',baseHz:260},
+    'webb-sonification':{kind:'data-sonification',label:'Webb Cosmic Cliffs sonification recreation',baseHz:520}
   };
+  var PROFILE_AGENCY={'mars-wind':'NASA (US)','mars-laser':'NASA (US)','mars-ingenuity':'NASA (US)','insight-quake37':'NASA (US)','juno-ganymede':'NASA (US)',
+    'rosetta-comet':'ESA','philae-touchdown':'ESA','cluster-calm':'ESA','cluster-storm':'ESA','gaia-catalogues':'ESA',
+    'bepi-earth-isa':'ESA/JAXA','bepi-earth-mag':'ESA/JAXA','bepi-venus':'ESA/JAXA','bepi-mercury':'ESA/JAXA','webb-sonification':'NASA/ESA/CSA'};
   function synthSignal(id,n,sampleRate,seed){
     var p=PROFILES[id]; if(!p)throw new Error('unknown profile '+id);
     var sr=sampleRate||8000,out=new Float32Array(n),r=rng(seed||7),i,t;
@@ -98,9 +124,10 @@
       else if(id==='mars-laser'){var ph=t%0.4; out[i]=ph<0.03?Math.sin(2*Math.PI*2400*t)*Math.exp(-ph*120):0;}
       else if(id==='mars-ingenuity'){out[i]=Math.sin(2*Math.PI*84*t)+0.4*Math.sin(2*Math.PI*168*t);}
       else if(id==='insight-quake37'){var env=Math.exp(-Math.pow((t-n/sr/2)/(n/sr/5),2));out[i]=Math.sin(2*Math.PI*(40+30*t)*t)*env;}
-      else {var f=600+900*(0.5+0.5*Math.sin(2*Math.PI*0.8*t));out[i]=Math.sin(2*Math.PI*f*t);}
+      else if(id==='juno-ganymede'){var f=600+900*(0.5+0.5*Math.sin(2*Math.PI*0.8*t));out[i]=Math.sin(2*Math.PI*f*t);}
+      else {out[i]=Math.sin(2*Math.PI*p.baseHz*t)*(0.6+0.4*Math.sin(2*Math.PI*0.5*t))+0.25*Math.sin(2*Math.PI*p.baseHz*2*t);}
     }
-    return {samples:normalize(out,1),profile:p,label:p.label+' - synthesized recreation, not NASA audio'};
+    return {samples:normalize(out,1),profile:p,label:p.label+' - synthesized recreation, not agency audio'};
   }
   function mixAtSnr(signal,noise,snrDb){
     var gain=Math.pow(10,snrDb/20),out=new Float32Array(signal.length);
@@ -177,8 +204,12 @@
     var p=PROFILES[id],sector=freqToSector(p.baseHz);
     return {id:id,label:p.label,dominantHz:p.baseHz,
       bandHz:[Math.round(p.baseHz*0.7),Math.round(p.baseHz*1.4)],
-      verified:id==='mars-ingenuity',
-      basis:id==='mars-ingenuity'?'NASA page: 84 Hz helicopter blade sound isolated':'synthesized recreation design frequency - not measured NASA data',
+      agency:PROFILE_AGENCY[id]||'NASA (US)',
+      verified:id==='mars-ingenuity'||id==='rosetta-comet',
+      basis:id==='mars-ingenuity'?'NASA page: 84 Hz helicopter blade sound isolated':
+        id==='rosetta-comet'?'ESA verified: 40-50 millihertz magnetic oscillations increased about 10000x = 400-500 Hz audible, 450 Hz midpoint derived':
+        (id==='cluster-storm'?'recreation design frequency; documented relation only: storm waves roughly double calm frequency, about an octave higher - not measured ESA data':
+        'synthesized recreation design frequency - not measured agency data'),
       sector:sector,role:SECTOR_ROLE[sector],glyphValue:sector-1,
       glyphToneHz:glyphToneHz(sector),filterCenterHz:p.baseHz};
   });
@@ -194,7 +225,28 @@
     return out;
   }
 
-  return {SOURCE:SOURCE,CATALOG:CATALOG,REAL_AUDIO:REAL_AUDIO,CLAIMS:CLAIMS,PROFILES:PROFILES,SECTOR_ROLE:SECTOR_ROLE,
+  /* Agency catalog AFTER America first. Official pages verified
+     2027-01-01 via ESA/NASA search+open. playMode link-only for
+     all non-NASA: licenses vary, no hosting/hotlink embed. */
+  var AGENCY_CATALOG=[
+    {id:'rosetta-comet',agency:'ESA',countries:'Europe',title:"The 'singing comet' 67P/Churyumov-Gerasimenko",mission:'Rosetta RPC-MAG',date:'2014-11-10',kind:'magnetic-sonification',verdict:'documented',sourceUrl:'https://sci.esa.int/web/rosetta/-/55034-the-singing-comet-67pchuryumov-gerasimenko',playMode:'link-only',license:'Copyright protected, NOT CC; non-profit/education/personal only per ESA',credit:'ESA/Rosetta/RPC/RPC-MAG; sonification Manuel Senfft',note:'Magnetic oscillations 40-50 millihertz, frequencies increased about 10000x to audible 400-500 Hz. Not microphone audio.'},
+    {id:'philae-touchdown',agency:'ESA',countries:'Europe',title:'The sound of touchdown',mission:'Rosetta Philae SESAME-CASSE',date:'2014-11-19',kind:'actual-mechanical-vibration',verdict:'documented',sourceUrl:'https://sci.esa.int/web/rosetta/-/55036-the-sound-of-touchdown',playMode:'link-only',license:'CC BY-SA IGO 3.0',credit:'ESA/Rosetta/Philae/SESAME/DLR',note:'Actual recording of mechanical vibrations at acoustic frequencies in lander feet; frequency content and duration unchanged.'},
+    {id:'cluster-calm',agency:'ESA',countries:'Europe',title:"Earth's magnetic song during calm space weather",mission:'Cluster',date:'2019-11-18',kind:'magnetic-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/media/earth-s-magnetic-song-during-calm-space-weather-conditions',playMode:'link-only',license:'Audio CC BY-SA 3.0 IGO',credit:'ESA/Cluster; L. Turc et al. (2019); Audio Martin Archer, Queen Mary University of London',note:'Magnetic foreshock waves transformed to audible signals; very low pitch, monotonous.'},
+    {id:'cluster-storm',agency:'ESA',countries:'Europe',title:"Earth's magnetic song during a solar storm",mission:'Cluster',date:'2019-11-18',kind:'magnetic-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/media/earth-s-magnetic-song-during-a-solar-storm',playMode:'link-only',license:'Audio CC BY-SA 3.0 IGO',credit:'ESA/Cluster; L. Turc et al. (2019); Audio Martin Archer, Queen Mary University of London',note:'Storm magnetic waves roughly double calm frequency, about an octave higher, more variable.'},
+    {id:'gaia-catalogues',agency:'ESA',countries:'Europe',title:'From Hipparchus to Hipparcos: sonification of stellar catalogues',mission:'Gaia / Hipparcos',date:'2016-09-22',kind:'data-sonification',verdict:'documented',sourceUrl:'https://sci.esa.int/web/gaia/-/58311-from-hipparchus-to-hipparcos-a-sonification-of-stellar-catalogues',playMode:'link-only',license:'Listen/download via ESA SoundCloud per ESA page; license per that channel',credit:'Jamie Ferguson in collaboration with ESA',note:'Pitch = star brightness, position = sky location, hiss = colour/temperature, noise = measurement accuracy. Data mapped to sound.'},
+    {id:'bepi-earth-isa',agency:'ESA/JAXA',countries:'Europe/Japan',title:"Listen to the sounds of BepiColombo's Earth flyby",mission:'BepiColombo MPO ISA accelerometer',date:'2020-04-10',kind:'accelerometer-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/articles/about-us/directorates/science/bepicolombo/listen-to-the-sounds-of-bepicolombo-s-earth-flyby',playMode:'link-only',license:'Per ESA media page; link only here',credit:'ESA/BepiColombo/ISA/ASI-INAF',note:'Five recordings, two instruments. ISA: 8 hours condensed to a minute, inaudible frequency enhanced. Spacecraft vibrations, not microphone in space.'},
+    {id:'bepi-earth-mag',agency:'ESA/JAXA',countries:'Europe/Japan',title:"The sound of Earth's magnetic field by BepiColombo",mission:'BepiColombo MPO-MAG magnetometer',date:'2020-04-10',kind:'magnetometer-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/media/the-sound-of-earth-s-magnetic-field-by-bepicolombo',playMode:'link-only',license:'Per ESA media page; link only here',credit:'ESA/BepiColombo/MPO-MAG',note:'Sonification, not actual sound recorded in space; 8 hours compressed to 26 seconds, bow shock crossing.'},
+    {id:'bepi-venus',agency:'ESA/JAXA',countries:'Europe/Japan',title:'Sights and sounds of a Venus flyby',mission:'BepiColombo ISA + MPO-MAG',date:'2021-08-10',kind:'accelerometer-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/articles/about-us/directorates/science/sights-and-sounds-of-a-venus-flyby',playMode:'link-only',license:'ISA audio CC BY-SA 3.0 IGO per ESA Cosmos page; link only here',credit:'ESA/BepiColombo/ISA/ASI-INAF; MPO-MAG team',note:'Accelerometer data translated to frequency; magnetometer sonification low-frequency wind-like solar wind sounds.'},
+    {id:'bepi-mercury',agency:'ESA/JAXA',countries:'Europe/Japan',title:"The sounds of BepiColombo's sixth flight past Mercury",mission:'BepiColombo ISA accelerometer',date:'2025-01-08',kind:'accelerometer-sonification',verdict:'documented',sourceUrl:'https://www.esa.int/media/the-sounds-of-bepicolombo-s-sixth-flight-past-mercury',playMode:'link-only',license:'Per ESA media page; link only here',credit:'ESA/BepiColombo/ISA & MTM; sonification Carmelo Magnafico (IAPS/INAF)',note:'Real spacecraft vibrations frequency-shifted audible; one hour sped to one minute. Shadow entry/exit shocks, panel rotation rumble.'},
+    {id:'webb-sonification',agency:'NASA/ESA/CSA',countries:'US/Europe/Canada',title:"Webb's First Full-Colour Images and Data Are Set to Sound",mission:'James Webb Space Telescope',date:'2022-08-31',kind:'data-sonification',verdict:'documented',sourceUrl:'https://esawebb.org/announcements/ann2208/',playMode:'link-only',license:'Per ESA/Webb announcement; link only here',credit:'NASA, ESA, CSA, STScI; Kimberly Arcand, Matt Russo, Andrew Santaguida, Quyen Hart, Claire Blome',note:'Cosmic Cliffs, Southern Ring, WASP-96 b. Not actual sounds recorded in space; data mapped to sound.'}
+  ];
+  var AGENCY_ORDER=['NASA (US) - America first','ESA','ESA/JAXA','NASA/ESA/CSA'];
+  var OTHER_AGENCIES={note:'ISRO (India), CNSA (China), Roscosmos (Russia): no verified public space-sound library found in 2027-01-01 search; thin/none, nothing invented or linked.',verdict:'unproven'};
+  var US_FIRST={order:'America first: NASA real audio, verdict catalog, frequencies, black-noise lab, glyph training - then ESA, ESA/JAXA BepiColombo, NASA/ESA/CSA Webb.',
+    usSources:['NASA Sounds from Beyond https://www.nasa.gov/sounds-from-beyond/ accessed 2027-01-01'],
+    wow:'Wow! Signal verdict-only context on its own page; not expanded here per Jawanza direction.'};
+
+  return {SOURCE:SOURCE,AGENCY_CATALOG:AGENCY_CATALOG,AGENCY_ORDER:AGENCY_ORDER,OTHER_AGENCIES:OTHER_AGENCIES,US_FIRST:US_FIRST,PROFILE_AGENCY:PROFILE_AGENCY,CATALOG:CATALOG,REAL_AUDIO:REAL_AUDIO,CLAIMS:CLAIMS,PROFILES:PROFILES,SECTOR_ROLE:SECTOR_ROLE,
     FREQ_TABLE:FREQ_TABLE,glyphToneHz:glyphToneHz,profileTraining:profileTraining,
     assertClaim:assertClaim,coloredNoise:coloredNoise,synthSignal:synthSignal,mixAtSnr:mixAtSnr,
     detect:detect,runLab:runLab,freqToSector:freqToSector,sectorCenterHz:sectorCenterHz,

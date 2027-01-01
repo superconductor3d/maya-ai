@@ -13,7 +13,7 @@ ok('unknown claim refused',M.assertClaim('NASA recorded aliens','proven').refuse
 for(const id of Object.keys(M.PROFILES)){
   const lab=M.runLab(id,{snrDb:12,beta:2.5});
   ok('lab '+id+' snr target',Math.abs(lab.measuredSnrDb-12)<0.01);
-  ok('lab '+id+' labeled recreation',lab.label.includes('not NASA audio'));
+  ok('lab '+id+' labeled recreation',lab.label.includes('not agency audio'));
 }
 const strong=M.runLab('mars-laser',{snrDb:20,threshold:1.5});
 ok('strong detected',strong.detected===true&&strong.peakSigma>=1.5);
@@ -27,15 +27,26 @@ console.log('glyph feed baseline '+(tr.baselineAccuracy*100).toFixed(1)+'% held-
 ok('glyph training improves',tr.heldOutAccuracy>tr.baselineAccuracy&&tr.heldOutAccuracy>0.8);
 ok('training deterministic',M.trainGlyphFeed({}).heldOutAccuracy===tr.heldOutAccuracy);
 ok('examples verdict',tr.examples.every(e=>e.verdict==='documented'));
-ok('freq table 5 profiles',M.FREQ_TABLE.length===5);
-ok('only ingenuity verified freq',M.FREQ_TABLE.filter(f=>f.verified).length===1&&M.FREQ_TABLE.find(f=>f.verified).dominantHz===84);
-ok('unverified labeled recreation',M.FREQ_TABLE.filter(f=>!f.verified).every(f=>f.basis.includes('not measured NASA')));
+ok('freq table 15 profiles US first',M.FREQ_TABLE.length===15&&M.FREQ_TABLE.slice(0,5).every(f=>f.agency==='NASA (US)'));
+ok('verified freq ingenuity+rosetta',M.FREQ_TABLE.filter(f=>f.verified).length===2&&M.FREQ_TABLE.find(f=>f.id==='mars-ingenuity').dominantHz===84&&M.FREQ_TABLE.find(f=>f.id==='rosetta-comet').dominantHz===450);
+ok('unverified labeled recreation',M.FREQ_TABLE.filter(f=>!f.verified).every(f=>f.basis.includes('not measured')||f.basis.includes('recreation')));
 ok('freq feeds sector/tone/filter',M.FREQ_TABLE.every(f=>f.sector>=1&&f.sector<=9&&f.glyphToneHz===700+(f.sector-1)*150&&f.filterCenterHz===f.dominantHz));
-ok('profile training from frequencies',M.profileTraining().length===200&&M.profileTraining().every(e=>e.glyphToneHz>0));
+ok('profile training from frequencies',M.profileTraining().length===600&&M.profileTraining().every(e=>e.glyphToneHz>0));
 ok('real audio 7 NASA wav links',M.REAL_AUDIO.length===7&&M.REAL_AUDIO.every(r=>r.url.startsWith('https://www.nasa.gov/wp-content/uploads/')&&r.url.endsWith('.wav')));
 ok('real audio kinds labeled',M.REAL_AUDIO.filter(r=>r.kind.includes('microphone')).length===5&&M.REAL_AUDIO.some(r=>r.label.includes('sonification'))&&M.REAL_AUDIO.some(r=>r.label.includes('Radio')));
 ok('real audio credits present',M.REAL_AUDIO.every(r=>r.credit.length>5));
 ok('ingenuity real url',M.REAL_AUDIO.find(r=>r.id==='mars-ingenuity').url.includes('ingenuity'));
+ok('agency catalog 10',M.AGENCY_CATALOG.length===10);
+ok('agency order ESA JAXA CSA',M.AGENCY_CATALOG.some(a=>a.agency==='ESA')&&M.AGENCY_CATALOG.some(a=>a.agency==='ESA/JAXA')&&M.AGENCY_CATALOG.some(a=>a.agency==='NASA/ESA/CSA'));
+ok('agency link only official',M.AGENCY_CATALOG.every(a=>a.playMode==='link-only'&&(a.sourceUrl.includes('esa.int')||a.sourceUrl.includes('esawebb.org'))));
+ok('rosetta not CC',M.AGENCY_CATALOG.find(a=>a.id==='rosetta-comet').license.includes('NOT CC'));
+ok('cluster CC BY-SA',M.AGENCY_CATALOG.filter(a=>a.id.startsWith('cluster')).every(a=>a.license.includes('CC BY-SA')));
+ok('philae actual vibration',M.AGENCY_CATALOG.find(a=>a.id==='philae-touchdown').kind==='actual-mechanical-vibration');
+ok('bepi sonifications documented',M.AGENCY_CATALOG.filter(a=>a.id.startsWith('bepi')).length===4&&M.AGENCY_CATALOG.filter(a=>a.id.startsWith('bepi')).every(a=>a.kind.includes('sonification')&&a.verdict==='documented'));
+ok('webb not actual claim contradicted',M.assertClaim('Webb sonifications are actual sounds recorded in space','proven').refused===true);
+ok('us first order',M.US_FIRST.order.startsWith('America first')&&M.AGENCY_ORDER[0].includes('America first'));
+ok('other agencies honest',M.OTHER_AGENCIES.note.includes('ISRO')&&M.OTHER_AGENCIES.note.includes('nothing invented'));
+ok('agency freq feeds code',M.AGENCY_CATALOG.every(a=>{const f=M.FREQ_TABLE.find(x=>x.id===a.id);return f&&f.sector>=1&&f.glyphToneHz>0&&f.filterCenterHz===f.dominantHz;}));
 console.log('freq table '+M.FREQ_TABLE.map(f=>f.id+' '+f.dominantHz+'Hz->sector'+f.sector+'/'+f.role+' tone'+f.glyphToneHz+'Hz'+(f.verified?' verified':' recreation')).join(' | '));
 console.log('maat-nasa-sounds-test: '+pass+'/'+(pass+fail)+' passed');
 if(fail)process.exit(1);
