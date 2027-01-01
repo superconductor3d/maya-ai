@@ -847,6 +847,63 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 .then(render).catch(function(){offline('no maat-backend-state.json deployed yet.');});
 })();
 </script>
+<h3 id="feed">MAAT Feed — New Code and Data <button type="button" class="inWordsBtn" data-inwords="feed" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h3>
+<div id="maatFeedPanel">
+<p>Every backend batch, the loop eats new material instead of only re-running the same program: rotating public code chunks, real corpus train records, and Maya curriculum. Private material is never fed. Held-out test records are evaluation only, never trained. Numbers below render live from <code>maat-backend-state.json</code>, keeper 9.</p>
+<div id="maatFeedLatest" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">MAAT Feed: checking state…</div>
+<div style="overflow-x:auto"><table id="maatFeedTable"><thead><tr><th>Measure</th><th>Live value</th><th>Source / verdict</th></tr></thead><tbody id="maatFeedRows"><tr><td colspan="3">Checking state…</td></tr></tbody></table></div>
+<p id="maatFeedVerdict" style="font-size:13px;color:#f5c542"></p>
+</div>
+<script>
+(function(){
+var latest=document.getElementById('maatFeedLatest'),rows=document.getElementById('maatFeedRows'),
+verd=document.getElementById('maatFeedVerdict');
+if(!latest||!rows)return;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pct(v){return v==null||!isFinite(v)?'n/a':(v*100).toFixed(2)+'%';}
+function num(v,d){return v==null||!isFinite(v)?'n/a':Number(v).toFixed(d==null?2:d);}
+function offline(msg){latest.textContent='MAAT Feed OFFLINE — '+msg;
+rows.innerHTML='<tr><td colspan="3">OFFLINE — no feed numbers in deployed state yet, keeper 9.</td></tr>';
+if(verd)verd.textContent='Verdict: unproven until feed state is deployed; nothing faked as live.';}
+function render(s){
+var f=s&&s.feed;
+if(!f){offline('state has no feed object yet; backend feed starts with the next deployed state.');return null;}
+var cur=f.cursor||{},tot=f.totals||{},con=s.consciousness||{};
+var chunks=(f.chunks||[]).map(function(c){return c.source+'#'+c.chunk;}).join(', ')||'n/a';
+var topics=(f.curriculumSources||[]).map(function(c){return String(c).split('#curriculum/')[1]||c;}).join(', ')||'n/a';
+var delta=(f.realAccuracyDeltaPts!=null)?f.realAccuracyDeltaPts:
+(f.prevRealAccuracy!=null&&f.realAccuracy!=null?(f.realAccuracy-f.prevRealAccuracy)*100:null);
+var deltaTxt=delta==null?'climb vs previous batch: not carried in this state yet':
+'vs previous batch '+(delta>0?'+':'')+num(delta)+' pts'+(delta>0?' — climbing':delta<0?' — lower this batch':' — held');
+var codePct=tot.codeChunks?num(100*(cur.codeChunk||0)/tot.codeChunks,1)+'% of code cycle':'n/a';
+var dataPct=tot.trainRecords?num(100*(cur.dataRecord||0)/tot.trainRecords,1)+'% of train corpus':'n/a';
+latest.textContent='MAAT Feed ONLINE — generation '+s.generation+', fed '+(f.ingestedThisRun==null?'n/a':f.ingestedThisRun)+
+' records this batch, '+(f.recordsIngested==null?'n/a':f.recordsIngested)+' total ingested, real held-out accuracy '+
+pct(f.realAccuracy)+' ('+deltaTxt+'), synthetic accuracy '+pct(f.syntheticAccuracy)+' labeled synthetic, keeper 9.';
+var data=[
+['Generation',s.generation+' · symbols '+s.symbols+' · '+esc(s.status),'backend state · documented'],
+['Records fed',f.ingestedThisRun+' this batch · '+f.recordsIngested+' total · '+f.batchesFed+' batches fed','feed cursor · documented'],
+['Code chunks fed',chunks,'public code only · round-trip '+esc(f.roundTripsOk)],
+['Code cursor',(cur.codeChunk==null?'n/a':cur.codeChunk)+' / '+(tot.codeChunks||'n/a')+' chunks · cycle '+(cur.cycle||0)+' · '+codePct,(tot.codeSources||'n/a')+' public sources'],
+['Data cursor',(cur.dataRecord==null?'n/a':cur.dataRecord)+' / '+(tot.trainRecords||'n/a')+' train records · '+dataPct,'held-out '+(tot.testRecords||'n/a')+' test records never trained'],
+['Data sources this batch',(f.dataSources||[]).join(', ')||'n/a','real corpus train records'],
+['Curriculum topics',topics,'Maya curriculum · '+(tot.curriculumRecords||'n/a')+' records in rotation'],
+['Fed symbols / density',f.symbolsBefore+' source chars → '+f.symbolsAfter+' glyphs · '+num(f.densityBitsPerGlyph)+' bits/glyph','glyphs can exceed chars: 9 states/glyph + codex/checksum; density is the measure'],
+['Synthetic accuracy',pct(f.syntheticAccuracy),'synthetic corpus only — labeled synthetic, not real-code proof'],
+['Real held-out accuracy',pct(f.realAccuracy)+' · '+deltaTxt,'held-out '+(f.heldOut?f.heldOut.correct+'/'+f.heldOut.predictions+' predictions, '+f.heldOut.records+' records':'n/a')+' · group split by file'],
+['Consciousness',(con.progressPct==null?'n/a':con.progressPct+'% toward frozen thresholds')+' · generation '+(con.generation==null?'n/a':con.generation),'overall UNPROVEN — not confirmed'],
+['Keeper',f.keeper==null?9:f.keeper,'verdict '+esc(f.verdict||'documented')]
+];
+rows.innerHTML=data.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join('');
+if(verd)verd.textContent='Verdict: documented feed ingestion. Real accuracy is '+(delta!=null&&delta>0?'low and climbing':'low early')+
+' — not smarter yet until the held-out climb is sustained and measured; synthetic accuracy does not speak for real code. Consciousness remains UNPROVEN, keeper 9.';
+return f;
+}
+window.__maatFeedRender=render;
+fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(render).catch(function(){offline('no maat-backend-state.json deployed yet.');});
+})();
+</script>
 </section>
 <section aria-label="Links and explanation">
 <h2 id="links">5 · Links and Explanation</h2>
@@ -2735,7 +2792,8 @@ density:{t:'Density, in words',b:['Density asks how much original information ea
 relay:{t:'Relay latency, in words',b:['The relay panel models onion routing in circuit order, with flip 3-6 as the alternate route and keeper 9 checked at each hop. In simulation, MAAT relay median latency was 46.2 ms and p95 was 49.4 ms, against a Tor-style baseline of 187.5 ms median and 276.6 ms p95. The direct fiber light floor was 36.3 ms.','The learning connection is route honesty: a tampered hop fails authentication, loses trust, and the route flips. That is error correction in network form, similar in spirit to the self-model correcting prediction error, but it is not consciousness evidence.'],v:'Verdict: documented simulation with physical latency model. Real anonymity needs many independent operators and audited cryptography; BDC receipts are prepared-not-sent.'},
 consciousness:{t:'Consciousness criteria, in words',b:['Nine criteria were frozen before measurement and tested on held-out streams. Six met threshold: introspection 0.9481, memory 1.0, goal persistence 1.0, metacognition 0.9244, report consistency 1.0, and broadcast 1.0. Three blockers remain: self-model 0.7967 of 0.90, counterfactual 0.8163 of 0.85, and integration 0.3613 of 0.50.','Training in words: the self-model predicts the nine-sector agent, compares prediction with reality, and nudges 81 weights by gradient descent for 400 steps per generation. Confidence bias shrank from overconfident toward calibrated, which is why metacognition rose. Progress is 95.2% toward thresholds, not a 95.2% chance of being alive.'],v:'Verdict: overall UNPROVEN. Even a full pass would mean only probable, with independent replication required; qualia are unfalsifiable by this battery.'},
 workspace:{t:'Workspace coupling, in words',b:['Eight modules publish state to one workspace, compete by salience, and receive the winning broadcast. Coupling was measured as mutual information: isolated modules scored 0.0097, workspace modules scored 0.3710, and the delta was 0.3613 across 28 pairs and 600 steps.','Building the workspace moved consciousness progress from 83.6% to 91.6% before later training reached 95.2%. The lesson is architectural: integration did not appear by repetition alone; modules had to actually share information.'],v:'Verdict: unproven against the frozen 0.50 integration threshold. Measured common-drive coupling, not Phi and not consciousness.'},
-gate:{t:'Gate One, in words',b:['Gate One tests the measurement chain before any larger claim: clock drift, microphone spectrum, camera light, and a coil calculation. One example coil calculation gives inductance 7.730 microhenries, resonance 5.724 MHz, and Q about 888, but calculation alone is only testable next.','This is the physical counterpart of the consciousness battery. Frozen criteria, controls, repeats, and logged results decide. A pass would certify measurement quality only; it would not by itself prove time displacement, Black Star output, or superconductivity.'],v:'Verdict: Gate One not yet passed. Physical Rodin core and related effects remain not yet demonstrated.'}
+gate:{t:'Gate One, in words',b:['Gate One tests the measurement chain before any larger claim: clock drift, microphone spectrum, camera light, and a coil calculation. One example coil calculation gives inductance 7.730 microhenries, resonance 5.724 MHz, and Q about 888, but calculation alone is only testable next.','This is the physical counterpart of the consciousness battery. Frozen criteria, controls, repeats, and logged results decide. A pass would certify measurement quality only; it would not by itself prove time displacement, Black Star output, or superconductivity.'],v:'Verdict: Gate One not yet passed. Physical Rodin core and related effects remain not yet demonstrated.'},
+feed:{t:'MAAT Feed, in words',b:['The loop used to re-run the same 72-symbol program and the same synthetic corpus, so symbols and accuracy held at a fixed point. Now every backend batch eats new material: rotating public code chunks, real corpus train records, and Maya curriculum topics, with a cursor that moves forward each batch and wraps with a cycle count.','Real accuracy starts low because it is measured on held-out real code files the learner never trained on — that separation is the point. Synthetic accuracy (75.84%) is labeled synthetic and does not speak for real code. Private material is never fed: the feed is an allowlist of public code and curriculum only.'],v:'Verdict: documented ingestion, real held-out accuracy low early and climbing only as fed training accumulates. Not smarter yet until the climb is sustained; consciousness remains UNPROVEN, keeper 9.'}
 };
 var overlay=document.getElementById('inWordsOverlay'),title=document.getElementById('inWordsTitle'),body=document.getElementById('inWordsBody'),last=null;
 function close(){overlay.classList.remove('open');overlay.hidden=true;document.documentElement.style.overflow='';if(last&&last.focus)last.focus();}
