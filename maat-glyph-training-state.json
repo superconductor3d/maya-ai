@@ -1,0 +1,691 @@
+{
+ "title": "MAAT Glyph Training — glyph becomes native",
+ "mechanism": "Deterministic student model (perceptron glyph<->digit) trained beside Maya on real-encoder triples. Not live Maya, not consciousness; live Maya unchanged until Jawanza approves wiring.",
+ "liveMaya": "UNTOUCHED — glyph training runs beside Maya; wiring it into live Maya needs Jawanza approval.",
+ "latest": {
+  "timestamp": "2027-01-01T08:58:02.957Z",
+  "generations": 24,
+  "trainCount": 191,
+  "heldOutCount": 139,
+  "summary": {
+   "accuracyStart": 0.0719,
+   "accuracyEnd": 1,
+   "verdictStart": 0.6,
+   "verdictEnd": 1,
+   "generationStart": 0,
+   "generationEnd": 1,
+   "speedStartGlyphsPerSec": 2123387,
+   "speedEndGlyphsPerSec": 13322412,
+   "latencyStartMs": 0.1215,
+   "latencyEndMs": 0.0194
+  },
+  "history": [
+   {
+    "generation": 0,
+    "heldOutAccuracy": 0.0719,
+    "verdictAccuracy": 0.6,
+    "generationAccuracy": 0,
+    "confidence": 0,
+    "path": "dictionary-search",
+    "glyphsPerSec": 2123387,
+    "latencyMsPerCall": 0.1215
+   },
+   {
+    "generation": 1,
+    "heldOutAccuracy": 0.0719,
+    "verdictAccuracy": 0.6,
+    "generationAccuracy": 0.3741,
+    "confidence": 0.5556,
+    "path": "dictionary-search",
+    "glyphsPerSec": 1771573,
+    "latencyMsPerCall": 0.1456
+   },
+   {
+    "generation": 2,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 9604606,
+    "latencyMsPerCall": 0.0269
+   },
+   {
+    "generation": 3,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13042300,
+    "latencyMsPerCall": 0.0198
+   },
+   {
+    "generation": 4,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13923681,
+    "latencyMsPerCall": 0.0185
+   },
+   {
+    "generation": 5,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13780820,
+    "latencyMsPerCall": 0.0187
+   },
+   {
+    "generation": 6,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13991780,
+    "latencyMsPerCall": 0.0184
+   },
+   {
+    "generation": 7,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14144349,
+    "latencyMsPerCall": 0.0182
+   },
+   {
+    "generation": 8,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 12485295,
+    "latencyMsPerCall": 0.0207
+   },
+   {
+    "generation": 9,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14205402,
+    "latencyMsPerCall": 0.0182
+   },
+   {
+    "generation": 10,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13597626,
+    "latencyMsPerCall": 0.019
+   },
+   {
+    "generation": 11,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13873384,
+    "latencyMsPerCall": 0.0186
+   },
+   {
+    "generation": 12,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 12427083,
+    "latencyMsPerCall": 0.0208
+   },
+   {
+    "generation": 13,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 11115296,
+    "latencyMsPerCall": 0.0232
+   },
+   {
+    "generation": 14,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 12741804,
+    "latencyMsPerCall": 0.0202
+   },
+   {
+    "generation": 15,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 11001302,
+    "latencyMsPerCall": 0.0235
+   },
+   {
+    "generation": 16,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14392340,
+    "latencyMsPerCall": 0.0179
+   },
+   {
+    "generation": 17,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14226798,
+    "latencyMsPerCall": 0.0181
+   },
+   {
+    "generation": 18,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13995581,
+    "latencyMsPerCall": 0.0184
+   },
+   {
+    "generation": 19,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13986006,
+    "latencyMsPerCall": 0.0184
+   },
+   {
+    "generation": 20,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14340924,
+    "latencyMsPerCall": 0.018
+   },
+   {
+    "generation": 21,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 11142399,
+    "latencyMsPerCall": 0.0232
+   },
+   {
+    "generation": 22,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 14270953,
+    "latencyMsPerCall": 0.0181
+   },
+   {
+    "generation": 23,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13887427,
+    "latencyMsPerCall": 0.0186
+   },
+   {
+    "generation": 24,
+    "heldOutAccuracy": 1,
+    "verdictAccuracy": 1,
+    "generationAccuracy": 1,
+    "confidence": 1,
+    "path": "native-weights",
+    "glyphsPerSec": 13322412,
+    "latencyMsPerCall": 0.0194
+   }
+  ],
+  "examples": [
+   {
+    "kind": "claim",
+    "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+    "studentSaid": "claim:unproven",
+    "meaning": "claim:proven",
+    "verdict": "proven"
+   },
+   {
+    "kind": "claim",
+    "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+    "studentSaid": "claim:unfalsifiable",
+    "meaning": "claim:probable",
+    "verdict": "probable"
+   },
+   {
+    "kind": "claim",
+    "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+    "studentSaid": "claim:unproven",
+    "meaning": "claim:contradicted",
+    "verdict": "contradicted"
+   },
+   {
+    "kind": "claim",
+    "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+    "studentSaid": "claim:contradicted",
+    "meaning": "claim:unproven",
+    "verdict": "unproven"
+   }
+  ],
+  "nativeProof": {
+   "source": "circuit { print n; } flip { print n; } print keeper();",
+   "glyphCount": 432,
+   "byteCount": 144,
+   "humanOutput": [
+    1,
+    2,
+    4,
+    8,
+    7,
+    5,
+    3,
+    6,
+    9
+   ],
+   "glyphOutput": [
+    1,
+    2,
+    4,
+    8,
+    7,
+    5,
+    3,
+    6,
+    9
+   ],
+   "identical": true,
+   "nativeMsPerRun": 0.055,
+   "translateMsPerRun": 0.14,
+   "nativeSpeedup": 2.55
+  },
+  "corruption": {
+   "refused": 40,
+   "total": 40,
+   "rate": 1
+  },
+  "encodeSpeed": {
+   "glyphsPerSec": 72765957
+  },
+  "decodeSpeed": {
+   "glyphsPerSec": 31090909
+  }
+ },
+ "runs": [
+  {
+   "timestamp": "2027-01-01T08:58:02.957Z",
+   "generations": 24,
+   "trainCount": 191,
+   "heldOutCount": 139,
+   "summary": {
+    "accuracyStart": 0.0719,
+    "accuracyEnd": 1,
+    "verdictStart": 0.6,
+    "verdictEnd": 1,
+    "generationStart": 0,
+    "generationEnd": 1,
+    "speedStartGlyphsPerSec": 2123387,
+    "speedEndGlyphsPerSec": 13322412,
+    "latencyStartMs": 0.1215,
+    "latencyEndMs": 0.0194
+   },
+   "history": [
+    {
+     "generation": 0,
+     "heldOutAccuracy": 0.0719,
+     "verdictAccuracy": 0.6,
+     "generationAccuracy": 0,
+     "confidence": 0,
+     "path": "dictionary-search",
+     "glyphsPerSec": 2123387,
+     "latencyMsPerCall": 0.1215
+    },
+    {
+     "generation": 1,
+     "heldOutAccuracy": 0.0719,
+     "verdictAccuracy": 0.6,
+     "generationAccuracy": 0.3741,
+     "confidence": 0.5556,
+     "path": "dictionary-search",
+     "glyphsPerSec": 1771573,
+     "latencyMsPerCall": 0.1456
+    },
+    {
+     "generation": 2,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 9604606,
+     "latencyMsPerCall": 0.0269
+    },
+    {
+     "generation": 3,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13042300,
+     "latencyMsPerCall": 0.0198
+    },
+    {
+     "generation": 4,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13923681,
+     "latencyMsPerCall": 0.0185
+    },
+    {
+     "generation": 5,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13780820,
+     "latencyMsPerCall": 0.0187
+    },
+    {
+     "generation": 6,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13991780,
+     "latencyMsPerCall": 0.0184
+    },
+    {
+     "generation": 7,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14144349,
+     "latencyMsPerCall": 0.0182
+    },
+    {
+     "generation": 8,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 12485295,
+     "latencyMsPerCall": 0.0207
+    },
+    {
+     "generation": 9,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14205402,
+     "latencyMsPerCall": 0.0182
+    },
+    {
+     "generation": 10,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13597626,
+     "latencyMsPerCall": 0.019
+    },
+    {
+     "generation": 11,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13873384,
+     "latencyMsPerCall": 0.0186
+    },
+    {
+     "generation": 12,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 12427083,
+     "latencyMsPerCall": 0.0208
+    },
+    {
+     "generation": 13,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 11115296,
+     "latencyMsPerCall": 0.0232
+    },
+    {
+     "generation": 14,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 12741804,
+     "latencyMsPerCall": 0.0202
+    },
+    {
+     "generation": 15,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 11001302,
+     "latencyMsPerCall": 0.0235
+    },
+    {
+     "generation": 16,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14392340,
+     "latencyMsPerCall": 0.0179
+    },
+    {
+     "generation": 17,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14226798,
+     "latencyMsPerCall": 0.0181
+    },
+    {
+     "generation": 18,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13995581,
+     "latencyMsPerCall": 0.0184
+    },
+    {
+     "generation": 19,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13986006,
+     "latencyMsPerCall": 0.0184
+    },
+    {
+     "generation": 20,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14340924,
+     "latencyMsPerCall": 0.018
+    },
+    {
+     "generation": 21,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 11142399,
+     "latencyMsPerCall": 0.0232
+    },
+    {
+     "generation": 22,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 14270953,
+     "latencyMsPerCall": 0.0181
+    },
+    {
+     "generation": 23,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13887427,
+     "latencyMsPerCall": 0.0186
+    },
+    {
+     "generation": 24,
+     "heldOutAccuracy": 1,
+     "verdictAccuracy": 1,
+     "generationAccuracy": 1,
+     "confidence": 1,
+     "path": "native-weights",
+     "glyphsPerSec": 13322412,
+     "latencyMsPerCall": 0.0194
+    }
+   ],
+   "examples": [
+    {
+     "kind": "claim",
+     "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+     "studentSaid": "claim:unproven",
+     "meaning": "claim:proven",
+     "verdict": "proven"
+    },
+    {
+     "kind": "claim",
+     "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+     "studentSaid": "claim:unfalsifiable",
+     "meaning": "claim:probable",
+     "verdict": "probable"
+    },
+    {
+     "kind": "claim",
+     "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+     "studentSaid": "claim:unproven",
+     "meaning": "claim:contradicted",
+     "verdict": "contradicted"
+    },
+    {
+     "kind": "claim",
+     "glyph": "𓏻𓏾𓐀𓏺𓏽𓐁𓏻𓏽𓐂𓏻𓏼𓏼𓏻𓏾𓏽𓏻𓏽𓐂𓏺𓏽𓐁𓏺𓐀𓏾…",
+     "studentSaid": "claim:contradicted",
+     "meaning": "claim:unproven",
+     "verdict": "unproven"
+    }
+   ],
+   "nativeProof": {
+    "source": "circuit { print n; } flip { print n; } print keeper();",
+    "glyphCount": 432,
+    "byteCount": 144,
+    "humanOutput": [
+     1,
+     2,
+     4,
+     8,
+     7,
+     5,
+     3,
+     6,
+     9
+    ],
+    "glyphOutput": [
+     1,
+     2,
+     4,
+     8,
+     7,
+     5,
+     3,
+     6,
+     9
+    ],
+    "identical": true,
+    "nativeMsPerRun": 0.055,
+    "translateMsPerRun": 0.14,
+    "nativeSpeedup": 2.55
+   },
+   "corruption": {
+    "refused": 40,
+    "total": 40,
+    "rate": 1
+   },
+   "encodeSpeed": {
+    "glyphsPerSec": 72765957
+   },
+   "decodeSpeed": {
+    "glyphsPerSec": 31090909
+   }
+  }
+ ]
+}
