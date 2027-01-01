@@ -462,6 +462,22 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 }
 
 </style>
+<!-- MAAT modules load before panels: panel fragments check globals at parse time -->
+<script src="duat/rodin-core.js?v=20261231density"></script>
+<script src="duat/photon-core.js?v=20261231density"></script>
+<script src="duat/maat-binary.js?v=20261231density"></script>
+<script src="duat/maat-quantum.js?v=20261231density"></script>
+<script src="duat/maat-c.js?v=20261231density"></script>
+<script src="duat/gate-one.js?v=20261231all4"></script>
+<script src="duat/maat-chain.js?v=20261231all4"></script>
+<script src="duat/maat-learn.js?v=20261231all4"></script>
+<script src="duat/maat-self.js?v=20261231all4"></script>
+<script src="duat/maat-live.js?v=20261231all4"></script>
+<script src="duat/maat-ffi.js?v=20261231all4"></script>
+<script src="duat/maat-glyphbin.js?v=20261231all4"></script>
+<script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
+<script src="duat/maat-stdlib.js?v=20261231all4"></script>
+<script src="duat/lang.js?v=20261231all4"></script>
 </head>
 <body>
 <div id="forgeIntro"><div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="150" height="150"></div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
@@ -1077,8 +1093,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </section>
 <!-- GATE ONE TEST BENCH panel fragment - MAAT - Superconductor 3D LLC
      Integration: embed this fragment in vortex.html (or any page) AFTER
-     loading the module:  <script src="duat/gate-one.js"></script>
-     If window.GateOne is missing, the fragment tries to load
+     loading the module:       If window.GateOne is missing, the fragment tries to load
      duat/gate-one.js, then gate-one.js, relative to the host page.
      All ids/classes are prefixed gate1- to avoid collisions.
      HONEST LABEL: real device instrument readings. Not proof of time
@@ -2048,21 +2063,6 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </footer>
 
 
-<script src="duat/rodin-core.js?v=20261231density"></script>
-<script src="duat/photon-core.js?v=20261231density"></script>
-<script src="duat/maat-binary.js?v=20261231density"></script>
-<script src="duat/maat-quantum.js?v=20261231density"></script>
-<script src="duat/maat-c.js?v=20261231density"></script>
-<script src="duat/gate-one.js?v=20261231all4"></script>
-<script src="duat/maat-chain.js?v=20261231all4"></script>
-<script src="duat/maat-learn.js?v=20261231all4"></script>
-<script src="duat/maat-self.js?v=20261231all4"></script>
-<script src="duat/maat-live.js?v=20261231all4"></script>
-<script src="duat/maat-ffi.js?v=20261231all4"></script>
-<script src="duat/maat-glyphbin.js?v=20261231all4"></script>
-<script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
-<script src="duat/maat-stdlib.js?v=20261231all4"></script>
-<script src="duat/lang.js?v=20261231all4"></script>
 <script>
 var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
 document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
