@@ -35,13 +35,14 @@
   var KEEPER = 9;
   var GLYPHS = ['\u{133FA}', '\u{133FB}', '\u{133FC}', '\u{133FD}', '\u{133FE}',
                 '\u{133FF}', '\u{13400}', '\u{13401}', '\u{13402}'];
+  var SPEEDS = [250, 500, 1000, 2000, 8000, 60000];
   var DEFAULTS = {
-    intervalMs: 8000,       // generation cadence
-    firstDelayMs: 2500,     // first self-run shortly after page load
-    heartbeatMs: 60000,     // fixed-point recheck cadence
+    intervalMs: 1000,       // generation cadence (1s default, stable in tests)
+    firstDelayMs: 1000,     // first self-run shortly after page load
+    heartbeatMs: 60000,     // fixed-point recheck cadence (unchanged: no useless spin)
     idleMs: 15000,          // typing pause -> resume after this idle time
-    maxGenerations: 500,    // per-session safety cap, then hold
-    minIntervalMs: 2000     // never a tight loop
+    maxGenerations: 5000,   // per-session safety cap, then hold
+    minIntervalMs: 250      // fastest selectable cadence; below this is a tight loop
   };
 
   function byteLen(s) {
@@ -88,11 +89,12 @@
     var doc = env.document || (typeof document !== 'undefined' ? document : null);
     var win = env.window || (typeof window !== 'undefined' ? window : null);
     var els = env.elements || {};
-    var src = els.src || (doc && doc.getElementById('src'));
-    var out = els.out || (doc && doc.getElementById('out'));
-    var statusEl = els.status || (doc && doc.getElementById('autoRunStatus'));
-    var toggle = els.toggle || (doc && doc.getElementById('autoRunToggle'));
-    var button = els.button || (doc && doc.getElementById('autoRunBtn'));
+    var src = els.src || (doc && doc.getElementById && doc.getElementById('src'));
+    var out = els.out || (doc && doc.getElementById && doc.getElementById('out'));
+    var statusEl = els.status || (doc && doc.getElementById && doc.getElementById('autoRunStatus'));
+    var toggle = els.toggle || (doc && doc.getElementById && doc.getElementById('autoRunToggle'));
+    var button = els.button || (doc && doc.getElementById && doc.getElementById('autoRunBtn'));
+    var speedEl = els.speed || (doc && doc.getElementById && doc.getElementById('autoRunSpeed'));
     var runMaat = env.runMaat || (win && win.runMaat) ||
       (typeof globalThis !== 'undefined' ? globalThis.runMaat : null);
     var MaatCode = env.MaatCode || (win && win.MaatCode) || null;
@@ -105,7 +107,7 @@
     var now = env.now || function () { return Date.now(); };
 
     var intervalMs = Math.max(DEFAULTS.minIntervalMs,
-      env.intervalMs || DEFAULTS.intervalMs);
+      env.intervalMs || (speedEl && Number(speedEl.value)) || DEFAULTS.intervalMs);
     var firstDelayMs = env.firstDelayMs != null ? env.firstDelayMs
       : DEFAULTS.firstDelayMs;
     var heartbeatMs = env.heartbeatMs || DEFAULTS.heartbeatMs;
@@ -122,7 +124,8 @@
       lastError: null,
       anchoredOriginal: false,
       chainBlocks: 0,
-      started: false
+      started: false,
+      intervalMs: intervalMs
     };
     var genTimer = null, idleTimer = null, countdownTimer = null;
     var busy = false, userStopped = false, typingPaused = false;
@@ -144,6 +147,9 @@
         parts.push((state.mode === 'fixed' ? 'heartbeat recheck in ' : 'next run in ') +
           secs + 's');
       }
+      parts.push('speed ' + (intervalMs < 1000 ? (intervalMs / 1000) + 's' : (intervalMs / 1000) + 's') +
+        ' (' + Math.round(60000 / intervalMs) + ' gen/min max)');
+      if (intervalMs <= 500) parts.push('fast mode: more CPU/battery/heat');
       if (state.lastError) parts.push('verdict: ' + state.lastError);
       parts.push('glyph kept');
       parts.push('original in chain');
@@ -167,7 +173,7 @@
     }
     function startCountdown() {
       stopCountdown();
-      countdownTimer = setI(render, 1000);
+      countdownTimer = setI(render, intervalMs < 1000 ? 250 : 1000);
       if (countdownTimer && countdownTimer.unref) countdownTimer.unref();
     }
     function schedule(delay, mode) {
@@ -321,6 +327,17 @@
       return state;
     }
 
+    function setSpeed(ms) {
+      intervalMs = Math.max(DEFAULTS.minIntervalMs, Number(ms) || DEFAULTS.intervalMs);
+      state.intervalMs = intervalMs;
+      if (speedEl) speedEl.value = String(intervalMs);
+      /* Fixed-point heartbeat is unchanged by speed: never spin uselessly.
+         Only a running (still-simplifying) loop reschedules at new cadence. */
+      if (state.mode === 'running' && !userStopped && !typingPaused && visible()) {
+        schedule(intervalMs, 'running');
+      } else render();
+      return state;
+    }
     function start() {
       if (state.started) return state;
       state.started = true;
@@ -379,6 +396,9 @@
         else stop();
       });
     }
+    if (speedEl && speedEl.addEventListener) {
+      speedEl.addEventListener('change', function () { setSpeed(speedEl.value); });
+    }
     if (toggle && toggle.addEventListener) {
       toggle.addEventListener('change', function () {
         if (toggle.checked) resume();
@@ -388,7 +408,7 @@
     render();
 
     return {
-      start: start, stop: stop, resume: resume,
+      start: start, stop: stop, resume: resume, setSpeed: setSpeed,
       generation: generation,
       state: function () { return Object.assign({}, state); },
       statusText: statusText,
@@ -412,6 +432,6 @@
     create: create, init: init,
     simplifyKeepingGlyphs: simplifyKeepingGlyphs,
     protectGlyphs: protectGlyphs, restoreGlyphs: restoreGlyphs,
-    DEFAULTS: Object.assign({}, DEFAULTS), KEEPER: KEEPER
+    DEFAULTS: Object.assign({}, DEFAULTS), SPEEDS: SPEEDS.slice(), KEEPER: KEEPER
   };
 });
