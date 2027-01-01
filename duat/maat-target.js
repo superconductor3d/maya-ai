@@ -650,6 +650,74 @@
     return bytes;
   }
 
+  /* ---------- tally transport: IIII form, instead of binary ----------
+     Jawanza: glyph looks like IIII, do that instead of binary.
+     Each nonary digit 0-8 is a stroke group of digit+1 capital I
+     characters (value 0 = I, value 8 = IIIIIIIII, nine strokes =
+     keeper). Three groups per byte, same nonary math as glyph form:
+     byte = a*81 + b*9 + c. Groups separated by one space, bytes by
+     " | ". Pattern-readable by counting strokes, no alphabet needed.
+     Plain ceiling: tally is LONGER than glyph or binary - average
+     ~15 characters per byte vs 3 glyphs / 8 bits. Readability is
+     the point, compactness is not. */
+  function tallyDigit(d) {
+    if (!Number.isInteger(d) || d < 0 || d > 8) fail('tally digit out of range 0-8: ' + d);
+    return 'I'.repeat(d + 1);
+  }
+  function encodeTally(bytes) {
+    var parts = [];
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i];
+      parts.push(tallyDigit(Math.floor(b / 81)) + ' ' +
+                 tallyDigit(Math.floor(b / 9) % 9) + ' ' +
+                 tallyDigit(b % 9));
+    }
+    return parts.join(' | ');
+  }
+  function decodeTally(text) {
+    var t = String(text).trim();
+    if (!t) return new Uint8Array(0);
+    if (/[^I| \n\r\t]/.test(t)) fail('tally transport invalid character - only I strokes and separators');
+    var groups = t.split(/[\s|]+/).filter(Boolean);
+    var digits = groups.map(function (g) {
+      if (!/^I+$/.test(g) || g.length > 9) fail('tally group must be 1-9 strokes: ' + g);
+      return g.length - 1;
+    });
+    if (digits.length % 3 !== 0) fail('tally transport group count not a multiple of 3');
+    var bytes = new Uint8Array(digits.length / 3);
+    for (var j = 0; j < bytes.length; j++) {
+      var v = digits[j * 3] * 81 + digits[j * 3 + 1] * 9 + digits[j * 3 + 2];
+      if (v > 255) fail('tally transport value ' + v + ' out of byte range - corrupted');
+      bytes[j] = v;
+    }
+    return bytes;
+  }
+  /* Checked form for raw payloads (text, audio): appends one trailer
+     byte tally after " || " carrying the weighted checksum byte, and
+     the keeper digital root is verified on decode. Corruption of any
+     stroke group that changes a byte is refused. */
+  function encodeTallyChecked(bytes) {
+    var body = encodeTally(bytes);
+    var trailer = encodeTally(new Uint8Array([checksumByte(bytes)]));
+    return (body ? body + ' || ' : '') + trailer;
+  }
+  function decodeTallyChecked(text) {
+    var parts = String(text).split('||');
+    if (parts.length !== 2) fail('tally checked form needs exactly one || keeper trailer');
+    var bytes = decodeTally(parts[0]);
+    var trailer = decodeTally(parts[1]);
+    if (trailer.length !== 1 || trailer[0] !== checksumByte(bytes))
+      fail('keeper checksum mismatch - tally corrupted');
+    return bytes;
+  }
+  function encodeTallyText(str) {
+    return encodeTallyChecked(new TextEncoder().encode(String(str)));
+  }
+  function decodeTallyText(text) {
+    return new TextDecoder().decode(decodeTallyChecked(text));
+  }
+
+
   function disassemble(bytes) {
     var info = load(bytes), lines = ['MAAT target module v' + info.version + ' - ' + info.byteCount +
       ' bytes - keeper ' + info.keeper + ' - claims declared ' + info.claims.length];
@@ -681,5 +749,8 @@
     compileMaat: compileMaat, compileJS: compileJS, parseJS: parseJS,
     makeClaim: makeClaim, validateClaim: validateClaim,
     encodeGlyphs: encodeGlyphs, decodeGlyphs: decodeGlyphs,
+    tallyDigit: tallyDigit, encodeTally: encodeTally, decodeTally: decodeTally,
+    encodeTallyChecked: encodeTallyChecked, decodeTallyChecked: decodeTallyChecked,
+    encodeTallyText: encodeTallyText, decodeTallyText: decodeTallyText,
     disassemble: disassemble, checksum9: checksum9, checksumByte: checksumByte };
 });

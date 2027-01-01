@@ -98,6 +98,28 @@ throws('glyph corruption refused', () => {
   T.decodeGlyphs(d.join(''));
 }, 'out of byte range');
 
+
+/* --- tally transport: IIII form instead of binary --- */
+eq('tally digit 0 = I', T.tallyDigit(0), 'I');
+eq('tally digit 8 = nine strokes keeper', T.tallyDigit(8), 'IIIIIIIII');
+eq('tally byte 0', T.encodeTally(new Uint8Array([0])), 'I I I');
+eq('tally program round-trip output', T.run(T.decodeTally(T.encodeTally(good))).output, [42]);
+eq('tally bytes identical program', Array.from(T.decodeTally(T.encodeTally(good))), Array.from(good));
+const tallyText = 'WE KNOW THE COSMOS REMEMBERS ITSELF';
+eq('tally text round-trip', T.decodeTallyText(T.encodeTallyText(tallyText)), tallyText);
+const wavLike = new Uint8Array(172844 % 10007);
+for (let i = 0; i < wavLike.length; i++) wavLike[i] = (i * 37 + (i >> 3)) & 255;
+eq('tally audio bytes identical', Array.from(T.decodeTallyChecked(T.encodeTallyChecked(wavLike))), Array.from(wavLike));
+eq('tally only I and separators', /^[I| ]+$/.test(T.encodeTallyChecked(wavLike.subarray(0, 64))), true);
+eq('tally longer than glyph plain', T.encodeTally(good).length > [...glyphs].length, true);
+throws('tally invalid character refused', () => T.decodeTally('II X I'), 'invalid character');
+throws('tally group over nine refused', () => T.decodeTally('IIIIIIIIII I I'), '1-9 strokes');
+throws('tally corruption refused keeper', () => {
+  const enc = T.encodeTallyText(tallyText);
+  T.decodeTallyText(enc.replace('II', 'III'));
+}, 'keeper checksum');
+throws('tally out of byte range refused', () => T.decodeTally('IIIIIIIII IIIIIIIII IIIIIIIII'), 'out of byte range');
+
 /* --- VM hardening --- */
 throws('division by zero refused', () => runJS('console.log(1/0);'), 'division by zero');
 throws('unknown name refused', () => runJS('console.log(nope);'), 'unknown name');
