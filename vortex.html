@@ -478,8 +478,9 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 <script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
 <script src="duat/maat-stdlib.js?v=20261231all4"></script>
 <script src="duat/maat-relay.js?v=20261231relay"></script>
-<script src="duat/maat-consciousness.js?v=20270101consciousness"></script>
-<script src="duat/lang.js?v=20261231relay"></script>
+<script src="duat/maat-workspace.js?v=20270101workspace"></script>
+<script src="duat/maat-consciousness.js?v=20270101workspace"></script>
+<script src="duat/lang.js?v=20270101workspace"></script>
 <script src="duat/maat-autorun.js?v=20270101autorun"></script>
 </head>
 <body>
@@ -785,6 +786,45 @@ print maat.consciousness.progress();</pre>
     verd.textContent='MODULE: MaatConsciousness ONLINE - generation '+r.generation+', progress '+r.progressPct+'% toward pre-registered thresholds, overall '+r.overall+', keeper 9'; }
   if(btn) btn.addEventListener('click',function(){ if(window.MaatConsciousness){ window.MaatConsciousness.loop(10); render(); } });
   render();
+})();
+</script>
+<section>
+<h2 id="workspace">MAAT Global Workspace — Module Integration Architecture</h2>
+  <p class="status">One shared workspace bus for every MAAT module: <b>learn, chain, consciousness, relay, gate, photon, rodin, and the Maya adapter</b> publish candidate state, candidates compete by salience, and the winner is <b>broadcast to all modules</b> (global-workspace ignition). The keeper sector holds the integrated snapshot with checksum, keeper 9. This is the architecture change behind the consciousness integration criterion: modules no longer run isolated, they share one workspace.</p>
+  <p class="status">Coupling is <b>measured, not claimed</b>: mutual information between module states through the workspace versus the same modules isolated on identical private-noise streams. Broadcast is a common drive, so this measures real coupling — <b>not Phi, not consciousness</b>. The pre-registered integration threshold stays frozen at 0.50 and the overall consciousness verdict stays <b>UNPROVEN</b> until every threshold passes held-out.</p>
+  <pre class="nbout" id="workspaceOut" style="white-space:pre-wrap;text-align:left">Loading global workspace…</pre>
+  <p class="status" id="workspaceVerdict"></p>
+  <button type="button" id="workspaceBtn" class="scrBtn">Sync modules and broadcast winner</button>
+  <button type="button" id="workspaceCoupleBtn" class="scrBtn">Measure coupling (workspace vs isolated)</button>
+  <pre class="nbout" style="white-space:pre-wrap;text-align:left">print maat.workspace.broadcast("keeper 9");
+print maat.workspace.state();
+print maat.workspace.coupling();</pre>
+</section>
+<script>
+(function(){
+  var out=document.getElementById('workspaceOut'), verd=document.getElementById('workspaceVerdict');
+  var btn=document.getElementById('workspaceBtn'), cbtn=document.getElementById('workspaceCoupleBtn');
+  function couplingLine(){
+    var c=window.MaatWorkspace.coupling({seed:424242,steps:600});
+    return 'Coupling before/after: isolated MI '+c.isolatedMI+' -> workspace MI '+c.workspaceMI+
+      ', delta '+c.delta+' ('+c.modules+' modules, '+c.pairs+' pairs, '+c.steps+' steps), verdict '+
+      c.verdict+' vs frozen integration threshold 0.5 - measured common-drive coupling, not Phi, not consciousness, keeper 9';
+  }
+  function render(measure){
+    if(!window.MaatWorkspace){ out.textContent='MODULE: MaatWorkspace OFFLINE - keeper 9'; return; }
+    var snap=window.MaatWorkspace.state();
+    var lines=[window.MaatWorkspace.report(),'','Broadcast log (latest last):'];
+    var log=window.MaatWorkspace.log();
+    if(!log.length) lines.push('  none yet - sync modules and broadcast');
+    log.slice(-8).forEach(function(e){ lines.push('  tick '+e.tick+': winner '+e.from+' topic '+e.topic+' salience '+e.salience+' delivered to '+e.deliveredTo.length+' modules'); });
+    if(measure) lines.push('',couplingLine());
+    out.textContent=lines.join('\n');
+    verd.textContent='MODULE: MaatWorkspace ONLINE - tick '+snap.tick+', '+snap.modules.length+' modules, snapshot checksum '+snap.checksum+', keeper 9';
+  }
+  if(btn) btn.addEventListener('click',function(){ if(window.MaatWorkspace){ window.MaatWorkspace.syncFromModules(); window.MaatWorkspace.broadcast(); render(false); } });
+  if(cbtn) cbtn.addEventListener('click',function(){ render(true); });
+  if(window.MaatWorkspace){ window.MaatWorkspace.syncFromModules(); window.MaatWorkspace.broadcast(); }
+  render(true);
 })();
 </script>
 <section>
