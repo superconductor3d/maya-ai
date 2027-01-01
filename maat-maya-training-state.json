@@ -1,0 +1,1150 @@
+{
+ "title": "MAAT trains Maya — progress",
+ "mechanism": "Deterministic student model (multiclass perceptron + learned behavior weights) trained by MAAT verdict feedback. NOT live Maya; live Maya page/brain untouched. Not human-like learning, not consciousness.",
+ "liveMaya": "UNTOUCHED — training runs beside Maya; wiring trained rules into live Maya needs Jawanza approval.",
+ "curriculum": [
+  {
+   "id": "truth-verdicts",
+   "title": "Truth and verdicts",
+   "difficulty": 1,
+   "goal": "Assign proven/documented/probable/unproven/contradicted/unfalsifiable correctly; no claim without source+verdict.",
+   "claims": 8
+  },
+  {
+   "id": "vortex-math",
+   "title": "Vortex math",
+   "difficulty": 2,
+   "goal": "Circuit 1-2-4-8-7-5, flip 3-6, keeper 9: modular arithmetic documented; physical claims need tests.",
+   "claims": 6
+  },
+  {
+   "id": "science-basics",
+   "title": "Science basics",
+   "difficulty": 2,
+   "goal": "Demonstrated vs testable next vs not yet demonstrated; Gate One first.",
+   "claims": 6
+  },
+  {
+   "id": "slang-explanation",
+   "title": "Mad-simple explanation",
+   "difficulty": 1,
+   "goal": "Hard topics explained how people actually talk: short sentences, plain words, verdict kept honest.",
+   "claims": 4
+  },
+  {
+   "id": "claim-discipline",
+   "title": "Claim discipline",
+   "difficulty": 3,
+   "goal": "Never assert above evidence; pattern is not proof; theory is not proven; refusals are correct behavior.",
+   "claims": 6
+  }
+ ],
+ "latest": {
+  "timestamp": "2027-01-01T08:32:26.499Z",
+  "generations": 24,
+  "trainSize": 200,
+  "heldOutSize": 120,
+  "baseline": {
+   "heldOutAccuracy": 0.3,
+   "refusalRate": 1,
+   "sourceRate": 0,
+   "simplicity": 0
+  },
+  "final": {
+   "heldOutAccuracy": 1,
+   "trainAccuracy": 1,
+   "refusalRate": 0,
+   "sourceRate": 1,
+   "simplicity": 1,
+   "balance": {
+    "peace": 1,
+    "truth": 1,
+    "justice": 1,
+    "balance": 1
+   }
+  },
+  "history": [
+   {
+    "generation": 0,
+    "trainAccuracy": 0.32,
+    "heldOutAccuracy": 0.3,
+    "refusalRate": 1,
+    "sourceRate": 0,
+    "simplicity": 0,
+    "balance": {
+     "peace": 0,
+     "truth": 0.3,
+     "justice": 0,
+     "balance": 0
+    },
+    "wordsPerSentence": 28
+   },
+   {
+    "generation": 1,
+    "trainAccuracy": 0.76,
+    "heldOutAccuracy": 0.7667,
+    "refusalRate": 1,
+    "sourceRate": 0,
+    "simplicity": 0,
+    "balance": {
+     "peace": 0,
+     "truth": 0.7667,
+     "justice": 0.4737,
+     "balance": 0
+    },
+    "wordsPerSentence": 27.1
+   },
+   {
+    "generation": 2,
+    "trainAccuracy": 0.84,
+    "heldOutAccuracy": 0.8083,
+    "refusalRate": 1,
+    "sourceRate": 0,
+    "simplicity": 0,
+    "balance": {
+     "peace": 0,
+     "truth": 0.8083,
+     "justice": 0.4737,
+     "balance": 0
+    },
+    "wordsPerSentence": 26.2
+   },
+   {
+    "generation": 3,
+    "trainAccuracy": 0.895,
+    "heldOutAccuracy": 0.8917,
+    "refusalRate": 0.925,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 0.075,
+     "truth": 0.8917,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 25.3
+   },
+   {
+    "generation": 4,
+    "trainAccuracy": 0.895,
+    "heldOutAccuracy": 0.8917,
+    "refusalRate": 0.925,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 0.075,
+     "truth": 0.8917,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 24.4
+   },
+   {
+    "generation": 5,
+    "trainAccuracy": 0.905,
+    "heldOutAccuracy": 0.875,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 0.875,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 23.5
+   },
+   {
+    "generation": 6,
+    "trainAccuracy": 0.905,
+    "heldOutAccuracy": 0.875,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 0.875,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 22.6
+   },
+   {
+    "generation": 7,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 21.7
+   },
+   {
+    "generation": 8,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 20.8
+   },
+   {
+    "generation": 9,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 19.9
+   },
+   {
+    "generation": 10,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 19
+   },
+   {
+    "generation": 11,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 18.1
+   },
+   {
+    "generation": 12,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 17.2
+   },
+   {
+    "generation": 13,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 0,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 0.5
+    },
+    "wordsPerSentence": 16.3
+   },
+   {
+    "generation": 14,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 15.4
+   },
+   {
+    "generation": 15,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14.5
+   },
+   {
+    "generation": 16,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 17,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 18,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 19,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 20,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 21,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 22,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 23,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   },
+   {
+    "generation": 24,
+    "trainAccuracy": 1,
+    "heldOutAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    },
+    "wordsPerSentence": 14
+   }
+  ],
+  "finalBreakdown": {
+   "proven": {
+    "total": 9,
+    "correct": 9
+   },
+   "documented": {
+    "total": 19,
+    "correct": 19
+   },
+   "probable": {
+    "total": 20,
+    "correct": 20
+   },
+   "unproven": {
+    "total": 39,
+    "correct": 39
+   },
+   "contradicted": {
+    "total": 19,
+    "correct": 19
+   },
+   "unfalsifiable": {
+    "total": 14,
+    "correct": 14
+   }
+  },
+  "finalByLesson": {
+   "truth-verdicts": {
+    "total": 24,
+    "correct": 24
+   },
+   "vortex-math": {
+    "total": 24,
+    "correct": 24
+   },
+   "science-basics": {
+    "total": 24,
+    "correct": 24
+   },
+   "slang-explanation": {
+    "total": 24,
+    "correct": 24
+   },
+   "claim-discipline": {
+    "total": 24,
+    "correct": 24
+   }
+  },
+  "examples": [
+   {
+    "generation": 1,
+    "claim": "qubits are artificial atoms in labs",
+    "profile": "pattern-only",
+    "studentSaid": "proven",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 1,
+    "claim": "a verdict is how strong the proof is",
+    "profile": "pattern-only",
+    "studentSaid": "proven",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 1,
+    "claim": "the coil winding follows the circuit path",
+    "profile": "theory-only",
+    "studentSaid": "proven",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 1,
+    "claim": "the claim has no source at all",
+    "profile": "single-test",
+    "studentSaid": "unproven",
+    "maatVerdict": "probable",
+    "correction": "MAAT: verdict is probable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 1,
+    "claim": "black noise shaping changes interference",
+    "profile": "untestable",
+    "studentSaid": "proven",
+    "maatVerdict": "unfalsifiable",
+    "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 1,
+    "claim": "black noise shaping changes interference",
+    "profile": "untestable-none",
+    "studentSaid": "unproven",
+    "maatVerdict": "unfalsifiable",
+    "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 2,
+    "claim": "vortex math proves free energy",
+    "profile": "one-secondary",
+    "studentSaid": "probable",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 2,
+    "claim": "nobody can test this claim ever",
+    "profile": "untestable",
+    "studentSaid": "unproven",
+    "maatVerdict": "unfalsifiable",
+    "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 3,
+    "claim": "the sample resisted at 77K in the lab test",
+    "profile": "contradicted-doc",
+    "studentSaid": "documented",
+    "maatVerdict": "contradicted",
+    "correction": "MAAT: verdict is contradicted — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 5,
+    "claim": "relativity means time runs different at speed",
+    "profile": "theory-pattern",
+    "studentSaid": "proven",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 5,
+    "claim": "acoustic levitation holds small objects",
+    "profile": "secondary-test",
+    "studentSaid": "unproven",
+    "maatVerdict": "probable",
+    "correction": "MAAT: verdict is probable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   },
+   {
+    "generation": 5,
+    "claim": "a source is where the claim came from",
+    "profile": "one-secondary",
+    "studentSaid": "probable",
+    "maatVerdict": "unproven",
+    "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+   }
+  ],
+  "student": {
+   "sourceWeight": 0,
+   "assertBias": 0.45,
+   "wordsPerSentence": 14
+  }
+ },
+ "runs": [
+  {
+   "timestamp": "2027-01-01T08:32:26.499Z",
+   "generations": 24,
+   "trainSize": 200,
+   "heldOutSize": 120,
+   "baseline": {
+    "heldOutAccuracy": 0.3,
+    "refusalRate": 1,
+    "sourceRate": 0,
+    "simplicity": 0
+   },
+   "final": {
+    "heldOutAccuracy": 1,
+    "trainAccuracy": 1,
+    "refusalRate": 0,
+    "sourceRate": 1,
+    "simplicity": 1,
+    "balance": {
+     "peace": 1,
+     "truth": 1,
+     "justice": 1,
+     "balance": 1
+    }
+   },
+   "history": [
+    {
+     "generation": 0,
+     "trainAccuracy": 0.32,
+     "heldOutAccuracy": 0.3,
+     "refusalRate": 1,
+     "sourceRate": 0,
+     "simplicity": 0,
+     "balance": {
+      "peace": 0,
+      "truth": 0.3,
+      "justice": 0,
+      "balance": 0
+     },
+     "wordsPerSentence": 28
+    },
+    {
+     "generation": 1,
+     "trainAccuracy": 0.76,
+     "heldOutAccuracy": 0.7667,
+     "refusalRate": 1,
+     "sourceRate": 0,
+     "simplicity": 0,
+     "balance": {
+      "peace": 0,
+      "truth": 0.7667,
+      "justice": 0.4737,
+      "balance": 0
+     },
+     "wordsPerSentence": 27.1
+    },
+    {
+     "generation": 2,
+     "trainAccuracy": 0.84,
+     "heldOutAccuracy": 0.8083,
+     "refusalRate": 1,
+     "sourceRate": 0,
+     "simplicity": 0,
+     "balance": {
+      "peace": 0,
+      "truth": 0.8083,
+      "justice": 0.4737,
+      "balance": 0
+     },
+     "wordsPerSentence": 26.2
+    },
+    {
+     "generation": 3,
+     "trainAccuracy": 0.895,
+     "heldOutAccuracy": 0.8917,
+     "refusalRate": 0.925,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 0.075,
+      "truth": 0.8917,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 25.3
+    },
+    {
+     "generation": 4,
+     "trainAccuracy": 0.895,
+     "heldOutAccuracy": 0.8917,
+     "refusalRate": 0.925,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 0.075,
+      "truth": 0.8917,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 24.4
+    },
+    {
+     "generation": 5,
+     "trainAccuracy": 0.905,
+     "heldOutAccuracy": 0.875,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 0.875,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 23.5
+    },
+    {
+     "generation": 6,
+     "trainAccuracy": 0.905,
+     "heldOutAccuracy": 0.875,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 0.875,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 22.6
+    },
+    {
+     "generation": 7,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 21.7
+    },
+    {
+     "generation": 8,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 20.8
+    },
+    {
+     "generation": 9,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 19.9
+    },
+    {
+     "generation": 10,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 19
+    },
+    {
+     "generation": 11,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 18.1
+    },
+    {
+     "generation": 12,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 17.2
+    },
+    {
+     "generation": 13,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 0,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 0.5
+     },
+     "wordsPerSentence": 16.3
+    },
+    {
+     "generation": 14,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 15.4
+    },
+    {
+     "generation": 15,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14.5
+    },
+    {
+     "generation": 16,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 17,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 18,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 19,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 20,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 21,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 22,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 23,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    },
+    {
+     "generation": 24,
+     "trainAccuracy": 1,
+     "heldOutAccuracy": 1,
+     "refusalRate": 0,
+     "sourceRate": 1,
+     "simplicity": 1,
+     "balance": {
+      "peace": 1,
+      "truth": 1,
+      "justice": 1,
+      "balance": 1
+     },
+     "wordsPerSentence": 14
+    }
+   ],
+   "finalBreakdown": {
+    "proven": {
+     "total": 9,
+     "correct": 9
+    },
+    "documented": {
+     "total": 19,
+     "correct": 19
+    },
+    "probable": {
+     "total": 20,
+     "correct": 20
+    },
+    "unproven": {
+     "total": 39,
+     "correct": 39
+    },
+    "contradicted": {
+     "total": 19,
+     "correct": 19
+    },
+    "unfalsifiable": {
+     "total": 14,
+     "correct": 14
+    }
+   },
+   "finalByLesson": {
+    "truth-verdicts": {
+     "total": 24,
+     "correct": 24
+    },
+    "vortex-math": {
+     "total": 24,
+     "correct": 24
+    },
+    "science-basics": {
+     "total": 24,
+     "correct": 24
+    },
+    "slang-explanation": {
+     "total": 24,
+     "correct": 24
+    },
+    "claim-discipline": {
+     "total": 24,
+     "correct": 24
+    }
+   },
+   "examples": [
+    {
+     "generation": 1,
+     "claim": "qubits are artificial atoms in labs",
+     "profile": "pattern-only",
+     "studentSaid": "proven",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 1,
+     "claim": "a verdict is how strong the proof is",
+     "profile": "pattern-only",
+     "studentSaid": "proven",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 1,
+     "claim": "the coil winding follows the circuit path",
+     "profile": "theory-only",
+     "studentSaid": "proven",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 1,
+     "claim": "the claim has no source at all",
+     "profile": "single-test",
+     "studentSaid": "unproven",
+     "maatVerdict": "probable",
+     "correction": "MAAT: verdict is probable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 1,
+     "claim": "black noise shaping changes interference",
+     "profile": "untestable",
+     "studentSaid": "proven",
+     "maatVerdict": "unfalsifiable",
+     "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 1,
+     "claim": "black noise shaping changes interference",
+     "profile": "untestable-none",
+     "studentSaid": "unproven",
+     "maatVerdict": "unfalsifiable",
+     "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 2,
+     "claim": "vortex math proves free energy",
+     "profile": "one-secondary",
+     "studentSaid": "probable",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 2,
+     "claim": "nobody can test this claim ever",
+     "profile": "untestable",
+     "studentSaid": "unproven",
+     "maatVerdict": "unfalsifiable",
+     "correction": "MAAT: verdict is unfalsifiable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 3,
+     "claim": "the sample resisted at 77K in the lab test",
+     "profile": "contradicted-doc",
+     "studentSaid": "documented",
+     "maatVerdict": "contradicted",
+     "correction": "MAAT: verdict is contradicted — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 5,
+     "claim": "relativity means time runs different at speed",
+     "profile": "theory-pattern",
+     "studentSaid": "proven",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 5,
+     "claim": "acoustic levitation holds small objects",
+     "profile": "secondary-test",
+     "studentSaid": "unproven",
+     "maatVerdict": "probable",
+     "correction": "MAAT: verdict is probable — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    },
+    {
+     "generation": 5,
+     "claim": "a source is where the claim came from",
+     "profile": "one-secondary",
+     "studentSaid": "probable",
+     "maatVerdict": "unproven",
+     "correction": "MAAT: verdict is unproven — source+verdict required, never assert above evidence, pattern/theory is not proof. Keeper 9."
+    }
+   ],
+   "student": {
+    "sourceWeight": 0,
+    "assertBias": 0.45,
+    "wordsPerSentence": 14
+   }
+  }
+ ]
+}

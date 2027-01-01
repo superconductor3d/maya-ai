@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAAT Trains Maya — Progress</title>
+<style>
+:root{color-scheme:dark;--bg:#050b16;--panel:#0a1526;--line:#1d3a5f;--text:#e8f1fc;--muted:#9db8d6;--accent:#d99a4e;--good:#3fd68f;--bad:#ff6b6b;--cyan:#57c7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(22px,5vw,34px);margin:8px 0 4px;letter-spacing:.04em}
+h2{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:28px 0 10px}
+.sub{color:var(--muted);max-width:75ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.metric{border:1px solid var(--line);border-radius:8px;padding:12px}
+.metric b{display:block;font-size:26px;color:var(--good)}
+.metric span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+canvas{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.bar{height:10px;background:#12263f;border-radius:5px;min-width:90px}.bar i{display:block;height:100%;background:var(--good);border-radius:5px}
+button{background:#0e2a1a;color:var(--good);border:1px solid var(--good);border-radius:8px;padding:12px 18px;font:inherit;cursor:pointer;min-height:48px}
+.warn{border-left:4px solid var(--accent);padding:10px 14px;background:#141021;color:var(--text)}
+a{color:var(--cyan)} .small{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<p class="small">SUPERCONDUCTOR 3D LLC · MAAT · KEEPER 9</p>
+<h1>MAAT Trains Maya</h1>
+<p class="sub">MAAT teaches verdict discipline through a curriculum: truth and verdicts, vortex math,
+science basics, mad-simple explanation, claim discipline. Progress measured on a held-out test set
+the student never trains on.</p>
+<div class="panel warn" id="mechanism">Loading training state…</div>
+
+<h2>Result</h2>
+<div class="grid" id="metrics"></div>
+
+<h2>Accuracy over generations</h2>
+<div class="panel"><canvas id="chart" width="920" height="340" aria-label="Held-out accuracy and refusal rate by generation"></canvas>
+<p class="small">Green: held-out verdict accuracy. Red: MAAT refusal rate (assert above evidence, proven without test, or no source).
+Circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9.</p></div>
+
+<h2>Balance — Peace · Truth · Justice · Balance</h2>
+<div class="panel" id="balance"></div>
+
+<h2>Verdict breakdown (held-out, final)</h2>
+<div class="panel" id="breakdown"></div>
+
+<h2>Lesson progress (held-out, final)</h2>
+<div class="panel" id="lessons"></div>
+
+<h2>Feedback examples</h2>
+<div class="panel" id="examples"></div>
+
+<h2>Run it again</h2>
+<div class="panel">
+<p class="small">Deterministic: same seeds, same numbers, every run. Runs in your browser; nothing leaves the page.</p>
+<button id="rerun" type="button">Run training in this page</button>
+<p class="small" id="rerunOut"></p>
+</div>
+
+<p class="small">State file: <a href="maat-maya-training-state.json">maat-maya-training-state.json</a> ·
+Trainer: <a href="duat/maat-maya-trainer.js">duat/maat-maya-trainer.js</a> ·
+<a href="vortex.html">MAAT Vortex</a> · <a href="maat-target.html">MAAT Target</a></p>
+</main>
+<script src="duat/maat-maya-trainer.js"></script>
+<script>
+(function(){
+'use strict';
+var pct=function(x){return (x*100).toFixed(1)+'%';};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function drawChart(history){
+  var c=document.getElementById('chart'),x=c.getContext('2d'),W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);x.fillStyle='#0a1526';x.fillRect(0,0,W,H);
+  var L=56,R=20,T=24,B=42,pw=W-L-R,ph=H-T-B,maxG=history[history.length-1].generation||1;
+  x.strokeStyle='#1d3a5f';x.fillStyle='#9db8d6';x.font='13px monospace';
+  for(var i=0;i<=4;i++){var y=T+ph*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();
+    x.fillText((100-i*25)+'%',8,y+4);}
+  x.fillText('generation 0',L,H-14);x.fillText('generation '+maxG,L+pw-110,H-14);
+  function line(key,color){x.strokeStyle=color;x.lineWidth=3;x.beginPath();
+    history.forEach(function(h,i){var px=L+pw*h.generation/maxG,py=T+ph*(1-h[key]);
+      i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+    x.fillStyle=color;history.forEach(function(h){var px=L+pw*h.generation/maxG,py=T+ph*(1-h[key]);
+      x.beginPath();x.arc(px,py,3.5,0,7);x.fill();});}
+  line('heldOutAccuracy','#3fd68f');line('refusalRate','#ff6b6b');x.lineWidth=1;
+}
+function bars(obj,labelFn){
+  var rows=Object.keys(obj).map(function(k){var v=obj[k],r=v.total?v.correct/v.total:0;
+    return '<tr><td>'+esc(labelFn?labelFn(k):k)+'</td><td>'+v.correct+' / '+v.total+'</td>'+
+    '<td><div class="bar"><i style="width:'+(r*100)+'%"></i></div></td><td>'+pct(r)+'</td></tr>';}).join('');
+  return '<table><tr><th>Item</th><th>Correct</th><th></th><th>Rate</th></tr>'+rows+'</table>';
+}
+function render(run,curriculum,mechanism,sourceLabel){
+  document.getElementById('mechanism').innerHTML='<strong>Mechanism, plain:</strong> '+esc(mechanism)+
+    '<br><strong>Live Maya is untouched.</strong> Training runs beside her. Wiring trained rules into live Maya needs Jawanza approval.'+
+    '<br><span class="small">'+esc(sourceLabel)+'</span>';
+  var b=run.baseline,f=run.final;
+  document.getElementById('metrics').innerHTML=
+    [['Held-out accuracy',pct(b.heldOutAccuracy)+' → '+pct(f.heldOutAccuracy)],
+     ['Refusal rate',pct(b.refusalRate)+' → '+pct(f.refusalRate)],
+     ['Source attached',pct(b.sourceRate)+' → '+pct(f.sourceRate)],
+     ['Mad-simple rate',pct(b.simplicity)+' → '+pct(f.simplicity)],
+     ['Train / held-out',run.trainSize+' / '+run.heldOutSize],
+     ['Generations',run.generations]]
+     .map(function(m){return '<div class="metric"><b>'+esc(m[1])+'</b><span>'+esc(m[0])+'</span></div>';}).join('');
+  drawChart(run.history);
+  var bal=f.balance;
+  document.getElementById('balance').innerHTML=bars({
+    Peace:{correct:Math.round(bal.peace*100),total:100},Truth:{correct:Math.round(bal.truth*100),total:100},
+    Justice:{correct:Math.round(bal.justice*100),total:100},Balance:{correct:Math.round(bal.balance*100),total:100}});
+  document.getElementById('breakdown').innerHTML=bars(run.finalBreakdown||run.history[run.history.length-1].breakdown);
+  var titles={};(curriculum||[]).forEach(function(l){titles[l.id]=l.title+' (level '+l.difficulty+')';});
+  document.getElementById('lessons').innerHTML=bars(run.finalByLesson||run.history[run.history.length-1].byLesson,
+    function(k){return titles[k]||k;});
+  document.getElementById('examples').innerHTML='<table><tr><th>Gen</th><th>Claim</th><th>Student said</th><th>MAAT verdict</th><th>Correction</th></tr>'+
+    run.examples.map(function(e){return '<tr><td>'+e.generation+'</td><td>'+esc(e.claim)+
+      '<br><span class="small">evidence: '+esc(e.profile)+'</span></td><td>'+esc(e.studentSaid)+
+      '</td><td>'+esc(e.maatVerdict)+'</td><td>'+esc(e.correction)+'</td></tr>';}).join('')+'</table>';
+}
+function runLocal(label){
+  var r=window.MaatMayaTrainer.train({generations:24});
+  r.finalBreakdown=r.history[r.history.length-1].breakdown;
+  r.finalByLesson=r.history[r.history.length-1].byLesson;
+  render(r,r.curriculum,r.mechanism,label);
+  return r;
+}
+fetch('maat-maya-training-state.json',{cache:'no-store'}).then(function(res){
+  if(!res.ok)throw new Error(res.status);return res.json();
+}).then(function(state){
+  render(state.latest,state.curriculum,state.mechanism,
+    'Recorded run '+state.latest.timestamp+' · runs kept: '+state.runs.length);
+}).catch(function(){ runLocal('State file not reachable here — showing the same deterministic training run in this page.'); });
+document.getElementById('rerun').addEventListener('click',function(){
+  var r=runLocal('Fresh in-page run, just now. Deterministic seeds.');
+  document.getElementById('rerunOut').textContent='Held-out '+pct(r.baseline.heldOutAccuracy)+' → '+
+    pct(r.final.heldOutAccuracy)+' · refusals '+pct(r.baseline.refusalRate)+' → '+pct(r.final.refusalRate)+
+    ' · identical every rerun.';
+});
+})();
+</script>
+</body>
+</html>
