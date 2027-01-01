@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAAT Audio Code — Glyph Tones and Satellite Packet Preparation</title>
+<style>
+:root{--bg:#070d18;--panel:#0d1626;--line:#23354f;--text:#dbe7f5;--muted:#8fa8c0;--ok:#37d99a;--bad:#ff6b6b;--accent:#e8a34c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:28px 0 8px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+textarea{width:100%;min-height:84px;background:#050a12;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:14px ui-monospace,monospace}
+button{min-height:48px;padding:10px 18px;margin:8px 8px 0 0;border-radius:8px;border:1px solid var(--line);background:#14263f;color:var(--text);font-size:15px}
+button.primary{background:#14532d}pre{white-space:pre-wrap;word-break:break-all;background:#050a12;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px ui-monospace,monospace}
+canvas{width:100%;height:180px;background:#050a12;border:1px solid var(--line);border-radius:8px}
+.warn{border-color:var(--accent)}.ok{color:var(--ok)}.muted{color:var(--muted)}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:7px;text-align:left}
+</style></head><body><main>
+<h1>MAAT Audio Code</h1>
+<p>One MAAT program as sound: glyphs become tones, tones decode back to glyphs, keeper-validated bytes run on the VM with identical output. Then the same program is prepared as satellite packets — up to the legal line, not past it.</p>
+<section class="warn"><h2>Transmission status: NOT transmitted</h2>
+<p>No radio signal has been sent and no satellite has been contacted. Uplink requires an FCC amateur radio license (callsign issued by the FCC — placeholder here, never invented), an authorized ground station, and a satellite whose operators permit amateur uplink. Many open-source CubeSats are receive-only telemetry; transmitting to them is not permitted. This page builds the encoded packet ready for a licensed route.</p></section>
+<section><h2>Glyph tone mapping</h2>
+<table><tr><th>Nonary value</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><th>Frequency Hz</th><td>700</td><td>850</td><td>1000</td><td>1150</td><td>1300</td><td>1450</td><td>1600</td><td>1750</td><td>1900</td></tr></table>
+<p class="muted">Sync tone 2400 Hz, end tone 400 Hz, tone 80 ms, gap 20 ms. Three glyphs per byte. A full circuit program is 144 bytes = 432 tones ≈ 43 seconds of audio — honest rate, stated plain.</p></section>
+<section><h2>Program to tones to VM</h2>
+<textarea id="src">circuit { print n; } flip { print n; } print keeper();</textarea>
+<button class="primary" id="play">Play glyph tones</button>
+<button id="loop">Loopback decode proof</button>
+<button id="mic">Microphone decode</button>
+<p class="muted">Microphone path needs browser permission and a quiet room; phone verdict pending. Loopback proof decodes synthesized samples with Goertzel filters — same decoder the microphone feeds.</p>
+<canvas id="spec" width="840" height="180"></canvas>
+<pre id="out">Output will appear here.</pre></section>
+<section><h2>Satellite packet preparation</h2>
+<button id="packet">Build AX.25 + CSP packets</button>
+<pre id="pkt">Packets will appear here. Prepared only — not transmitted.</pre>
+<h2>Legal route to actual transmission</h2>
+<ol id="steps"></ol>
+<p class="muted">Target categories, honest status: amateur digipeater / APRS satellites whose operators permit uplink; ISS amateur radio station under its crew/operator rules; SatNOGS ground-station network primarily for receiving and scheduling — receive first, transmit only through your own licensed station. Specific satellite status changes; verify current operator rules before any uplink.</p></section>
+</main>
+<script src="duat/lang.js"></script><script src="duat/maat-target.js"></script><script src="duat/maat-audio.js"></script>
+<script>
+(function(){'use strict';var A=window.MaatAudio,out=document.getElementById('out');
+document.getElementById('steps').innerHTML=A.LEGAL_STEPS.map(function(s){return '<li>'+s+'</li>';}).join('');
+function draw(freqs){var c=document.getElementById('spec'),x=c.getContext('2d');x.fillStyle='#050a12';x.fillRect(0,0,c.width,c.height);
+ freqs.forEach(function(f,i){var px=i/freqs.length*c.width,py=c.height-(f-300)/2300*c.height;
+ x.fillStyle=f===2400||f===400?'#e8a34c':'#37d99a';x.fillRect(px,py,Math.max(1,c.width/freqs.length),3);});}
+document.getElementById('play').addEventListener('click',function(){
+ try{var p=A.programToGlyphs(document.getElementById('src').value),d=A.glyphDigits(p.glyphs);
+ var syn=A.synthesize(d,44100);draw(syn.frequencies);
+ var ctx=new (window.AudioContext||window.webkitAudioContext)(),buf=ctx.createBuffer(1,syn.samples.length,44100);
+ buf.copyToChannel(syn.samples,0);var s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start();
+ out.textContent='Playing '+d.length+' glyph tones, '+syn.durationSec.toFixed(1)+' s. Glyphs:\n'+p.glyphs.slice(0,180)+'…';
+ }catch(e){out.textContent=e.message;}});
+document.getElementById('loop').addEventListener('click',function(){
+ try{var r=A.audioRoundTrip(document.getElementById('src').value,44100);draw(r.frequencies);
+ out.textContent='Loopback decode identical: '+r.identical+'\nbytes '+r.byteCount+' · glyph tones '+r.digits.length+
+ '\nduration '+r.durationSec.toFixed(1)+' s\nVM output: '+JSON.stringify(r.output);
+ }catch(e){out.textContent=e.message;}});
+document.getElementById('mic').addEventListener('click',function(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){out.textContent='Microphone not supported in this browser.';return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  var ctx=new (window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaStreamSource(stream);
+  var an=ctx.createAnalyser();an.fftSize=4096;src.connect(an);var data=new Float32Array(an.fftSize),chunks=[],t0=Date.now();
+  out.textContent='Listening… play glyph tones near the microphone. Recording 50 s max.';
+  var iv=setInterval(function(){an.getFloatTimeDomainData(data);chunks.push(Float32Array.from(data));
+   if(Date.now()-t0>50000){clearInterval(iv);stream.getTracks().forEach(function(t){t.stop();});
+    var total=chunks.reduce(function(a,c){return a+c.length;},0),all=new Float32Array(total),o=0;
+    chunks.forEach(function(c){all.set(c,o);o+=c.length;});
+    try{var dec=A.decodeSamples(all,ctx.sampleRate);
+     var bytes=window.MaatTarget.decodeGlyphs(A.digitsToGlyphs(dec));
+     out.textContent='Mic decoded '+dec.length+' glyphs. VM output: '+JSON.stringify(window.MaatTarget.run(bytes).output);
+    }catch(e){out.textContent='Mic decode: '+e.message+' (quiet room, speaker close to mic, full tone sequence needed)';}
+   }},250);
+ }).catch(function(e){out.textContent='Microphone permission denied or unavailable: '+e.message;});});
+document.getElementById('packet').addEventListener('click',function(){
+ try{var src=document.getElementById('src').value,f=A.ax25Frame(src),c=A.cspPacket(src);
+ document.getElementById('pkt').textContent='AX.25 UI frame '+f.frame.length+' bytes · FCS '+f.fcs.toString(16)+
+ '\ncallsign: '+f.callsign+'\ntransmitted: '+f.transmitted+'\n'+A.hex(f.frame.slice(0,96))+' …\n\nCSP-style packet '+
+ c.packet.length+' bytes · CRC32 '+c.crc32.toString(16)+'\ntransmitted: '+c.transmitted+'\n'+A.hex(c.packet.slice(0,96))+
+ ' …\n\nClaim record: '+JSON.stringify(f.claim)+'\nVM output: '+JSON.stringify(f.output);
+ }catch(e){document.getElementById('pkt').textContent=e.message;}});
+})();
+</script></body></html>
