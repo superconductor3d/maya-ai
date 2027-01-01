@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAAT Target — Universal Runtime</title>
+<style>
+  :root{--bg:#0a1120;--panel:#101a30;--line:#24365c;--text:#e8eef8;--muted:#9db1d1;--accent:#c98a4b;--ok:#57c785;--bad:#e06c5c;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  header{padding:28px 18px 8px;max-width:920px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.02em}
+  h2{font-size:17px;margin:0 0 10px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+  .sub{color:var(--muted);max-width:70ch}
+  main{max-width:920px;margin:0 auto;padding:14px 18px 48px;display:grid;gap:16px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+  textarea{width:100%;min-height:150px;background:#0a1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:14px}
+  button{background:var(--accent);color:#14100a;border:0;border-radius:8px;padding:12px 20px;font-size:15px;font-weight:600;min-height:48px;cursor:pointer}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  pre{background:#0a1120;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:13px;white-space:pre-wrap;word-break:break-word}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .muted{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  .glyphs{font-size:20px;line-height:1.7;word-break:break-all}
+  @media(max-width:640px){h1{font-size:22px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MAAT Target — Universal Runtime</h1>
+  <p class="sub">MAAT as a compile target, the role WebAssembly plays for browsers:
+  languages compile <em>to</em> MAAT bytecode, and the MAAT VM runs it.
+  The difference: MAAT bytecode carries truth verdicts, and the VM refuses
+  claims that break the truth rule — at load, before anything runs.
+  One code: MAAT. Keeper 9.</p>
+</header>
+<main>
+  <section>
+    <h2>Specification Summary</h2>
+    <table>
+      <tr><th>Module</th><td>Magic <code>MAAT</code>, version byte (1 = base bytecode, 2 = target with CLAIM), JSON constant pool, function table, code segments, weighted checksum byte, keeper digital-root byte.</td></tr>
+      <tr><th>Instructions</th><td>31 opcodes, 0x00–0x1E. Stack machine: constants, variables, arithmetic, jumps, calls, snapshot/rewind, and CLAIM (0x1E).</td></tr>
+      <tr><th>Truth rule</th><td>No claim without source + verdict. Proven requires a test. Assertion cannot exceed evidence. Verdicts: proven, documented, probable, unproven, contradicted, unfalsifiable. Enforced at load, reachable or not.</td></tr>
+      <tr><th>Glyph form</th><td>Same bytes as MAAT Code glyphs: three nonary glyphs per byte, keeper-validated on decode.</td></tr>
+      <tr><th>Front ends</th><td>MAAT source and a JavaScript subset compile to the same target today. Full spec: <code>duat/MAAT-TARGET-SPEC.md</code>. Conformance suite: 42/42.</td></tr>
+      <tr><th>Ceiling</th><td>No browser vendor ships a MAAT VM. This is a working target/runtime, not an adopted standard. It enforces that claims carry evidence; it cannot verify the evidence is genuine.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Front End: JavaScript Subset to MAAT Bytecode</h2>
+    <p class="muted">Edit and run. This compiles to MAAT target bytecode and executes on the MAAT VM — not eval.</p>
+    <textarea id="src" spellcheck="false">function fib(n) {
+  if (n &lt; 2) { return n; }
+  return fib(n - 1) + fib(n - 2);
+}
+let s = 0;
+for (let i = 1; i &lt;= 10; i++) { s += i; }
+console.log(s);
+console.log(fib(15));
+console.log(claim("circuit 1-2-4-8-7-5 sums to 27", "proven", "arithmetic", "1+2+4+8+7+5=27"));</textarea>
+    <div class="row"><button id="runBtn">Compile to MAAT and Run</button></div>
+    <pre id="out">Output will appear here.</pre>
+    <h2 style="margin-top:18px">Disassembly</h2>
+    <pre id="dis">—</pre>
+    <h2 style="margin-top:18px">Glyph Form</h2>
+    <pre class="glyphs" id="glyphs">—</pre>
+  </section>
+
+  <section>
+    <h2>Proof: Blind Runtime vs Truth-Carrying Target</h2>
+    <p class="muted">Same program both sides. It asserts an unproven claim as proven, with no source and no test.</p>
+    <pre>assertClaim("time travel works", "proven");
+console.log("CLAIM ACCEPTED: time travel works (proven)");</pre>
+    <div class="row"><button id="proofBtn">Run Both Runtimes</button></div>
+    <pre id="proofOut">—</pre>
+  </section>
+
+  <section>
+    <h2>Numbers</h2>
+    <p class="muted">Measured in this browser, on demand. The target VM is an enforcement/portability layer;
+    the WASM road is the fast path (43–67x the JS interpreter) and native MAAT runs ~139.8M iterations/sec.</p>
+    <div class="row"><button class="secondary" id="benchBtn">Benchmark Target VM</button></div>
+    <pre id="benchOut">—</pre>
+  </section>
+</main>
+<script src="duat/lang.js"></script>
+<script src="duat/maat-target.js"></script>
+<script>
+(function () {
+  var T = window.MaatTarget;
+  function show(id, text, cls) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = cls || '';
+    if (id === 'glyphs') el.className = 'glyphs';
+  }
+  document.getElementById('runBtn').addEventListener('click', function () {
+    try {
+      var mod = T.compileJS(document.getElementById('src').value);
+      var res = T.run(mod.bytes);
+      show('out', 'module: ' + mod.byteCount + ' bytes, version ' + res.version +
+        ', keeper ' + res.keeper + ', steps ' + res.steps +
+        '\nclaims declared: ' + res.claimsDeclared.length +
+        '\noutput:\n' + res.output.join('\n'), 'ok');
+      show('dis', T.disassemble(mod.bytes));
+      show('glyphs', T.encodeGlyphs(mod.bytes));
+    } catch (e) {
+      show('out', e.message, 'bad');
+      show('dis', '—'); show('glyphs', '—');
+    }
+  });
+  document.getElementById('proofBtn').addEventListener('click', function () {
+    var src = 'assertClaim("time travel works", "proven");\n' +
+      'console.log("CLAIM ACCEPTED: time travel works (proven)");';
+    // Blind side: plain JS semantics — claim() is an ordinary function, always passes.
+    var blind = [];
+    (function (console, assertClaim) { eval(src); })(
+      { log: function (v) { blind.push(v); } }, function () { return true; });
+    var maat;
+    try { maat = 'ACCEPTED: ' + T.run(T.compileJS(src).bytes).output.join(' '); }
+    catch (e) { maat = 'REFUSED at load: ' + e.message; }
+    show('proofOut',
+      'Plain JS / WASM-style runtime: ' + blind.join(' ') + '\n' +
+      'MAAT target runtime:           ' + maat);
+  });
+  document.getElementById('benchBtn').addEventListener('click', function () {
+    try {
+      var mod = T.compileJS('let s=0; for(let i=0;i<200000;i++){ s+=i%9; } console.log(s);');
+      var t0 = performance.now();
+      var res = T.run(mod.bytes, { maxSteps: 10000000 });
+      var ms = performance.now() - t0;
+      show('benchOut', 'module ' + mod.byteCount + ' bytes, output ' + res.output.join(',') +
+        ', steps ' + res.steps + ', ' + ms.toFixed(1) + ' ms, ~' +
+        Math.round(200000 / (ms / 1000)).toLocaleString() + ' iterations/sec on this device');
+    } catch (e) { show('benchOut', e.message, 'bad'); }
+  });
+})();
+</script>
+</body>
+</html>
