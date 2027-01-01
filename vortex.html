@@ -262,9 +262,13 @@ section.card.flash{box-shadow:0 0 34px rgba(0,255,170,.85),inset 0 0 40px rgba(0
 #modelTabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 2px;scrollbar-width:none}
 #modelTabs::-webkit-scrollbar{display:none}
 #back3d{position:fixed;right:12px;bottom:16px;z-index:70;border-radius:50%!important;width:60px;height:60px;min-height:60px!important;font-size:1.3rem!important;padding:0!important}
+
+/* === NO TOP BAR: CODE + 3D ONLY === */
+header,#sidebar,.gh,.hero,.previewbar,.subbar,.topbar{display:none!important}
+body{padding-top:0!important}
 </style>
 </head>
-<body><nav id="symTabs" aria-label="Sections"><button class="symTab" data-target="all"><span class="sym">✦</span>All</button><button class="symTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab" data-target="modeler"><span class="sym">◉</span>3D</button><button class="symTab" data-target="timetravel"><span class="sym">⏳</span>Time</button><button class="symTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab" data-target="truth"><span class="sym">☥</span>Truth</button><button class="symTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab" data-target="photon"><span class="sym">⌖</span>Scanner</button><button class="symTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab" data-target="everything"><span class="sym">✧</span>All of it</button><button class="symTab" data-target="closeall"><span class="sym">▸</span>Close all</button></nav>
+<body>
 <div id="forgeIntro"><div class="mark">🌀</div><h1>MAAT Vortex</h1><p>the time travel site · lattice · quiet · light · image · window · return</p></div>
 <script>setTimeout(function(){var i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},650)}},1400);
 document.getElementById('forgeIntro').onclick=function(){this.remove()};</script>
