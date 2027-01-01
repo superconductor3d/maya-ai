@@ -114,3 +114,26 @@ up.onchange=function(){var f=up.files[0];if(!f)return;window.mayaFile=f;window.m
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=7').then(function(r){r.update();}).catch(function(){});}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<!-- Maya working-buttons fix: real playable pages + builder prompt rules -->
+<style>#mayaPlay{position:fixed;left:10px;right:10px;bottom:92px;z-index:9999;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:0 auto}#mayaPlay a{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:18px;background:#7c6cff;color:#fff;font:800 20px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px #0009;padding:10px;text-align:center}#mayaPlay a:active{transform:scale(.98)}#mayaPlay a:nth-child(2){background:#dc2626}#mayaPlay a:nth-child(3){background:#0284c7}#mayaPlay a:nth-child(4){background:#16a34a}</style>
+<nav id="mayaPlay" aria-label="Play and learn">
+<a data-page="flashcards.html" href="flashcards.html?topic=learning">🃏 Flashcards</a>
+<a data-page="battle.html" href="battle.html?topic=learning">⚔️ Battle</a>
+<a data-page="lesson.html" href="lesson.html?topic=learning">📖 Lesson</a>
+<a data-page="game.html" href="game.html?topic=learning">🎮 Game</a>
+</nav>
+<script>
+(function(){
+var RULES=' WORKING BUTTONS RULES (must follow): Every button MUST work. Give every button a real onclick handler defined in the same file, or make it a real link with href. No dead buttons, no href="#", no placeholder, no TODO, no buttons that only look pretty. Test each button mentally: clicking it must visibly change something (score, card, page, message, sound, or state). Mobile first: big text (20px+), big buttons (min-height 64px), simple words, one thing at a time, easy for kids and adults. Never blank: show real playable content immediately with built-in data, even with no internet or AI. Always include big working links: flashcards.html?topic=TOPIC, battle.html?topic=TOPIC, lesson.html?topic=TOPIC, game.html?topic=TOPIC (replace TOPIC with the topic). Include a Home link to index.html.';
+window.MAYA_WORKING_BUTTON_RULES=RULES;
+/* Builder prompts: append the rules to every AI builder request (website/game/app/flashcards/battle/lesson). */
+var oldFetch=window.fetch;
+if(oldFetch&&!window.__mayaFetchPatched){window.__mayaFetchPatched=1;window.fetch=function(input,init){try{if(init&&typeof init.body==='string'&&/builder|build.*(website|game|app|page)|single-file|complete HTML|flashcard|battle|lesson/i.test(init.body)&&init.body.indexOf('WORKING BUTTONS RULES')<0){init=Object.assign({},init,{body:init.body+RULES})}}catch(e){}return oldFetch.call(this,input,init)}}
+function cleanTopic(s){s=String(s||'').toLowerCase().replace(/make|create|build|give me|please|flashcards?|battle|boss|lesson|game|quiz|for|about|on|the|a|an|me|my|kids?/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return s.slice(0,60)||'learning'}
+function currentTopic(){var q=document.getElementById('q');var v=q?q.value.trim():'';if(v)return cleanTopic(v);var t=(document.body.innerText||'').toLowerCase();var known=['french','spanish','japanese','animals','gravity','math','space','music'];for(var i=0;i<known.length;i++){if(t.indexOf(known[i])>-1)return known[i]}try{for(var k=0;k<localStorage.length;k++){var val=String(localStorage.getItem(localStorage.key(k))||'').toLowerCase();for(var j=0;j<known.length;j++){if(val.indexOf(known[j])>-1)return known[j]}}}catch(e){}return 'learning'}
+function updateLinks(){var topic=currentTopic();document.querySelectorAll('#mayaPlay a').forEach(function(a){a.href=a.getAttribute('data-page')+'?topic='+encodeURIComponent(topic)});return topic}
+document.addEventListener('input',updateLinks,true);setInterval(updateLinks,1500);updateLinks();
+/* Asking Maya for flashcards/battle/lesson/game opens the real playable page, never a blank AI page. */
+document.addEventListener('submit',function(e){var q=document.getElementById('q');var v=q?q.value:'';var m=v.toLowerCase().match(/flashcards?|battle|boss fight|lesson|game/);if(!m)return;e.preventDefault();e.stopImmediatePropagation();var page=m[0].indexOf('flash')===0?'flashcards.html':(m[0].indexOf('battle')===0||m[0].indexOf('boss')===0)?'battle.html':m[0]==='lesson'?'lesson.html':'game.html';location.href=page+'?topic='+encodeURIComponent(cleanTopic(v))},true);
+})();
+</script>
