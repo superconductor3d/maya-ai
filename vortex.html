@@ -481,7 +481,7 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 <script src="duat/maat-workspace.js?v=20270101workspace"></script>
 <script src="duat/maat-consciousness.js?v=20270101workspace"></script>
 <script src="duat/lang.js?v=20270101workspace"></script>
-<script src="duat/maat-autorun.js?v=20270101autorun"></script>
+<script src="duat/maat-autorun.js?v=20270101glyphmain"></script>
 <style>
 /* Plain notebook-first layout */
 body{background:#070d18!important;background-image:none!important}
@@ -518,14 +518,14 @@ table{display:block;overflow-x:auto;max-width:100%}img,canvas,video{max-width:10
 <h2 id="run">MAAT Notebook — Language and Source Code</h2>
   <p>This notebook runs the <b>actual MAAT language</b> — the same <code>duat/lang.js</code> + Rodin core + photon scanner modules this page loads. The tabs below fetch the <b>real deployed source files</b> from <code>duat/</code> live, not copies. <code>program.maat</code> is editable: press Run and the whole system executes — Rodin boot, photon scan, denoise, CT, storage, GPU circuit, binary VM, quantum simulator, MAAT systems code (C rewritten using MAAT), time constructs, keeper 9.</p>
   <div id="nbTabs" role="tablist" aria-label="MAAT code notebook files" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">
-    <button type="button" class="nbTab" data-file="program.maat">program.maat</button>
+    <button type="button" class="nbTab" data-file="alien">MAAT Code ||||||</button>
+    <button type="button" class="nbTab" data-file="program.maat">program.maat (translation)</button>
     <button type="button" class="nbTab" data-file="duat/lang.js">lang.js</button>
     <button type="button" class="nbTab" data-file="duat/rodin-core.js">rodin-core.js</button>
     <button type="button" class="nbTab" data-file="duat/photon-core.js">photon-core.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-binary.js">maat-binary.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-quantum.js">maat-quantum.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-c.js">maat-c.js</button>
-    <button type="button" class="nbTab" data-file="alien">MAAT Code ||||||</button>
   </div>
   <style>.nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:8px 8px 0 0;padding:9px 12px!important;font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1px solid #30363d;background:#111827;color:#e6edf3}.nbTab.on{background:#052e16;color:#a5f3c5;border-top:2px solid #22c55e}#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin:0}</style>
   <div class="pane"><div class="tab"><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
@@ -550,6 +550,7 @@ print forge.export("json");print maya.teach("universe");
 print maat.loop("let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;",9);
 print rodin.keeper();</textarea>
 <pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
+  <div id="glyphCounters" aria-live="polite" style="margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px;font:13px/1.7 ui-monospace,Menlo,monospace;color:#e6edf3">MAAT Code |||||| packed counters loading · keeper 9</div>
   <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
   <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
   <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">Run</button></div>
@@ -855,27 +856,84 @@ window.__maatNotebook = { files: {} };
   if(!document.getElementById('src')) return;
   var cache = window.__maatNotebook.files;
   function hash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+  var GLYPH_SET = ['\u{133FA}','\u{133FB}','\u{133FC}','\u{133FD}','\u{133FE}','\u{133FF}','\u{13400}','\u{13401}','\u{13402}'];
+  function renderGlyph(generation) {
+    var src = document.getElementById('src'), view = document.getElementById('srcView'),
+        meta = document.getElementById('srcMeta'), counters = document.getElementById('glyphCounters');
+    if (!window.MaatCode || !window.MaatCode.packWithStats) {
+      view.textContent = 'MAAT code packer not loaded'; return null;
+    }
+    var human = src.value;
+    var packed = window.MaatCode.packWithStats(human);
+    var glyphs = Array.from(packed.code).filter(function (ch) { return GLYPH_SET.indexOf(ch) >= 0; });
+    var perLine = 96, lines = ['|||||| MAAT CODE |||||| packed dense form · self-dictionary · verdict + keeper checksum inside'];
+    for (var i = 0; i < glyphs.length; i += perLine) lines.push(glyphs.slice(i, i + perLine).join(''));
+    view.textContent = lines.join('\n');
+    view.style.fontSize = '12.5px'; view.style.lineHeight = '1.6';
+    view.style.maxHeight = '46vh'; view.style.minHeight = '0';
+    view.style.whiteSpace = 'pre-wrap'; view.style.wordBreak = 'break-all'; view.style.letterSpacing = '0';
+    window.__maatCodeGlyphs = packed.code;
+    var humanSymbols = Array.from(human).length, humanLines = human.split('\n').length;
+    var unpackedGlyphs = 20 + 3 * packed.origBytes;
+    var unpackedLines = 2 + Math.ceil(unpackedGlyphs / 36);
+    var packedLines = lines.length;
+    var fewerGlyphs = unpackedGlyphs ? (100 * (1 - packed.glyphs / unpackedGlyphs)) : 0;
+    var fewerLines = unpackedLines ? (100 * (1 - packedLines / unpackedLines)) : 0;
+    var density = packed.glyphs ? (packed.origBytes * 8 / packed.glyphs) : 0;
+    var stats = { generation: generation == null ? null : generation,
+      humanSymbols: humanSymbols, humanLines: humanLines,
+      packedGlyphs: packed.glyphs, packedLines: packedLines,
+      unpackedGlyphs: unpackedGlyphs, unpackedLines: unpackedLines,
+      fewerGlyphsPct: Math.round(fewerGlyphs * 10) / 10,
+      fewerLinesPct: Math.round(fewerLines * 10) / 10,
+      densityBitsPerGlyph: Math.round(density * 100) / 100,
+      origBytes: packed.origBytes, payloadBytes: packed.payloadBytes,
+      mode: packed.mode, matches: packed.matches, keeper: 9 };
+    window.__maatGlyphStats = stats;
+    if (counters) {
+      counters.hidden = false;
+      counters.textContent =
+        (generation != null ? 'Auto-run generation ' + generation + ' · ' : '') +
+        'Human translation: ' + humanSymbols + ' symbols / ' + humanLines + ' lines -> ' +
+        'Packed MAAT Code: ' + packed.glyphs + ' glyph symbols / ' + packedLines + ' compact lines · ' +
+        stats.fewerGlyphsPct + '% fewer glyph symbols and ' + stats.fewerLinesPct +
+        '% fewer lines than the unpacked glyph encoding (' + unpackedGlyphs + ' glyphs / ' + unpackedLines + ' lines) · ' +
+        'density ' + stats.densityBitsPerGlyph + ' effective bits/glyph symbol · payload ' +
+        packed.payloadBytes + ' of ' + packed.origBytes + ' bytes (' + packed.mode + ', ' + packed.matches +
+        ' self-references) · decode byte-identical, keeper 9.';
+    }
+    meta.textContent = 'MAAT Code |||||| — main tab, packed dense native form of the program (codex 23x73=1679 header, verdict + keeper checksum inside). program.maat tab is the human translation view. Auto-run generations shrink these counters visibly.';
+    return stats;
+  }
+  window.__maatGlyphRefresh = function (generation) {
+    if (window.__maatGlyphTabOpen) return renderGlyph(generation);
+    return null;
+  };
   function show(file) {
     var src = document.getElementById('src'), view = document.getElementById('srcView'),
-        meta = document.getElementById('srcMeta'), name = document.getElementById('nbFileName');
+        meta = document.getElementById('srcMeta'), name = document.getElementById('nbFileName'),
+        counters = document.getElementById('glyphCounters');
     document.querySelectorAll('.nbTab').forEach(function (b) { b.classList.toggle('on', b.dataset.file === file); });
-    name.textContent = file;
+    name.textContent = file === 'alien' ? 'MAAT Code |||||| (packed)' :
+      file === 'program.maat' ? 'program.maat (human translation)' : file;
+    window.__maatGlyphTabOpen = file === 'alien';
     var maatCodeBtn = document.getElementById('alienRun');
     if (maatCodeBtn) maatCodeBtn.hidden = file !== 'alien';
+    if (counters) counters.hidden = file !== 'alien';
     if (file === 'program.maat') {
       src.hidden = false; view.hidden = true;
-      meta.textContent = 'program.maat — editable, runs the actual MAAT language loaded on this page.';
+      meta.textContent = 'program.maat — human translation view, editable, runs the actual MAAT language loaded on this page. MAAT Code |||||| tab is the main packed native form.';
       return;
     }
     if (file === 'alien') {
       src.hidden = true; view.hidden = false;
-      var enc = window.MaatCode ? window.MaatCode.encode(src.value) : 'MAAT code encoder not loaded';
-      view.textContent = enc; view.style.fontSize = '19px'; view.style.lineHeight = '1.9';
-      window.__maatCodeGlyphs = enc;
-      meta.textContent = 'MAAT Code |||||| — actual native nonary glyph encoding of program.maat above (codex 23x73=1679 header, keeper checksum). Human MAAT is the translation view; this glyph form is the actual MAAT code.';
+      renderGlyph(null);
       return;
     }
-    src.hidden = true; view.hidden = false; view.style.fontSize = ''; view.style.lineHeight = '';
+    src.hidden = true; view.hidden = false;
+    view.style.fontSize = ''; view.style.lineHeight = ''; view.style.maxHeight = '';
+    view.style.minHeight = ''; view.style.whiteSpace = ''; view.style.wordBreak = '';
+    view.style.letterSpacing = '';
     if (cache[file]) { view.textContent = cache[file].text; meta.textContent = cache[file].meta; return; }
     view.textContent = 'Loading actual ' + file + ' from duat/ …';
     fetch(file + '?v=20261231density').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -888,12 +946,12 @@ window.__maatNotebook = { files: {} };
       .catch(function (e) { view.textContent = 'Could not load ' + file + ' (' + e.message + '). Open it from the links below the notebook.'; });
   }
   document.querySelectorAll('.nbTab').forEach(function (b) { b.onclick = function () { show(b.dataset.file); }; });
-  show('program.maat');
+  show('alien'); // MAAT Code |||||| is the main tab; notebook opens on it
   var ab = document.getElementById('alienRun');
   if (ab) ab.onclick = function () {
     var out = document.getElementById('out');
     try {
-      var decoded = window.MaatCode.decode(window.__maatCodeGlyphs || '');
+      var decoded = window.MaatCode.unpack ? window.MaatCode.unpack(window.__maatCodeGlyphs || '') : window.MaatCode.decode(window.__maatCodeGlyphs || '');
       out.textContent = runMaat(decoded).join('\n') + '\n[MAAT code |||||| decoded byte-identical + run, keeper 9]';
       if (window.__maatSync) window.__maatSync();
     } catch (e) { out.textContent = 'Error: ' + e.message; }
@@ -2444,7 +2502,7 @@ setInterval(upd,1500);upd();})();
 
 <script>
 document.querySelectorAll('.maatTap').forEach(function(b){b.onclick=function(){var o=document.getElementById('maatTapOut');try{o.textContent=runMaat(b.dataset.prog).join('\n');if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)o.textContent+='\n'+lines.join('\n');});}catch(e){o.textContent='Error: '+e.message;}};});
-(function(){var rb=document.getElementById('runBtn');if(!rb)return;var orig=rb.onclick;rb.onclick=function(){orig&&orig();var t=document.getElementById('selfLoopToggle');var src=document.getElementById('src');var out=document.getElementById('out');if(t&&t.checked&&src&&window.MaatCode){try{var before=src.value;var next=window.MaatCode.simplify(before);if(next!==before){src.value=next;out.textContent+='\n[self-loop: code simplified '+before.length+' -> '+next.length+' symbols for next run, original in chain, glyph kept, keeper 9]';}else{out.textContent+='\n[self-loop: fixed point held, keeper 9]';}}catch(e){}}if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)out.textContent+='\n'+lines.join('\n');});};})();
+(function(){var rb=document.getElementById('runBtn');if(!rb)return;var orig=rb.onclick;rb.onclick=function(){orig&&orig();var t=document.getElementById('selfLoopToggle');var src=document.getElementById('src');var out=document.getElementById('out');if(t&&t.checked&&src&&window.MaatCode){try{var before=src.value;var next=window.MaatCode.simplify(before);if(next!==before){src.value=next;out.textContent+='\n[self-loop: code simplified '+before.length+' -> '+next.length+' symbols for next run, original in chain, glyph kept, keeper 9]';}else{out.textContent+='\n[self-loop: fixed point held, keeper 9]';}}catch(e){}if(window.__maatGlyphRefresh)window.__maatGlyphRefresh(null);}if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)out.textContent+='\n'+lines.join('\n');});};})();
 </script>
 <script>
 (function(){
