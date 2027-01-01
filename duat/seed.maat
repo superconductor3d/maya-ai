@@ -18,3 +18,8 @@ claim "Hutchison effect levitation" {
  ordinary "camera support static vibration" test "controlled replication"
  connects "Tesla coils" via unverified
 }
+# Rodin one core + Photon Scanner live in the MAAT code (duat/lang.js):
+#   print rodin.boot(); print photon.scan(4000); print photon.denoise();
+#   print photon.ct(); print rodin.store("scan", "keeper 9");
+#   print rodin.load("scan"); print rodin.gpu("k", 6); print rodin.keeper();
+# Simulated in software; physical superconducting Rodin core not yet demonstrated.
