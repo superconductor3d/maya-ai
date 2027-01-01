@@ -148,6 +148,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   <button onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button>
   <a href="#run">🌀 Program</a>
   <a href="#modeler">🧊 3D Modeler</a>
+  <a href="#exoplanet">🪐 Exoplanets</a>
   <a href="#console">⏳ Time Console</a>
   <a href="#timetravel">📄 Method</a>
   <a href="#animations">🎬 Animations</a>
@@ -292,6 +293,58 @@ print era;</textarea>
     <a href="#console">⏳ Console</a>
     <a href="#animations">Animations</a>
   </nav>
+
+  <h3 style="color:#fff">🌌 Universe designer — every vortex animation, explained and explored</h3>
+  <p class="status">The 3D modeler is designing the universe: stars, orbit rings and nebula field behind the model, every MAAT Vortex animation explained here and explored live in the model. Pick one — the model changes, the math and MAAT code show underneath.</p>
+  <div id="animExplore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🌀</span><b id="animTitle">circuit — the doubling path</b><span class="x">×</span></div>
+  <pre class="nbout" id="animExplain" style="white-space:pre-wrap"></pre>
+  <h3 style="color:#fff">🛠 3D Forge functions, combined</h3>
+  <nav>
+    <a href="#modeler" id="fWire">Wireframe</a>
+    <a href="#modeler" id="fColor">Color</a>
+    <a href="#modeler" id="fReset">Reset model</a>
+    <a href="#modeler" id="fTour">▶ Animation tour</a>
+    <a href="#modeler" id="fSTL">Export STL</a>
+    <a href="#modeler" id="fOBJ">Export OBJ</a>
+    <a href="#modeler" id="fShot">Screenshot</a>
+    <a href="#modeler" id="fSpeak">🔊 Speak description</a>
+    <a href="one.html">⬡ Full 3D Forge</a>
+  </nav>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
+    <label>Universe <input id="mUniverse" type="range" min="0" max="100" value="70"></label>
+    <label>Stars <input id="mStars" type="range" min="0" max="100" value="60"></label>
+    <label>Orbit rings <input id="mOrbits" type="range" min="0" max="9" value="5"></label>
+  </div>
+</section>
+<section>
+  <h2 id="exoplanet">🪐 Exoplanet Hunter — NASA tools in the universe designer</h2>
+  <p class="status">The primary open-source code tools NASA and researchers use to find exoplanets in telescope data: <b>ExoMiner++</b>, a deep-learning model from NASA Ames trained on Kepler and TESS light curves, and <b>Lightkurve</b>, the NASA-supported Python package for analyzing brightness dips. This panel runs the same idea live: a star's light curve, transit dips, and a Box Least Squares period scan that finds the planet's period.</p>
+  <canvas id="exoCanvas" width="900" height="380" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
+    <label>True period (days) <input id="exoPeriod" type="range" min="2" max="20" value="7"></label>
+    <label>Transit depth <input id="exoDepth" type="range" min="1" max="10" value="5"></label>
+    <label>Noise <input id="exoNoise" type="range" min="0" max="10" value="4"></label>
+  </div>
+  <nav>
+    <a href="#exoplanet" id="exoScan">🔭 Run BLS scan</a>
+    <a href="#exoplanet" id="exoNew">New star</a>
+    <a href="https://science.nasa.gov/">NASA Science</a>
+    <a href="https://code.nasa.gov/">code.nasa.gov</a>
+    <a href="https://exoplanets.nasa.gov/eyes-on-exoplanets/">Eyes on Exoplanets</a>
+  </nav>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🪐</span><b>transit verdict</b><span class="x">×</span></div>
+  <pre class="nbout" id="exoOut" style="white-space:pre-wrap">Run the BLS scan. It folds the light curve at every trial period and finds where the dips line up — the same Box Least Squares idea Lightkurve runs on real Kepler and TESS data.</pre>
+  <h3 style="color:#fff">The real tools</h3>
+  <p><b>ExoMiner++</b> — open-source deep learning from NASA's Ames Research Center, trained on Kepler and TESS. It reads light curves and separates genuine transits from false positives like eclipsing binary stars. Its predecessor ExoMiner validated 370 exoplanets; ExoMiner++ found thousands of candidates in TESS data. Source code is on GitHub, write-up on NASA Science.</p>
+  <p><b>Lightkurve</b> — write your own planet-hunting scripts. It downloads target pixel files and light curves from NASA archives, cleans and flattens stellar variability, and runs BLS periodograms to spot periodic dips. Quick start:</p>
+  <pre class="nbout">pip install lightkurve
+
+import lightkurve as lk
+search_result = lk.search_lightcurve('Pi Mensae', mission='TESS')
+lc = search_result.download_all().stitch()
+lc.plot()</pre>
+  <p><b>More NASA code:</b> the Open Source Software Catalog at code.nasa.gov, Exoplanet Watch citizen-science calibration code for small telescopes, and Eyes on Exoplanets, the interactive 3D visualization of discovered systems. Verdict on this panel: working simulation of the transit method; real planets need real telescope data through the tools above.</p>
 </section>
 <section>
   <h2 id="console">⏳ Time Travel Console — the software</h2>
@@ -792,6 +845,28 @@ DRAW.window = function (x, t) {
     pulse += 0.03; ry += val('mSpin') / 100 * 0.012;
     x.clearRect(0, 0, W, H);
     var ex = val('mExplode') / 100, win = val('mWindow') / 100, layers = val('mLayers');
+    // universe designer field: stars, nebula, orbit rings
+    var uni = (document.getElementById('mUniverse') ? val('mUniverse') : 70) / 100;
+    var starN = Math.floor((document.getElementById('mStars') ? val('mStars') : 60) * 4 * uni);
+    for (var si = 0; si < starN; si++) {
+      var sx2 = (si * 733) % W, sy2 = (si * 389) % H, tw = 0.4 + 0.6 * Math.abs(Math.sin(pulse * 2 + si));
+      x.fillStyle = 'rgba(255,255,255,' + (0.75 * tw * uni) + ')';
+      x.beginPath(); x.arc(sx2, sy2, si % 17 === 0 ? 2.2 : 1.1, 0, 6.283); x.fill();
+    }
+    if (uni > 0.05) {
+      var neb = x.createRadialGradient(W * 0.78, H * 0.2, 10, W * 0.78, H * 0.2, 340);
+      neb.addColorStop(0, 'rgba(120,80,255,' + 0.22 * uni + ')'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = neb; x.fillRect(0, 0, W, H);
+      var neb2 = x.createRadialGradient(W * 0.16, H * 0.75, 10, W * 0.16, H * 0.75, 300);
+      neb2.addColorStop(0, 'rgba(0,160,255,' + 0.18 * uni + ')'); neb2.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = neb2; x.fillRect(0, 0, W, H);
+    }
+    var orbits = document.getElementById('mOrbits') ? val('mOrbits') : 5;
+    for (var oi = 1; oi <= orbits; oi++) {
+      ring(120 + oi * 46, -10 + oi * 4, 'rgba(121,192,255,' + (0.34 * uni) + ')', 1.2, 0);
+      var oa = pulse * (0.5 / oi) + oi;
+      dot([(120 + oi * 46) * Math.cos(oa), -10 + oi * 4, (120 + oi * 46) * Math.sin(oa)], 5, '#f5c542');
+    }
     // blueprint grid floor
     for (var g = -5; g <= 5; g++) {
       line([g * 55, 215, -275], [g * 55, 215, 275], 'rgba(56,120,220,.25)', 1);
@@ -873,6 +948,184 @@ DRAW.window = function (x, t) {
       set('mWindow', 100);
     } catch (err) { out.textContent = 'Error: ' + err.message; }
     draw();
+  };
+
+  // ---- Animation explorer: all 14, explained and explored in the model ----
+  var ANIMS = {
+    circuit: ['circuit — the doubling path','Double and take the digital root: 1, 2, 4, 8, 7, 5, back to 1. Six sectors, sixty degrees apart. In MAAT it is a loop; in the coil it is the winding path; in the universe designer it is the orbit order.','circuit { print n; }','Math: documented modular arithmetic. Meaning: design.'],
+    flip: ['flip — three and six','Doubling flips 3 to 6 and 6 back to 3, never landing on 9. The branch: two states trading places across the center, like a switch, a polarity, a day-night flip.','flip { print n; }','Math: documented. Meaning: design.'],
+    keeper: ['keeper — nine, the still point','Nine doubled is eighteen, root nine. It never moves. The invariant at the center of the circuit, the resonance lock that holds the pattern still.','print keeper;','Math: documented. Meaning: design.'],
+    balance: ['balance — 3, 6, 9 axis','The axis outside the circuit: flip pair plus keeper. Peace, Truth, Justice, Balance — evidence for, evidence against, ordinary explanation, verdict.','balance { } // claim + source + verdict','Rule: no claim without source and verdict.'],
+    wave: ['wave — everything arrives as a wave','Mind has waves, space has waves. Radio, light, gravity, brain bands: one family, differing in frequency. Interference adds or cancels; resonance builds response from small pushes.','print sequence(); // lattice, quiet, light','Science: documented. Cosmos-mind reading: theory.'],
+    phase: ['phase — sector timing','Six sectors at 0, 60, 120, 180, 240, 300 degrees. Phase is when each part of the system speaks so the whole does not talk over itself.','circuit { print n; } // phases in order','Engineering: documented.'],
+    torus: ['torus — the donut that is not called donut','Energy flowing out the poles, around, and back through the center. The shape of a magnetic field, a smoke ring, a galaxy of orbits in the universe designer.','// ring geometry in the model','Geometry: documented. Causation claims: unproven.'],
+    cardioid: ['cardioid — the heart curve','A circle rolling around an equal circle traces a heart. Multiplication by two on a circle wraps the same way the circuit doubles.','fn double(x) = x * 2;','Math: documented.'],
+    nephroid: ['nephroid — the kidney curve','A circle rolling around one twice its size. Doubling again, one octave up: the flip pair drawn as a curve.','flip { print n; }','Math: documented.'],
+    flower: ['flower — overlapping circles','Circles on circles, petals from pure repetition. Pattern is pattern: beautiful, checkable geometry, never proof of hidden engineering by itself.','for i in 1..9 { print i; }','Geometry: documented. Mystical causation: unproven.'],
+    platonic: ['platonic — five perfect solids','Tetrahedron, cube, octahedron, dodecahedron, icosahedron: the only five regular solids. Symmetry the universe keeps reusing, from crystals to orbits.','print root(999); // 9','Math: documented.'],
+    codex: ['codex — the 1679-bit message','23 by 73, a semiprime grid: counting, elements, DNA, a human, a telescope. Self-describing code with truth levels inside, for strangers across the dark.','print subsystems();','Arecibo 1974: documented. Alien code received: none verified.'],
+    qudit: ['qudit — nine levels at once','A nine-level quantum unit, simulated plainly on a classical computer: superposition, shift gate, probabilities summing to one. Simulation labeled simulation.','let q = 9; print q;','Simulation: working. Hardware: not demonstrated.'],
+    window: ['window — the dimensional image','Lattice, quiet, light, image, window, return. The photon ring opens on a target era; the observer switch ends it; rewind brings you home. Image first, passage far extension.','print travel(1969);','Software: working simulation. Time travel: not demonstrated. Gate One first.']
+  };
+  var exploreEl = document.getElementById('animExplore');
+  var tourTimer = null;
+  function showAnim(name) {
+    var a = ANIMS[name]; if (!a) return;
+    document.getElementById('animTitle').textContent = a[0];
+    document.getElementById('animExplain').textContent = a[1] + '\n\nMAAT: ' + a[2] + '\nVerdict: ' + a[3];
+    if (name === 'window') { set('mWindow', 100); }
+    if (name === 'circuit' || name === 'phase') { set('mOrbits', 6); set('mSpin', 55); }
+    if (name === 'keeper' || name === 'balance') { set('mSpin', 8); set('mExplode', 10); }
+    if (name === 'torus' || name === 'flower' || name === 'platonic') { set('mLayers', 5); set('mExplode', 35); }
+    if (name === 'codex' || name === 'qudit') { set('mUniverse', 100); set('mStars', 90); }
+    if (name === 'wave') { set('mSpin', 70); }
+    draw();
+  }
+  Object.keys(ANIMS).forEach(function (name) {
+    var b = document.createElement('button');
+    b.textContent = name;
+    b.style.cssText = 'border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;border:1.5px solid #374151;background:#111827;color:#e6edf3';
+    b.onclick = function () { showAnim(name); };
+    exploreEl.appendChild(b);
+  });
+  showAnim('circuit');
+  // ---- 3D Forge functions combined ----
+  var wire = true;
+  document.getElementById('fWire').onclick = function (e) { e.preventDefault(); wire = !wire; set('mLayers', wire ? 4 : 1); draw(); };
+  var colorIdx = 0;
+  document.getElementById('fColor').onclick = function (e) { e.preventDefault(); colorIdx++; set('mUniverse', [70,100,40,90][colorIdx % 4]); draw(); };
+  document.getElementById('fReset').onclick = function (e) {
+    e.preventDefault(); rx = -0.45; ry = 0.6;
+    set('mExplode',18); set('mWindow',55); set('mSpin',35); set('mLayers',4);
+    set('mUniverse',70); set('mStars',60); set('mOrbits',5); showAnim('circuit');
+  };
+  document.getElementById('fTour').onclick = function (e) {
+    e.preventDefault();
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; e.target.textContent = '▶ Animation tour'; return; }
+    var names = Object.keys(ANIMS), i = 0;
+    e.target.textContent = '⏸ Stop tour';
+    showAnim(names[0]);
+    tourTimer = setInterval(function () { i = (i + 1) % names.length; showAnim(names[i]); }, 2600);
+  };
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    a.download = name; a.click();
+  }
+  function modelVerts() {
+    var verts = [], faces = [], R = 60, lat = 12, lon = 18, i, j;
+    for (i = 0; i <= lat; i++) for (j = 0; j < lon; j++) {
+      var phi = -Math.PI/2 + i/lat*Math.PI, th = j/lon*6.283;
+      verts.push([R*Math.cos(phi)*Math.cos(th), R*Math.sin(phi), R*Math.cos(phi)*Math.sin(th)]);
+    }
+    for (i = 0; i < lat; i++) for (j = 0; j < lon; j++) {
+      var a=i*lon+j, b=i*lon+(j+1)%lon, c=(i+1)*lon+j, d2=(i+1)*lon+(j+1)%lon;
+      faces.push([a,c,b]); faces.push([b,c,d2]);
+    }
+    return { verts: verts, faces: faces };
+  }
+  document.getElementById('fOBJ').onclick = function (e) {
+    e.preventDefault(); var m = modelVerts();
+    var t = '# MAAT Vortex universe model core\n' + m.verts.map(function (v) { return 'v ' + v.map(function (n) { return n.toFixed(3); }).join(' '); }).join('\n') +
+      '\n' + m.faces.map(function (f) { return 'f ' + f.map(function (n) { return n + 1; }).join(' '); }).join('\n');
+    download('maat-vortex-model.obj', t);
+  };
+  document.getElementById('fSTL').onclick = function (e) {
+    e.preventDefault(); var m = modelVerts();
+    var t = 'solid maat_vortex\n' + m.faces.map(function (f) {
+      return ' facet normal 0 0 0\n  outer loop\n' + f.map(function (n) {
+        return '   vertex ' + m.verts[n].map(function (v) { return v.toFixed(3); }).join(' ');
+      }).join('\n') + '\n  endloop\n endfacet';
+    }).join('\n') + '\nendsolid maat_vortex\n';
+    download('maat-vortex-model.stl', t);
+  };
+  document.getElementById('fShot').onclick = function (e) {
+    e.preventDefault();
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png'); a.download = 'maat-vortex-universe.png'; a.click();
+  };
+  document.getElementById('fSpeak').onclick = function (e) {
+    e.preventDefault();
+    var text = document.getElementById('animTitle').textContent + '. ' +
+      document.getElementById('animExplain').textContent.split('\n')[0];
+    try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch (err) {}
+  };
+})();
+
+
+// ---- Exoplanet Hunter: light curve + BLS scan ----
+(function () {
+  var cv = document.getElementById('exoCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 380, seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function data() {
+    seed = 12345 + (+document.getElementById('exoPeriod').value) * 977;
+    var P = +document.getElementById('exoPeriod').value;
+    var depth = +document.getElementById('exoDepth').value / 100;
+    var noise = +document.getElementById('exoNoise').value / 1000;
+    var pts = [];
+    for (var i = 0; i < 600; i++) {
+      var t = i / 600 * 60; // 60 days
+      var phase = (t % P) / P;
+      var flux = 1 + 0.004 * Math.sin(t / 9) + (rnd() - 0.5) * 2 * noise * 4;
+      if (phase < 0.035 || phase > 0.985) flux -= depth;
+      pts.push([t, flux]);
+    }
+    return { pts: pts, P: P, depth: depth };
+  }
+  function draw(found) {
+    var d = data();
+    x.clearRect(0, 0, W, H);
+    for (var si = 0; si < 140; si++) {
+      x.fillStyle = 'rgba(255,255,255,.6)';
+      x.beginPath(); x.arc((si * 733) % W, (si * 389) % 90, 1.1, 0, 6.283); x.fill();
+    }
+    x.strokeStyle = '#30363d'; x.strokeRect(60, 40, W - 100, H - 110);
+    x.fillStyle = '#c9d1d9'; x.font = '14px system-ui'; x.textAlign = 'left';
+    x.fillText('star brightness over 60 days — dips are transits', 60, 30);
+    x.fillText('days', W - 90, H - 40);
+    d.pts.forEach(function (p) {
+      var px = 60 + p[0] / 60 * (W - 100);
+      var py = 40 + (1.03 - p[1]) / 0.16 * (H - 110);
+      var inTransit = ((p[0] % d.P) / d.P) < 0.035 || ((p[0] % d.P) / d.P) > 0.985;
+      x.fillStyle = inTransit ? '#f5c542' : '#79c0ff';
+      x.beginPath(); x.arc(px, Math.max(44, Math.min(H - 74, py)), inTransit ? 3 : 2, 0, 6.283); x.fill();
+    });
+    if (found) {
+      x.fillStyle = '#7ee787'; x.font = 'bold 20px system-ui';
+      x.fillText('BLS found period ≈ ' + found.toFixed(2) + ' days', 60, H - 16);
+    }
+  }
+  draw(0);
+  ['exoPeriod','exoDepth','exoNoise'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { draw(0); });
+  });
+  document.getElementById('exoNew').onclick = function (e) {
+    e.preventDefault();
+    document.getElementById('exoPeriod').value = 2 + Math.floor(Math.random() * 18);
+    draw(0);
+    document.getElementById('exoOut').textContent = 'New star loaded. Run the BLS scan to find its planet.';
+  };
+  document.getElementById('exoScan').onclick = function (e) {
+    e.preventDefault();
+    var d = data(), best = null;
+    for (var trial = 1.5; trial <= 25; trial += 0.02) {
+      var inSum = 0, inN = 0, outSum = 0, outN = 0;
+      d.pts.forEach(function (p) {
+        var ph = (p[0] % trial) / trial;
+        if (ph < 0.035 || ph > 0.985) { inSum += p[1]; inN++; }
+        else { outSum += p[1]; outN++; }
+      });
+      if (inN > 4 && outN > 4) {
+        var score = (outSum / outN - inSum / inN) * Math.sqrt(inN);
+        if (!best || score > best.score) best = { period: trial, score: score, depth: outSum / outN - inSum / inN };
+      }
+    }
+    draw(best.period);
+    document.getElementById('exoOut').textContent =
+      'BLS scan complete.\nBest period: ' + best.period.toFixed(2) + ' days (true period set: ' + d.P + ' days)\n' +
+      'Transit depth measured: ' + (best.depth * 100).toFixed(2) + '%\n' +
+      'Verdict: periodic dips line up — planet candidate. Real confirmation needs real Kepler/TESS data through Lightkurve and ExoMiner++, plus follow-up observation. Simulation here, method real.';
   };
 })();
 
