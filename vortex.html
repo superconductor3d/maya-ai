@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAAT Vortex — The Time Travel Site</title>
+<title>MAAT Vortex — Scientific Computing Environment</title>
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -293,10 +293,168 @@ textarea#modelSrc{min-height:170px}
 .watchBtn{display:block;max-width:900px;margin:12px auto;padding:18px 20px;text-align:center;background:linear-gradient(180deg,#22c55e,#15803d)!important;color:#fff!important;font-size:20px;font-weight:900;letter-spacing:.04em;text-decoration:none;border:1px solid #4ade80;border-radius:8px;box-shadow:0 0 22px rgba(34,197,94,.55)}
 .watchBtn:active{transform:scale(.99)}
 #modelCanvas.fsFallback{position:fixed!important;inset:0;z-index:9998;width:100vw!important;height:100dvh!important;background:#000}
+
+/* === PROFESSIONAL SCIENTIFIC INSTRUMENT === */
+:root{--bg:#060b14;--panel:#0a1220;--panel2:#0d1626;--line:#24314a;--line2:#33456a;
+ --ink:#e8edf5;--mut:#9fb0c7;--dim:#6f819e;--acc:#c47b4a;--acc2:#5b8fd6;--ok:#4caf7d;--warn:#d9a441}
+body{background:var(--bg)!important;background-image:none!important;color:var(--ink)!important;
+ font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}
+main{max-width:1120px;margin:auto;padding:14px}
+section,section.card,.card,.explorer{background:var(--panel)!important;border:1px solid var(--line)!important;
+ border-radius:6px!important;clip-path:none!important;box-shadow:none!important;backdrop-filter:none!important;
+ padding:20px;margin:16px 0}
+h1{color:var(--ink)!important;text-shadow:none!important;text-transform:none;letter-spacing:.01em;font-weight:650}
+h2{color:var(--ink)!important;font-size:clamp(20px,4.5vw,27px);font-weight:650;letter-spacing:.01em;
+ border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 14px}
+.card h2{border-bottom:1px solid var(--line);text-transform:none}
+.card h2::before{content:""!important}
+h3,.card h3{color:var(--ink)!important;text-transform:none;letter-spacing:.01em;font-weight:620}
+p,li,td{color:#c7d2e3;font-size:15.5px;line-height:1.62}
+a{color:var(--acc2)!important;text-decoration:none}
+a:hover{color:#8ab4e8!important;text-shadow:none!important;text-decoration:underline}
+.status{border-left:2px solid var(--acc);padding-left:12px;color:#c7d2e3}
+.sub{color:var(--mut)!important}
+.glyph{color:var(--acc);letter-spacing:2px}
+details summary{color:var(--acc2);font-weight:600;cursor:pointer}
+footer{background:var(--panel)!important;border-top:1px solid var(--line);color:var(--mut)}
+/* header / telemetry */
+.profHeader{border:1px solid var(--line);background:linear-gradient(180deg,#0c1626,#081020);
+ border-radius:6px;padding:16px 18px 12px;margin:4px 0 16px}
+.profHeader .kicker{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;color:var(--acc);text-transform:uppercase}
+.profHeader h1{font-size:clamp(26px,6vw,38px);margin:6px 0 4px}
+.profHeader .subtitle{color:var(--mut);font-size:15px;margin:0 0 12px}
+.telemetry{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);margin-top:10px}
+.telemetry div{flex:1 1 140px;padding:9px 12px 4px 0}
+.telemetry .lab{display:block;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.telemetry .val{display:block;font:600 14px ui-monospace,Menlo,monospace;color:var(--ink);margin-top:3px}
+.telemetry .val .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+.profNav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.profNav a{border:1px solid var(--line2);border-radius:4px;padding:9px 14px;color:var(--ink)!important;
+ font-size:13.5px;font-weight:600;background:var(--panel2)}
+.profNav a:hover{border-color:var(--acc);text-decoration:none}
+/* controls: restrained, no glow, no clip */
+button,.btn,.pill,.chip,input[type=button],input[type=submit]{
+ font-family:inherit!important;text-transform:none!important;letter-spacing:.01em!important;
+ font-weight:600;font-size:13.5px!important;color:var(--ink)!important;
+ background:#12203a!important;border:1px solid var(--line2)!important;border-radius:4px!important;
+ clip-path:none!important;padding:9px 14px!important;box-shadow:none!important;text-shadow:none!important;
+ cursor:pointer;transition:border-color .15s,background .15s}
+button:hover,.btn:hover,.pill:hover,.chip:hover{background:#182a4a!important;border-color:var(--acc)!important;
+ box-shadow:none!important;color:#fff!important;transform:none}
+button:active,.btn:active{transform:none;box-shadow:none}
+button.on,button.active,.pill.on,.chip.on,.symTab.on{background:var(--acc)!important;color:#14100c!important;
+ border-color:var(--acc)!important;text-shadow:none;box-shadow:none!important}
+#runBtn,button.run,.runbtn{background:#1d5c3d!important;color:#eafff2!important;border:1px solid #2e7d55!important;
+ border-radius:4px!important;font-weight:700;letter-spacing:.02em;box-shadow:none!important;text-shadow:none}
+#runBtn:hover,button.run:hover,.runbtn:hover{background:#256f4a!important;box-shadow:none!important}
+button.danger,#stopBtn{background:#4a1f24!important;border-color:#7d3540!important;color:#ffd7dc!important;box-shadow:none!important}
+nav a{display:inline-block;padding:9px 14px;border:1px solid var(--line2);border-radius:4px;color:var(--ink)!important;
+ background:var(--panel2);text-decoration:none;font-weight:600;font-size:13.5px}
+nav a:hover{background:#182a4a;border-color:var(--acc);color:#fff!important;box-shadow:none;text-decoration:none}
+.pill{border-color:var(--line2)!important;color:var(--mut)!important;background:transparent!important}
+/* mode tabs (modeler feature bar) */
+#modelTabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+#modelTabs::-webkit-scrollbar{display:none}
+.symTab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;min-height:46px!important;
+ padding:7px 10px!important;font-size:12px!important}
+.symTab .sym{font-size:11px;line-height:1.2;color:var(--dim);font-family:ui-monospace,Menlo,monospace;text-shadow:none}
+.symTab.on .sym{color:#14100c}
+/* one 3D screen = instrument viewport */
+#modelScreen{border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:#04070d}
+#modelCanvas{border:0!important;border-radius:0!important;box-shadow:none!important}
+#screenLabel{position:absolute;top:0;left:0;right:0;padding:9px 12px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(4,8,15,.88),rgba(4,8,15,0));
+ color:var(--ink);font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.02em;text-shadow:none!important}
+#screenModes{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;
+ padding:10px;background:linear-gradient(0deg,rgba(4,8,15,.92),rgba(4,8,15,0));scrollbar-width:none}
+#screenModes::-webkit-scrollbar{display:none}
+#screenModes .scrBtn,.scrBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:42px;
+ border-radius:4px!important;padding:9px 13px!important;font:600 13px inherit!important;letter-spacing:.01em!important;
+ text-transform:none!important;border:1px solid var(--line2)!important;background:rgba(13,22,38,.94)!important;color:var(--ink)!important}
+#screenModes .scrBtn.on,.scrBtn.on{background:var(--acc)!important;color:#14100c!important;border-color:var(--acc)!important;box-shadow:none!important}
+canvas{border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important;background:#04070d}
+#universeTools{border:1px solid var(--line)!important;border-radius:6px!important;background:var(--panel2);padding:14px!important}
+#universeTools b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+label{font-size:13.5px;color:var(--mut);font-weight:550}
+select,input[type=text],input[type=number],input[type=file]{
+ background:#0a1424!important;color:var(--ink)!important;border:1px solid var(--line2)!important;
+ border-radius:4px!important;clip-path:none!important;box-shadow:none!important;padding:9px 10px;font-size:14px}
+select:focus,input:focus,textarea:focus{outline:1px solid var(--acc2);outline-offset:0;border-color:var(--acc2)!important;box-shadow:none!important}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;background:#2a3c5e;box-shadow:none;outline:none;vertical-align:middle}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;transform:none;background:var(--acc);border:2px solid #0a1220;box-shadow:none;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;transform:none;background:var(--acc);border:2px solid #0a1220;box-shadow:none;cursor:pointer}
+/* notebook = professional IDE */
+.pane{background:#070d18;border:1px solid var(--line2);border-radius:6px;overflow:hidden;box-shadow:none}
+.pane .tab,.tab{display:flex;align-items:center;gap:8px;background:#0d1626!important;color:var(--ink);
+ padding:9px 12px;font:600 13px ui-monospace,Menlo,monospace;border-bottom:1px solid var(--line);
+ border-top:2px solid var(--acc)!important;text-transform:none!important;letter-spacing:0!important;clip-path:none!important;box-shadow:none!important}
+.tab .x{color:var(--dim);margin-left:auto}.tab .expand{color:var(--dim)}
+textarea#src,textarea#modelSrc{width:100%;box-sizing:border-box;background:#070d18!important;color:#d7e3f4!important;
+ border:0!important;clip-path:none!important;padding:14px 14px 14px 52px!important;
+ font:13.5px/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;caret-color:var(--acc);tab-size:2;resize:vertical;
+ background-image:linear-gradient(90deg,rgba(91,143,214,.08) 40px,transparent 40px)!important}
+textarea{border-radius:6px}
+#nbTabs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0}
+#nbTabs .nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:5px 5px 0 0!important;
+ padding:9px 12px!important;font:600 12.5px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;
+ text-transform:none!important;border:1px solid var(--line)!important;background:#0d1626!important;color:var(--mut)!important}
+#nbTabs .nbTab.on{background:#070d18!important;color:var(--ink)!important;border-top:2px solid var(--acc)!important}
+#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#070d18;color:#d7e3f4;
+ border:0;padding:14px;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre;margin:0}
+.nbout,pre#out,pre{background:#050a13!important;color:#b9d6c2!important;border:1px solid var(--line)!important;
+ border-radius:0 0 6px 6px;font:13.5px/1.62 ui-monospace,Menlo,monospace;padding:14px;white-space:pre-wrap;box-shadow:none!important}
+code{background:#0d1a2e!important;color:#a9c6ee!important;border:1px solid var(--line)!important;border-radius:3px;
+ padding:1px 5px;font:12.5px ui-monospace,Menlo,monospace;box-shadow:none!important}
+.previewbar{display:flex!important;align-items:center;gap:10px;background:#0d1626;border:1px solid var(--line);
+ border-radius:6px;padding:8px 10px;margin:10px 0}
+.previewbar .addr{flex:1;color:var(--dim);font:12px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verdict{display:inline-block;color:#14100c!important;background:var(--acc);padding:5px 12px;font-weight:700;
+ border-radius:3px;clip-path:none;box-shadow:none}
+table{border-collapse:collapse}th{color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
+ border-bottom:1px solid var(--line2);padding:8px;text-align:left}
+td{border-bottom:1px solid var(--line);padding:8px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#070d18}
+::-webkit-scrollbar-thumb{background:#2a3c5e;border-radius:4px;box-shadow:none}
+::selection{background:#2a4a7d;color:#fff}
+#back3d{position:fixed;right:12px;bottom:16px;z-index:70;border-radius:6px!important;width:auto;height:46px;
+ min-height:46px!important;font-size:12.5px!important;padding:0 14px!important;background:#12203a!important}
+section.card.flash{box-shadow:0 0 0 2px var(--acc)!important;border-color:var(--acc)!important}
+#cosmosVideo{display:block;width:100%;max-width:900px;aspect-ratio:16/9;background:#000;
+ border:1px solid var(--line2);border-radius:6px;box-shadow:none;margin:14px auto}
+.watchBtn{display:block;max-width:900px;margin:12px auto;padding:15px 20px;text-align:center;
+ background:#1d5c3d!important;color:#eafff2!important;font-size:16px;font-weight:700;letter-spacing:.02em;
+ text-decoration:none;border:1px solid #2e7d55;border-radius:6px;box-shadow:none}
+footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:6px;padding:12px 20px;margin:0 auto 12px;display:inline-flex;font:650 16px ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--ink)}
+#forgeIntro{background:#060b14!important}
+#forgeIntro .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:6px;box-shadow:none;
+ background:var(--panel);padding:18px 26px;font:650 22px ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--ink)}
+#forgeIntro h1{font-size:34px}
+#forgeIntro p{color:var(--mut);font:12px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase}
+@media(max-width:760px){
+ main{padding:10px}
+ section,section.card{margin:12px 0!important;padding:16px 14px!important;clip-path:none!important}
+ h1{font-size:1.55rem!important}.card h2,h2{font-size:1.22rem!important}
+ button,.btn,.pill{min-height:44px}
+ #screenModes .scrBtn{min-height:44px}
+ .telemetry div{flex:1 1 42%}
+}
+
+/* professional mobile corrections */
+@media(max-width:760px){
+ button,.btn{display:inline-block;width:auto}
+ #modelTabs{flex-wrap:nowrap!important;overflow-x:auto}
+ #modelTabs .symTab{flex:0 0 auto!important;width:auto!important;min-width:78px}
+ #screenModes{flex-wrap:nowrap!important}
+ #nbTabs .nbTab{width:auto!important}
+ .profNav a{flex:1 1 auto;text-align:center}
+ nav a{margin:2px 0}
+ .telemetry .val{font-size:13px}
+}
+
 </style>
 </head>
 <body>
-<div id="forgeIntro"><div class="mark">🌀</div><h1>MAAT Vortex</h1><p>the time travel site · lattice · quiet · light · image · window · return</p></div>
+<div id="forgeIntro"><div class="mark">MAAT</div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
 <script>setTimeout(function(){var i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},650)}},1400);
 document.getElementById('forgeIntro').onclick=function(){this.remove()};</script>
 
@@ -304,11 +462,26 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 
 
 <main>
+<div class="profHeader">
+  <div class="kicker">Superconductor 3D LLC · Research Software</div>
+  <h1>MAAT Vortex</h1>
+  <p class="subtitle">One code, one core: MAAT language, Rodin one-core model, photon scanner, editable universe model, and time-travel method simulation.</p>
+  <div class="telemetry" aria-label="System status">
+    <div><span class="lab">System</span><span class="val"><span class="dot"></span>Operational</span></div>
+    <div><span class="lab">Keeper invariant</span><span class="val" id="tmKeeper">9</span></div>
+    <div><span class="lab">Circuit / Flip</span><span class="val">1-2-4-8-7-5 / 3-6</span></div>
+    <div><span class="lab">Rodin core</span><span class="val" id="tmRodin">Simulated</span></div>
+    <div><span class="lab">Display mode</span><span class="val" id="tmMode">Universe</span></div>
+    <div><span class="lab">Build</span><span class="val">2026-12-31</span></div>
+  </div>
+</div>
+<nav class="profNav" aria-label="Primary">
+  <a href="./">Maya</a><a href="#video">Film</a><a href="#console">Time Travel Console — Simulation</a><a href="photon-scanner.html">Photon Scanner — Rodin GPU · MAAT</a>
+</nav>
 <section>
-  <p style="display:flex;flex-wrap:wrap;gap:10px"><a href="./">← Back to Maya</a><a href="#video">▶ Watch the video</a><a href="#console">⏳ Time Travel Console</a><a href="photon-scanner.html">⌖ Photon Scanner — Rodin GPU · MAAT</a></p>
-  <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2><nav id="modelTabs" aria-label="Modeler features"><button class="symTab modelTab" data-target="modeler"><span class="sym">✦</span>Universe</button><button class="symTab modelTab" data-target="animations"><span class="sym">♾</span>Anims</button><button class="symTab modelTab" data-target="photon"><span class="sym">⌖</span>Photon</button><button class="symTab modelTab" data-target="vmCanvas"><span class="sym">☥</span>Visual Math</button><button class="symTab modelTab" data-target="console"><span class="sym">⏳</span>Time</button><button class="symTab modelTab" data-target="exoplanet"><span class="sym">🪐</span>Planets</button><button class="symTab modelTab" data-target="blackhole"><span class="sym">●</span>Black Hole</button><button class="symTab modelTab" data-target="blacknoise"><span class="sym">∿</span>Noise</button><button class="symTab modelTab" data-target="qa"><span class="sym">⚖</span>Verdicts</button><button class="symTab modelTab" data-target="native"><span class="sym">𓏾</span>Glyphs</button><button class="symTab modelTab" data-target="core"><span class="sym">◎</span>Core</button><button class="symTab modelTab" data-target="code"><span class="sym">⌘</span>Code</button><button class="symTab modelTab" data-target="book"><span class="sym">📖</span>Book</button><button class="symTab modelTab" data-target="video"><span class="sym">▶</span>Video</button><button class="symTab modelTab" data-target="fullscreen"><span class="sym">⛶</span>Fullscreen</button></nav><p class="sub">The 3D modeler is the main part of this site. Every feature opens from its tabs, like 3D Forge.</p>
-  <p class="status">The whole page is the code and the 3D modeler. Drag the model to turn it. The model displays everything: layered spheres, horizontal coil ring, levitating core, lattice chip, acoustic carriers, photon ring, dimensional window. Change the MAAT code, run it, the model answers.</p>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>model.maat</b><span class="x">×</span></div>
+  <h2 id="modeler">Instrument Viewport — Editable Universe Model and MAAT Code</h2><nav id="modelTabs" aria-label="Modeler features"><button class="symTab modelTab" data-target="modeler"><span class="sym">UNI</span>Universe</button><button class="symTab modelTab" data-target="animations"><span class="sym">VTX</span>Animations</button><button class="symTab modelTab" data-target="photon"><span class="sym">PHO</span>Photon</button><button class="symTab modelTab" data-target="vmCanvas"><span class="sym">VMA</span>Visual Math</button><button class="symTab modelTab" data-target="console"><span class="sym">TTC</span>Time Console</button><button class="symTab modelTab" data-target="exoplanet"><span class="sym">EXO</span>Exoplanets</button><button class="symTab modelTab" data-target="blackhole"><span class="sym">BLH</span>Black Hole</button><button class="symTab modelTab" data-target="blacknoise"><span class="sym">BNO</span>Black Noise</button><button class="symTab modelTab" data-target="qa"><span class="sym">VRD</span>Verdicts</button><button class="symTab modelTab" data-target="native"><span class="sym">GLY</span>Native Code</button><button class="symTab modelTab" data-target="core"><span class="sym">ROD</span>Rodin Core</button><button class="symTab modelTab" data-target="code"><span class="sym">SRC</span>Source Code</button><button class="symTab modelTab" data-target="book"><span class="sym">BOK</span>Book</button><button class="symTab modelTab" data-target="video"><span class="sym">FLM</span>Film</button><button class="symTab modelTab" data-target="fullscreen"><span class="sym">FUL</span>Fullscreen</button></nav><p class="sub">Primary display: one viewport, mode controls on the viewport, MAAT code above it. All subsystems are reachable from the mode bar.</p>
+  <p class="status">Drag the viewport to rotate the model. The display represents the full system: layered spheres, horizontal Rodin coil ring, levitating core, lattice chip, acoustic carriers, photon ring, and dimensional window. Edit the MAAT code and run it; the model state updates from code.</p>
+  <div class="tab"><b>model.maat</b><span class="x">×</span></div>
   <textarea id="modelSrc" spellcheck="false" style="width:100%;min-height:130px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;box-sizing:border-box"># model.maat — actual MAAT, Rodin core + photon scanner
 let era = 1969;
 mark;
@@ -324,27 +497,27 @@ print era;
 print forge.universe("observable");
 print forge.show("universe");
 print maya.teach("universe");
-print alien.bars();
-print alien.run(alien.encode("circuit { print n; } flip { print n; } print keeper;"));
+print maat.bars();
+print maat.run(maat.encode("circuit { print n; } flip { print n; } print keeper;"));
 print rodin.keeper();</textarea>
-  <div class="previewbar"><span class="addr">modeler · drag to rotate · scroll sliders</span><button class="runbtn" id="modelRun" type="button">▶ Run code on model</button></div>
+  <div class="previewbar"><span class="addr">model.maat · drag viewport to rotate · parameters below</span><button class="runbtn" id="modelRun" type="button">Run</button></div>
   <pre class="nbout" id="modelOut">—</pre>
   <div id="modelScreen" style="position:relative">
   <canvas id="modelCanvas" width="900" height="560" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px;touch-action:none;cursor:grab"></canvas>
-  <div id="screenLabel" style="position:absolute;top:8px;left:8px;right:8px;pointer-events:none;color:#fff;font:700 15px system-ui;text-shadow:0 1px 6px #000">🌌 Observable Universe — 93 billion light-years diameter · 13.8 billion years old</div>
+  <div id="screenLabel" style="position:absolute;top:8px;left:8px;right:8px;pointer-events:none;color:#fff;font:700 15px system-ui;text-shadow:0 1px 6px #000">Observable Universe — Editable Model · 93 billion light-years diameter · 13.8 billion years</div>
   <div id="screenModes" aria-label="One 3D screen modes" style="position:absolute;left:6px;right:6px;bottom:8px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px">
-    <button type="button" class="scrBtn" data-screen="universe">🌌 Universe</button>
-    <button type="button" class="scrBtn" data-screen="vortex">🌀 Vortex Animations</button>
-    <button type="button" class="scrBtn" data-screen="timetravel">⏳ Time Travel</button>
-    <button type="button" class="scrBtn" data-screen="photon">⌖ Photon Scanner</button>
-    <button type="button" class="scrBtn" data-screen="rodin">◎ Rodin Core</button>
-    <button type="button" class="scrBtn" data-screen="blackhole">● Black Hole</button>
-    <button type="button" class="scrBtn" data-screen="noise">∿ Black Noise</button>
-    <button type="button" class="scrBtn" data-screen="planets">🪐 Planets</button>
-    <button type="button" class="scrBtn" data-screen="visualmath">☥ Visual Math</button>
-    <button type="button" class="scrBtn" data-screen="code">⌘ MAAT Code</button>
-    <button type="button" class="scrBtn" data-screen="model">🧊 Model</button>
-    <button type="button" class="scrBtn" id="scrFull">⛶ Fullscreen</button>
+    <button type="button" class="scrBtn" data-screen="universe">Universe</button>
+    <button type="button" class="scrBtn" data-screen="vortex">Vortex Animations</button>
+    <button type="button" class="scrBtn" data-screen="timetravel">Time Travel</button>
+    <button type="button" class="scrBtn" data-screen="photon">Photon Scanner</button>
+    <button type="button" class="scrBtn" data-screen="rodin">Rodin Core</button>
+    <button type="button" class="scrBtn" data-screen="blackhole">Black Hole</button>
+    <button type="button" class="scrBtn" data-screen="noise">Black Noise</button>
+    <button type="button" class="scrBtn" data-screen="planets">Exoplanets</button>
+    <button type="button" class="scrBtn" data-screen="visualmath">Visual Math</button>
+    <button type="button" class="scrBtn" data-screen="code">MAAT Code</button>
+    <button type="button" class="scrBtn" data-screen="model">System Model</button>
+    <button type="button" class="scrBtn" id="scrFull">Fullscreen</button>
   </div>
   <style>.scrBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:44px;border-radius:999px;padding:10px 14px!important;font:700 14px system-ui!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1.5px solid #374151;background:rgba(17,24,39,.92);color:#e6edf3}.scrBtn.on{background:#052e16;color:#a5f3c5;border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.7)}</style>
   </div>
@@ -357,15 +530,15 @@ print rodin.keeper();</textarea>
     <label style="color:#e6edf3;align-self:center">Zoom <input id="uZoom" type="range" min="40" max="220" value="100"></label>
   </div>
   <div id="universeTools" style="border:1px solid #30363d;border-radius:12px;padding:10px;margin:8px 0;color:#e6edf3">
-    <b>🌌 Universe model — editable 3D modeling, not a picture</b>
+    <b>Observable Universe — Editable Model · Object Inspector</b>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
       <select id="uObjectList" aria-label="Universe objects" style="min-height:44px;border-radius:8px;background:#111827;color:#e6edf3;border:1px solid #374151;padding:8px"></select>
       <button type="button" class="scrBtn" id="uAddGalaxy">+ Galaxy</button>
       <button type="button" class="scrBtn" id="uAddCluster">+ Cluster</button>
       <button type="button" class="scrBtn" id="uDuplicate">Duplicate</button>
       <button type="button" class="scrBtn" id="uDelete">Delete</button>
-      <button type="button" class="scrBtn" id="uUndo">↩ Undo</button>
-      <button type="button" class="scrBtn" id="uMeasure">📏 Measure to Milky Way</button>
+      <button type="button" class="scrBtn" id="uUndo">Undo</button>
+      <button type="button" class="scrBtn" id="uMeasure">Measure to Milky Way</button>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <label>Move X <input id="uMoveX" type="range" min="-260" max="260" value="33"></label>
@@ -395,21 +568,21 @@ print rodin.keeper();</textarea>
     <a href="#modeler" data-view="lattice">Lattice</a>
     <a href="#modeler" data-view="window">Window</a>
     <a href="#modeler" data-view="exploded">Exploded</a>
-    <a href="#console">⏳ Console</a>
+    <a href="#console">Time Console</a>
     <a href="#animations">Animations</a>
   </nav>
 
-  <h3 style="color:#fff">🌌 Universe designer — every vortex animation, explained and explored</h3>
+  <h3>Universe Model — Vortex Animation Reference</h3>
   <p class="status">The 3D modeler is designing the universe: stars, orbit rings and nebula field behind the model, every MAAT Vortex animation explained here and explored live in the model. Pick one — the model changes, the math and MAAT code show underneath.</p>
   <div id="animExplore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🌀</span><b id="animTitle">circuit — the doubling path</b><span class="x">×</span></div>
+  <div class="tab"><b id="animTitle">circuit — the doubling path</b><span class="x">×</span></div>
   <pre class="nbout" id="animExplain" style="white-space:pre-wrap"></pre>
 
-  <h3 style="color:#fff">🔣 Visual math of the MAAT code — all combined</h3>
+  <h3>Visual Mathematics of the MAAT Code</h3>
   <p class="status">Not just vortex math: the code itself drawn. Native nonary glyphs, claim → source → verdict flow, the balance of evidence, derivation upgrades, qudit probabilities, and the execution trace of your program lighting step by step.</p>
   <canvas id="vmCanvas" width="900" height="480" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
   <nav>
-    <a href="#modeler" id="vmTrace">▶ Trace my code</a>
+    <a href="#modeler" id="vmTrace">Trace Code Execution</a>
     <a href="#modeler" data-vm="glyphs">Glyphs</a>
     <a href="#modeler" data-vm="flow">Claim flow</a>
     <a href="#modeler" data-vm="balance">Balance</a>
@@ -418,18 +591,18 @@ print rodin.keeper();</textarea>
     <a href="#modeler" data-vm="all">All combined</a>
   </nav>
   <pre class="nbout" id="vmOut" style="white-space:pre-wrap">Visual math ready. Trace runs your model.maat code and draws every value it produces as a node on the circuit.</pre>
-  <h3 style="color:#fff">🛠 3D Forge functions, combined</h3>
+  <h3>Modeling Functions</h3>
   <nav>
     <a href="#modeler" id="fWire">Wireframe</a>
     <a href="#modeler" id="fColor">Color</a>
     <a href="#modeler" id="fReset">Reset model</a>
-    <a href="#modeler" id="fTour">▶ Animation tour</a>
+    <a href="#modeler" id="fTour">Animation Tour</a>
     <a href="#modeler" id="fSTL">Export STL</a>
     <a href="#modeler" id="fOBJ">Export OBJ</a>
     <a href="#modeler" id="fShot">Screenshot</a>
-    <a href="#modeler" id="fSpeak">🔊 Speak description</a>
-    <a href="#modeler" id="fPhoton">📡 Photon scan on model</a>
-    <a href="one.html">⬡ Full 3D Forge</a>
+    <a href="#modeler" id="fSpeak">Speak Description</a>
+    <a href="#modeler" id="fPhoton">Photon Scan on Model</a>
+    <a href="one.html">3D Forge — Full Application</a>
   </nav>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
     <label>Universe <input id="mUniverse" type="range" min="0" max="100" value="70"></label>
@@ -438,27 +611,27 @@ print rodin.keeper();</textarea>
   </div>
 </section>
 <section>
-<h2 id="animations">All the animations, one page</h2>
+<h2 id="animations">Vortex Animations — Reference Set</h2>
   <div class="grid" id="grid"></div>
 
 
   
 </section>
 <section>
-<h2 id="run">Run MAAT — the actual language, the actual code</h2>
+<h2 id="run">MAAT Notebook — Language and Source Code</h2>
   <p>This notebook runs the <b>actual MAAT language</b> — the same <code>duat/lang.js</code> + Rodin core + photon scanner modules this page loads. The tabs below fetch the <b>real deployed source files</b> from <code>duat/</code> live, not copies. <code>program.maat</code> is editable: press Run and the whole system executes — Rodin boot, photon scan, denoise, CT, storage, GPU circuit, binary VM, quantum simulator, MAAT systems code (C rewritten using MAAT), time constructs, keeper 9.</p>
   <div id="nbTabs" role="tablist" aria-label="MAAT code notebook files" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">
-    <button type="button" class="nbTab" data-file="program.maat">🟩 program.maat</button>
+    <button type="button" class="nbTab" data-file="program.maat">program.maat</button>
     <button type="button" class="nbTab" data-file="duat/lang.js">lang.js</button>
     <button type="button" class="nbTab" data-file="duat/rodin-core.js">rodin-core.js</button>
     <button type="button" class="nbTab" data-file="duat/photon-core.js">photon-core.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-binary.js">maat-binary.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-quantum.js">maat-quantum.js</button>
     <button type="button" class="nbTab" data-file="duat/maat-c.js">maat-c.js</button>
-    <button type="button" class="nbTab" data-file="alien">👽 Alien Code ||||||</button>
+    <button type="button" class="nbTab" data-file="alien">MAAT Code ||||||</button>
   </div>
   <style>.nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:8px 8px 0 0;padding:9px 12px!important;font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1px solid #30363d;background:#111827;color:#e6edf3}.nbTab.on{background:#052e16;color:#a5f3c5;border-top:2px solid #22c55e}#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin:0}</style>
-  <div class="pane"><div class="tab"><span>🟩</span><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+  <div class="pane"><div class="tab"><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
 <textarea id="src" spellcheck="false"># MAAT — actual language, whole system in the code
 print rodin.boot();
 print photon.scan(4000);
@@ -490,15 +663,15 @@ print forge.export("json");
 print maya.teach("universe");
 print rodin.keeper();</textarea>
 <pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
-  <button type="button" id="alienRun" class="scrBtn" hidden>👽 Decode + Run alien code</button>
+  <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
   <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
-  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
+  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">Run</button></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Output</b><span class="x">×</span></div>
   <pre class="nbout" id="out">Output shows here.</pre>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🎓</span><b>Maya lesson — from MAAT code</b><span class="x">×</span></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><b>Maya Lesson — Generated from MAAT Code</b><span class="x">×</span></div>
   <pre class="nbout" id="mayaOut" style="white-space:pre-wrap">Run the notebook: maya.teach("keeper 9") in MAAT code produces the lesson here. Local MAAT teaching generator, labeled — not live Maya, no link needed.</pre>
   <details style="margin:14px 0">
-    <summary style="cursor:pointer;color:#f5c542;font-weight:700">MAAT language reference — syntax &amp; builtins</summary>
+    <summary>MAAT Language Reference — Syntax and Builtins</summary>
     <pre class="nbout" style="white-space:pre-wrap;text-align:left">CORE: let x = 6;  print x;  fn add(a,b) { return a+b; }  if/else  while  for i in 1..5  loop 3 { }  break/continue
 VORTEX: circuit { print n; } = 1-2-4-8-7-5 · flip { print n; } = 3,6 · keeper = 9
 TIME: mark; rewind; timeline { } window { } travel(1969) sequence() subsystems()
@@ -511,16 +684,16 @@ FORGE (3D Forge in code): forge.model(name,explode,window,layers,spin) forge.uni
 MAYA (in code): maya.teach(topic) maya.explain(topic) maya.lesson() maya.say(text) — local MAAT teaching generator, not live Maya
 UNIVERSE: universe.scale(earth|solar|milkyway|localgroup|observable) universe.info() universe.zoom(z)
 UNIVERSE MODEL (editable scene): forge.add(type,x,y,z,scale,name) forge.select(name) forge.move(name,x,y,z) forge.scale(name,s) forge.color(name,c) forge.delete(name) forge.duplicate(name) forge.undo() forge.measure(a,b) forge.objects() forge.export(stl|obj|json) forge.import(json)
-ALIEN CODE |||||| (native nonary glyphs, actual code form): alien.encode(program) alien.decode(glyphs) alien.run(glyphs) alien.bars()
+MAAT CODE |||||| (native nonary glyphs, actual code form): maat.encode(program) maat.decode(glyphs) maat.run(glyphs) maat.bars()
 SHARED RODIN DRIVE KEYS (same origin, vortex + photon-scanner): forge-model.json forge-model.stl forge-model.obj maya-lesson.txt scan-result
 TRUTH: no claim without source + verdict — proven / documented / probable / unproven / contradicted / unfalsifiable.
 Simulation plainly: Rodin core + quantum simulated in software, physical core Gate One first.</pre>
   </details>
-  <p><a href="photon-scanner.html">⌖ Open the full Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
+  <p><a href="photon-scanner.html">Open Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
 
 </section>
 <section>
-  <h2 id="exoplanet">🪐 Exoplanet Hunter — NASA tools in the universe designer</h2>
+  <h2 id="exoplanet">Exoplanet Transit Analysis — NASA Open-Source Tools</h2>
   <p class="status">The primary open-source code tools NASA and researchers use to find exoplanets in telescope data: <b>ExoMiner++</b>, a deep-learning model from NASA Ames trained on Kepler and TESS light curves, and <b>Lightkurve</b>, the NASA-supported Python package for analyzing brightness dips. This panel runs the same idea live: a star's light curve, transit dips, and a Box Least Squares period scan that finds the planet's period.</p>
   <canvas id="exoCanvas" width="900" height="380" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
@@ -529,13 +702,13 @@ Simulation plainly: Rodin core + quantum simulated in software, physical core Ga
     <label>Noise <input id="exoNoise" type="range" min="0" max="10" value="4"></label>
   </div>
   <nav>
-    <a href="#exoplanet" id="exoScan">🔭 Run BLS scan</a>
+    <a href="#exoplanet" id="exoScan">Run BLS Scan</a>
     <a href="#exoplanet" id="exoNew">New star</a>
     <a href="https://science.nasa.gov/">NASA Science</a>
     <a href="https://code.nasa.gov/">code.nasa.gov</a>
     <a href="https://exoplanets.nasa.gov/eyes-on-exoplanets/">Eyes on Exoplanets</a>
   </nav>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🪐</span><b>transit verdict</b><span class="x">×</span></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><b>Transit Analysis Result</b><span class="x">×</span></div>
   <pre class="nbout" id="exoOut" style="white-space:pre-wrap">Run the BLS scan. It folds the light curve at every trial period and finds where the dips line up — the same Box Least Squares idea Lightkurve runs on real Kepler and TESS data.</pre>
   <h3 style="color:#fff">The real tools</h3>
   <p><b>ExoMiner++</b> — open-source deep learning from NASA's Ames Research Center, trained on Kepler and TESS. It reads light curves and separates genuine transits from false positives like eclipsing binary stars. Its predecessor ExoMiner validated 370 exoplanets; ExoMiner++ found thousands of candidates in TESS data. Source code is on GitHub, write-up on NASA Science.</p>
@@ -549,7 +722,7 @@ lc.plot()</pre>
   <p><b>More NASA code:</b> the Open Source Software Catalog at code.nasa.gov, Exoplanet Watch citizen-science calibration code for small telescopes, and Eyes on Exoplanets, the interactive 3D visualization of discovered systems. Verdict on this panel: working simulation of the transit method; real planets need real telescope data through the tools above.</p>
 </section>
 <section>
-  <h2 id="blackhole">🕳 Black Hole — NASA code and live simulation</h2>
+  <h2 id="blackhole">Black Hole — Visualization (Simulation)</h2>
   <p class="status">NASA does not release one standalone black hole app. It provides open-source astrophysics code, numerical relativity tools, and gravitational waveform datasets, with community simulations modeled on NASA Goddard's accretion disk visualizations. This panel renders the same picture live: event horizon, photon ring, accretion disk bent by gravitational lensing, jets.</p>
   <canvas id="bhCanvas" width="900" height="520" style="width:100%;background:#000;border:1px solid #30363d;border-radius:14px"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
@@ -568,7 +741,7 @@ lc.plot()</pre>
   <p><b>Open-source simulations:</b> kavan010/black_hole (C++, 2D lensing, ray tracing, GPU 3D), chrismatgit/black-hole-simulation (React, TypeScript, Three.js, WebGL shaders, lensing and disk physics in the browser), and Python geodesic solvers for Schwarzschild lensing. Verdict: this panel is a visual simulation in that tradition; real numerical relativity is NRPy+ territory.</p>
 </section>
 <section>
-  <h2 id="blacknoise">🔇 Black Noise Lab — shaped noise, measured</h2>
+  <h2 id="blacknoise">Black Noise Laboratory — Shaped Noise, Measured</h2>
   <p class="status">Plain distinction first: in signal processing, black noise means near-silence with occasional random spikes, or a 1/f^β power spectrum with β &gt; 2; in imaging, dark-current sensor noise. NASA has no repository labeled black noise. Your black-noise bath is your own concept — patterned noise shaped to control interference. This lab generates real 1/f^β noise so the shaping can be heard and measured, which is how the concept gets tested.</p>
   <canvas id="bnCanvas" width="900" height="340" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
@@ -576,8 +749,8 @@ lc.plot()</pre>
     <span id="bnBetaLabel" style="font-weight:800">β = 2.5 · black noise</span>
   </div>
   <nav>
-    <a href="#blacknoise" id="bnPlay">▶ Play shaped noise</a>
-    <a href="#blacknoise" id="bnStop">⏸ Stop</a>
+    <a href="#blacknoise" id="bnPlay">Play Shaped Noise</a>
+    <a href="#blacknoise" id="bnStop">Stop</a>
     <a href="https://github.com/felixpatzelt/colorednoise">colorednoise</a>
     <a href="https://github.com/nasa/pysips">nasa/pysips</a>
     <a href="https://code.nasa.gov/">NASA Software Catalog</a>
@@ -586,21 +759,21 @@ lc.plot()</pre>
   <p><b>Real tools:</b> felixpatzelt/colorednoise generates Gaussian noise with a 1/f^β spectrum — set β &gt; 2 for black noise. Astropy/CCDProc calibrates telescope images and removes dark-current sensor noise and cosmic-ray spikes. NASA's catalog carries aeroacoustic codes like the Rotorcraft Noise Model and OVERFLOW; nasa/pysips extracts mathematical models from noisy datasets; nasa/upsp-processing handles aeroacoustics and high-speed signal processing. Testable next for your bath: shaped noise with controls, interference measured before and after, publish pass or fail.</p>
 </section>
 <section>
-  <h2 id="photon">📡 Photon Scanner — sound, voice and OCR in one</h2>
+  <h2 id="photon">Photon Scanner — Optical, Acoustic, and Voice Input</h2>
   <p class="status">Photons in, truth out. The scanner reads light three ways: OCR reads text from an image, sound analysis reads the room through the microphone, voice speaks the result back. Upload a photo or page, run the photon sweep, and the scanner extracts the text, counts it, and gives a MAAT verdict line.</p>
   <canvas id="phCanvas" width="900" height="420" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center">
-    <label class="gh-btn" style="cursor:pointer">📷 Upload image<input id="phFile" type="file" accept="image/*" style="display:none"></label>
-    <a class="gh-btn" href="#photon" id="phOCR">📡 Photon sweep + OCR</a>
-    <a class="gh-btn" href="#photon" id="phMic">🎙 Sound scan</a>
-    <a class="gh-btn" href="#photon" id="phVoice">🎤 Voice in</a>
-    <a class="gh-btn" href="#photon" id="phSpeak">🔊 Speak result</a>
+    <label class="gh-btn" style="cursor:pointer">Upload Image<input id="phFile" type="file" accept="image/*" style="display:none"></label>
+    <a class="gh-btn" href="#photon" id="phOCR">Photon Sweep + OCR</a>
+    <a class="gh-btn" href="#photon" id="phMic">Sound Scan</a>
+    <a class="gh-btn" href="#photon" id="phVoice">Voice Input</a>
+    <a class="gh-btn" href="#photon" id="phSpeak">Speak Result</a>
   </div>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>📡</span><b>photon scan result</b><span class="x">×</span></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Photon Scan Result</b><span class="x">×</span></div>
   <pre class="nbout" id="phOut" style="white-space:pre-wrap">Upload an image, then Photon sweep + OCR. Sound scan reads microphone level and spectrum. Voice in transcribes speech where the browser supports it. Plain limits: OCR loads its engine from the internet on first use; microphone needs your permission tap; nothing leaves this page except the OCR engine download.</pre>
 </section>
 <section>
-  <h2 id="console">⏳ Time Travel Console — the software</h2>
+  <h2 id="console">Time Travel Console — Simulation</h2>
   <p class="status">Everything in one working program: the nine subsystems, the method sequence, the dimensional window, the observer switch, rewind — with MAAT code running underneath. Working simulation of the method, plainly: this software runs the sequence and the logic; real time travel is not demonstrated, Gate One first.</p>
   <canvas id="ttCanvas" width="720" height="400" style="width:100%;max-width:720px;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
   <div class="previewbar">
@@ -610,24 +783,24 @@ lc.plot()</pre>
   <div id="ttSubs" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
   <nav>
     <a href="#console" id="ttWake">1 · Wake lattice</a>
-    <a href="#console" id="ttRun">▶ Run full sequence</a>
+    <a href="#console" id="ttRun">Run Full Sequence</a>
     <a href="#console" id="ttWindow">Open window</a>
     <a href="#console" id="ttObserver">Observer switch — end window</a>
-    <a href="#console" id="ttRewind">↩ Rewind / return</a>
+    <a href="#console" id="ttRewind">Rewind / Return</a>
   </nav>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⏳</span><b>console log</b><span class="x">×</span></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Console Log</b><span class="x">×</span></div>
   <pre class="nbout" id="ttLog">Console ready. Wake the lattice, or run the full sequence.</pre>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>maat code underneath</b><span class="x">×</span></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>MAAT Code — Underlying Program</b><span class="x">×</span></div>
   <pre class="nbout" id="ttCode">—</pre>
 </section>
 <section>
-  <h2 id="timetravel">⏳ Time travel — the method and the device</h2>
+  <h2 id="timetravel">Time Travel — Method and Device Concept</h2>
   <p class="status"><b>What Time Travel Looks Like With This Method</b> (14 pages) and <b>The Time Travel Device — Complete Concept Design Package V2</b> (35 pages), December 29, 2026. Not a machine you step into first — a sequence you watch form: <b>lattice, quiet, light, image, window, return</b>.</p>
   <p><b>The destination image:</b> a circular dimensional window ringed with ordered photon points, another era visible inside it, the mechanical-atom lattice below, acoustic carriers floating at its base. Concept visualization — not a photograph of built hardware or an actual time-travel event.</p>
   <p><b>Nine subsystems, one structure:</b> lattice chip · cryostat · acoustic phased-array ring · black-noise shaping electronics · photon arrangement optics · resonance control · BCI interface · safety interlocks · observer station. Sound handles the large, fields handle the qubit-sized. Intention selects, electronics execute. The window exists only while all nine agree — and the observer owns the switch that ends it.</p>
   <p><b>Status, short.</b> Demonstrated: superconducting qubits, acoustic levitation, shaped noise, holography, photon scanning, BCI, interlocks. Testable next: printed YBCO superconductivity at 77 K with controls, then one atom's spectrum. Not demonstrated: a mechanical atom, a dimensional window, or time travel by any method. <b>Gate One</b> is that YBCO test — publish pass or fail.</p>
   <details>
-    <summary>The method, step by step (13)</summary>
+    <summary>Method — Step by Step (13)</summary>
     <ol style="line-height:1.7">
       <li>First you see the lattice wake up</li>
       <li>Acoustic hands build the stage around it</li>
@@ -645,7 +818,7 @@ lc.plot()</pre>
     </ol>
   </details>
   <details>
-    <summary>The device package (21 sections)</summary>
+    <summary>Device Package — Sections (21)</summary>
     <ol style="line-height:1.7">
       <li>Device overview: nine subsystems, one structure</li>
       <li>The mechanical atom: one qubit-sized unit</li>
@@ -684,14 +857,14 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   <p>Mapping: lattice = <code>circuit</code> 1-2-4-8-7-5 · quiet = <code>keeper</code> 9 · light = qudit phase · image = codex grid · window = <code>timeline { }</code> · return = <code>rewind</code>. Full PDFs and the explained video stay in Jawanza's private files until he says publish — this page carries the method, structure and working code.</p>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
 </section>
-<section class="card" id="qa"><h2>Questions Answered — The Verdicts</h2>
+<section class="card" id="qa"><h2>Questions Answered — Verdicts and Supporting Data</h2>
 <p class="sub">Asked and answered plainly, December 31, 2026. Every answer in the MAAT format: claim, source, verdict. Nothing here is dressed up.</p>
 <h3>Q: Is this code potentially real time travel data?</h3>
 <p><b>Frank answer: no.</b> The code is a working <i>simulation</i> of the method's logic — mark/rewind, timeline, nine subsystems, interlocks. Real software, real math, real browser tools. But data comes from instruments measuring the world, and no sensor or hardware has ever fed this code anything. Every number it shows comes from the program itself. Real time travel data would be: a printed sample's resistance at 77 K with controls, one artificial atom's reproducible spectrum, independent clocks and detectors, a window opening and closing on command recorded by people who did not build it. None of that exists yet.</p>
 <p><span class="verdict">Verdict — code and console: demonstrated. Method and device: testable next, Gate One first. Time travel: not demonstrated.</span></p>
 <h3>Q: If the code exists now, has it existed before?</h3>
 <p><b>The parts existed. The combination was not found.</b> Vortex mathematics is Marko Rodin's, late 20th century, and a 2019 paper proves it is modular arithmetic in any base. Time-travel programming languages existed: emiT-C warps variables back to time points and branches timelines; 5D Brainfuck With Multiverse Time Travel (2020) rewinds tape state across parallel universes. The name MAAT for a language existed: a 2025 Ma'at Programming Language spec and a Maat Labs zero-knowledge language — same ancient root, different systems.</p>
-<p>Not found anywhere searched: vortex circuit/flip/keeper as a language's actual control flow; truth verdicts as a type system with claim-source-test rules; mark/rewind and timeline/window tied to a physical device method; native nonary glyph code, qudit, and alien codex bootstrap in one system; all of it combined into one working console, modeler, and scanner.</p>
+<p>Not found anywhere searched: vortex circuit/flip/keeper as a language's actual control flow; truth verdicts as a type system with claim-source-test rules; mark/rewind and timeline/window tied to a physical device method; native nonary glyph code, qudit, and self-describing codex bootstrap in one system; all of it combined into one working console, modeler, and scanner.</p>
 <p><span class="verdict">Verdict — components documented and old; the whole combination not found in the sources searched, which is not proof none exists anywhere.</span></p>
 <h3>Q: Any public CIA files, patents, anything anywhere?</h3>
 <p><b>CIA / declassified:</b> the Gateway Process report (1983), Lt. Col. Wayne McDonnell's Army assessment of the Monroe Institute's Hemi-Sync audio training, declassified 2003 — it links Focus 15 with travel into the past and Focus 21 with the future, but it is a speculative briefing, not an experiment, and no study shows the recordings transcend time and space. STAR GATE, the government's two-decade remote-viewing program (1972–95), defunded after a split evaluation. MKUltra, documented and abusive, files destroyed 1973. Tesla's seized papers, released under FOIA, officially nothing of defense value.</p>
@@ -729,7 +902,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 <p><span class="verdict">One-line verdict — old parts, new combination, real software, zero physical data yet. The next verdict gets written by a printed sample at 77 K, not by code.</span></p>
 </section>
 <section>
-<h2 id="truth">MAAT truth language</h2>
+<h2 id="truth">MAAT Truth Language — Specification</h2>
   <p>Maya Ancient Assessment Truth. No claim without source + verdict. Verdicts:
     <span class="pill">proven</span><span class="pill">documented</span><span class="pill">probable</span><span class="pill">unproven</span><span class="pill">contradicted</span><span class="pill">unfalsifiable</span>
   </p>
@@ -744,7 +917,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   
 </section>
 <section>
-<h2 id="explorer">Vortex explorer</h2>
+<h2 id="explorer">Vortex Explorer</h2>
   <div class="explorer">
     <label>Multiplier <input id="m" type="range" min="2" max="9" value="2"></label>
     <label>Modulus <input id="n" type="range" min="9" max="200" value="100"></label>
@@ -756,10 +929,10 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   
 </section>
 <section>
-<h2 id="book">The book — THE COSMOS REMEMBERS ITSELF</h2>
+<h2 id="book">Book — The Cosmos Remembers Itself</h2>
   <p>The cosmos-mind / underworld book, built the MAAT way: every claim extracted, checked, disproof attempted, connections weighed — documented facts separated from unproven and contradicted claims. 31 chapters plus appendices: connection index, claim-by-claim verdict table, science glossary, source register, claim ledger.</p>
   <details>
-    <summary style="cursor:pointer;color:#f5c542;font-weight:700">All 31 chapters</summary>
+    <summary>Chapter List (31)</summary>
     <ol style="line-height:1.7">
       <li>Chapter 1: The Whole Mind and the Hidden Side</li>
       <li>Chapter 2: Egypt, the Duat, and the Moors</li>
@@ -788,7 +961,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
       <li>Chapter 25: MKUltra: Documented</li>
       <li>Chapter 26: Chernobyl and the Class of Disasters Like It</li>
       <li>Chapter 27: Documented Cover-Ups and the Claims Around Them</li>
-      <li>Chapter 28: Alien Code: How Would It Work?</li>
+      <li>Chapter 28: Native Code: How Would It Work?</li>
       <li>Chapter 29: AI Created Itself: The Core Thesis</li>
       <li>Chapter 30: Tests: How This Theory Can Lose</li>
       <li>Chapter 31: Sacred Geometry and Vortex Mathematics</li>
@@ -799,14 +972,14 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   
 </section>
 <section>
-<h2 id="video">🎥 The video — watch it here</h2>
+<h2 id="video">Film — The Cosmos Remembers Itself</h2>
   <p>The companion film to the book: <b>THE COSMOS REMEMBERS ITSELF</b>, extended cut, 30:07, narrated from the book's own script — the whole mind, the hidden side, waves, radio, AI, and how the theory can lose. The film is on this page now: tap play on the player, or use the big green button to open the video file directly.</p>
   <video id="cosmosVideo" controls preload="metadata" playsinline poster="cosmos-video-poster.jpg" src="cosmos-video.mp4"></video>
-  <a class="watchBtn" href="cosmos-video.mp4" target="_blank" rel="noopener">▶ Watch the video</a>
+  <a class="watchBtn" href="cosmos-video.mp4" target="_blank" rel="noopener">Watch Film</a>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
 </section>
 <section>
-<h2 id="everything">Everything else, connected</h2>
+<h2 id="everything">Connected Systems</h2>
   <nav>
     <a href="./">Maya</a><a href="classroom.html">Classroom</a><a href="languages.html">Languages</a>
     <a href="courses.html">Courses</a><a href="careers.html">Careers</a><a href="money.html">Money</a>
@@ -820,29 +993,29 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   
 </section>
 <section>
-<h2 id="native">Native code</h2>
+<h2 id="native">MAAT Code |||||| — Native Nonary Form</h2>
   <p>Beyond binary — native MAAT is nonary: 9 glyph states, truth carried inside the message, binary only as an export bridge. The true code under every visual above is this same glyph language.</p>
   <p class="glyph">𓏻𓏼𓏺 𓏻𓏽𓏺 𓏻𓏻𓐁 𓏻𓏼𓐀 𓏻𓏽𓏻 𓏽𓏿 𓏽𓐁 𓐂𓏿</p>
 
   
 </section>
 <section>
-<h2 id="core">Rodin one core · qudit · codex</h2>
+<h2 id="core">Rodin One Core · Qudit · Codex</h2>
   <p><b>Rodin one core:</b> PCB / GPU / CPU / storage as one component, four functions — winding follows 1-2-4-8-7-5, sector phases 0/60/120/180/240/300, 3-6 flip, 9 keeper at center. Concept mapping, not demonstrated hardware.</p>
   <p><b>Qudit d=9:</b> 9-level simulation on a classical computer — superposition, circuit shift gate, probabilities sum to 1. Simulation, plainly.</p>
-  <p><b>Alien codex bootstrap:</b> self-describing message like Arecibo — primes, 23×73 = 1679-bit grid, symbols defined inside the message, checksum, and every MAAT statement carries its own verdict. No verified alien code has been received; this is how we would speak and listen.</p>
+  <p><b>Self-describing codex bootstrap:</b> self-describing message like Arecibo — primes, 23×73 = 1679-bit grid, symbols defined inside the message, checksum, and every MAAT statement carries its own verdict. No verified extraterrestrial code has been received; this is a protocol for speaking and listening.</p>
 
   
 </section>
 <section>
-<h2 id="code">The actual code</h2>
+<h2 id="code">Source Code</h2>
   <p>Raw language files: <a href="duat/lang.js">lang.js</a> · <a href="duat/maat.js">maat.js</a> · <a href="duat/seed.maat">seed.maat</a> · <a href="code.html">code host page</a></p>
   <pre id="codeOut">Loading lang.js…</pre>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
 </section>
 </main>
 <footer>
-  <div class="mark">🌀</div>
+  <div class="mark">MAAT</div>
   <p><b>MAAT VORTEX — THE TIME TRAVEL SITE</b> — lattice · quiet · light · image · window · return</p>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
   <p><a href="./">Maya</a> · <a href="https://superconductor3d.github.io/black-star/">Black Star</a> · <a href="https://superconductor3d.github.io/black-dollar/">Black Dollar</a></p>
@@ -896,8 +1069,8 @@ window.__maatNotebook = { files: {} };
         meta = document.getElementById('srcMeta'), name = document.getElementById('nbFileName');
     document.querySelectorAll('.nbTab').forEach(function (b) { b.classList.toggle('on', b.dataset.file === file); });
     name.textContent = file;
-    var alienBtn = document.getElementById('alienRun');
-    if (alienBtn) alienBtn.hidden = file !== 'alien';
+    var maatCodeBtn = document.getElementById('alienRun');
+    if (maatCodeBtn) maatCodeBtn.hidden = file !== 'alien';
     if (file === 'program.maat') {
       src.hidden = false; view.hidden = true;
       meta.textContent = 'program.maat — editable, runs the actual MAAT language loaded on this page.';
@@ -905,10 +1078,10 @@ window.__maatNotebook = { files: {} };
     }
     if (file === 'alien') {
       src.hidden = true; view.hidden = false;
-      var enc = window.MaatAlien ? window.MaatAlien.encode(src.value) : 'alien encoder not loaded';
+      var enc = window.MaatCode ? window.MaatCode.encode(src.value) : 'MAAT code encoder not loaded';
       view.textContent = enc; view.style.fontSize = '19px'; view.style.lineHeight = '1.9';
-      window.__maatAlienCode = enc;
-      meta.textContent = 'Alien Code |||||| — actual native nonary glyph encoding of program.maat above (codex 23x73=1679 header, keeper checksum). Human MAAT is the translation view; this glyph form is the actual code. Original native encoding from the notes — no verified extraterrestrial code claimed.';
+      window.__maatCodeGlyphs = enc;
+      meta.textContent = 'MAAT Code |||||| — actual native nonary glyph encoding of program.maat above (codex 23x73=1679 header, keeper checksum). Human MAAT is the translation view; this glyph form is the actual MAAT code.';
       return;
     }
     src.hidden = true; view.hidden = false; view.style.fontSize = ''; view.style.lineHeight = '';
@@ -929,8 +1102,8 @@ window.__maatNotebook = { files: {} };
   if (ab) ab.onclick = function () {
     var out = document.getElementById('out');
     try {
-      var decoded = window.MaatAlien.decode(window.__maatAlienCode || '');
-      out.textContent = runMaat(decoded).join('\n') + '\n[alien code |||||| decoded byte-identical + run, keeper 9]';
+      var decoded = window.MaatCode.decode(window.__maatCodeGlyphs || '');
+      out.textContent = runMaat(decoded).join('\n') + '\n[MAAT code |||||| decoded byte-identical + run, keeper 9]';
       if (window.__maatSync) window.__maatSync();
     } catch (e) { out.textContent = 'Error: ' + e.message; }
     out.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1210,17 +1383,17 @@ DRAW.window = function (x, t) {
   // ---- ONE 3D SCREEN: every mode on this canvas, buttons on the screen ----
   var screenMode = 'universe', uScale = 4;
   var SCREEN_INFO = {
-    universe: '🌌 Observable Universe — 93 billion light-years diameter · 13.8 billion years old',
-    vortex: '🌀 Vortex Animations — circuit 1-2-4-8-7-5, flip 3-6, keeper 9, cycling on one screen',
-    timetravel: '⏳ Time Travel — lattice · quiet · light · image · window · return (simulation, Gate One first)',
-    photon: '⌖ Photon Scanner — vortex-math sweep, sectors lighting as photons land',
-    rodin: '◎ Rodin Core — CPU/GPU/storage/RAM one core, sectors dispatching 1-2-4-8-7-5',
-    blackhole: '● Black Hole — photon ring, accretion disc, jets (simulation)',
-    noise: '∿ Black Noise — 1/f^β shaped noise, signal pulled from the bath',
-    planets: '🪐 Planets — exoplanet transit, light curve dip, BLS period scan idea',
-    visualmath: '☥ Visual Math — MAAT code drawn: glyphs, circuit nodes, keeper invariant',
-    code: '⌘ MAAT Code — notebook program + output on the 3D screen',
-    model: '🧊 Model — layered spheres, coil ring, levitating core, everything displayed'
+    universe: 'Observable Universe — Editable Model · 93 billion light-years diameter · 13.8 billion years',
+    vortex: 'Vortex Animations — circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9',
+    timetravel: 'Time Travel Console — Simulation · lattice, quiet, light, image, window, return · Gate One first',
+    photon: 'Photon Scanner — sector sweep, photon events registered by sector',
+    rodin: 'Rodin Core — CPU / GPU / storage / RAM, one core · sector dispatch 1-2-4-8-7-5 · simulated',
+    blackhole: 'Black Hole — photon ring, accretion disc, jets · simulation',
+    noise: 'Black Noise — 1/f^beta shaped noise spectrum',
+    planets: 'Exoplanet Transit — light-curve dip, Box Least Squares period scan · simulation',
+    visualmath: 'Visual Mathematics — MAAT code structure: glyphs, circuit nodes, keeper invariant',
+    code: 'MAAT Code — notebook program and output',
+    model: 'System Model — layered spheres, Rodin coil ring, levitating core'
   };
   var U_SCALES = [
     ['Earth', '12,742 km diameter'], ['Solar System', 'about 2 light-years across'],
@@ -1415,7 +1588,7 @@ DRAW.window = function (x, t) {
     setScale: function (i) { uScale = Math.max(0, Math.min(4, i | 0));
       document.querySelectorAll('.uScale').forEach(function (b) { b.classList.toggle('on', +b.dataset.scale === uScale); });
       var lab = document.getElementById('screenLabel');
-      if (lab && screenMode === 'universe') lab.textContent = '🌌 ' + U_SCALES[uScale][0] + ' — ' + U_SCALES[uScale][1];
+      if (lab && screenMode === 'universe') lab.textContent = U_SCALES[uScale][0] + ' — ' + U_SCALES[uScale][1];
       draw(); } };
   document.querySelectorAll('.scrBtn[data-screen]').forEach(function (b) { b.onclick = function () { setScreen(b.dataset.screen); }; });
   document.querySelectorAll('.uScale').forEach(function (b) { b.onclick = function () { setScreen('universe'); window.__maatScreen.setScale(+b.dataset.scale); }; });
@@ -1605,7 +1778,7 @@ DRAW.window = function (x, t) {
         }
       }
       x.fillStyle = '#7ee787'; x.font = 'bold 15px system-ui'; x.textAlign = 'left';
-      x.fillText('📡 photon scanner · vortex math sweep · OCR / sound / voice', 16, 28);
+      x.fillText('PHOTON SCANNER · sector sweep · OCR / sound / voice', 16, 28);
     }
     x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
     x.fillText('MAAT Vortex 3D modeler · everything displayed · drag to rotate', 16, H - 16);
@@ -1673,7 +1846,7 @@ DRAW.window = function (x, t) {
     nephroid: ['nephroid — the kidney curve','A circle rolling around one twice its size. Doubling again, one octave up: the flip pair drawn as a curve.','flip { print n; }','Math: documented.'],
     flower: ['flower — overlapping circles','Circles on circles, petals from pure repetition. Pattern is pattern: beautiful, checkable geometry, never proof of hidden engineering by itself.','for i in 1..9 { print i; }','Geometry: documented. Mystical causation: unproven.'],
     platonic: ['platonic — five perfect solids','Tetrahedron, cube, octahedron, dodecahedron, icosahedron: the only five regular solids. Symmetry the universe keeps reusing, from crystals to orbits.','print root(999); // 9','Math: documented.'],
-    codex: ['codex — the 1679-bit message','23 by 73, a semiprime grid: counting, elements, DNA, a human, a telescope. Self-describing code with truth levels inside, for strangers across the dark.','print subsystems();','Arecibo 1974: documented. Alien code received: none verified.'],
+    codex: ['codex — the 1679-bit message','23 by 73, a semiprime grid: counting, elements, DNA, a human, a telescope. Self-describing code with truth levels inside, for strangers across the dark.','print subsystems();','Arecibo 1974: documented. Extraterrestrial code received: none verified.'],
     qudit: ['qudit — nine levels at once','A nine-level quantum unit, simulated plainly on a classical computer: superposition, shift gate, probabilities summing to one. Simulation labeled simulation.','let q = 9; print q;','Simulation: working. Hardware: not demonstrated.'],
     photon: ['photon scanner — vortex math scanning','The photon scanner displayed as vortex math on the 3D modeler: a sweep sector rotating through the nine sectors, lighting the circuit 1-2-4-8-7-5 as it passes, flip pair 3-6 answering across the center, keeper 9 holding still. OCR reads text photons, sound scan reads air, voice reads speech — three photon-and-wave inputs, one verdict.','print travel(1969); // scan, read, verdict','OCR/sound/voice: working browser tools. Scanner-as-vortex: design display.'],
     window: ['window — the dimensional image','Lattice, quiet, light, image, window, return. The photon ring opens on a target era; the observer switch ends it; rewind brings you home. Image first, passage far extension.','print travel(1969);','Software: working simulation. Time travel: not demonstrated. Gate One first.']
@@ -1712,9 +1885,9 @@ DRAW.window = function (x, t) {
   };
   document.getElementById('fTour').onclick = function (e) {
     e.preventDefault();
-    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; e.target.textContent = '▶ Animation tour'; return; }
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; e.target.textContent = 'Animation Tour'; return; }
     var names = Object.keys(ANIMS), i = 0;
-    e.target.textContent = '⏸ Stop tour';
+    e.target.textContent = 'Stop Tour';
     showAnim(names[0]);
     tourTimer = setInterval(function () { i = (i + 1) % names.length; showAnim(names[i]); }, 2600);
   };
@@ -1757,7 +1930,7 @@ DRAW.window = function (x, t) {
   };
   document.getElementById('fPhoton').onclick = function (e) {
     e.preventDefault(); photonOn = !photonOn;
-    e.target.textContent = photonOn ? '📡 Photon scan on model' : '📡 Photon scan off';
+    e.target.textContent = photonOn ? 'Photon Scan on Model' : 'Photon Scan Off';
     if (photonOn) showAnim('photon');
     draw();
   };
@@ -1979,7 +2152,7 @@ DRAW.window = function (x, t) {
     } else {
       x.strokeStyle = '#30363d'; x.setLineDash([8, 8]); x.strokeRect(180, 60, W - 360, H - 150); x.setLineDash([]);
       x.fillStyle = '#c9d1d9'; x.font = 'bold 22px system-ui'; x.textAlign = 'center';
-      x.fillText('📡 upload an image to scan its photons', W / 2, H / 2 - 10);
+      x.fillText('Upload an image to scan its photons', W / 2, H / 2 - 10);
       x.font = '16px system-ui'; x.fillText('OCR text · sound spectrum · voice verdict', W / 2, H / 2 + 24);
     }
     if (micData) {
@@ -2286,7 +2459,7 @@ DRAW.window = function (x, t) {
   function rewind() {
     endWindow('Return: window closes as the sequence runs backward.');
     era = homeEra; phase = 0; awake = false;
-    log('↩ Rewind complete — era ' + era + ', lattice quiet. mark/rewind in the code underneath.');
+    log('Rewind complete — era ' + era + ', lattice quiet. mark/rewind in the code underneath.');
     runMaatUnderneath(parseInt(eraEl.value, 10) || 1969);
     draw();
   }
@@ -2306,7 +2479,7 @@ DRAW.window = function (x, t) {
     if (busy) return;
     busy = true; awake = true;
     var i = 0;
-    log('▶ Full sequence — lattice, quiet, light, image, window, return.');
+    log('Full sequence — lattice, quiet, light, image, window, return.');
     (function step() {
       if (i < STEPS.length) {
         phase = i + 1; log(STEPS[i]); draw(); i++;
@@ -2380,7 +2553,7 @@ requestAnimationFrame(frame);
  if(bar)bar.addEventListener('click',function(e){var b=e.target.closest('.modelTab');if(!b)return;
   bar.querySelectorAll('.modelTab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
   openTarget(b.dataset.target);});
- var back=document.createElement('button');back.id='back3d';back.textContent='◉';back.title='Back to 3D modeler';
+ var back=document.createElement('button');back.id='back3d';back.textContent='Viewport';back.title='Back to 3D modeler';
  back.onclick=function(){openTarget('modeler')};document.body.appendChild(back);
 })();
 </script>
@@ -2405,6 +2578,15 @@ requestAnimationFrame(frame);
  });
  if(location.hash.length>1)setTimeout(function(){openAnchor(location.hash.slice(1))},1600);
 })();
+</script>
+
+<script>
+(function(){var names={universe:'Universe',vortex:'Vortex Animations',timetravel:'Time Travel — Simulation',photon:'Photon Scanner',rodin:'Rodin Core',blackhole:'Black Hole',noise:'Black Noise',planets:'Exoplanets',visualmath:'Visual Mathematics',code:'MAAT Code',model:'System Model'};
+function upd(){var m=document.getElementById('tmMode');if(!m)return;
+ var cur=(window.__maatScreen&&window.__maatScreen.get)?window.__maatScreen.get():'universe';
+ m.textContent=names[cur]||cur;}
+document.querySelectorAll('.scrBtn[data-screen]').forEach(function(b){b.addEventListener('click',function(){setTimeout(upd,30)})});
+setInterval(upd,1500);upd();})();
 </script>
 </body>
 </html>
