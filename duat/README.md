@@ -11,3 +11,4 @@ Maya explains mad simple: no verified alien code received; Arecibo sent by human
 ## Truth generates the code
 Types = epistemic states. Pattern+pattern never proof. Only derivation (evidence+test+source) upgrades. Provenance inseparable. No bare assertion compiles. Balance conservation: evidence for/against + ordinary required, contradiction -> underworld unresolved, surface only balanced. Waves carry warrant, weakest link wins. No test -> unfalsifiable automatically. Evaluator loops truth passes to fixpoint.
 Derivation: unproven+documented evidence+test -> documented; documented+independent replication -> probable/proven; pattern edges never upgrade.
+Blind refereeing: frozen rules before looking, positive controls known-true must pass, null results published with upper limits, claim scorecards. Reference rpinho/aliens codex MIT 2026, 0 confirmed ET signals.
