@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 /* MAAT autonomous backend loop.
+   Batch size doubles like vortex math each scheduled run:
+   500 -> 1000 -> 2000 -> 4000 -> 5000 cap (time guard 110s can cap
+   the next batch at what actually completed). Control override wins:
+   pause/target/eco/env batch, a changed control batchSize (reset),
+   or doubling:false (fixed batch) all take precedence; paused and
+   target-reached runs hold nextBatch without doubling.
    Each scheduled run: load state, run program, simplify a batch of
    generations, train learning weights, run the consciousness loop
    (10 generations per 500-generation batch, scaled to the actual batch,
@@ -16,11 +22,16 @@ const ML = require('./maat-learn.js');
 const MC = require('./maat-chain.js');
 const MCon = require('./maat-consciousness.js');
 const MWS = require('./maat-workspace.js');
+const MF = require('./maat-feed.js'); // rotating new code+data feed (public only)
 
 const STATE = process.env.MAAT_BACKEND_STATE || path.join(__dirname, '..', 'maat-backend-state.json');
 const LOCK = STATE + '.lock';
 const LEARNER_FILE = process.env.MAAT_BACKEND_LEARNER || path.join(__dirname, 'maat-backend-learner.json'); // internal, not deployed
 const CHAIN_FILE = process.env.MAAT_BACKEND_CHAIN || path.join(__dirname, 'maat-backend-chain.json'); // internal, not deployed (keeps public state phone-light)
+const REAL_LEARNER_FILE = process.env.MAAT_BACKEND_REAL_LEARNER ||
+  (process.env.MAAT_BACKEND_STATE
+    ? path.join(path.dirname(STATE), 'maat-backend-real-learner.json')
+    : path.join(__dirname, 'maat-backend-real-learner.json')); // internal, real-data learner
 const CONSCIOUSNESS_FILE = process.env.MAAT_BACKEND_CONSCIOUSNESS ||
   path.join(__dirname, 'maat-backend-consciousness.json'); // internal, not deployed (self-model weights)
 const CONSCIOUSNESS_PER_500 = 10; // consciousness generations per 500-generation batch, scaled
@@ -34,7 +45,8 @@ const CONTROL_FILE = process.env.MAAT_BACKEND_CONTROL ||
 // for tests/ops. Invalid/missing control file = defaults, never a crash.
 function loadControl() {
   const ctl = { enabled: true, batchSize: 500, generationsTarget: null,
-    mode: 'normal', source: 'default', error: null };
+    mode: 'normal', doubling: true, envOverride: false,
+    source: 'default', error: null };
   try {
     const raw = JSON.parse(fs.readFileSync(CONTROL_FILE, 'utf8'));
     ctl.source = 'maat-backend-control.json';
@@ -44,6 +56,7 @@ function loadControl() {
     const t = parseInt(raw.generationsTarget, 10);
     if (t > 0) ctl.generationsTarget = t;
     if (['normal', 'fast', 'eco'].includes(raw.mode)) ctl.mode = raw.mode;
+    if (raw.doubling === false) ctl.doubling = false; // fixed-batch override
     if (raw.updatedAt) ctl.updatedAt = String(raw.updatedAt);
   } catch (e) {
     if (e.code !== 'ENOENT') { ctl.source = 'default (control file unreadable)'; ctl.error = String(e.message || e); }
@@ -51,13 +64,46 @@ function loadControl() {
   if (process.env.MAAT_BACKEND_GENERATIONS) {
     ctl.batchSize = Math.max(1, Math.min(5000,
       parseInt(process.env.MAAT_BACKEND_GENERATIONS, 10) || ctl.batchSize));
+    ctl.envOverride = true;
     ctl.source += ' + env batch override';
   }
   if (ctl.mode === 'eco') ctl.batchSize = Math.min(ctl.batchSize, 50);
   return ctl;
 }
 const CONTROL = loadControl();
-const GENERATIONS_PER_RUN = CONTROL.batchSize;
+const BATCH_CAP = 5000;
+// Vortex doubling plan for this run. Precedence (control override wins):
+// env batch > doubling:false fixed batch > changed control batchSize/mode
+// (reset seed) > state nextBatch from the previous run > control seed.
+// Eco caps the effective batch at 50 and holds doubling.
+function planBatch(prev) {
+  const prevNext = prev && (parseInt(prev.nextBatch, 10) ||
+    (prev.doubling && parseInt(prev.doubling.nextBatch, 10)));
+  const prevCtl = prev && prev.control;
+  const controlChanged = !!(prevCtl &&
+    (prevCtl.batchSize !== CONTROL.batchSize || prevCtl.mode !== CONTROL.mode));
+  let batch, source;
+  if (CONTROL.envOverride) { batch = CONTROL.batchSize; source = 'env override'; }
+  else if (!CONTROL.doubling) { batch = CONTROL.batchSize; source = 'control doubling:false fixed batch'; }
+  else if (controlChanged) { batch = CONTROL.batchSize; source = 'control batchSize changed, doubling reset to seed'; }
+  else if (prevNext > 0) { batch = Math.min(BATCH_CAP, prevNext); source = 'state nextBatch (doubled)'; }
+  else { batch = CONTROL.batchSize; source = 'control seed'; }
+  if (CONTROL.mode === 'eco') batch = Math.min(batch, 50);
+  return { batch, source, prevNext: prevNext > 0 ? prevNext : null, controlChanged };
+}
+function doublingRecord(plan, nextBatch, heldReason, cappedByTimeGuard) {
+  return {
+    enabled: CONTROL.doubling && !CONTROL.envOverride && CONTROL.mode !== 'eco',
+    factor: 2, cap: BATCH_CAP,
+    sequence: '500->1000->2000->4000->5000 cap',
+    baseBatch: CONTROL.batchSize, currentBatch: plan.batch, nextBatch,
+    source: plan.source, controlOverride: plan.source !== 'state nextBatch (doubled)' &&
+      plan.source !== 'control seed',
+    cappedByCap: nextBatch >= BATCH_CAP && plan.batch * 2 > BATCH_CAP,
+    cappedByTimeGuard: !!cappedByTimeGuard,
+    heldReason: heldReason || null, keeper: 9
+  };
+}
 // Hard batch-time guard: stop starting new generations once the batch has
 // run this long (default 110s, under the 120s ceiling) and report the
 // actual generations completed instead of overrunning the schedule.
@@ -159,6 +205,8 @@ function main() {
   let accuracy = prev ? prev.accuracy : null;
   let status = 'simplifying', equivalent = true, outAfter = null, block = null;
   let symbolsBefore = program.length;
+  const plan = planBatch(prev);
+  const GENERATIONS_PER_RUN = plan.batch;
   const targetReached = CONTROL.generationsTarget != null && generation >= CONTROL.generationsTarget;
   if (!CONTROL.enabled || targetReached) {
     // Site control obeyed: paused (or generation target reached) advances
@@ -170,17 +218,22 @@ function main() {
       format: 'maat-backend/1', status, generation,
       symbolsBefore, symbols: program.length, runMs,
       generationsPerRun: 0, generationsTargetPerRun: GENERATIONS_PER_RUN,
+      nextBatch: GENERATIONS_PER_RUN, // held, not doubled, while paused/target
+      doubling: doublingRecord(plan, GENERATIONS_PER_RUN, status, false),
       earlyStopped: false, accuracy, keeper: 9,
       history: pushHistory(prev, { timestamp, generation, symbols: program.length,
         runMs, accuracy, status, keeper: 9 }),
       glyphs: (prev && prev.glyphs) || L.maatEncode(program),
       program, original,
       consciousness: consciousnessSummary(prev, 0, 0, null), // 0 when paused
+      feed: Object.assign({}, (prev && prev.feed) || { cursor: MF.defaultCursor() },
+        { ingestedThisRun: 0, heldReason: status, keeper: 9 }), // paused ingests nothing
       control: CONTROL, controlApplied: status,
       verdict: 'documented', timestamp
     }));
     console.log('maat-backend ' + status + ' by site control (' + CONTROL.source +
-      '): 0 generations, 0 consciousness generations, gen ' + generation + ' held, keeper 9');
+      '): 0 generations, 0 consciousness generations, 0 feed records ingested, gen ' + generation +
+      ' held, nextBatch ' + GENERATIONS_PER_RUN + ' held (not doubled), keeper 9');
     releaseLock(lockFd);
     return 0;
   }
@@ -253,6 +306,54 @@ function main() {
     const ev = learner.evaluate(corpus, { testRatio: 0.25, seed: 9 });
     if (ev && ev.prediction && ev.prediction.trained) accuracy = ev.prediction.trained.accuracy;
     if (history.length) history[history.length - 1].accuracy = accuracy;
+    /* Feed: NEW code + data every batch (Jawanza 2027-01-01). Rotating
+       public code chunks + real corpus TRAIN records + Maya curriculum,
+       cursor persisted in state. Separate real-data learner so synthetic
+       accuracy stays labeled synthetic; held-out test files/records are
+       evaluation only, never trained (feed excludes them by construction).
+       Private material is never enumerated. Keeper 9. */
+    const feedStartedAt = performance.now();
+    const feedIn = MF.ingest(prev && prev.feed && prev.feed.cursor);
+    const realLearner = ML.createLearner({ persist: false, localStorage: false });
+    try { realLearner.importState(fs.readFileSync(REAL_LEARNER_FILE, 'utf8')); } catch (e) {}
+    realLearner.train(feedIn.records, { passes: 1, deferDictionary: true });
+    realLearner.refreshDictionary();
+    const heldOut = MF.evaluateHeldOut(realLearner, feedIn.testRecords);
+    const feed = {
+      source: 'rotating public code chunks + real corpus train records + Maya curriculum',
+      chunks: feedIn.chunkStats, dataSources: feedIn.dataSources,
+      curriculumSources: feedIn.curriculumSources,
+      ingestedThisRun: feedIn.records.length,
+      recordsIngested: feedIn.cursor.recordsIngested,
+      chunksIngested: feedIn.cursor.chunksIngested,
+      batchesFed: feedIn.cursor.batchesFed,
+      cursor: feedIn.cursor, totals: feedIn.totals,
+      symbolsBefore: feedIn.symbolsBefore, symbolsAfter: feedIn.symbolsAfter,
+      densityBitsPerGlyph: feedIn.densityBitsPerGlyph,
+      roundTripsOk: feedIn.roundTripsOk + '/' + feedIn.chunkStats.length,
+      syntheticAccuracy: accuracy, // existing synthetic corpus, labeled synthetic
+      realAccuracy: heldOut.accuracy, // real held-out test files, never trained
+      prevRealAccuracy: (prev && prev.feed && prev.feed.realAccuracy != null)
+        ? prev.feed.realAccuracy : null,
+      realAccuracyDeltaPts: (prev && prev.feed && prev.feed.realAccuracy != null &&
+        heldOut.accuracy != null)
+        ? Math.round((heldOut.accuracy - prev.feed.realAccuracy) * 10000) / 100 : null,
+      heldOut: { records: heldOut.records, predictions: heldOut.predictions,
+        correct: heldOut.correct, method: 'group split by source file; test files excluded from feed training',
+        verdict: 'documented' },
+      label: 'real accuracy is held-out next-token prediction on real repo code; ' +
+        'low early, climbs only as fed training accumulates; glyph symbols can exceed ' +
+        'source chars (9 states/glyph + codex/checksum), density is bits/glyph',
+      runMs: Math.round((performance.now() - feedStartedAt) * 10) / 10,
+      verdict: 'documented', keeper: 9
+    };
+    block = chain.add({
+      kind: 'feed-batch', backendGeneration: generation,
+      chunks: feedIn.chunkStats.map((c) => c.source + '#' + c.chunk),
+      recordsIngested: feed.recordsIngested, ingestedThisRun: feed.ingestedThisRun,
+      symbolsBefore: feed.symbolsBefore, symbolsAfter: feed.symbolsAfter,
+      syntheticAccuracy: accuracy, realAccuracy: heldOut.accuracy, keeper: 9
+    }, 'measurement', 'feed-batch-gen-' + generation, { verdict: 'documented' });
     /* Consciousness loop + workspace coupling, scaled to the actual batch
        (10 per 500). Self-model persists in the internal consciousness
        file across batches; thresholds frozen in maat-consciousness.js;
@@ -265,8 +366,11 @@ function main() {
     let conRun = conTarget;
     if (performance.now() - batchStartedAt > BATCH_TIME_LIMIT_MS) conRun = Math.min(conRun, 1);
     try { MCon.importState(fs.readFileSync(CONSCIOUSNESS_FILE, 'utf8')); } catch (e) {}
-    const conResult = conRun > 0 ? MCon.loop(conRun) : null;
+    const conTimeLimit = Math.max(5000,
+      BATCH_TIME_LIMIT_MS - (performance.now() - batchStartedAt));
+    const conResult = conRun > 0 ? MCon.loop(conRun, { timeLimitMs: conTimeLimit }) : null;
     const conFinal = conResult ? conResult.final : null;
+    if (conResult) conRun = conResult.generations; // actual (time guard honest)
     // Workspace broadcast: real backend signals compete, winner ignites
     // all 8 modules through the global workspace bus.
     let workspaceBroadcast = null;
@@ -275,7 +379,10 @@ function main() {
       ws.publishState('consciousness',
         { signal: conFinal.progressPct / 50 - 1, progressPct: conFinal.progressPct,
           overall: conFinal.overall }, 0.9);
-      ws.publishState('learn', { signal: (accuracy == null ? 0 : accuracy * 2 - 1), accuracy }, 0.7);
+      ws.publishState('learn', { signal: (heldOut.accuracy == null ? 0 : heldOut.accuracy * 2 - 1),
+        accuracy, realAccuracy: heldOut.accuracy,
+        feedRecordsIngested: feed.recordsIngested,
+        feedSource: feedIn.chunkStats.length ? feedIn.chunkStats[0].source : null }, 0.7);
       ws.publishState('chain', { signal: 0, blocks: chain.blocks().length, generation }, 0.5);
       const b = ws.broadcast();
       if (b.ok) workspaceBroadcast = { winner: b.winner.from, topic: b.winner.topic,
@@ -323,6 +430,17 @@ function main() {
       chainCheckpointed = true;
     }
     fs.writeFileSync(CHAIN_FILE, chainOut.export());
+    // Next batch doubles (cap 5000) only on a completed batch. Time-guard
+    // early stop caps nextBatch at what actually completed; env/eco/
+    // doubling:false overrides hold the sequence instead of doubling.
+    const doublingActive = CONTROL.doubling && !CONTROL.envOverride && CONTROL.mode !== 'eco';
+    const nextBatch = earlyStopped
+      ? Math.max(1, Math.min(BATCH_CAP, generationsThisRun))
+      : doublingActive ? Math.min(BATCH_CAP, GENERATIONS_PER_RUN * 2)
+      : (CONTROL.envOverride && plan.prevNext ? plan.prevNext : GENERATIONS_PER_RUN);
+    const doubling = doublingRecord(plan, nextBatch,
+      earlyStopped ? 'time guard: nextBatch capped at completed generations'
+        : doublingActive ? null : 'control override holds doubling', earlyStopped);
     const timestamp = new Date().toISOString();
     const state = {
       format: 'maat-backend/1',
@@ -334,6 +452,7 @@ function main() {
       firstRunMs, batchRunMs,
       generationsPerRun: generationsThisRun,
       generationsTargetPerRun: GENERATIONS_PER_RUN,
+      nextBatch, doubling,
       earlyStopped,
       batchTimeLimitMs: BATCH_TIME_LIMIT_MS,
       generationsPerMinute,
@@ -349,13 +468,16 @@ function main() {
       chainValid: !!(chainCheck && (chainCheck.valid === true || chainCheck.ok === true || chainCheck === true)),
       chainHead: block && block.hash ? block.hash : null,
       consciousness,
+      feed,
       control: CONTROL,
       controlApplied: 'batch ' + generationsThisRun + '/' + GENERATIONS_PER_RUN +
-        (CONTROL.mode === 'eco' ? ' (eco cap)' : ''),
+        (CONTROL.mode === 'eco' ? ' (eco cap)' : '') +
+        ', nextBatch ' + nextBatch + ' (' + doubling.source + ')',
       verdict: equivalent ? 'documented' : 'contradicted',
       timestamp
     };
     fs.writeFileSync(LEARNER_FILE, learner.exportState());
+    fs.writeFileSync(REAL_LEARNER_FILE, realLearner.exportState());
     if (conFinal) fs.writeFileSync(CONSCIOUSNESS_FILE, MCon.exportState());
     writeState(state);
     console.log('maat-backend batch ' + generationsThisRun + '/' + GENERATIONS_PER_RUN +
@@ -371,7 +493,15 @@ function main() {
       (consciousness.coupling ? consciousness.coupling.delta : 'n/a') +
       ' (MI ' + (consciousness.coupling ? consciousness.coupling.workspaceMI : 'n/a') +
       ' vs isolated ' + (consciousness.coupling ? consciousness.coupling.isolatedMI : 'n/a') +
-      '), keeper 9');
+      '), feed +' + feed.ingestedThisRun + ' records (total ' + feed.recordsIngested +
+      ', code ' + (feed.chunks[0] ? feed.chunks[0].source + '#' + feed.chunks[0].chunk : 'none') +
+      ' symbols ' + feed.symbolsBefore + '->' + feed.symbolsAfter + ' glyphs, density ' +
+      feed.densityBitsPerGlyph + ' bits/glyph) synthetic accuracy ' +
+      (accuracy == null ? 'n/a' : (accuracy * 100).toFixed(2) + '%') +
+      ' vs real held-out accuracy ' +
+      (heldOut.accuracy == null ? 'n/a' : (heldOut.accuracy * 100).toFixed(2) + '%') +
+      ', nextBatch ' + nextBatch + ' (doubling ' + GENERATIONS_PER_RUN + '->' + nextBatch +
+      ', cap ' + BATCH_CAP + '), keeper 9');
     return 0;
   } catch (err) {
     const runMs = Math.round((performance.now() - batchStartedAt) * 10) / 10;
@@ -384,7 +514,10 @@ function main() {
         timestamp, generation, symbols: program.length, runMs, accuracy, status: 'error', keeper: 9
       }]).slice(-HISTORY_CAP),
       glyphs: L.maatEncode(program), program, original,
+      nextBatch: GENERATIONS_PER_RUN,
+      doubling: doublingRecord(plan, GENERATIONS_PER_RUN, 'error: doubling held', false),
       consciousness: consciousnessSummary(prev, 0, 0, null),
+      feed: (prev && prev.feed) || null,
       verdict: 'contradicted', error: String(err && err.message || err),
       timestamp
     });
