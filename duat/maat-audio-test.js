@@ -40,6 +40,24 @@ throws('csp corrupted refused',()=>A.verifyCsp(cb),'CRC32');
 throws('packet claim no source refused',()=>A.ax25Frame('print 1;',{claim:{text:'x',verdict:'proven'}}),'no source');
 ok('legal steps named',A.LEGAL_STEPS.length>=5 && /license/i.test(A.LEGAL_STEPS[0]));
 ok('keeper 9',A.keeper===9);
+// audio as glyph text proof
+const crypto=require('crypto');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const pa=A.phraseAudio('WE KNOW THE COSMOS REMEMBERS ITSELF',8000);
+eq('phrase glyph count',[...pa.glyphs].length,105);
+eq('keeper tone freq',pa.keeperFreq,1900);
+eq('phrase audio duration',pa.durationSec,10.8);
+const toneDec=A.decodePhraseTones(pa.samples,8000);
+eq('tones decode to phrase',toneDec.phrase,'WE KNOW THE COSMOS REMEMBERS ITSELF');
+const glyphText=A.wavToGlyphText(pa.wav);
+eq('glyph text glyph count',[...glyphText].filter(c=>T.GLYPHS.includes(c)).length,pa.wav.length*3);
+const wavBack=A.glyphTextToWav(glyphText);
+ok('glyph text decodes WAV byte-identical',A.bytesEqual(wavBack,pa.wav));
+eq('WAV sha256 identical',sha(wavBack),sha(pa.wav));
+ok('marked glyph file with header decodes identical',A.bytesEqual(
+  A.glyphTextToWav('header '+pa.glyphs+'\n--- BEGIN MAAT GLYPH AUDIO ---\n'+glyphText+'--- END MAAT GLYPH AUDIO ---\n'),pa.wav));
+throws('non-WAV glyph text refused',()=>A.glyphTextToWav(T.encodeGlyphs(new Uint8Array([1,2,3]))),'does not decode to a WAV');
+console.log('phrase wav bytes',pa.wav.length,'glyph text bytes',Buffer.byteLength(glyphText),'sha256',sha(pa.wav));
 console.log('audio program bytes',r.byteCount,'digits',r.digits.length,'duration s',r.durationSec.toFixed(1),
   'ax25 bytes',f.frame.length,'csp bytes',c.packet.length);
 console.log(`maat-audio-test: ${pass}/${pass+fail} passed`);

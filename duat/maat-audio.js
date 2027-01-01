@@ -139,6 +139,45 @@
     if(crc32(pkt.subarray(0,o))!==crc) fail('CSP CRC32 mismatch - corrupted packet');
     return true;
   }
+  /* ---- audio as MAAT glyph text: WAV bytes <-> glyph text ---- */
+  var KEEPER_DIGIT=8; // sector 9, keeper tone 1900 Hz
+  function phraseAudio(phrase,sampleRate){
+    sampleRate=sampleRate||8000;
+    var bytes=new TextEncoder().encode(String(phrase));
+    var glyphs=T.encodeGlyphs(bytes), digits=glyphDigits(glyphs);
+    var syn=synthesize(digits.concat([KEEPER_DIGIT]),sampleRate);
+    var wav=wavBytes(syn.samples,sampleRate);
+    return {phrase:String(phrase),phraseBytes:bytes,glyphs:glyphs,digits:digits,
+      keeperDigit:KEEPER_DIGIT,keeperFreq:FREQS[KEEPER_DIGIT],samples:syn.samples,
+      sampleRate:sampleRate,frequencies:syn.frequencies,durationSec:syn.durationSec,wav:wav};
+  }
+  function decodePhraseTones(samples,sampleRate){
+    var dec=decodeSamples(samples,sampleRate||8000);
+    if(dec[dec.length-1]!==KEEPER_DIGIT) fail('keeper tone missing at end of phrase audio');
+    var digits=dec.slice(0,-1);
+    var bytes=T.decodeGlyphs(digitsToGlyphs(digits));
+    return {phrase:new TextDecoder().decode(bytes),digits:digits,keeperDigit:KEEPER_DIGIT};
+  }
+  function wavToGlyphText(wav){
+    var glyphs=T.encodeGlyphs(wav), lines=[];
+    var arr=Array.from(glyphs);
+    for(var i=0;i<arr.length;i+=81) lines.push(arr.slice(i,i+81).join(''));
+    return lines.join('\n')+'\n';
+  }
+  function glyphTextToWav(text){
+    var s=String(text), a=s.indexOf('--- BEGIN MAAT GLYPH AUDIO ---'),
+      b=s.indexOf('--- END MAAT GLYPH AUDIO ---');
+    if(a>=0&&b>a) s=s.slice(a,b);
+    var bytes=T.decodeGlyphs(s);
+    if(bytes.length<44||String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])!=='RIFF')
+      fail('glyph text does not decode to a WAV file');
+    return bytes;
+  }
+  function bytesEqual(a,b){
+    if(a.length!==b.length)return false;
+    for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+    return true;
+  }
   function hex(bytes){ return Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join(' '); }
   var LEGAL_STEPS=[
     'Obtain FCC amateur radio license (Technician minimum for most satellite uplinks) - callsign issued by FCC, placeholder until then',
@@ -151,6 +190,8 @@
     glyphDigits:glyphDigits,digitsToGlyphs:digitsToGlyphs,toneSequence:toneSequence,
     synthesize:synthesize,goertzel:goertzel,classifyWindow:classifyWindow,
     decodeSamples:decodeSamples,audioRoundTrip:audioRoundTrip,wavBytes:wavBytes,
+    KEEPER_DIGIT:KEEPER_DIGIT,phraseAudio:phraseAudio,decodePhraseTones:decodePhraseTones,
+    wavToGlyphText:wavToGlyphText,glyphTextToWav:glyphTextToWav,bytesEqual:bytesEqual,
     crc16x25:crc16x25,crc32:crc32,ax25Frame:ax25Frame,verifyAx25:verifyAx25,
     cspPacket:cspPacket,verifyCsp:verifyCsp,hex:hex,LEGAL_STEPS:LEGAL_STEPS,keeper:9,transmitted:false};
 });
