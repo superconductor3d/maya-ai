@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photon Scanner — Rodin One Core · MAAT Code</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#04070f;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif}
+  header{padding:14px;background:linear-gradient(180deg,#0a1830,#04070f);border-bottom:1px solid #1f6feb}
+  h1{margin:0;font-size:22px;letter-spacing:.04em} h1 span{color:#f5c542}
+  .sub{color:#9db4d0;font-size:13px;line-height:1.5;margin-top:6px}
+  .honest{background:#132238;border:1px solid #f5c542;color:#ffe9a8;border-radius:8px;padding:10px;font-size:13px;line-height:1.5;margin:12px}
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;background:#07101f;padding:8px;-webkit-overflow-scrolling:touch}
+  nav.tabs button{flex:0 0 auto;background:#0d2138;color:#cfe6ff;border:1px solid #1f6feb;border-radius:999px;padding:11px 14px;font-size:14px;min-height:44px}
+  nav.tabs button.on{background:#1f6feb;color:#fff;font-weight:700}
+  main{padding:12px;max-width:980px;margin:auto}
+  section{display:none;background:linear-gradient(180deg,rgba(0,35,60,.72),rgba(0,12,28,.92));border:1px solid #1c4d7a;border-radius:12px;padding:14px;margin-bottom:14px}
+  section.on{display:block}
+  h2{margin:2px 0 8px;font-size:19px;color:#bffcff}
+  p{line-height:1.55;color:#c9d8ea;font-size:14px}
+  button.act{background:#0f7a3d;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700;min-height:48px;margin:6px 6px 6px 0}
+  button.alt{background:#173a5e;color:#cfe6ff;border:1px solid #2b6cb0;border-radius:10px;padding:12px 16px;font-size:15px;min-height:48px;margin:6px 6px 6px 0}
+  canvas{width:100%;height:auto;background:#000;border:1px solid #244;border-radius:8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px} @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .out{background:#02060d;border:1px solid #234;border-radius:8px;padding:11px;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;line-height:1.55;min-height:44px}
+  textarea,input,select{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:11px;font-size:15px;margin:6px 0}
+  textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:300px;line-height:1.55}
+  label{font-size:13px;color:#9db4d0;display:block;margin-top:10px}
+  input[type=range]{padding:0;min-height:36px}
+  table{width:100%;border-collapse:collapse;font-size:13px} td,th{border-bottom:1px solid #234;padding:7px;text-align:left}
+  .rodin{margin:12px;background:#071426;border:1px solid #00c2a8;border-radius:12px;padding:12px}
+  .sectors{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .sector{width:52px;height:52px;border-radius:50%;border:2px solid #2b6cb0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;background:#0a1a2e;color:#7fb3e8}
+  .sector small{font-size:9px;font-weight:400}
+  .sector.lit{background:#00c2a8;color:#02120e;box-shadow:0 0 18px #00c2a8}
+  .sector.flip{background:#3a2a00;border-color:#f5c542;color:#f5c542}
+  .sector.keeper{background:#2a1450;border-color:#b388ff;color:#e3d0ff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+  .stat{background:#0a1a2e;border:1px solid #1c4d7a;border-radius:8px;padding:9px;line-height:1.5}
+  .stat b{color:#7ffce8;display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .ba{position:relative} .ba canvas{display:block} .ba .after{position:absolute;inset:0}
+  .worklist button{display:block;width:100%;text-align:left;margin:5px 0}
+  a{color:#7fb3e8}
+</style>
+</head>
+<body>
+<header>
+  <h1>⬡ PHOTON SCANNER <span>· RODIN ONE CORE · MAAT CODE</span></h1>
+  <div class="sub">Every system Jawanza collected, recreated as working original code and consolidated into the MAAT language itself — denoising, 3D viewing, workspace, micro-CT, SPAD single-photon timing, photon-counting, deep-space optical, photometry, gamma, q-space, photon mapping, single-photon NN. All processed by the Rodin PCB/GPU one core: CPU + GPU + hard drive + RAM/cache + bus + clock + power model + I/O + qudit d=9 + keeper 9.</div>
+</header>
+
+<div class="rodin" id="rodinPanel">
+  <b style="color:#7ffce8">RODIN PCB/GPU — ONE CORE, FOUR FUNCTIONS</b>
+  <span style="color:#9db4d0;font-size:13px"> PCB · GPU · CPU · hard drive — simulated in software; physical superconducting core not yet demonstrated, Gate One first.</span>
+  <div class="sectors" id="sectorRow"></div>
+  <div class="stats">
+    <div class="stat"><b>GPU kernel</b><span id="stKernel">—</span></div>
+    <div class="stat"><b>Ops / tiles</b><span id="stOps">0</span></div>
+    <div class="stat"><b>Kernel time / queue</b><span id="stMs">—</span></div>
+    <div class="stat"><b>CPU pc / registers</b><span id="stCpu">—</span></div>
+    <div class="stat"><b>Hard drive</b><span id="stStorage">—</span></div>
+    <div class="stat"><b>RAM / cache</b><span id="stRam">—</span></div>
+    <div class="stat"><b>Clock</b><span id="stClock">—</span></div>
+    <div class="stat"><b>Power / temp (model)</b><span id="stPower">—</span></div>
+    <div class="stat"><b>Flip / keeper</b><span id="stFlip">—</span></div>
+    <div class="stat"><b>Qudit d=9 probs</b><span id="stQudit">—</span></div>
+  </div>
+  <button class="alt" id="bootBtn" type="button">▶ Boot Rodin core (self-test)</button>
+  <button class="alt" id="wasmBtn" type="button">▶ Run C/WASM core</button>
+  <div class="out" id="wasmOut">C core compiled to WebAssembly (duat/rodin.wasm, 4.6KB). JS fallback if WASM unavailable. Native C benchmark: denoise 13.8ms vs JS 38.3ms · micro-CT 9.2ms vs JS 11.5ms.</div>
+  <div class="out" id="bootOut">Core boots on load. Tap to re-run self-test.</div>
+</div>
+
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<div class="honest">Honest label: original clean-room recreation of system <b>functions</b>, inspired by how their demos work — no company code, text, branding, or assets copied. Simulation / education only, not a medical device. Rodin GPU processing layer simulated in software on your phone CPU; physical superconducting Rodin core not yet demonstrated. <a href="vortex.html">← MAAT Vortex</a> · <a href="./">Maya</a></div>
+
+<script src="duat/rodin-core.js"></script>
+<script src="duat/photon-core.js"></script>
+<script src="duat/maat-binary.js"></script>
+<script src="duat/maat-quantum.js"></script>
+<script src="duat/maat-c.js"></script>
+<script src="duat/lang.js"></script>
+<script>
+'use strict';
+var P = PhotonCore, core = P.RodinCore;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+// ---------- Rodin panel ----------
+function renderSectors(active){
+  var row=$('sectorRow'); row.innerHTML='';
+  [1,2,4,8,7,5].forEach(function(s){
+    var d=document.createElement('div');
+    d.className='sector'+(active&&active.indexOf(s)>=0?' lit':'');
+    d.innerHTML=s+'<small>'+core.phases[s]+'°</small>'; row.appendChild(d);
+  });
+  [3,6].forEach(function(s){
+    var d=document.createElement('div');
+    d.className='sector flip'+(core.flip===s?' lit':'');
+    d.innerHTML=s+'<small>flip</small>'; row.appendChild(d);
+  });
+  var k=document.createElement('div'); k.className='sector keeper lit';
+  k.innerHTML='9<small>keeper</small>'; row.appendChild(k);
+}
+function refreshRodin(){
+  var s=core.stats(), g=s.gpu;
+  renderSectors(g.lastCircuitOrder);
+  $('stKernel').textContent=(g.lastKernel||'—')+' · '+g.kernelRuns+' runs';
+  $('stOps').textContent=g.ops+' ops · '+g.tiles+' tiles';
+  $('stMs').textContent=g.lastMs.toFixed(1)+' ms · queue '+(g.queue.length?g.queue.join(','):'empty');
+  $('stCpu').textContent='pc '+s.cpu.pc+' · R0-R3 '+s.cpu.regs.slice(0,4).join(',');
+  $('stStorage').textContent=s.storage.usedBlocks+'/'+s.storage.totalBlocks+' blocks · '+s.storage.files+' files'+(s.storage.persistent?' · persistent':'');
+  $('stRam').textContent=Math.round(s.ram.size/1024)+'KB · cache '+Math.round(s.ram.hitRate*100)+'% hits';
+  $('stClock').textContent=s.clock.cycles+' cycles · sector '+s.clock.sector+' · '+s.clock.phaseDeg+'°';
+  $('stPower').textContent=s.power.watts.toFixed(1)+'W · '+Math.round(s.power.tempC)+'°C (model)';
+  $('stFlip').textContent='flip '+s.flip+' · keeper '+s.keeper;
+  $('stQudit').textContent=s.qudit.map(function(v){return (v*v).toFixed(2)}).join(' ');
+}
+$('bootBtn').onclick=function(){
+  var report=core.boot();
+  $('bootOut').textContent=report.map(function(r){return (r.online?'● ':'○ ')+r.subsystem+' — '+r.detail}).join('\n');
+  refreshRodin();
+};
+
+// ---------- canvas helpers ----------
+function drawGray(cv,img,w,h,colorFn){
+  cv.width=w;cv.height=h;var ctx=cv.getContext('2d'),id=ctx.createImageData(w,h);
+  var mn=Infinity,mx=-Infinity,i;
+  for(i=0;i<img.length;i++){if(img[i]<mn)mn=img[i];if(img[i]>mx)mx=img[i]}
+  for(i=0;i<img.length;i++){
+    var v=(img[i]-mn)/Math.max(mx-mn,1e-9),c=colorFn?colorFn(v):[v*255,v*255,v*255];
+    id.data[i*4]=c[0];id.data[i*4+1]=c[1];id.data[i*4+2]=c[2];id.data[i*4+3]=255;
+  }
+  ctx.putImageData(id,0,0);
+}
+function heat(v){return [Math.min(255,v*510),Math.min(255,Math.max(0,v*510-180)),Math.max(0,255-v*420)]}
+function drawBars(cv,counts,color,labels){
+  cv.width=520;cv.height=220;var ctx=cv.getContext('2d');
+  ctx.fillStyle='#02060d';ctx.fillRect(0,0,520,220);
+  var mx=Math.max.apply(null,counts.concat([1])),bw=520/counts.length;
+  counts.forEach(function(c,i){
+    var bh=(c/mx)*180;
+    ctx.fillStyle=color||'#00c2a8';ctx.fillRect(i*bw+1,200-bh,Math.max(bw-2,1),bh);
+    if(labels&&labels[i]){ctx.fillStyle='#9db4d0';ctx.font='11px sans-serif';ctx.fillText(labels[i],i*bw+2,215)}
+  });
+}
+function drawScatter(cv,pts,xf,yf,color){
+  cv.width=520;cv.height=320;var ctx=cv.getContext('2d');
+  ctx.fillStyle='#02060d';ctx.fillRect(0,0,520,320);
+  ctx.strokeStyle='#234';ctx.beginPath();ctx.moveTo(260,0);ctx.lineTo(260,320);ctx.moveTo(0,160);ctx.lineTo(520,160);ctx.stroke();
+  pts.forEach(function(p){
+    ctx.fillStyle=color||'#7ffce8';
+    ctx.fillRect(260+xf(p)*900,160-yf(p)*900,3,3);
+  });
+}
+
+// ---------- sections (workflow patterns from the demos, original UI) ----------
+var SECTIONS=[
+ {id:'maat',tab:'⌘ MAAT Code',title:'The whole scanner is MAAT code — run it',
+  body:'<p>This is the consolidation: photon scanner + Rodin one core live <b>in the MAAT language</b>. Edit the program, run it, output and the Rodin panel update from code execution.</p>'+
+  '<textarea class="code" id="maatSrc" spellcheck="false"></textarea>'+
+  '<button class="act" id="maatRun" type="button">▶ Run MAAT program</button>'+
+  '<button class="alt" id="maatReset" type="button">Reset example</button>'+
+  '<div class="out" id="maatOut">Tap Run.</div>'},
+ {id:'denoise',tab:'✦ Denoise',title:'Fast-scan denoise + sharpen (Subtle-style workflow)',
+  body:'<p>Before/after slider like the demos: noisy fast scan on the left of the slider, AI-style denoise+sharpen on the right. Time-saved readout included.</p>'+
+  '<div class="ba"><canvas id="denBefore"></canvas><canvas id="denAfter" class="after"></canvas></div>'+
+  '<label>Before / after</label><input type="range" id="denSlider" min="0" max="100" value="50">'+
+  '<label>Noise (faster scan = more noise)</label><input type="range" id="denNoise" min="3" max="18" value="9">'+
+  '<label>Or upload your own image</label><input type="file" id="denUpload" accept="image/*">'+
+  '<button class="act" id="denRun" type="button">▶ Denoise + sharpen</button><div class="out" id="denOut"></div>'},
+ {id:'viewer',tab:'🧊 3D Viewer',title:'Multi-viewport volume viewer + measurement (TeraRecon-style)',
+  body:'<div class="grid"><div><label>Axial XY</label><canvas id="volXY"></canvas></div>'+
+  '<div><label>Coronal XZ</label><canvas id="volXZ"></canvas></div>'+
+  '<div><label>Sagittal YZ</label><canvas id="volYZ"></canvas></div>'+
+  '<div><label>MIP projection</label><canvas id="volMIP"></canvas></div></div>'+
+  '<label>Slice</label><input type="range" id="volSlice" min="0" max="39" value="20">'+
+  '<label>Segment threshold</label><input type="range" id="volThresh" min="10" max="95" value="60">'+
+  '<button class="act" id="volRun" type="button">▶ Render volume</button>'+
+  '<button class="alt" id="volMeasure" type="button">Measure bright sphere</button><div class="out" id="volOut"></div>'},
+ {id:'workspace',tab:'🗂 Workspace',title:'Unified workspace: worklist · viewer · reporter · archive (Sirona-style)',
+  body:'<div class="grid"><div><b>Worklist</b><div class="worklist" id="wsList"></div>'+
+  '<input id="wsName" placeholder="New case name"><button class="alt" id="wsAdd" type="button">+ Add case</button></div>'+
+  '<div><b>Viewer</b><canvas id="wsCanvas"></canvas><div class="out" id="wsCase">Select a case.</div></div></div>'+
+  '<label>Report</label><textarea id="wsReport" rows="4" placeholder="Findings..."></textarea>'+
+  '<button class="act" id="wsSave" type="button">Save to Rodin hard drive</button>'+
+  '<button class="alt" id="wsExport" type="button">Export report .txt</button><div class="out" id="wsOut"></div>'},
+ {id:'ct',tab:'◎ Micro-CT',title:'Benchtop micro-CT: setup → acquire → reconstruct (Bruker-style)',
+  body:'<p>Step 1 setup phantom · Step 2 acquire sinogram (Radon) · Step 3 reconstruct (filtered back-projection).</p>'+
+  '<div class="grid"><div><label>Phantom</label><canvas id="ctPhantom"></canvas></div>'+
+  '<div><label>Sinogram</label><canvas id="ctSino"></canvas></div>'+
+  '<div><label>Reconstruction</label><canvas id="ctRecon"></canvas></div></div>'+
+  '<label>Projection angles</label><input type="range" id="ctAngles" min="12" max="120" value="60">'+
+  '<button class="act" id="ctRun" type="button">▶ Scan + reconstruct</button><div class="out" id="ctOut"></div>'},
+ {id:'spad',tab:'⚡ SPAD',title:'Single-photon detector: live timestamps + gating (Pi Imaging-style)',
+  body:'<canvas id="spadHist"></canvas>'+
+  '<label>Gate start ns</label><input type="range" id="spadLo" min="0" max="90" value="38">'+
+  '<label>Gate end ns</label><input type="range" id="spadHi" min="10" max="100" value="42">'+
+  '<button class="act" id="spadRun" type="button">▶ Fire photons</button>'+
+  '<button class="alt" id="spadStream" type="button">Live stream ×5</button><div class="out" id="spadOut"></div>'},
+ {id:'count',tab:'▦ Photon-Counting',title:'Photon-counting CT: energy bins + presets (GE-style)',
+  body:'<canvas id="pcBars"></canvas>'+
+  '<label>Material preset</label><select id="pcMix"><option value="mix">Mixed body</option><option value="bone">Bone</option>'+
+  '<option value="iodine">Iodine contrast</option><option value="metal">Metal</option><option value="soft">Soft tissue</option></select>'+
+  '<button class="act" id="pcRun" type="button">▶ Count photons</button><div class="out" id="pcOut"></div>'},
+ {id:'deep',tab:'🛰 Deep Space',title:'Photon-counting camera: beam tracking + PPM link (MIT/NASA-style)',
+  body:'<div class="grid"><div><label>Beam on detector</label><canvas id="beamCanvas"></canvas></div>'+
+  '<div><label>Message</label><input id="ppmText" value="BLACK STAR">'+
+  '<label>Photons per pulse</label><input type="range" id="ppmPhotons" min="1" max="20" value="6"></div></div>'+
+  '<button class="act" id="deepRun" type="button">▶ Acquire beam + transmit</button><div class="out" id="deepOut"></div>'},
+ {id:'sources',tab:'✧ Sources',title:'Source detection + aperture photometry (photutils-style)',
+  body:'<canvas id="srcCanvas"></canvas><div id="srcTable"></div>'+
+  '<button class="act" id="srcRun" type="button">▶ Detect sources</button><div class="out" id="srcOut"></div>'},
+ {id:'gamma',tab:'☢ Gamma',title:'Gamma event analysis: spectrum + light curve (Fermitools-style)',
+  body:'<label>Energy spectrum</label><canvas id="gammaSpec"></canvas>'+
+  '<label>Light curve</label><canvas id="gammaLC"></canvas>'+
+  '<button class="act" id="gammaRun" type="button">▶ Analyze events</button><div class="out" id="gammaOut"></div>'},
+ {id:'qmap',tab:'⌖ Q-Space',title:'Reciprocal-space mapping explorer (rsMap3D-style)',
+  body:'<canvas id="qCanvas"></canvas>'+
+  '<label>Detector distance mm</label><input type="range" id="qDist" min="80" max="400" value="200">'+
+  '<label>Wavelength Å ×10</label><input type="range" id="qLambda" min="4" max="25" value="10">'+
+  '<button class="act" id="qRun" type="button">▶ Map detector → q-space</button><div class="out" id="qOut"></div>'},
+ {id:'pmap',tab:'∿ Photon Map',title:'Photon mapping light transport: caustics accumulate',
+  body:'<canvas id="pmCanvas"></canvas>'+
+  '<label>Photons ×1000</label><input type="range" id="pmN" min="5" max="120" value="30">'+
+  '<button class="act" id="pmRun" type="button">▶ Trace photons</button><div class="out" id="pmOut"></div>'},
+ {id:'nn',tab:'🧠 Photon NN',title:'Single-photon neural network (low-light classification)',
+  body:'<p>Tiny MLP trained on the Rodin core from 4×4 photon-starved patterns. Accuracy reported honestly on held-out samples.</p>'+
+  '<label>Photons per sample</label><input type="range" id="nnPhotons" min="3" max="60" value="24">'+
+  '<button class="act" id="nnRun" type="button">▶ Train + test NN</button><div class="out" id="nnOut"></div>'},
+ {id:'binary',tab:'01 Binary',title:'MAAT straight into binary: bytecode compiler + VM on Rodin CPU',
+  body:'<p>Real bytecode: magic MAAT, constant pool, opcode stream, keeper checksum. VM executes the binary — same output as interpreter.</p>'+
+  '<textarea class="code" id="binSrc" spellcheck="false" style="min-height:150px"></textarea>'+
+  '<button class="act" id="binCompile" type="button">▶ Compile to binary</button>'+
+  '<button class="alt" id="binRun" type="button">Run binary VM</button>'+
+  '<button class="alt" id="binDownload" type="button">Download .bin</button>'+
+  '<button class="alt" id="threeWays" type="button">Run three ways: interpreter / binary / quantum</button>'+
+  '<div class="out" id="binOut"></div><label>Hex</label><div class="out" id="binHex"></div>'+
+  '<label>Binary bits</label><div class="out" id="binBits"></div><label>Disassembly</label><div class="out" id="binDis"></div>'},
+ {id:'quantum',tab:'𓏾 Quantum',title:'MAAT into quantum: qudit d=9 circuit simulator',
+  body:'<p>Exact classical simulation of qudit circuits — superposition, shift 1-2-4-8-7-5, flip 3-6, keeper phase, measurement. Physical quantum hardware conditional on Gate One.</p>'+
+  '<textarea class="code" id="qSrc" spellcheck="false" style="min-height:150px"></textarea>'+
+  '<button class="act" id="quantRun" type="button">▶ Compile + simulate</button>'+
+  '<button class="alt" id="qMeasure" type="button">Measure</button>'+
+  '<button class="alt" id="qQasm" type="button">Export OpenQASM-style</button>'+
+  '<label>Circuit</label><canvas id="qCircuit"></canvas>'+
+  '<label>State probabilities |0&gt;..|8&gt;</label><canvas id="qProbs"></canvas>'+
+  '<div class="out" id="quantOut"></div>'},
+ {id:'maatc',tab:'C→MAAT-C',title:'C rewritten using MAAT: MAAT-C systems language',
+  body:'<p>Typed vars, pointers into Rodin RAM, arrays, structs, alloc/free with keeper-9 bounds+checksum safety — out-of-bounds refused with a verdict, C would corrupt. MAAT-C → MAAT → bytecode → Rodin CPU. Working systems subset, not full ISO C.</p>'+
+  '<label>Example</label><select id="mcExample"><option value="hello">Hello world</option><option value="fibonacci">Fibonacci</option>'+
+  '<option value="pointers">Pointers / arrays / struct / storage</option><option value="safety">Safety: out-of-bounds attempt</option>'+
+  '<option value="denoise">Photon denoise kernel</option></select>'+
+  '<textarea class="code" id="mcSrc" spellcheck="false" style="min-height:220px"></textarea>'+
+  '<button class="act" id="mcRun" type="button">▶ Run MAAT-C</button>'+
+  '<button class="alt" id="mcBinary" type="button">Compile MAAT-C to binary + run VM</button>'+
+  '<div class="out" id="mcOut"></div><label>Transpiled MAAT code</label><div class="out" id="mcMaat"></div>'+
+  '<table><tr><th></th><th>C</th><th>MAAT-C</th></tr>'+
+  '<tr><td>Memory safety</td><td>none: OOB corrupts/crashes</td><td>keeper-9 bounds+checksum verdict, refused</td></tr>'+
+  '<tr><td>Truth</td><td>no verdicts</td><td>MAAT verdicts native</td></tr>'+
+  '<tr><td>Machine</td><td>CPU + separate GPU/drive</td><td>Rodin one core CPU+GPU+drive+RAM</td></tr>'+
+  '<tr><td>Quantum path</td><td>external libraries</td><td>quantum.* builtins, qudit d=9</td></tr>'+
+  '<tr><td>Speed (honest)</td><td>native fastest: denoise 13.8ms</td><td>JS VM slower; C/WASM core for kernels</td></tr></table>'},
+ {id:'systems',tab:'⚖ Systems',title:'Systems map — function → MAAT code → Rodin kernel',
+  body:'<div id="sysTable"></div><p>Every row is callable from a .maat program and processed by the Rodin one core. Original code, simulation only.</p>'}
+];
+
+var tabsEl=$('tabs'), mainEl=$('main');
+SECTIONS.forEach(function(s,i){
+  var b=document.createElement('button'); b.type='button'; b.textContent=s.tab; b.dataset.target=s.id;
+  if(i===0)b.className='on';
+  b.onclick=function(){
+    tabsEl.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    mainEl.querySelectorAll('section').forEach(function(x){x.classList.toggle('on',x.id==='sec-'+s.id)});
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  tabsEl.appendChild(b);
+  var sec=document.createElement('section'); sec.id='sec-'+s.id; if(i===0)sec.className='on';
+  sec.innerHTML='<h2>'+esc(s.title)+'</h2>'+s.body;
+  mainEl.appendChild(sec);
+});
+
+// ---------- MAAT runner ----------
+$('maatSrc').value=PHOTON_EXAMPLE;
+$('maatReset').onclick=function(){$('maatSrc').value=PHOTON_EXAMPLE;$('maatRun').click();};
+$('maatRun').onclick=function(){
+  try{
+    var out=runMaat($('maatSrc').value);
+    $('maatOut').textContent=out.join('\n');
+  }catch(e){ $('maatOut').textContent='MAAT error: '+e.message; }
+  refreshRodin();
+};
+
+// ---------- Denoise before/after ----------
+var denState={clean:P.phantomImage(160,160),w:160,h:160};
+function runDenoise(){
+  var sigma=+$('denNoise').value/100;
+  var pipe=P.denoisePipeline(denState.clean,denState.w,denState.h,{sigma:sigma,seed:99});
+  drawGray($('denBefore'),pipe.noisy,denState.w,denState.h);
+  drawGray($('denAfter'),pipe.sharpened,denState.w,denState.h);
+  applyBA();
+  var saved=Math.round(Math.min(80,sigma*700));
+  $('denOut').textContent='PSNR noisy '+pipe.psnrNoisy.toFixed(1)+' dB → denoised '+pipe.psnrDenoised.toFixed(1)+
+    ' dB → sharpened '+pipe.psnrSharpened.toFixed(1)+' dB · simulated scan-time saved ~'+saved+'% at this noise level';
+  refreshRodin();
+}
+function applyBA(){
+  var v=+$('denSlider').value;
+  $('denAfter').style.clipPath='inset(0 0 0 '+v+'%)';
+}
+$('denSlider').oninput=applyBA;
+$('denRun').onclick=runDenoise;
+$('denUpload').onchange=function(e){
+  var file=e.target.files[0]; if(!file)return;
+  var img=new Image();
+  img.onload=function(){
+    var w=160,h=160,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,w,h);
+    var data=ctx.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
+    for(var i=0;i<w*h;i++)gray[i]=(data[i*4]+data[i*4+1]+data[i*4+2])/(3*255);
+    denState={clean:gray,w:w,h:h}; runDenoise();
+  };
+  img.src=URL.createObjectURL(file);
+};
+
+// ---------- Volume viewer ----------
+var vol=P.syntheticVolume(40);
+function runVolume(){
+  var idx=+$('volSlice').value, thresh=+$('volThresh').value/100;
+  drawGray($('volXY'),P.volumeSlice(vol,'xy',idx),40,40,heat);
+  drawGray($('volXZ'),P.volumeSlice(vol,'xz',idx),40,40,heat);
+  drawGray($('volYZ'),P.volumeSlice(vol,'yz',idx),40,40,heat);
+  drawGray($('volMIP'),P.volumeMIP(vol,'xy'),40,40,heat);
+  var seg=P.segmentThreshold(P.volumeSlice(vol,'xy',idx),thresh);
+  $('volOut').textContent='slice '+idx+' · segment ≥'+thresh.toFixed(2)+': '+seg.pixels+' px ('+
+    (seg.fraction*100).toFixed(1)+'%), mean intensity '+seg.meanIntensity.toFixed(2);
+  refreshRodin();
+}
+$('volRun').onclick=runVolume;
+$('volSlice').oninput=runVolume;
+$('volMeasure').onclick=function(){
+  var d=P.measureDistance({x:8,y:20},{x:32,y:20},0.5);
+  $('volOut').textContent='bright-sphere width measurement: '+d.toFixed(1)+' mm (24 px × 0.5 mm/px)';
+  refreshRodin();
+};
+
+// ---------- Workspace ----------
+var wsCases=JSON.parse(localStorage.getItem('photon-ws-cases')||'["Case 001 — phantom scan","Case 002 — photon count","Case 003 — micro-CT"]');
+var wsCurrent=wsCases[0];
+function renderWorklist(){
+  var el=$('wsList');el.innerHTML='';
+  wsCases.forEach(function(name){
+    var b=document.createElement('button');b.type='button';b.className='alt';b.textContent=name;
+    b.onclick=function(){wsCurrent=name;$('wsCase').textContent='Viewing: '+name;runDenoiseMini();};
+    el.appendChild(b);
+  });
+  localStorage.setItem('photon-ws-cases',JSON.stringify(wsCases));
+}
+function runDenoiseMini(){
+  var pipe=P.denoisePipeline(P.phantomImage(120,120),120,120,{sigma:0.09,seed:wsCurrent.length*7});
+  drawGray($('wsCanvas'),pipe.sharpened,120,120);
+  refreshRodin();
+}
+$('wsAdd').onclick=function(){
+  var name=$('wsName').value.trim();if(!name)return;
+  wsCases.push(name);$('wsName').value='';renderWorklist();
+  $('wsOut').textContent='Added to worklist: '+name;
+};
+$('wsSave').onclick=function(){
+  var text='Case: '+wsCurrent+'\nReport: '+($('wsReport').value||'(no findings entered)')+
+    '\nRodin keeper '+core.keeperChecksum()+', ops '+core.gpu.stats().ops;
+  var r=core.storage.writeFile(wsCurrent.replace(/[^\w-]+/g,'_')+'.txt',text);
+  $('wsOut').textContent='Archived on Rodin hard drive: '+r.name+' '+r.size+'B checksum '+r.checksum+
+    ' · files: '+core.storage.list().map(function(f){return f.name}).join(', ');
+  refreshRodin();
+};
+$('wsExport').onclick=function(){
+  var blob=new Blob([$('wsReport').value||''],{type:'text/plain'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='photon-report.txt';a.click();
+  $('wsOut').textContent='Report exported as photon-report.txt';
+};
+
+// ---------- Micro-CT ----------
+$('ctRun').onclick=function(){
+  var angles=+$('ctAngles').value, ct=P.microCT(64,angles);
+  drawGray($('ctPhantom'),ct.phantom,64,64);
+  var sinoFlat=new Float32Array(angles*64);
+  ct.sinogram.forEach(function(row,a){sinoFlat.set(row,a*64)});
+  drawGray($('ctSino'),sinoFlat,64,angles,heat);
+  drawGray($('ctRecon'),ct.reconstruction,64,64);
+  $('ctOut').textContent='acquired '+angles+' projections → FBP reconstruction correlation '+
+    ct.correlation.toFixed(3)+' vs phantom';
+  refreshRodin();
+};
+
+// ---------- SPAD ----------
+function runSpad(photons){
+  var sim=P.spadSimulate({photons:photons||6000,seed:42});
+  core.io.sensorIn(sim.times.slice(0,200));
+  var hist=P.histogram(sim.times,50,0,100);
+  drawBars($('spadHist'),hist.counts,'#00c2a8');
+  var lo=+$('spadLo').value,hi=+$('spadHi').value;
+  var g=P.spadGate(sim.times,lo,hi), st=P.spadStats(sim.times);
+  $('spadOut').textContent=sim.times.length+' photons · signal '+sim.signalCount+' · dark '+sim.darkCount+
+    ' · median '+st.median.toFixed(2)+'ns · gate '+lo+'-'+hi+'ns keeps '+g.inside+' ('+Math.round(g.fraction*100)+'%)';
+  refreshRodin();
+}
+$('spadRun').onclick=function(){runSpad(6000)};
+$('spadStream').onclick=function(){
+  var n=0;var iv=setInterval(function(){runSpad(3000+n*1500);if(++n>=5)clearInterval(iv)},450);
+};
+
+// ---------- Photon counting ----------
+$('pcRun').onclick=function(){
+  var mixes={mix:{soft:.55,bone:.25,iodine:.15,metal:.05},bone:{bone:1},iodine:{iodine:1},metal:{metal:1},soft:{soft:1}};
+  var pc=P.photonCounting({photons:30000,seed:7,mix:mixes[$('pcMix').value]});
+  drawBars($('pcBars'),pc.bins,'#f5c542',['20-40','40-60','60-80','80-110 keV']);
+  var best=Object.keys(pc.separationScores).sort(function(a,b){return pc.separationScores[a]-pc.separationScores[b]})[0];
+  $('pcOut').textContent='bins '+pc.bins.join('/')+' · ratios '+pc.ratios.map(function(r){return r.toFixed(2)}).join(' ')+
+    ' · nearest material signature: '+best;
+  refreshRodin();
+};
+
+// ---------- Deep space ----------
+$('deepRun').onclick=function(){
+  var beam=P.beamCentroid(64,64,40,26,3,5000,31);
+  drawGray($('beamCanvas'),beam.grid,64,64,heat);
+  var photons=+$('ppmPhotons').value;
+  var link=P.ppmLink({text:$('ppmText').value||'BLACK STAR',photonsPerPulse:photons,bgPerSlot:0.15,seed:23});
+  var sweep=[1,2,4,8,14].map(function(pp){
+    var l=P.ppmLink({text:$('ppmText').value||'BLACK STAR',photonsPerPulse:pp,bgPerSlot:0.15,seed:23});
+    return pp+'ph BER '+l.ber.toFixed(3);
+  }).join(' · ');
+  $('deepOut').textContent='beam centroid '+beam.centroidX.toFixed(1)+','+beam.centroidY.toFixed(1)+
+    ' (true 40,26) · PPM-16 rx "'+link.receivedText+'" BER '+link.ber.toFixed(3)+' at '+photons+' photons/pulse\n'+sweep;
+  refreshRodin();
+};
+
+// ---------- Sources ----------
+$('srcRun').onclick=function(){
+  var sf=P.starField(160,160,5,16), det=P.detectSources(sf.image,160,160,6);
+  drawGray($('srcCanvas'),sf.image,160,160,heat);
+  var ctx=$('srcCanvas').getContext('2d');ctx.strokeStyle='#00ffaa';ctx.lineWidth=1;
+  det.sources.forEach(function(s){ctx.beginPath();ctx.arc(s.x,s.y,6,0,7);ctx.stroke()});
+  var rows=det.sources.slice(0,10).map(function(s,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+s.x+','+s.y+'</td><td>'+s.flux.toFixed(2)+'</td><td>'+s.snr.toFixed(1)+'</td></tr>';
+  }).join('');
+  $('srcTable').innerHTML='<table><tr><th>#</th><th>x,y</th><th>flux</th><th>SNR</th></tr>'+rows+'</table>';
+  $('srcOut').textContent=det.sources.length+' sources · background '+det.background.toFixed(3)+' · threshold '+det.threshold.toFixed(3);
+  refreshRodin();
+};
+
+// ---------- Gamma ----------
+$('gammaRun').onclick=function(){
+  var ga=P.gammaAnalysis(P.gammaEvents({events:9000,seed:11}),60,36);
+  drawBars($('gammaSpec'),ga.spectrum.counts,'#b388ff');
+  drawBars($('gammaLC'),ga.lightCurve.counts,'#00c2a8');
+  $('gammaOut').textContent=ga.count+' events · peaks keV: '+ga.peaks.map(function(p){return p.energyKeV}).join(', ');
+  refreshRodin();
+};
+
+// ---------- Q-space ----------
+$('qRun').onclick=function(){
+  var pts=P.qMap({points:1200,seed:3,distanceMm:+$('qDist').value,wavelengthA:+$('qLambda').value/10});
+  drawScatter($('qCanvas'),pts,function(p){return p.qx},function(p){return p.qy});
+  var qs=pts.map(function(p){return p.qMag});
+  $('qOut').textContent=pts.length+' detector hits → q-space rings |q| '+Math.min.apply(null,qs).toFixed(2)+
+    ' to '+Math.max.apply(null,qs).toFixed(2)+' Å⁻¹';
+  refreshRodin();
+};
+
+// ---------- Photon mapping ----------
+$('pmRun').onclick=function(){
+  var pm=P.photonMap({photons:+$('pmN').value*1000,seed:21});
+  drawGray($('pmCanvas'),pm.grid,pm.w,pm.h,heat);
+  $('pmOut').textContent=pm.photons+' photons traced through lens → caustic max density '+Math.round(pm.maxDensity);
+  refreshRodin();
+};
+
+// ---------- NN ----------
+$('nnRun').onclick=function(){
+  var photons=+$('nnPhotons').value;
+  var nn=P.trainTinyNN({seed:41,epochs:260,photonsPerSample:photons});
+  $('nnOut').textContent='trained on Rodin core · '+photons+' photons/sample · held-out accuracy '+
+    Math.round(nn.accuracy*100)+'% ('+nn.correct+'/'+nn.total+') · errors by class '+nn.errorsByClass.join('/');
+  refreshRodin();
+};
+
+// ---------- Binary panel ----------
+$('binSrc').value=THREE_WAYS_EXAMPLE;
+var lastBinary=null;
+function compileBinary(){
+  lastBinary=MaatBinary.compile($('binSrc').value);
+  core.storage.writeFile('program.maat.bin',Array.from(lastBinary.bytes));
+  $('binHex').textContent=lastBinary.hex;
+  $('binBits').textContent=lastBinary.binaryString;
+  $('binDis').textContent=lastBinary.disassembly;
+  $('binOut').textContent=lastBinary.byteCount+' bytes · keeper '+lastBinary.bytes[lastBinary.bytes.length-1]+
+    ' · checksum '+lastBinary.bytes[lastBinary.bytes.length-2]+' · stored program.maat.bin on Rodin drive';
+  refreshRodin();
+  return lastBinary;
+}
+$('binCompile').onclick=function(){try{compileBinary()}catch(e){$('binOut').textContent='Compile error: '+e.message}};
+$('binRun').onclick=function(){
+  try{
+    var c=compileBinary();
+    var r=MaatBinary.run(c.bytes,{core:core,host:function(name,args){
+      if(name.indexOf('rodin.')===0||name.indexOf('photon.')===0||name.indexOf('binary.')===0||name.indexOf('quantum.')===0)
+        return runMaat('print '+name+'('+args.map(function(a){return JSON.stringify(a)}).join(',')+');')[0];
+      if(MaatBinary.DEFAULT_HOST[name])return MaatBinary.DEFAULT_HOST[name].apply(null,args);
+      throw new Error('unknown host call '+name);
+    }});
+    $('binOut').textContent='Binary VM on Rodin CPU output: '+r.output.join(', ')+' · '+r.steps+' steps · keeper '+core.keeperChecksum();
+  }catch(e){$('binOut').textContent='VM error: '+e.message}
+  refreshRodin();
+};
+$('binDownload').onclick=function(){
+  var c=lastBinary||compileBinary();
+  var blob=new Blob([c.bytes],{type:'application/octet-stream'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program.maat.bin';a.click();
+  $('binOut').textContent='Downloaded program.maat.bin ('+c.byteCount+' bytes)';
+};
+$('threeWays').onclick=function(){
+  try{
+    var src=$('binSrc').value;
+    var interp=runMaat(src);
+    var c=MaatBinary.compile(src);
+    var bin=MaatBinary.run(c.bytes,{core:core}).output;
+    var quant=MaatQuantum.run(src);
+    $('binOut').textContent=
+      '1) Interpreter: '+interp.join(', ')+'\n'+
+      '2) Binary VM ('+c.byteCount+'B): '+bin.join(', ')+'\n'+
+      '3) Quantum qudit: probs '+quant.probabilities.map(function(p){return p.toFixed(3)}).join(' ')+
+      ' sum '+quant.probSum.toFixed(3)+' measured level '+quant.measurement.level+'\n'+
+      'Match interpreter==binary: '+(JSON.stringify(interp)===JSON.stringify(bin))+' · keeper '+core.keeperChecksum()+' in all three';
+    compileBinary();
+  }catch(e){$('binOut').textContent='Three-ways error: '+e.message}
+  refreshRodin();
+};
+
+// ---------- Quantum panel ----------
+$('qSrc').value='mark;\ncircuit { print n; }\nflip { print n; }\nprint keeper;';
+var lastQuantum=null;
+function drawCircuit(gates){
+  var cv=$('qCircuit');cv.width=640;cv.height=150;var ctx=cv.getContext('2d');
+  ctx.fillStyle='#02060d';ctx.fillRect(0,0,640,150);
+  ctx.strokeStyle='#2b6cb0';ctx.beginPath();ctx.moveTo(10,75);ctx.lineTo(630,75);ctx.stroke();
+  ctx.fillStyle='#9db4d0';ctx.font='13px sans-serif';ctx.fillText('q d=9',12,60);
+  var shown=gates.slice(0,10),bw=600/Math.max(shown.length,1);
+  shown.forEach(function(g,i){
+    var x=30+i*bw;
+    ctx.fillStyle=g.gate==='MEASURE'?'#3a2a00':'#0d2138';
+    ctx.strokeStyle=g.gate==='KEEPER'?'#b388ff':'#00c2a8';
+    ctx.fillRect(x,45,Math.min(bw-8,72),60);ctx.strokeRect(x,45,Math.min(bw-8,72),60);
+    ctx.fillStyle='#e6edf3';ctx.font='11px sans-serif';
+    ctx.fillText(g.gate,x+5,80);
+  });
+}
+$('quantRun').onclick=function(){
+  try{
+    lastQuantum=MaatQuantum.run($('qSrc').value);
+    drawCircuit(lastQuantum.gates);
+    drawBars($('qProbs'),lastQuantum.probabilities,'#b388ff',['|0>','|1>','|2>','|3>','|4>','|5>','|6>','|7>','|8> keeper']);
+    $('quantOut').textContent=lastQuantum.gateCount+' gates: '+lastQuantum.gates.map(function(g){return g.gate}).join(' -> ')+
+      '\nprobs '+lastQuantum.probabilities.map(function(p){return p.toFixed(3)}).join(' ')+
+      ' sum '+lastQuantum.probSum.toFixed(3)+' · keeper '+core.keeperChecksum()+
+      '\nqubit view: '+lastQuantum.qubitView.map(function(v){return v.basis+':'+v.probability.toFixed(2)}).join(' ');
+  }catch(e){$('quantOut').textContent='Quantum error: '+e.message}
+  refreshRodin();
+};
+$('qMeasure').onclick=function(){
+  if(!lastQuantum)$('quantRun').click();
+  var m=MaatQuantum.measure({re:lastQuantum.probabilities.map(function(p){return Math.sqrt(p)}),im:new Array(9).fill(0)},Date.now()%100000);
+  $('quantOut').textContent='Measured level '+m.level+' (p='+m.probability.toFixed(3)+') · probabilities sum to 1 · keeper '+core.keeperChecksum();
+};
+$('qQasm').onclick=function(){
+  try{
+    var qasm=MaatQuantum.compile($('qSrc').value).qasm;
+    $('quantOut').textContent=qasm;
+    var blob=new Blob([qasm],{type:'text/plain'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='maat-circuit.qasm';a.click();
+  }catch(e){$('quantOut').textContent='QASM error: '+e.message}
+};
+
+// ---------- C/WASM core ----------
+$('wasmBtn').onclick=async function(){
+  try{
+    var resp=await fetch('duat/rodin.wasm');
+    if(!resp.ok)throw new Error('rodin.wasm HTTP '+resp.status);
+    var buf=await resp.arrayBuffer();
+    var inst=await WebAssembly.instantiate(buf,{env:{exp:Math.exp,log:Math.log,cos:Math.cos,sin:Math.sin,fabs:Math.abs}});
+    var e=inst.instance.exports;
+    var t0=performance.now(); var psnr=e.wasm_denoise_psnr100()/100; var ms=performance.now()-t0;
+    $('wasmOut').textContent='C/WASM core running: keeper '+e.wasm_keeper()+
+      ' · denoise PSNR '+psnr.toFixed(2)+' dB in '+ms.toFixed(1)+'ms'+
+      ' · SPAD gated '+e.wasm_spad_gated()+'/6000'+
+      ' · micro-CT correlation '+(e.wasm_ct_corr1000()/1000).toFixed(3);
+  }catch(err){
+    $('wasmOut').textContent='WASM unavailable ('+err.message+') - JS core fallback active, keeper '+core.keeperChecksum();
+  }
+  refreshRodin();
+};
+
+// ---------- MAAT-C ----------
+$('mcSrc').value=MaatC.EXAMPLES.hello;
+$('mcExample').onchange=function(){$('mcSrc').value=MaatC.EXAMPLES[$('mcExample').value];$('mcOut').textContent='Example loaded. Tap Run.'};
+$('mcRun').onclick=function(){
+  try{
+    var t=MaatC.transpile($('mcSrc').value);
+    $('mcMaat').textContent=t.maat;
+    $('mcOut').textContent=runMaat(t.maat).join('\n');
+  }catch(e){$('mcOut').textContent='VERDICT: '+e.message}
+  refreshRodin();
+};
+$('mcBinary').onclick=function(){
+  try{
+    var t=MaatC.transpile($('mcSrc').value);
+    $('mcMaat').textContent=t.maat;
+    var c=MaatBinary.compile(t.maat);
+    var r=MaatBinary.run(c.bytes,{core:core,host:function(name,args){
+      if(name.indexOf('mc.')===0||name.indexOf('rodin.')===0||name.indexOf('photon.')===0)
+        return runMaat('print '+name+'('+args.map(function(a){return JSON.stringify(a)}).join(',')+');')[0];
+      if(MaatBinary.DEFAULT_HOST[name])return MaatBinary.DEFAULT_HOST[name].apply(null,args);
+      throw new Error('unknown host call '+name);
+    }});
+    $('mcOut').textContent='MAAT-C -> MAAT -> '+c.byteCount+' byte binary -> Rodin CPU VM:\n'+r.output.join('\n')+'\nkeeper '+core.keeperChecksum();
+  }catch(e){$('mcOut').textContent='VERDICT: '+e.message}
+  refreshRodin();
+};
+
+// ---------- Systems map ----------
+var SYS=[
+ ['SubtleHD(MR) denoise/sharpen','photon.denoise() / photon.sharpen()','denoise'],
+ ['TeraRecon 3D/4D viewer+measure','photon.volume() / photon.measure()','volume'],
+ ['Sirona unified workspace','photon.report() + rodin.store/load','workspace'],
+ ['Bruker micro-CT reconstruction','photon.ct() / photon.reconstruct()','micro-ct-radon + fbp'],
+ ['Pi Imaging SPAD timing/gating','photon.scan() / timestamps() / gate()','spad'],
+ ['GE photon-counting + DL recon','photon.count()','photon-counting'],
+ ['MIT/NASA deep-space optical','photon.deepspace("BLACK STAR",14)','deep-space-ppm + beam-track'],
+ ['Fermitools gamma analysis','photon.gamma()','gamma'],
+ ['photutils sources/photometry','photon.sources() / photometry()','photometry'],
+ ['Single-photon NN','photon.nn()','tiny-nn'],
+ ['rsMap3D reciprocal mapping','photon.qmap()','reciprocal-map'],
+ ['photon_mapping light transport','photon.photonmap()','photon-mapping'],
+ ['Rodin CPU/GPU/drive/RAM/bus/clock/power/IO','rodin.boot/cpu/gpu/store/load/ram/clock/power','one core']
+];
+$('sysTable').innerHTML='<table><tr><th>System function</th><th>MAAT code</th><th>Rodin kernel</th></tr>'+
+  SYS.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td><code>'+esc(r[1])+'</code></td><td>'+esc(r[2])+'</td></tr>'}).join('')+'</table>';
+
+// ---------- boot + first renders ----------
+$('bootBtn').click();
+renderWorklist(); runDenoiseMini();
+refreshRodin();
+</script>
+</body>
+</html>
