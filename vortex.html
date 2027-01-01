@@ -491,6 +491,7 @@ pre,textarea{max-width:100%;overflow-x:auto}
 <script src="duat/maat-workspace.js?v=20270101workspace"></script>
 <script src="duat/maat-consciousness.js?v=20270101workspace"></script>
 <script src="duat/lang.js?v=20270101workspace"></script>
+<script src="duat/maat-wasm.js?v=20270101roads"></script>
 <script src="duat/maat-autorun.js?v=20270101glyphmain"></script>
 <style>
 /* Plain notebook-first layout */
@@ -870,6 +871,39 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
   </div>
 </div>
 <nav class="profNav" aria-label="Primary"><a href="vortex.html" aria-current="page" style="border-color:#b87333">Code Notebook</a><a href="maat-info.html">Information &amp; 3D</a><a href="photon-scanner.html">Photon Scanner</a><a href="./">Maya</a></nav>
+<div id="maatRoadsPanel">
+<h3>MAAT — Three Roads: WASM · Native · Server</h3>
+<p>One MAAT code, three engines. The same program runs in the interpreter, the bytecode VM, and real WebAssembly compiled in this page by <code>duat/maat-wasm.js</code> — identical output or the verdict says contradicted. Native road: the same compiler emits C, built to a real binary off-page (<code>duat/maat-native.js</code>). Server road: <code>duat/maat-server-loop.js</code> runs without the page and records speed over time in <code>maat-roads-state.json</code>. Thin JS hands layer only: DOM, mic and speakers stay browser territory; compiled MAAT does the math. Compiled subset is integer MAAT (circuit/flip/keeper, fn, loops); host builtins stay interpreter-only. Keeper 9.</p>
+<div id="maatRoadsOut" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Three roads: compiling…</div>
+<div id="maatRoadsServer" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#9fb3c8">Server road: checking state…</div>
+</div>
+<script>
+(function(){
+var out=document.getElementById('maatRoadsOut'),srv=document.getElementById('maatRoadsServer');
+if(!out||typeof MaatWasm==='undefined'||typeof runMaat==='undefined'){if(out)out.textContent='Three roads OFFLINE — compiler module did not load, keeper 9.';return;}
+var demo=MaatWasm.DEMO_SRC,bench=MaatWasm.BENCH_SRC,N=30,ITERS=5000;
+var interp=runMaat(demo);
+MaatWasm.runWasm(demo).then(function(w){
+ var identical=JSON.stringify(interp)===JSON.stringify(w.output);
+ var t=performance.now();for(var k=0;k<N;k++)runMaat(bench);var interpMs=(performance.now()-t)/N;
+ var comp=MaatWasm.compileToWasm(bench);
+ return WebAssembly.instantiate(comp.bytes,{env:{print:function(){}}}).then(function(inst){
+  t=performance.now();for(var k=0;k<N;k++)inst.instance.exports.main();var wasmMs=(performance.now()-t)/N;
+  out.textContent='WASM road LIVE in this page · output '+JSON.stringify(w.output)+' · identical to interpreter: '+identical+
+   ' · wasm '+comp.byteCount+' bytes · bench '+ITERS+' iterations/run: interpreter '+interpMs.toFixed(3)+' ms/run ('+
+   Math.round(ITERS/(interpMs/1000)).toLocaleString()+' iter/s) vs WASM '+wasmMs.toFixed(3)+' ms/run ('+
+   Math.round(ITERS/(wasmMs/1000)).toLocaleString()+' iter/s) · speedup '+(interpMs/wasmMs).toFixed(1)+'x · keeper 9';
+ });
+}).catch(function(e){out.textContent='Three roads error: '+e.message+', keeper 9.';});
+fetch('maat-roads-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(s){var l=s.latest;if(!l)throw 0;
+ var ageMin=Math.round((Date.now()-Date.parse(l.timestamp))/60000);
+ srv.textContent='Server road last run '+l.timestamp+' ('+ageMin+' min ago) · runs '+s.runs+' · identical '+l.identical+
+  ' · speedup '+l.speedup+'x · WASM '+l.wasmIterationsPerSec.toLocaleString()+' iter/s vs interpreter '+
+  l.interpreterIterationsPerSec.toLocaleString()+' iter/s · history '+s.history.length+' entries · keeper 9';})
+.catch(function(){srv.textContent='Server road OFFLINE — no maat-roads-state.json deployed yet; nothing faked as live, keeper 9.';});
+})();
+</script>
   <p><a href="photon-scanner.html">Open Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
 
 <p><a href="maat-info.html">Information &amp; 3D — full modeler, animations, consciousness, workspace, film</a> · <a href="maat-paper.pdf">MAAT paper (PDF)</a> · <a href="verify.html">Chain verifier</a> · <a href="photon-scanner.html">Photon Scanner</a> · <a href="./">Maya</a></p>
