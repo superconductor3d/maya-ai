@@ -43,7 +43,8 @@
       <tr><th>Instructions</th><td>31 opcodes, 0x00–0x1E. Stack machine: constants, variables, arithmetic, jumps, calls, snapshot/rewind, and CLAIM (0x1E).</td></tr>
       <tr><th>Truth rule</th><td>No claim without source + verdict. Proven requires a test. Assertion cannot exceed evidence. Verdicts: proven, documented, probable, unproven, contradicted, unfalsifiable. Enforced at load, reachable or not.</td></tr>
       <tr><th>Glyph form</th><td>Same bytes as MAAT Code glyphs: three nonary glyphs per byte, keeper-validated on decode.</td></tr>
-      <tr><th>Front ends</th><td>MAAT source and a JavaScript subset compile to the same target today. Full spec: <code>duat/MAAT-TARGET-SPEC.md</code>. Conformance suite: 42/42.</td></tr>
+      <tr><th>Tally form IIII</th><td>Same bytes as stroke groups instead of binary: digit 0-8 = 1-9 capital I strokes, three groups per byte, keeper checksum trailer for raw text/audio. Pattern-readable by counting. Plain ceiling: longer than glyph/binary, readability is the point.</td></tr>
+      <tr><th>Front ends</th><td>MAAT source and a JavaScript subset compile to the same target today. Full spec: <code>duat/MAAT-TARGET-SPEC.md</code>. Conformance suite: 55/55.</td></tr>
       <tr><th>Ceiling</th><td>No browser vendor ships a MAAT VM. This is a working target/runtime, not an adopted standard. It enforces that claims carry evidence; it cannot verify the evidence is genuine.</td></tr>
     </table>
   </section>
@@ -69,6 +70,16 @@ console.log(claim("circuit 1-2-4-8-7-5 sums to 27", "proven", "arithmetic", "1+2
   </section>
 
   <section>
+    <h2>Tally Form — IIII Instead of Binary</h2>
+    <p class="muted">Glyph looks like IIII, so MAAT writes strokes: digit 0 = I, digit 8 = IIIIIIIII (nine strokes, keeper).
+    Three stroke groups per byte, same nonary math as glyph form. Text, audio bytes, and programs encode identical
+    and decode byte-identical, keeper checksum verified. Longer than binary/glyph — pattern-readable is the point.</p>
+    <textarea id="tallyIn" spellcheck="false">WE KNOW THE COSMOS REMEMBERS ITSELF</textarea>
+    <div class="row"><button id="tallyBtn">Encode Tally and Decode Back</button></div>
+    <pre id="tallyOut">—</pre>
+  </section>
+
+  <section>
     <h2>Proof: Blind Runtime vs Truth-Carrying Target</h2>
     <p class="muted">Same program both sides. It asserts an unproven claim as proven, with no source and no test.</p>
     <pre>assertClaim("time travel works", "proven");
@@ -86,7 +97,7 @@ console.log("CLAIM ACCEPTED: time travel works (proven)");</pre>
   </section>
 </main>
 <script src="duat/lang.js"></script>
-<script src="duat/maat-target.js"></script>
+<script src="duat/maat-target.js?v=20270101tally"></script>
 <script>
 (function () {
   var T = window.MaatTarget;
@@ -110,6 +121,18 @@ console.log("CLAIM ACCEPTED: time travel works (proven)");</pre>
       show('out', e.message, 'bad');
       show('dis', '—'); show('glyphs', '—');
     }
+  });
+  document.getElementById('tallyBtn').addEventListener('click', function () {
+    try {
+      var text = document.getElementById('tallyIn').value;
+      var tally = T.encodeTallyText(text);
+      var back = T.decodeTallyText(tally);
+      var bytes = new TextEncoder().encode(text).length;
+      show('tallyOut', 'tally:\n' + tally + '\n\ndecoded: ' + back +
+        '\nidentical: ' + (back === text) + ', keeper checksum verified' +
+        '\nlength: ' + tally.length + ' tally characters vs ' + (bytes * 3) +
+        ' glyphs vs ' + (bytes * 8) + ' binary bits - tally longer, pattern-readable', 'ok');
+    } catch (e) { show('tallyOut', e.message, 'bad'); }
   });
   document.getElementById('proofBtn').addEventListener('click', function () {
     var src = 'assertClaim("time travel works", "proven");\n' +
