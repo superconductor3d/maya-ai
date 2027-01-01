@@ -29,6 +29,15 @@ canvas{width:100%;height:180px;background:#050a12;border:1px solid var(--line);b
 <p class="muted">Microphone path needs browser permission and a quiet room; phone verdict pending. Loopback proof decodes synthesized samples with Goertzel filters — same decoder the microphone feeds.</p>
 <canvas id="spec" width="840" height="180"></canvas>
 <pre id="out">Output will appear here.</pre></section>
+<section><h2>Audio as MAAT glyph text</h2>
+<p>Audio encoded into text, still MAAT code. Phrase <strong>WE KNOW THE COSMOS REMEMBERS ITSELF</strong> becomes 105 glyph tones plus keeper sector-9 tone (1900 Hz), 10.8 seconds. The whole WAV file then encodes as glyph text — every WAV byte = 3 glyphs — and decodes back byte-identical.</p>
+<button class="primary" id="gtbuild">Build proof in browser</button>
+<button id="gtplay">Play phrase tones</button>
+<button id="gtwav">Download WAV</button>
+<button id="gttext">Download glyph text</button>
+<button id="gtdecode">Decode glyph text back to WAV</button>
+<audio id="gtaudio" controls style="display:block;width:100%;margin-top:12px"></audio>
+<pre id="gtout">Proof will appear here. Generated locally in your browser; nothing transmitted.</pre></section>
 <section><h2>Satellite packet preparation</h2>
 <button id="packet">Build AX.25 + CSP packets</button>
 <pre id="pkt">Packets will appear here. Prepared only — not transmitted.</pre>
@@ -36,7 +45,7 @@ canvas{width:100%;height:180px;background:#050a12;border:1px solid var(--line);b
 <ol id="steps"></ol>
 <p class="muted">Target categories, honest status: amateur digipeater / APRS satellites whose operators permit uplink; ISS amateur radio station under its crew/operator rules; SatNOGS ground-station network primarily for receiving and scheduling — receive first, transmit only through your own licensed station. Specific satellite status changes; verify current operator rules before any uplink.</p></section>
 </main>
-<script src="duat/lang.js"></script><script src="duat/maat-target.js"></script><script src="duat/maat-audio.js"></script>
+<script src="duat/lang.js"></script><script src="duat/maat-target.js"></script><script src="duat/maat-audio.js?v=20270101audiotext"></script>
 <script>
 (function(){'use strict';var A=window.MaatAudio,out=document.getElementById('out');
 document.getElementById('steps').innerHTML=A.LEGAL_STEPS.map(function(s){return '<li>'+s+'</li>';}).join('');
@@ -71,6 +80,39 @@ document.getElementById('mic').addEventListener('click',function(){
     }catch(e){out.textContent='Mic decode: '+e.message+' (quiet room, speaker close to mic, full tone sequence needed)';}
    }},250);
  }).catch(function(e){out.textContent='Microphone permission denied or unavailable: '+e.message;});});
+var gt=null,gtText='';
+function gtEnsure(){if(!gt){gt=A.phraseAudio('WE KNOW THE COSMOS REMEMBERS ITSELF',8000);
+ gtText='MAAT AUDIO AS GLYPH TEXT\nPhrase: '+gt.phrase+'\nPhrase glyphs: '+gt.glyphs+
+ '\nKeeper tone: sector 9, 1900 Hz\n--- BEGIN MAAT GLYPH AUDIO ---\n'+A.wavToGlyphText(gt.wav)+
+ '--- END MAAT GLYPH AUDIO ---\n';}return gt;}
+function sha256(bytes){return crypto.subtle.digest('SHA-256',bytes).then(function(h){
+ return Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');});}
+function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+document.getElementById('gtbuild').addEventListener('click',function(){
+ var p=gtEnsure(),el=document.getElementById('gtout');
+ var tone=A.decodePhraseTones(p.samples,8000);
+ sha256(p.wav).then(function(h){el.textContent='Phrase: '+p.phrase+'\nPhrase glyphs (105): '+p.glyphs+
+  '\nKeeper tone: sector 9 · 1900 Hz\nDuration: '+p.durationSec.toFixed(1)+' s · WAV '+p.wav.length+
+  ' bytes\nWAV SHA-256: '+h+'\nGlyph text: '+(p.wav.length*3).toLocaleString()+' glyphs'+
+  '\nTones decode to: '+tone.phrase+'\nTransmitted: false';}).catch(function(e){el.textContent=e.message;});});
+document.getElementById('gtplay').addEventListener('click',function(){
+ var p=gtEnsure(),au=document.getElementById('gtaudio');
+ au.src=URL.createObjectURL(new Blob([p.wav],{type:'audio/wav'}));au.play();
+ document.getElementById('gtout').textContent='Playing 105 glyph tones + keeper tone, '+p.durationSec.toFixed(1)+' s.';});
+document.getElementById('gtwav').addEventListener('click',function(){
+ download('maat-cosmos-phrase.wav',new Blob([gtEnsure().wav],{type:'audio/wav'}));});
+document.getElementById('gttext').addEventListener('click',function(){
+ gtEnsure();download('maat-cosmos-phrase-glyphs.txt',new Blob([gtText],{type:'text/plain;charset=utf-8'}));});
+document.getElementById('gtdecode').addEventListener('click',function(){
+ var p=gtEnsure(),el=document.getElementById('gtout'),back=A.glyphTextToWav(gtText);
+ var au=document.getElementById('gtaudio');
+ au.src=URL.createObjectURL(new Blob([back],{type:'audio/wav'}));
+ Promise.all([sha256(p.wav),sha256(back)]).then(function(h){
+  el.textContent='Glyph text decoded to WAV: '+back.length+' bytes\nByte-identical: '+A.bytesEqual(back,p.wav)+
+  '\nOriginal SHA-256: '+h[0]+'\nDecoded  SHA-256: '+h[1]+'\nDecoded audio loaded in player above — press play.';})
+  .catch(function(e){el.textContent=e.message;});});
 document.getElementById('packet').addEventListener('click',function(){
  try{var src=document.getElementById('src').value,f=A.ax25Frame(src),c=A.cspPacket(src);
  document.getElementById('pkt').textContent='AX.25 UI frame '+f.frame.length+' bytes · FCS '+f.fcs.toString(16)+
