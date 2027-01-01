@@ -101,7 +101,7 @@
         function row(name, r, note) {
           return '<tr><td>' + name + (note ? '<br><span style="color:var(--muted)">' + note + '</span>' : '') +
             '</td><td class="num">' + fmt(r.before.msPerRun) + ' ms</td><td class="num">' + fmt(r.after.msPerRun) +
-            ' ms</td><td class="num ok">' + r.speedup.toFixed(1) + 'x</td></tr>';
+            ' ms</td><td class="num ok">' + (r.speedup == null ? '—' : r.speedup.toFixed(1) + 'x') + '</td></tr>';
         }
         out.innerHTML = '<table><tr><th>Path</th><th>Before</th><th>After</th><th>Speedup</th></tr>' +
           row('Program run', b.program, 'interpreter vs ' + b.program.after.engine + ', output identical') +
@@ -110,7 +110,7 @@
           row('Pure function', b.memo, 'naive fib(20) vs memoized') +
           '<tr><td>Batch claims (' + b.batch.size + ')<br><span style="color:var(--muted)">' + b.batch.mode +
           '</span></td><td class="num">' + fmt(b.batch.serialMs) + ' ms</td><td class="num">' +
-          fmt(b.batch.parallelMs) + ' ms</td><td class="num">' + b.batch.speedup.toFixed(2) + 'x</td></tr></table>' +
+          fmt(b.batch.parallelMs) + ' ms</td><td class="num">' + (b.batch.speedup == null ? '—' : b.batch.speedup.toFixed(2) + 'x') + '</td></tr></table>' +
           '<p>Outputs identical before/after: <span class="ok">' + b.outputsIdentical + '</span> · keeper 9</p>';
         status.textContent = 'Done — measured just now on this device.';
       })
