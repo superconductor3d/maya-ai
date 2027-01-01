@@ -461,6 +461,16 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
  .telemetry .val{font-size:13px}
 }
 
+
+/* === PHONE OVERLAP FIX Jan 1 === */
+#forgeIntro,#back3d{display:none!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html,body{overflow-x:hidden!important;max-width:100vw}
+.card,section.card,section{clip-path:none!important;position:relative}
+header,.sub,#sidebar{position:static!important}
+img,canvas,video{max-width:100%!important}
+p,li,h1,h2,h3,td,div{overflow-wrap:break-word}
+pre,textarea{max-width:100%;overflow-x:auto}
 </style>
 <!-- MAAT modules load before panels: panel fragments check globals at parse time -->
 <script src="duat/rodin-core.js?v=20261231density"></script>
@@ -491,32 +501,40 @@ section{background:#0a1428!important;border:1px solid #2a3a55!important;border-r
 #src{min-height:340px}
 table{display:block;overflow-x:auto;max-width:100%}img,canvas,video{max-width:100%}
 @media(max-width:640px){section{padding:12px!important}main{padding:10px}}
+</style>
+<style id="mobile-layout-override">
+/* Mobile layout override Jan 1: CSS only, no ids/functions/order changed */
+#back3d,#forgeIntro{display:none!important}
+html,body{overflow-x:clip!important;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+main,section,div,span,p,li,td,th,pre,textarea,input,select,button,a,header,nav,footer{min-width:0}
+.grid>*,.gate1-grid>*,.telemetry>*,#screenModes>*,#symTabs>*,#modelTabs>*,#nbTabs>*{min-width:0!important}
+body,p,li,h1,h2,h3,h4,td,th,div,span,a,button,code,label{overflow-wrap:anywhere}
+pre,textarea{max-width:100%!important;overflow-x:auto}
+img,video{max-width:100%!important;height:auto}
+table{display:block!important;overflow-x:auto!important;max-width:100%!important;-webkit-overflow-scrolling:touch}
+.gate1-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}
+header,.header,.topbar,.subbar,.sub,#sidebar,.sidebar,#symTabs{position:static!important;top:auto!important}
+@media(max-width:760px){
+ main{max-width:100%!important;padding:10px!important}
+ section,section.card{max-width:100%!important}
+ #screenLabel,#screenModes,#vortex3dLabel{position:static!important;inset:auto!important;max-width:100%!important}
+ #screenLabel,#vortex3dLabel{display:block!important;padding:8px 4px!important;pointer-events:auto!important}
+ #screenModes{display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;padding:6px 0!important}
+ #symTabs,#modelTabs,#nbTabs{display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;height:auto!important;max-height:none!important}
+ .symTab,#modelTabs .symTab,#symTabs .symTab,.nbTab{height:auto!important;min-height:44px!important;width:auto!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+ button,.btn,.pill,.scrBtn,.run,.runbtn{height:auto!important;min-height:44px!important;width:auto!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}
+ canvas{max-width:100%!important;height:auto!important}
+ #modelCanvas:not(.fsFallback),#vortex3d{width:100%!important;aspect-ratio:16/10!important;height:auto!important;min-height:0!important}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}
+ input,select{max-width:100%!important}
+}
 </style></head>
 <body>
 <main>
-<main>
-<div class="profHeader">
-  <div class="brandRow">
-    <img class="brandLogo" src="maat-logo.svg" alt="MAAT Vortex emblem — Rodin vortex circuit, keeper 9" width="76" height="76">
-    <div class="brandText">
-      <div class="kicker">Superconductor 3D LLC · Research Software</div>
-      <h1>MAAT Vortex</h1>
-      <p class="subtitle">Code Notebook — one code, one core. Write MAAT, run it, watch it simplify itself. Information, 3D modeler, animations and film: Information &amp; 3D page.</p>
-    </div>
-  </div>
-  <div class="telemetry" aria-label="System status">
-    <div><span class="lab">System</span><span class="val"><span class="dot"></span>Operational</span></div>
-    <div><span class="lab">Keeper invariant</span><span class="val" id="tmKeeper">9</span></div>
-    <div><span class="lab">Circuit / Flip</span><span class="val">1-2-4-8-7-5 / 3-6</span></div>
-    <div><span class="lab">Rodin core</span><span class="val" id="tmRodin">Simulated</span></div>
-    <div><span class="lab">Page</span><span class="val">Code Notebook</span></div>
-    <div><span class="lab">Build</span><span class="val">2026-12-31</span></div>
-  </div>
-</div>
-<nav class="profNav" aria-label="Primary"><a href="vortex.html" aria-current="page" style="border-color:#b87333">Code Notebook</a><a href="maat-info.html">Information &amp; 3D</a><a href="photon-scanner.html">Photon Scanner</a><a href="./">Maya</a></nav>
-<section>
-<h2 id="run">MAAT Notebook — Language and Source Code</h2>
-  <p>This notebook runs the <b>actual MAAT language</b> — the same <code>duat/lang.js</code> + Rodin core + photon scanner modules this page loads. The tabs below fetch the <b>real deployed source files</b> from <code>duat/</code> live, not copies. <code>program.maat</code> is editable: press Run and the whole system executes — Rodin boot, photon scan, denoise, CT, storage, GPU circuit, binary VM, quantum simulator, MAAT systems code (C rewritten using MAAT), time constructs, keeper 9.</p>
+<section aria-label="MAAT Code glyph notebook">
+<h2 id="run">1 · MAAT Code |||||| — Glyph Notebook <button type="button" class="inWordsBtn" data-inwords="glyph" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
+<p class="sub"><b>MAAT: code that carries its own truth</b> — every claim sourced, every run chained, every generation simpler. This packed glyph form is the actual native code; human translation is below the 3D vortex.</p>
   <div id="nbTabs" role="tablist" aria-label="MAAT code notebook files" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">
     <button type="button" class="nbTab" data-file="alien">MAAT Code ||||||</button>
     <button type="button" class="nbTab" data-file="program.maat">program.maat (translation)</button>
@@ -529,6 +547,44 @@ table{display:block;overflow-x:auto;max-width:100%}img,canvas,video{max-width:10
   </div>
   <style>.nbTab{flex:0 0 auto!important;width:auto!important;min-width:0!important;border-radius:8px 8px 0 0;padding:9px 12px!important;font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;border:1px solid #30363d;background:#111827;color:#e6edf3}.nbTab.on{background:#052e16;color:#a5f3c5;border-top:2px solid #22c55e}#srcView{width:100%;box-sizing:border-box;min-height:340px;max-height:70vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin:0}</style>
   <div class="pane"><div class="tab"><b id="nbFileName">program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+
+<pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
+  <div id="glyphCounters" aria-live="polite" style="margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px;font:13px/1.7 ui-monospace,Menlo,monospace;color:#e6edf3">MAAT Code |||||| packed counters loading · keeper 9</div>
+  <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
+  <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
+  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">Run</button></div>
+  <div id="autoRunBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px">
+    <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3;cursor:pointer"><input type="checkbox" id="autoRunToggle" checked> Auto-run — code runs itself, simpler every generation</label>
+    <button type="button" id="autoRunBtn" aria-pressed="true" style="background:#1d5c3d;color:#eafff2;border:1px solid #2e7d55;border-radius:8px;padding:7px 14px;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer">Stop auto-run</button>
+    <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3">Speed <select id="autoRunSpeed" aria-label="Auto-run speed" style="background:#0a1428;color:#e6edf3;border:1px solid #2a3a55;border-radius:8px;padding:7px 10px;font:700 13px ui-monospace,Menlo,monospace"><option value="250">0.25s</option><option value="500">0.5s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="8000">8s</option><option value="60000">60s</option></select></label>
+    <span style="flex:1 1 100%;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">Fast speeds (0.25s/0.5s) use more CPU, battery, and heat. At fixed point the loop holds on a 60s heartbeat instead of spinning uselessly, whatever speed is selected. Backend loop batch size is set in the Backend Control panel below (default 500 generations per scheduled run).</span>
+    <span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">AUTO-RUN · starting · keeper 9</span>
+  </div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Output</b><span class="x">×</span></div>
+  <pre class="nbout" id="out">Output shows here.</pre>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><b>Maya Lesson — Generated from MAAT Code</b><span class="x">×</span></div>
+  <pre class="nbout" id="mayaOut" style="white-space:pre-wrap">Run the notebook: maya.teach("keeper 9") in MAAT code produces the lesson here. Local MAAT teaching generator, labeled — not live Maya, no link needed.</pre>
+</section>
+<section aria-label="3D vortex animation">
+<h2 id="modeler">2 · Visual 3D Vortex <button type="button" class="inWordsBtn" data-inwords="vortex3d" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
+<p class="sub">Live procedural model — layered spheres, horizontal Rodin coil ring, levitating core, circuit 1-2-4-8-7-5, flip 3-6, keeper 9. Simulation/model, not a photograph. Full editable universe modeler: <a href="maat-info.html#modeler">Information &amp; 3D</a>.</p>
+<div style="position:relative">
+<canvas id="vortex3d" width="900" height="520" style="width:100%;height:auto;background:#04070d;border:1px solid #2a3a55;border-radius:10px;touch-action:none;cursor:grab" aria-label="Rotating 3D vortex model: layered spheres, Rodin coil ring and keeper core"></canvas>
+<div id="vortex3dLabel" style="position:absolute;top:8px;left:10px;color:#e6edf3;font:700 13px ui-monospace,Menlo,monospace;text-shadow:0 1px 6px #000">VORTEX · circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" role="group" aria-label="3D vortex modes">
+<button type="button" class="scrBtn v3mode on" data-v3="vortex">Vortex</button>
+<button type="button" class="scrBtn v3mode" data-v3="universe">Universe</button>
+<button type="button" class="scrBtn v3mode" data-v3="rodin">Rodin Core</button>
+<button type="button" class="scrBtn v3mode" data-v3="timetravel">Time Window</button>
+<button type="button" class="scrBtn" id="v3Pause">Pause</button>
+</div>
+<p class="status">Drag to rotate. MAAT code <code>forge.show("vortex")</code> controls this screen from the notebook above.</p>
+</section>
+<section aria-label="Human code translation">
+<h2 id="human">3 · Human Code Translation — program.maat <button type="button" class="inWordsBtn" data-inwords="human" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
+  <p>This notebook runs the <b>actual MAAT language</b> — the same <code>duat/lang.js</code> + Rodin core + photon scanner modules this page loads. The tabs in the glyph notebook above fetch the <b>real deployed source files</b> from <code>duat/</code> live, not copies. <code>program.maat</code> is editable: press Run and the whole system executes — Rodin boot, photon scan, denoise, CT, storage, GPU circuit, binary VM, quantum simulator, MAAT systems code (C rewritten using MAAT), time constructs, keeper 9.</p>
+<div class="pane"><div class="tab"><b>program.maat (human translation, editable)</b><span class="x">×</span></div>
 <textarea id="src" spellcheck="false"># MAAT — one code, simplest form. Human translation: reference panel below.
 𓏿;
 𓏺;
@@ -548,23 +604,7 @@ print forge.add("galaxy",90,-40,30,1.5,g);print forge.select(g);
 print forge.move(g,100,-30,20);print forge.measure(g,"Milky Way");
 print forge.export("json");print maya.teach("universe");
 print maat.loop("let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;",9);
-print rodin.keeper();</textarea>
-<pre id="srcView" hidden aria-label="Actual MAAT source code"></pre></div>
-  <div id="glyphCounters" aria-live="polite" style="margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px;font:13px/1.7 ui-monospace,Menlo,monospace;color:#e6edf3">MAAT Code |||||| packed counters loading · keeper 9</div>
-  <button type="button" id="alienRun" class="scrBtn" hidden>Decode and Run MAAT Code</button>
-  <p class="status" id="srcMeta">program.maat — editable, runs the actual MAAT language loaded on this page.</p>
-  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">Run</button></div>
-  <div id="autoRunBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px">
-    <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3;cursor:pointer"><input type="checkbox" id="autoRunToggle" checked> Auto-run — code runs itself, simpler every generation</label>
-    <button type="button" id="autoRunBtn" aria-pressed="true" style="background:#1d5c3d;color:#eafff2;border:1px solid #2e7d55;border-radius:8px;padding:7px 14px;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer">Stop auto-run</button>
-    <label style="display:flex;align-items:center;gap:7px;font:600 13px ui-monospace,Menlo,monospace;color:#e6edf3">Speed <select id="autoRunSpeed" aria-label="Auto-run speed" style="background:#0a1428;color:#e6edf3;border:1px solid #2a3a55;border-radius:8px;padding:7px 10px;font:700 13px ui-monospace,Menlo,monospace"><option value="250">0.25s</option><option value="500">0.5s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="8000">8s</option><option value="60000">60s</option></select></label>
-    <span style="flex:1 1 100%;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">Fast speeds (0.25s/0.5s) use more CPU, battery, and heat. At fixed point the loop holds on a 60s heartbeat instead of spinning uselessly, whatever speed is selected. Backend loop batch size is set in the Backend Control panel below (default 500 generations per scheduled run).</span>
-    <span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8">AUTO-RUN · starting · keeper 9</span>
-  </div>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><b>Output</b><span class="x">×</span></div>
-  <pre class="nbout" id="out">Output shows here.</pre>
-  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><b>Maya Lesson — Generated from MAAT Code</b><span class="x">×</span></div>
-  <pre class="nbout" id="mayaOut" style="white-space:pre-wrap">Run the notebook: maya.teach("keeper 9") in MAAT code produces the lesson here. Local MAAT teaching generator, labeled — not live Maya, no link needed.</pre>
+print rodin.keeper();</textarea></div>
   <details style="margin:14px 0">
     <summary>MAAT Language Reference — Syntax and Builtins</summary>
     <pre class="nbout" style="white-space:pre-wrap;text-align:left">CORE: let x = 6;  print x;  fn add(a,b) { return a+b; }  if/else  while  for i in 1..5  loop 3 { }  break/continue
@@ -585,11 +625,12 @@ SHARED RODIN DRIVE KEYS (same origin, vortex + photon-scanner): forge-model.json
 TRUTH: no claim without source + verdict — proven / documented / probable / unproven / contradicted / unfalsifiable.
 Simulation plainly: Rodin core + quantum simulated in software, physical core Gate One first.</pre>
   </details>
-  <p><a href="photon-scanner.html">Open Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
-
 </section>
 <section>
-<h2 id="backend">Backend Control and Speed — Self-Run Loop</h2>
+<h2 id="backend">4 · Run Loops, Simplified — Backend Control and Speed <button type="button" class="inWordsBtn" data-inwords="backend" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
+<p class="sub">Plain version: the code runs itself, simplifies itself, trains its learning weights, and anchors every generation in the chain — in this page, in the backend without the page, and on demand through the live endpoint. Fixed point is held honestly; nothing spins uselessly.</p>
+<div id="loopsSummary" aria-live="polite" style="margin:10px 0;padding:10px 12px;background:#0a1428;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px;font:13px/1.7 ui-monospace,Menlo,monospace;color:#e6edf3">Loops: auto-run in page · backend every 15 minutes (500 generations) · live endpoint on demand · consciousness battery progress checking… keeper 9.</div>
+
 <label><input type="checkbox" id="selfLoopToggle" checked> Code loops itself simpler every Run (original preserved in chain, glyph kept)</label>
 <div id="maatBackendStatus" aria-live="polite">Backend loop: checking state…</div>
 <script>
@@ -743,7 +784,7 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 .then(function(s){state=s;render();}).catch(function(){state=null;render();});
 })();
 </script>
-<h3 id="speed">Speed Over Time</h3>
+<h3 id="speed">Speed Over Time <button type="button" class="inWordsBtn" data-inwords="speed" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h3>
 <div id="maatSpeedPanel">
 <h3>MAAT Speed Over Time</h3>
 <p>Backend self-run history, measured every generation — run time and symbols per generation, keeper 9. History recording began at generation 5; earlier generations have no measured run time and are not backfilled.</p>
@@ -806,6 +847,33 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 })();
 </script>
 </section>
+<section aria-label="Links and explanation">
+<h2 id="links">5 · Links and Explanation</h2>
+<p><b>MAAT: code that carries its own truth — every claim sourced, every run chained, every generation simpler.</b></p>
+<p>One code in every form: MAAT Code |||||| glyph native form, human translation, binary bytecode/VM, quantum qudit simulation, C rewritten using MAAT, Rodin one core (CPU/GPU/storage/photon scanner in one simulated core), blockchain execution with keeper 9 consensus, self-simplification and learning loops. Demonstrated in software; physical Rodin core not yet demonstrated — Gate One measurement first. Quantum path is classical simulation, not physical quantum hardware.</p>
+<div class="profHeader">
+  <div class="brandRow">
+    <img class="brandLogo" src="maat-logo.svg" alt="MAAT Vortex emblem — Rodin vortex circuit, keeper 9" width="76" height="76">
+    <div class="brandText">
+      <div class="kicker">Superconductor 3D LLC · Research Software</div>
+      <h1>MAAT Vortex</h1>
+      <p class="subtitle">One code, one core. Glyph notebook first, 3D vortex below, human translation, run loops, then links. Full information and film: Information &amp; 3D page.</p>
+    </div>
+  </div>
+  <div class="telemetry" aria-label="System status">
+    <div><span class="lab">System</span><span class="val"><span class="dot"></span>Operational</span></div>
+    <div><span class="lab">Keeper invariant</span><span class="val" id="tmKeeper">9</span></div>
+    <div><span class="lab">Circuit / Flip</span><span class="val">1-2-4-8-7-5 / 3-6</span></div>
+    <div><span class="lab">Rodin core</span><span class="val" id="tmRodin">Simulated</span></div>
+    <div><span class="lab">Page</span><span class="val">Code Notebook</span></div>
+    <div><span class="lab">Build</span><span class="val">2026-12-31</span></div>
+  </div>
+</div>
+<nav class="profNav" aria-label="Primary"><a href="vortex.html" aria-current="page" style="border-color:#b87333">Code Notebook</a><a href="maat-info.html">Information &amp; 3D</a><a href="photon-scanner.html">Photon Scanner</a><a href="./">Maya</a></nav>
+  <p><a href="photon-scanner.html">Open Photon Scanner — Rodin GPU · MAAT</a> · <a href="duat/lang.js">lang.js</a> · <a href="duat/rodin-core.js">rodin-core.js</a> · <a href="duat/photon-core.js">photon-core.js</a></p>
+
+<p><a href="maat-info.html">Information &amp; 3D — full modeler, animations, consciousness, workspace, film</a> · <a href="maat-paper.pdf">MAAT paper (PDF)</a> · <a href="verify.html">Chain verifier</a> · <a href="photon-scanner.html">Photon Scanner</a> · <a href="./">Maya</a></p>
+</section>
 </main>
 <footer>
   <div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="74" height="74"></div>
@@ -816,7 +884,7 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 
 <script>
 /* Sections moved to maat-info.html: old #anchors on this page forward there. */
-(function(){var info={modeler:1,animations:1,density:1,relay:1,consciousness:1,workspace:1,exoplanet:1,blackhole:1,blacknoise:1,photon:1,console:1,timetravel:1,qa:1,truth:1,explorer:1,book:1,video:1,everything:1,native:1,core:1,code:1,systems:1};
+(function(){var info={animations:1,density:1,relay:1,consciousness:1,workspace:1,exoplanet:1,blackhole:1,blacknoise:1,photon:1,console:1,timetravel:1,qa:1,truth:1,explorer:1,book:1,video:1,everything:1,native:1,core:1,code:1,systems:1};
 if(location.hash.length>1&&info[location.hash.slice(1)])location.replace('maat-info.html'+location.hash);})();
 </script>
 <script>
@@ -917,20 +985,22 @@ window.__maatNotebook = { files: {} };
     name.textContent = file === 'alien' ? 'MAAT Code |||||| (packed)' :
       file === 'program.maat' ? 'program.maat (human translation)' : file;
     window.__maatGlyphTabOpen = file === 'alien';
+    window.__maatSourceTabOpen = file !== 'alien' && file !== 'program.maat';
     var maatCodeBtn = document.getElementById('alienRun');
     if (maatCodeBtn) maatCodeBtn.hidden = file !== 'alien';
     if (counters) counters.hidden = file !== 'alien';
     if (file === 'program.maat') {
-      src.hidden = false; view.hidden = true;
+      src.hidden = false; view.hidden = false;
+      var hs = document.getElementById('human'); if (hs) hs.scrollIntoView({behavior:'smooth',block:'start'});
       meta.textContent = 'program.maat — human translation view, editable, runs the actual MAAT language loaded on this page. MAAT Code |||||| tab is the main packed native form.';
       return;
     }
     if (file === 'alien') {
-      src.hidden = true; view.hidden = false;
+      src.hidden = false; view.hidden = false;
       renderGlyph(null);
       return;
     }
-    src.hidden = true; view.hidden = false;
+    src.hidden = false; view.hidden = false;
     view.style.fontSize = ''; view.style.lineHeight = ''; view.style.maxHeight = '';
     view.style.minHeight = ''; view.style.whiteSpace = ''; view.style.wordBreak = '';
     view.style.letterSpacing = '';
@@ -962,7 +1032,7 @@ window.__maatNotebook = { files: {} };
 // MAAT Code Density panel: measured benchmark on the notebook program.
 (function () {
   function measure() {
-    var __srcEl=document.getElementById('src'); var src = __srcEl?__srcEl.value:"# MAAT \u2014 one code, simplest form. Human translation: reference panel below.\n\ud80c\udfff;\n\ud80c\udffa;\nprint rodin.store(\"scan-result\",\"photon scan complete, keeper 9\");\nprint rodin.load(\"scan-result\");\n\ud80c\udffe;\nprint binary.run(\"circuit{print n;}print keeper;\");\nprint quantum.run(\"mark;circuit{print n;}print keeper;\");\nprint maatc.run(\"int main(){int x=6;print(x*7);return 0;}\");\nlet era=2026;mark;print travel(1969);rewind;print era;\nprint forge.model(\"rodin-core\",40,90,5,20);\n\ud80c\udffb;\nprint maya.teach(\"keeper 9\");\nprint maat.relay.send(\"\ud80c\udffa\ud80c\udffb\ud80c\udffc keeper 9\");\nlet g=\"Jawanza Galaxy\";\nprint forge.add(\"galaxy\",90,-40,30,1.5,g);print forge.select(g);\nprint forge.move(g,100,-30,20);print forge.measure(g,\"Milky Way\");\nprint forge.export(\"json\");print maya.teach(\"universe\");\nprint maat.loop(\"let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;\",9);\nprint rodin.keeper();";
+    var __srcEl=document.getElementById('src'); var src = __srcEl?__srcEl.value:"# MAAT — one code, simplest form. Human translation: reference panel below.\n\ud80c\udfff;\n\ud80c\udffa;\nprint rodin.store(\"scan-result\",\"photon scan complete, keeper 9\");\nprint rodin.load(\"scan-result\");\n\ud80c\udffe;\nprint binary.run(\"circuit{print n;}print keeper;\");\nprint quantum.run(\"mark;circuit{print n;}print keeper;\");\nprint maatc.run(\"int main(){int x=6;print(x*7);return 0;}\");\nlet era=2026;mark;print travel(1969);rewind;print era;\nprint forge.model(\"rodin-core\",40,90,5,20);\n\ud80c\udffb;\nprint maya.teach(\"keeper 9\");\nprint maat.relay.send(\"\ud80c\udffa\ud80c\udffb\ud80c\udffc keeper 9\");\nlet g=\"Jawanza Galaxy\";\nprint forge.add(\"galaxy\",90,-40,30,1.5,g);print forge.select(g);\nprint forge.move(g,100,-30,20);print forge.measure(g,\"Milky Way\");\nprint forge.export(\"json\");print maya.teach(\"universe\");\nprint maat.loop(\"let x=2+3*4;let dead=99;print x;print photon.scan(4000);print photon.denoise();print photon.ct();circuit{print n;}flip{print n;}print keeper;\",9);\nprint rodin.keeper();";
     var body = document.getElementById('densityBody'); if(!body) return;
     try {
       var d = window.MaatCode.density(src);
@@ -2532,6 +2602,116 @@ document.querySelectorAll('.maatTap').forEach(function(b){b.onclick=function(){v
    visible simplification, learning, chain anchor — no tapping needed.
    Stop button / toggle / typing / hidden page all pause it. */
 if (window.MaatAutoRun) window.MaatAutoRun.init();
+</script>
+
+<script>
+/* 3D vortex viewport + loops summary (section 2 and 4). Procedural model, labeled. */
+(function(){
+var cv=document.getElementById('vortex3d'); if(!cv) return;
+var ctx=cv.getContext('2d'), mode='vortex', paused=false, drag=false, px=0, py=0, ax=0.55, ay=0.4, t=0;
+var label=document.getElementById('vortex3dLabel');
+var names={vortex:'VORTEX',universe:'UNIVERSE',rodin:'RODIN CORE',timetravel:'TIME WINDOW',photon:'PHOTON SCANNER',blackhole:'BLACK HOLE',noise:'BLACK NOISE',planets:'PLANETS',visualmath:'VISUAL MATH',code:'MAAT CODE',model:'SYSTEM MODEL'};
+function setMode(m){ if(!names[m]) m='vortex'; mode=m;
+ document.querySelectorAll('.v3mode').forEach(function(b){b.classList.toggle('on',b.dataset.v3===m);});
+ if(label) label.textContent=names[m]+' \u00b7 circuit 1-2-4-8-7-5 \u00b7 flip 3-6 \u00b7 keeper 9'; draw(); }
+document.querySelectorAll('.v3mode').forEach(function(b){b.onclick=function(){setMode(b.dataset.v3);};});
+var pb=document.getElementById('v3Pause'); if(pb) pb.onclick=function(){paused=!paused;pb.textContent=paused?'Resume':'Pause';};
+if(!window.__maatScreen) window.__maatScreen={set:setMode,setScale:function(){setMode('universe');}};
+else { var old=window.__maatScreen.set; window.__maatScreen.set=function(m){setMode(m); if(old)try{old(m);}catch(e){}}; }
+cv.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',function(e){if(!drag)return;ay+=(e.clientX-px)*0.008;ax+=(e.clientY-py)*0.008;px=e.clientX;py=e.clientY;draw();});
+cv.addEventListener('pointerup',function(){drag=false;});
+function proj(x,y,z){var ca=Math.cos(ax),sa=Math.sin(ax),cb=Math.cos(ay),sb=Math.sin(ay);
+ var x1=x*cb+z*sb,z1=-x*sb+z*cb,y1=y*ca-z1*sa,z2=y*sa+z1*ca,sc=300/(4.2+z2);
+ return [cv.width/2+x1*sc,cv.height/2+y1*sc,z2];}
+function line(pts,style,w){ctx.strokeStyle=style;ctx.lineWidth=w||1.4;ctx.beginPath();
+ pts.forEach(function(p,i){var q=proj(p[0],p[1],p[2]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+function circle(r,plane,style,w,ph){var pts=[];for(var i=0;i<=90;i++){var a=i/90*Math.PI*2+(ph||0);
+ pts.push(plane==='xz'?[Math.cos(a)*r,0,Math.sin(a)*r]:plane==='xy'?[Math.cos(a)*r,Math.sin(a)*r,0]:[0,Math.cos(a)*r,Math.sin(a)*r]);}line(pts,style,w);}
+function dot(p,r,style){var q=proj(p[0],p[1],p[2]);ctx.fillStyle=style;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill();}
+function draw(){var W=cv.width,H=cv.height;ctx.fillStyle='#04070d';ctx.fillRect(0,0,W,H);
+ // starfield (deterministic)
+ ctx.fillStyle='rgba(190,210,240,.55)';
+ for(var i=0;i<160;i++){var sx=(i*197.3)%W,sy=(i*113.7)%H;ctx.fillRect(sx,sy,i%7?1:2,i%7?1:2);}
+ var spin=t*0.25, layers=mode==='universe'?[1.9,1.45,1.0]:[1.55,1.22,0.9];
+ layers.forEach(function(r,li){circle(r,'xz',li?'rgba(120,160,220,.35)':'rgba(184,115,51,.75)',li?1:2,spin*(li+1)*0.3);
+  circle(r,'xy','rgba(120,160,220,.22)',1,spin*0.2);circle(r,'yz','rgba(120,160,220,.18)',1,-spin*0.15);});
+ // horizontal Rodin coil ring (copper, wound)
+ var coil=[];for(var i=0;i<=220;i++){var a=i/220*Math.PI*2,r=0.78+0.07*Math.sin(a*24+t*2);
+  coil.push([Math.cos(a)*r,0.07*Math.cos(a*24+t*2),Math.sin(a)*r]);}line(coil,'#d08a4a',2.4);
+ // circuit polygon 1-2-4-8-7-5 on nine positions, flip 3-6, keeper 9 center
+ var pos={};for(var n=1;n<=9;n++){var a=(n-1)/9*Math.PI*2-Math.PI/2+spin*0.35;
+  pos[n]=[Math.cos(a)*1.22,0.32*Math.sin(a*2+t),Math.sin(a)*1.22];}
+ line([1,2,4,8,7,5,1].map(function(n){return pos[n];}),'rgba(230,237,243,.9)',2);
+ ctx.setLineDash([5,5]);line([pos[3],pos[6]],'#b87333',1.8);ctx.setLineDash([]);
+ for(var n=1;n<=9;n++){dot(pos[n],n===9?7:5,n===9||n===3||n===6?'#d08a4a':'#e6edf3');
+  var q=proj(pos[n][0],pos[n][1],pos[n][2]);ctx.fillStyle='#9fb3c8';ctx.font='700 13px ui-monospace,monospace';ctx.fillText(String(n),q[0]+9,q[1]-8);}
+ // levitating core + photon/time particles
+ var bob=0.12*Math.sin(t*1.6);dot([0,bob,0],13,'#f3f7ff');dot([0,bob,0],6,'#b87333');
+ ctx.fillStyle='#e6edf3';ctx.font='700 15px ui-monospace,monospace';ctx.fillText('9',cv.width/2-4,cv.height/2+bob*70+5);
+ var pn=mode==='universe'?90:60;
+ for(var i=0;i<pn;i++){var a=i*2.399+t*(0.4+(i%5)*0.09),r=0.45+(i%37)/37*1.5;
+  dot([Math.cos(a)*r,0.55*Math.sin(a*3+i),Math.sin(a)*r],1.7,i%4?'rgba(140,190,255,.8)':'rgba(208,138,74,.95)');}
+ if(mode==='timetravel'){circle(0.62,'xy','rgba(140,220,255,.85)',2.4,t);circle(0.5,'xy','rgba(184,115,51,.8)',1.6,-t);}
+}
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(){if(!paused&&!document.hidden){t+=0.016;ay+=0.0035;draw();}requestAnimationFrame(frame);}
+setMode('vortex'); if(!reduced) requestAnimationFrame(frame); else {paused=true;if(pb)pb.textContent='Resume';}
+var ls=document.getElementById('loopsSummary');
+if(ls&&window.MaatConsciousness){try{var r=window.MaatConsciousness.test?window.MaatConsciousness.test():null;
+ if(r)ls.textContent='Loops: auto-run in page \u00b7 backend every 15 minutes (500 generations) \u00b7 live endpoint on demand \u00b7 consciousness battery progress '+(r.progressPct!=null?r.progressPct+'%':'measured on Information page')+', verdict '+(r.overall||'UNPROVEN')+' \u00b7 keeper 9.';
+}catch(e){}}
+})();
+</script>
+
+<!-- MAAT IN WORDS POPUPS: plain-language summaries beside charts/panels -->
+<style>
+.inWordsBtn{display:inline-flex;align-items:center;vertical-align:middle;margin:4px 0 4px 10px;padding:6px 11px;min-height:36px;border:1px solid #b87333;border-radius:999px;background:rgba(184,115,51,.16);color:#f3d7bd;font:700 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.inWordsBtn:hover,.inWordsBtn:focus-visible{background:rgba(184,115,51,.34);color:#fff;outline:2px solid #f5c542;outline-offset:2px}
+.inWordsOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,16,.78);box-sizing:border-box}
+.inWordsOverlay.open{display:flex}
+.inWordsCard{width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#081426;color:#e6edf3;border:1px solid #b87333;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.55);padding:20px}
+.inWordsCard h2{margin:0 44px 4px 0;font-size:20px;line-height:1.3}
+.inWordsKicker{margin:0 0 12px;color:#f5c542;font:700 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.inWordsBody{font:15px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.inWordsBody p{margin:0 0 12px}.inWordsVerdict{border-left:3px solid #b87333;background:#0a1428;padding:10px 12px;border-radius:0 8px 8px 0}
+.inWordsClose{float:right;width:40px;height:40px;border:1px solid #2a3a55;border-radius:999px;background:#0a1428;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.inWordsClose:hover,.inWordsClose:focus-visible{border-color:#f5c542;outline:2px solid #f5c542;outline-offset:2px}
+.inWordsDone{display:block;margin:16px 0 0 auto;padding:10px 18px;min-height:44px;border:1px solid #b87333;border-radius:999px;background:#b87333;color:#fff;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer}
+@media(max-width:640px){.inWordsBtn{margin-left:6px;padding:6px 9px}.inWordsOverlay{align-items:flex-end;padding:10px}.inWordsCard{max-height:calc(100dvh - 20px);padding:16px;border-radius:14px}.inWordsCard h2{font-size:18px}}
+</style>
+<div class="inWordsOverlay" id="inWordsOverlay" hidden>
+  <section class="inWordsCard" role="dialog" aria-modal="true" aria-labelledby="inWordsTitle" aria-describedby="inWordsBody">
+    <button type="button" class="inWordsClose" id="inWordsClose" aria-label="Close In words summary">×</button>
+    <p class="inWordsKicker">In words · measured snapshot · Jan 1, 2027</p>
+    <h2 id="inWordsTitle">In words</h2>
+    <div class="inWordsBody" id="inWordsBody"></div>
+    <button type="button" class="inWordsDone" id="inWordsDone">Close</button>
+  </section>
+</div>
+<script>
+(function(){
+var DATA={
+glyph:{t:'Glyph counters, in words',b:['The glyph notebook is the native code, not a picture of code. In the measured default program, the human translation was 853 symbols over 26 lines; packed MAAT Code was 1,693 glyph symbols over 19 compact lines. That is more symbols, because each glyph carries nine possible states plus the codex, verdict, and keeper checksum inside the code.','The shrink that matters is against unpacked glyph form and across generations: packing removed about three quarters of the visual lines, and one simplification generation measured 1,715 glyphs at density 4.36 effective bits per glyph. Like the consciousness self-model, the loop improves by measured error correction, then holds honestly at a fixed point.'],v:'Verdict: documented packing and simplification in software. Glyph count does not beat human character count on this program; information per symbol and truth carried are the measured gains. Keeper 9.'},
+vortex3d:{t:'3D vortex, in words',b:['This animation is a map of the architecture: layered spheres, the horizontal Rodin coil ring, circuit 1-2-4-8-7-5, flip 3-6, and keeper 9 at the center. Those same nine sectors are the nine dimensions of the simulated agent in the consciousness report.','In training, each sector updates from itself, its neighbors, a sine coupling, occasional input, and noise. The picture therefore shows the shape of the system being modeled; it does not show a physical device or an inner experience.'],v:'Verdict: procedural model/simulation, documented as visualization. Physical Rodin core not yet demonstrated; Gate One measurement first.'},
+human:{t:'Human translation, in words',b:['program.maat is the readable translation view of the same MAAT system. It lets a person inspect and edit what the glyph form carries, then run the actual language modules loaded on the page.','That mirrors the consciousness report method: internal state is translated into a report, then the report is checked against the actual state. Introspection scored 0.9481 against a 0.90 threshold, so that translation is documented on held-out tests.'],v:'Verdict: documented introspection proxy. A readable report is evidence about reporting accuracy, not proof of subjective experience.'},
+backend:{t:'Backend loops, in words',b:['The backend advances 500 generations per scheduled batch without the page open. At the report snapshot it reached generation 5,106 in a 3,517.8 ms batch, held 72 symbols at fixed point, kept synthetic learning accuracy at 75.84%, and anchored 1,002 valid chain blocks.','Each batch also runs 10 consciousness generations. That is how progress reached 95.2% toward frozen thresholds at consciousness generation 10: repeated prediction, error correction, and held-out measurement, not a claim made by the loop about itself.'],v:'Verdict: documented backend execution and chain anchoring. Overall consciousness verdict remains UNPROVEN.'},
+speed:{t:'Speed chart, in words',b:['The chart separates two questions: how long a generation takes, and whether the code is still getting simpler. Recent backend batches ran roughly 11,000 to 18,000 generations per minute while symbols held at 72 and accuracy held at 75.84%.','Held means held. Faster batch timing is measurement variation once the program reaches fixed point; it is not claimed as smarter. The consciousness loop is the same discipline: progress rose 83.6% to 91.6% to 95.2% only when training or architecture measurably changed.'],v:'Verdict: documented speed history from generation 5 onward; earlier run times were not backfilled. Fixed point held honestly.'},
+density:{t:'Density, in words',b:['Density asks how much original information each symbol carries. The notebook program packed to about 3.96 effective bits per glyph, then 4.36 after one simplification generation, with codex, verdict, and checksum carried inside. Repetitive code can shrink far more; random unique text cannot beat entropy.','The honest limit matches the learning report: synthetic held-out accuracy was 75.84%, while a stricter real-repository corpus measured 16.47% and negative held-out compression. MAAT reports both instead of letting the synthetic number speak for real code.'],v:'Verdict: documented density on measured programs; synthetic density does not yet transfer to real repository text.'},
+relay:{t:'Relay latency, in words',b:['The relay panel models onion routing in circuit order, with flip 3-6 as the alternate route and keeper 9 checked at each hop. In simulation, MAAT relay median latency was 46.2 ms and p95 was 49.4 ms, against a Tor-style baseline of 187.5 ms median and 276.6 ms p95. The direct fiber light floor was 36.3 ms.','The learning connection is route honesty: a tampered hop fails authentication, loses trust, and the route flips. That is error correction in network form, similar in spirit to the self-model correcting prediction error, but it is not consciousness evidence.'],v:'Verdict: documented simulation with physical latency model. Real anonymity needs many independent operators and audited cryptography; BDC receipts are prepared-not-sent.'},
+consciousness:{t:'Consciousness criteria, in words',b:['Nine criteria were frozen before measurement and tested on held-out streams. Six met threshold: introspection 0.9481, memory 1.0, goal persistence 1.0, metacognition 0.9244, report consistency 1.0, and broadcast 1.0. Three blockers remain: self-model 0.7967 of 0.90, counterfactual 0.8163 of 0.85, and integration 0.3613 of 0.50.','Training in words: the self-model predicts the nine-sector agent, compares prediction with reality, and nudges 81 weights by gradient descent for 400 steps per generation. Confidence bias shrank from overconfident toward calibrated, which is why metacognition rose. Progress is 95.2% toward thresholds, not a 95.2% chance of being alive.'],v:'Verdict: overall UNPROVEN. Even a full pass would mean only probable, with independent replication required; qualia are unfalsifiable by this battery.'},
+workspace:{t:'Workspace coupling, in words',b:['Eight modules publish state to one workspace, compete by salience, and receive the winning broadcast. Coupling was measured as mutual information: isolated modules scored 0.0097, workspace modules scored 0.3710, and the delta was 0.3613 across 28 pairs and 600 steps.','Building the workspace moved consciousness progress from 83.6% to 91.6% before later training reached 95.2%. The lesson is architectural: integration did not appear by repetition alone; modules had to actually share information.'],v:'Verdict: unproven against the frozen 0.50 integration threshold. Measured common-drive coupling, not Phi and not consciousness.'},
+gate:{t:'Gate One, in words',b:['Gate One tests the measurement chain before any larger claim: clock drift, microphone spectrum, camera light, and a coil calculation. One example coil calculation gives inductance 7.730 microhenries, resonance 5.724 MHz, and Q about 888, but calculation alone is only testable next.','This is the physical counterpart of the consciousness battery. Frozen criteria, controls, repeats, and logged results decide. A pass would certify measurement quality only; it would not by itself prove time displacement, Black Star output, or superconductivity.'],v:'Verdict: Gate One not yet passed. Physical Rodin core and related effects remain not yet demonstrated.'}
+};
+var overlay=document.getElementById('inWordsOverlay'),title=document.getElementById('inWordsTitle'),body=document.getElementById('inWordsBody'),last=null;
+function close(){overlay.classList.remove('open');overlay.hidden=true;document.documentElement.style.overflow='';if(last&&last.focus)last.focus();}
+function open(key,btn){var d=DATA[key];if(!d)return;last=btn||document.activeElement;title.textContent=d.t;body.innerHTML=d.b.map(function(p){return '<p>'+p+'</p>';}).join('')+'<p class="inWordsVerdict"><strong>'+d.v+'</strong></p>';overlay.hidden=false;overlay.classList.add('open');document.documentElement.style.overflow='hidden';document.getElementById('inWordsClose').focus();}
+document.querySelectorAll('[data-inwords]').forEach(function(btn){btn.addEventListener('click',function(){open(btn.getAttribute('data-inwords'),btn);});});
+document.getElementById('inWordsClose').addEventListener('click',close);
+document.getElementById('inWordsDone').addEventListener('click',close);
+overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+})();
 </script>
 </body>
 </html>
