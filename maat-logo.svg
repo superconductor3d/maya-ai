@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">MAAT Vortex emblem</title>
+  <desc id="desc">Geometric Rodin vortex circuit: positions 1-2-4-8-7-5 connected on a nine-position ring, 3-6 flip axis, keeper 9 at center, layered sphere rings.</desc>
+  <rect x="8" y="8" width="496" height="496" rx="72" fill="#071426"/>
+  <rect x="8" y="8" width="496" height="496" rx="72" fill="none" stroke="#24344d" stroke-width="2"/>
+
+  <!-- layered sphere rings -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#e8edf5" stroke-width="7"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#41536f" stroke-width="2"/>
+  <ellipse cx="256" cy="256" rx="196" ry="74" fill="none" stroke="#b87333" stroke-width="3" opacity="0.85"/>
+  <ellipse cx="256" cy="256" rx="74" ry="196" fill="none" stroke="#5b6f8c" stroke-width="2" opacity="0.55"/>
+
+  <!-- precision ticks at the nine positions -->
+  <g stroke="#8fa1ba" stroke-width="4" stroke-linecap="round">
+    <line x1="256" y1="42" x2="256" y2="58"/>
+    <line x1="393.6" y1="92.1" x2="383.3" y2="104.4"/>
+    <line x1="466.6" y1="218.9" x2="451.2" y2="224.5"/>
+    <line x1="441.3" y1="362.6" x2="428.3" y2="352.4"/>
+    <line x1="329.2" y1="457.5" x2="323.7" y2="442.1"/>
+    <line x1="182.8" y1="457.5" x2="188.3" y2="442.1"/>
+    <line x1="70.7" y1="362.6" x2="83.7" y2="352.4"/>
+    <line x1="45.4" y1="218.9" x2="60.8" y2="224.5"/>
+    <line x1="118.4" y1="92.1" x2="128.7" y2="104.4"/>
+  </g>
+
+  <!-- 3-6 flip axis -->
+  <line x1="421.4" y1="226.8" x2="198.5" y2="413.9" stroke="#b87333" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round"/>
+
+  <!-- 1-2-4-8-7-5 circuit path -->
+  <polyline points="256,88 364,127.3 401.5,340 90.6,226.8 110.5,340 313.5,413.9 256,88"
+            fill="none" stroke="#f2f5fa" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- circuit nodes -->
+  <g fill="#071426" stroke="#f2f5fa" stroke-width="7">
+    <circle cx="256" cy="88" r="15"/>
+    <circle cx="364" cy="127.3" r="15"/>
+    <circle cx="401.5" cy="340" r="15"/>
+    <circle cx="313.5" cy="413.9" r="15"/>
+    <circle cx="110.5" cy="340" r="15"/>
+    <circle cx="90.6" cy="226.8" r="15"/>
+  </g>
+  <!-- flip nodes 3 and 6 -->
+  <g fill="#b87333" stroke="#071426" stroke-width="5">
+    <circle cx="421.4" cy="226.8" r="14"/>
+    <circle cx="198.5" cy="413.9" r="14"/>
+  </g>
+  <!-- position 9 on the ring -->
+  <circle cx="148" cy="127.3" r="12" fill="#071426" stroke="#b87333" stroke-width="6"/>
+
+  <!-- keeper 9, center -->
+  <circle cx="256" cy="256" r="46" fill="#071426" stroke="#b87333" stroke-width="6"/>
+  <circle cx="256" cy="256" r="36" fill="none" stroke="#41536f" stroke-width="2"/>
+  <text x="256" y="275" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace"
+        font-size="52" font-weight="700" fill="#f2f5fa">9</text>
+</svg>

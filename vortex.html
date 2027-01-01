@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAAT Vortex — Scientific Computing Environment</title>
+<link rel="icon" type="image/svg+xml" href="maat-logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="maat-favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="maat-favicon-64.png">
+<link rel="apple-touch-icon" sizes="512x512" href="maat-logo.png">
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -323,6 +327,12 @@ footer{background:var(--panel)!important;border-top:1px solid var(--line);color:
 .profHeader .kicker{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;color:var(--acc);text-transform:uppercase}
 .profHeader h1{font-size:clamp(26px,6vw,38px);margin:6px 0 4px}
 .profHeader .subtitle{color:var(--mut);font-size:15px;margin:0 0 12px}
+.brandRow{display:flex;align-items:center;gap:16px}
+.brandLogo{width:76px;height:76px;flex:0 0 auto;display:block}
+.brandText{min-width:0}
+#forgeIntro .mark img{width:150px;height:150px;display:block}
+footer .mark img{width:74px;height:74px;display:block;margin:0 auto}
+@media(max-width:760px){.brandLogo{width:58px;height:58px}.brandRow{gap:12px;align-items:flex-start}.profHeader .kicker{font-size:10px;letter-spacing:.14em}}
 .telemetry{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);margin-top:10px}
 .telemetry div{flex:1 1 140px;padding:9px 12px 4px 0}
 .telemetry .lab{display:block;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
@@ -454,7 +464,7 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 </style>
 </head>
 <body>
-<div id="forgeIntro"><div class="mark">MAAT</div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
+<div id="forgeIntro"><div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="150" height="150"></div><h1>MAAT Vortex</h1><p>Scientific computing environment</p></div>
 <script>setTimeout(function(){var i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},650)}},1400);
 document.getElementById('forgeIntro').onclick=function(){this.remove()};</script>
 
@@ -463,9 +473,14 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 
 <main>
 <div class="profHeader">
-  <div class="kicker">Superconductor 3D LLC · Research Software</div>
-  <h1>MAAT Vortex</h1>
-  <p class="subtitle">One code, one core: MAAT language, Rodin one-core model, photon scanner, editable universe model, and time-travel method simulation.</p>
+  <div class="brandRow">
+    <img class="brandLogo" src="maat-logo.svg" alt="MAAT Vortex emblem — Rodin vortex circuit, keeper 9" width="76" height="76">
+    <div class="brandText">
+      <div class="kicker">Superconductor 3D LLC · Research Software</div>
+      <h1>MAAT Vortex</h1>
+      <p class="subtitle">Scientific Computing Environment — one code, one core: MAAT language, Rodin one-core model, photon scanner, editable universe model, and time-travel method simulation.</p>
+    </div>
+  </div>
   <div class="telemetry" aria-label="System status">
     <div><span class="lab">System</span><span class="val"><span class="dot"></span>Operational</span></div>
     <div><span class="lab">Keeper invariant</span><span class="val" id="tmKeeper">9</span></div>
@@ -1015,7 +1030,7 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 </section>
 </main>
 <footer>
-  <div class="mark">MAAT</div>
+  <div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="74" height="74"></div>
   <p><b>MAAT VORTEX — THE TIME TRAVEL SITE</b> — lattice · quiet · light · image · window · return</p>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
   <p><a href="./">Maya</a> · <a href="https://superconductor3d.github.io/black-star/">Black Star</a> · <a href="https://superconductor3d.github.io/black-dollar/">Black Dollar</a></p>
