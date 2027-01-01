@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAAT Black Noise Lab — Wow! Signal Test Signal</title>
+<style>
+  :root{--bg:#0a1628;--panel:#0f1f38;--line:#2a4a73;--text:#e8f0fa;--muted:#9db8d6;--accent:#d98a4a;--ok:#4ade80;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:1.5rem;margin:8px 0 4px;letter-spacing:.02em}
+  h2{font-size:1.05rem;margin:0 0 8px;color:var(--accent)}
+  p{color:var(--muted);margin:6px 0}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+  button{background:var(--accent);color:#14100c;border:0;border-radius:8px;padding:12px 20px;font-size:1rem;font-weight:600;min-height:48px;cursor:pointer;margin:4px 6px 4px 0}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.55}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  code{background:#081120;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:.88em}
+  pre{background:#081120;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+  ul{color:var(--muted);padding-left:20px;margin:6px 0}
+  a{color:var(--accent)}
+  canvas{width:100%;height:180px;background:#081120;border:1px solid var(--line);border-radius:8px;display:block;margin:8px 0}
+  label{display:block;color:var(--muted);margin:10px 0 2px;font-size:.92rem}
+  input[type=range]{width:100%;min-height:32px}
+  .seq{font-size:1.6rem;letter-spacing:.35em;font-weight:700;color:var(--text)}
+  .glyphs{font-size:1.25rem;word-break:break-all;line-height:1.7}
+  @media (max-width:560px){th,td{padding:7px 4px;font-size:.85rem}h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>MAAT Black Noise Lab — Wow! Signal</h1>
+  <p>A labeled test signal with MAAT verdict treatment. No claim without source + verdict.
+     Detection is not origin. Pattern is not proof. Keeper 9.</p>
+
+  <section>
+    <h2>The event, documented</h2>
+    <p class="seq">6EQUJ5</p>
+    <table>
+      <tr><th>When</th><td>15 August 1977</td></tr>
+      <tr><th>Where</th><td>Big Ear radio telescope, Ohio State University</td></tr>
+      <tr><th>Found by</th><td>Jerry R. Ehman, reviewing the printout days later; he circled the sequence and wrote “Wow!”</td></tr>
+      <tr><th>Duration</th><td>72 seconds of recorded rise and fall, consistent with a fixed sky source drifting through the beam</td></tr>
+      <tr><th>Frequency</th><td>Narrowband, reported near 1420.46 MHz — close to the 1420.406 MHz neutral-hydrogen line</td></tr>
+      <tr><th>Sequence</th><td><code>6EQUJ5</code> is intensity in background-sigma units (0–9, then A=10…Z=35):
+        6, 14, 26, <strong>30</strong>, 19, 5. It is a measurement code, not a message.</td></tr>
+      <tr><th>Repeat</th><td>Never repeated or confirmed in follow-up searches</td></tr>
+      <tr><th>Original record</th><td>Chart-recorder / computer printout data. <strong>There is no original 1977 audio recording.</strong>
+        Every audio file of the Wow! signal is a recreation / sonification made later from the intensity data.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>MAAT verdicts</h2>
+    <div id="verdicts"></div>
+    <p>Enforcement demo — asserting the alien-message claim as <em>proven</em>:</p>
+    <pre id="refusal">Running…</pre>
+    <p>Glyph record of the verdict ranks above (MAAT Code glyph form, keeper-validated):</p>
+    <p class="glyphs" id="glyphs">—</p>
+    <p id="glyphCheck"></p>
+  </section>
+
+  <section>
+    <h2>Test-signal lab — simulation / recreation</h2>
+    <p>This synthesizes a Wow-like narrowband burst (beam rise/fall envelope) inside generated
+       1/f<sup>β</sup> noise — white β=0, pink β=1, brown β=2, black-noise region β&gt;2.
+       The tone you hear is an audio sonification mapping, not 1420 MHz, and this is
+       <strong>not the original recording</strong>. It tests detection: can the burst be found
+       against the noise, at what SNR, above what threshold?</p>
+    <label>Noise β: <span id="betaVal">2.5</span> (black-noise region)</label>
+    <input id="beta" type="range" min="0" max="4" step="0.1" value="2.5">
+    <label>Target SNR: <span id="snrVal">12</span> dB</label>
+    <input id="snr" type="range" min="-20" max="30" step="1" value="12">
+    <label>Detection threshold: <span id="thVal">6</span> sigma</label>
+    <input id="th" type="range" min="1" max="30" step="1" value="6">
+    <label>Duration profile</label>
+    <button id="dur12" class="secondary" type="button">12 s compressed</button>
+    <button id="dur72" class="secondary" type="button">72 s real-time profile</button>
+    <p id="durState">Profile: 12 s compressed (72 s shape, time-scaled)</p>
+    <canvas id="wave" width="840" height="180" aria-label="Waveform and envelope"></canvas>
+    <canvas id="spec" width="840" height="180" aria-label="Spectrum"></canvas>
+    <button id="run" type="button">Synthesize + Detect</button>
+    <button id="play" type="button">Play</button>
+    <button id="stop" class="secondary" type="button">Stop</button>
+    <pre id="labOut">Not run yet.</pre>
+  </section>
+
+  <section>
+    <h2>Recreation sources supplied</h2>
+    <p>All of these are recreations / sonifications or later monitoring — none is an original
+       1977 audio recording, because none exists. Named here; only the verified file page is linked.</p>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:WOW_Signal.ogg">Wikimedia Commons — File:WOW Signal.ogg</a>
+          (1:15 Ogg Vorbis recreation, MP3 transcode)</li>
+      <li>Audio.com — WOW Signal track (1:22, streaming / MP3 recreation)</li>
+      <li>SETI Net — Wow! Signal observations (notes and WAV files from later monitoring of the Wow! region)</li>
+      <li>Audio.com — “Message from Outer Space” episode (documentary story audio, MP3/WAV)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ceilings, plain</h2>
+    <ul>
+      <li>Detection in this lab proves detection in this simulation only. It says nothing about the 1977 origin.</li>
+      <li>Artificial origin: unproven. Alien message: unfalsifiable until a repeat is recorded.</li>
+      <li>Comet hydrogen-cloud and terrestrial-interference explanations: proposed, disputed, unproven.</li>
+      <li>Audio here is synthesized on your device. Nothing is hotlinked; no recreation is presented as original.</li>
+      <li>Gate One remains the next physical verdict for MAAT hardware claims. This page is software and measurement.</li>
+    </ul>
+  </section>
+</main>
+<script src="duat/maat-target.js"></script>
+<script src="duat/maat-wow.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.MaatWow;
+
+  /* verdict table */
+  var html = '<table><tr><th>Claim</th><th>Verdict</th><th>Source</th><th>Test</th></tr>';
+  W.CLAIMS.forEach(function (c) {
+    var r = W.checkClaim(c);
+    html += '<tr><td>' + c.text + '</td><td class="' + (r.ok ? 'ok' : 'bad') + '"><strong>' +
+      c.verdict + '</strong></td><td>' + c.source + '</td><td>' + c.test + '</td></tr>';
+  });
+  document.getElementById('verdicts').innerHTML = html + '</table>';
+
+  var refusal = W.refusalDemo();
+  document.getElementById('refusal').textContent =
+    'assertClaim("The Wow! signal is an alien message", proven)\n' +
+    (refusal.ok ? 'ACCEPTED' : refusal.error);
+
+  /* glyph record */
+  try {
+    var bytes = W.CLAIMS.map(function (c) { return W.RANK[c.verdict]; });
+    var glyphs = window.MaatTarget.encodeGlyphs(bytes);
+    var back = Array.prototype.slice.call(window.MaatTarget.decodeGlyphs(glyphs));
+    document.getElementById('glyphs').textContent = glyphs;
+    document.getElementById('glyphCheck').textContent =
+      'Verdict ranks ' + JSON.stringify(bytes) + ' round-trip identical: ' +
+      (JSON.stringify(back) === JSON.stringify(bytes)) + ' · keeper 9';
+  } catch (e) {
+    document.getElementById('glyphs').textContent = 'Glyph module unavailable: ' + e.message;
+  }
+
+  /* lab */
+  var seconds = 12, current = null, audioCtx = null, source = null;
+  function bind(id, out, fmt) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', function () { document.getElementById(out).textContent = fmt(el.value); });
+    return el;
+  }
+  var betaEl = bind('beta', 'betaVal', function (v) { return Number(v).toFixed(1); });
+  var snrEl = bind('snr', 'snrVal', function (v) { return v; });
+  var thEl = bind('th', 'thVal', function (v) { return v; });
+  document.getElementById('dur12').addEventListener('click', function () {
+    seconds = 12; document.getElementById('durState').textContent = 'Profile: 12 s compressed (72 s shape, time-scaled)';
+  });
+  document.getElementById('dur72').addEventListener('click', function () {
+    seconds = 72; document.getElementById('durState').textContent = 'Profile: 72 s real-time (matches recorded duration)';
+  });
+
+  function drawWave(r) {
+    var c = document.getElementById('wave'), g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.strokeStyle = '#2a4a73'; g.beginPath(); g.moveTo(0, 90); g.lineTo(c.width, 90); g.stroke();
+    var step = Math.max(1, Math.floor(r.mix.length / c.width)), x, i, mn, mx, v;
+    g.strokeStyle = '#9db8d6'; g.beginPath();
+    for (x = 0; x < c.width; x++) {
+      mn = 1e9; mx = -1e9;
+      for (i = x * step; i < Math.min(r.mix.length, (x + 1) * step); i++) {
+        v = r.mix[i]; if (v < mn) mn = v; if (v > mx) mx = v;
+      }
+      g.moveTo(x, 90 - mx * 34); g.lineTo(x, 90 - mn * 34);
+    }
+    g.stroke();
+    g.strokeStyle = '#d98a4a'; g.lineWidth = 2; g.beginPath();
+    for (x = 0; x < c.width; x++) {
+      var idx = Math.min(r.envelope.length - 1, x * step);
+      var y = 90 - r.envelope[idx] * 74;
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#9db8d6'; g.fillText('waveform (pale) + beam envelope (copper)', 8, 16);
+  }
+  function drawSpec(r) {
+    var c = document.getElementById('spec'), g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    /* crude DFT magnitude over log-spaced bins, display only */
+    var bins = 96, sr = r.sampleRate, N = Math.min(r.mix.length, 16384), start = Math.floor((r.mix.length - N) / 2);
+    g.fillStyle = '#4ade80';
+    for (var b = 0; b < bins; b++) {
+      var f = 40 * Math.pow(100, b / bins); /* 40 Hz .. 4 kHz */
+      var re = 0, im = 0;
+      for (var i = 0; i < N; i += 2) {
+        var ph = 2 * Math.PI * f * i / sr;
+        re += r.mix[start + i] * Math.cos(ph); im -= r.mix[start + i] * Math.sin(ph);
+      }
+      var mag = Math.sqrt(re * re + im * im) / N;
+      var h = Math.min(160, mag * 900);
+      g.fillRect(b * (c.width / bins), 180 - h, Math.max(1, c.width / bins - 1), h);
+    }
+    g.fillStyle = '#9db8d6';
+    g.fillText('spectrum 40 Hz - 4 kHz (log), narrowband tone peak expected near ' + r.toneHz + ' Hz', 8, 16);
+  }
+
+  function run() {
+    current = W.synthesize({
+      seconds: seconds, sampleRate: 8000,
+      beta: Number(betaEl.value), snrDbTarget: Number(snrEl.value), seed: 19770815
+    });
+    var det = W.detectionTest(current, Number(thEl.value));
+    drawWave(current); drawSpec(current);
+    document.getElementById('labOut').textContent =
+      current.label + '\n' +
+      'profile: ' + current.seconds + ' s · beta ' + current.beta.toFixed(1) +
+      ' · tone ' + current.toneHz + ' Hz (sonification mapping)\n' +
+      'SNR measured: ' + current.snrDbMeasured.toFixed(2) + ' dB (target ' + snrEl.value + ' dB)\n' +
+      'peak statistic: ' + det.peakSigma.toFixed(2) + ' sigma vs threshold ' + det.thresholdSigma + ' sigma\n' +
+      'detection: ' + (det.detected ? 'DETECTED in simulation' : 'NOT DETECTED in simulation') +
+      ' · verdict ' + det.verdict + '\n' + det.note + ' · keeper 9';
+    return current;
+  }
+  document.getElementById('run').addEventListener('click', run);
+
+  function stop() {
+    if (source) { try { source.stop(); } catch (e) {} source = null; }
+  }
+  document.getElementById('stop').addEventListener('click', stop);
+  document.getElementById('play').addEventListener('click', function () {
+    if (!current) run();
+    stop();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { document.getElementById('labOut').textContent += '\nWebAudio unavailable in this browser.'; return; }
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var sr = audioCtx.sampleRate;
+    var buf = audioCtx.createBuffer(1, Math.floor(current.seconds * sr), sr);
+    var ch = buf.getChannelData(0);
+    var peak = 0, i;
+    for (i = 0; i < current.mix.length; i++) peak = Math.max(peak, Math.abs(current.mix[i]));
+    var scale = peak > 0 ? 0.7 / peak : 0.7;
+    for (i = 0; i < ch.length; i++) {
+      var idx = Math.min(current.mix.length - 1, Math.floor(i / sr * current.sampleRate));
+      ch[i] = current.mix[idx] * scale;
+    }
+    source = audioCtx.createBufferSource();
+    source.buffer = buf;
+    source.connect(audioCtx.destination);
+    source.start();
+  });
+
+  run();
+})();
+</script>
+</body>
+</html>
