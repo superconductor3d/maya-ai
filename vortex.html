@@ -266,6 +266,23 @@ section.card.flash{box-shadow:0 0 34px rgba(0,255,170,.85),inset 0 0 40px rgba(0
 /* === NO TOP BAR: CODE + 3D ONLY === */
 header,#sidebar,.gh,.hero,.previewbar,.subbar,.topbar{display:none!important}
 body{padding-top:0!important}
+
+/* === CODE LIKE 3D FORGE === */
+.previewbar{display:flex!important;align-items:center;gap:10px;background:#0d1117;border:1px solid rgba(0,229,255,.4);padding:8px 10px;margin:8px 0}
+.previewbar .addr{flex:1;color:#8be9ff;font:12px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pane{background:#0d1117;border:1px solid rgba(0,229,255,.45);box-shadow:0 0 18px rgba(0,229,255,.25)}
+.pane .tab,.tab{display:flex;align-items:center;gap:8px;background:#161b22;color:#e6edf3;padding:9px 12px;font:13px ui-monospace,Menlo,monospace;border-bottom:2px solid #22c55e}
+.pane .tab .x{margin-left:auto;opacity:.6}.pane .tab .expand{opacity:.7}
+textarea#src,textarea#modelSrc{width:100%;box-sizing:border-box;min-height:340px;background:#0d1117!important;color:#a5f3c5!important;
+ border:0!important;clip-path:none!important;padding:14px 14px 14px 52px!important;
+ font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;caret-color:#00ffaa;tab-size:2;resize:vertical;
+ background-image:linear-gradient(90deg,rgba(0,229,255,.10) 40px,transparent 40px),repeating-linear-gradient(180deg,transparent 0 21px,rgba(0,229,255,.05) 21px 22px)!important}
+textarea#modelSrc{min-height:170px}
+#runBtn,button.run{background:linear-gradient(180deg,#22c55e,#15803d)!important;color:#fff!important;border:1px solid #4ade80!important;
+ font-weight:800;letter-spacing:.1em;padding:.65em 1.6em!important;box-shadow:0 0 16px rgba(34,197,94,.65)!important;text-shadow:none}
+#runBtn:hover{box-shadow:0 0 26px rgba(34,197,94,.95)!important}
+.nbout,pre#out{background:#010409!important;color:#7dffcb!important;border:1px solid rgba(0,255,170,.45)!important;
+ font:14px/1.6 ui-monospace,Menlo,monospace;padding:14px;min-height:90px;white-space:pre-wrap}
 </style>
 </head>
 <body>
