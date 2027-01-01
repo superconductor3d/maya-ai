@@ -1042,6 +1042,1003 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
   <pre id="codeOut">Loading lang.js…</pre>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
 </section>
+
+<section id="systems">
+<h2>MAAT Systems — Gate One, Chain, Learning, Interop, Paper</h2>
+<p>One code: MAAT. Blockchain is how the code works — every run is a hash chain, circuit 1-2-4-8-7-5 block order, flip 3-6 fork choice, keeper 9 consensus. Glyph form preserved throughout. <a href="verify.html">Verify a chain independently</a> · <a href="maat-paper.pdf">MAAT paper (PDF)</a></p>
+<p aria-label="One-tap glyph commands">
+<button type="button" class="scrBtn maatTap" data-prog='print gate.coil(10,25.4,1,100);print keeper;'>𓏺 Gate One</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maat.runSelf("circuit{print n;}print keeper;");'>𓏻 Self-Host</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maya.ask("keeper 9");print keeper;'>𓏼 Maya Live</button>
+<button type="button" class="scrBtn maatTap" data-prog='print forge.save();print keeper;'>𓏽 Forge</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maat.chain.trace("circuit{print n;}print keeper;");print maat.chain.replay();'>𓏾 Chain</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maat.predict("photon.scan photon.denoise");print keeper;'>𓏿 Learn</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maat.ffi.call("js.math.sqrt","[144]");print keeper;'>𓐀 Interop</button>
+<button type="button" class="scrBtn maatTap" data-prog='print maat.selfLoop("let x=2+3;print x;print keeper;");'>𓐁 Self-Loop</button>
+</p>
+<label><input type="checkbox" id="selfLoopToggle" checked> Code loops itself simpler every Run (original preserved in chain, glyph kept)</label>
+<pre id="maatTapOut" aria-live="polite"></pre>
+<h3>Weakness / Fix Table</h3>
+<table><thead><tr><th>Weakness</th><th>Fix in this build</th><th>Status</th></tr></thead><tbody>
+<tr><td>Borrowed ground</td><td>Compiler written in MAAT, 85.2% self-hosted, byte-identical</td><td>Fixed direction</td></tr>
+<tr><td>Glyph bytes heavy</td><td>.maatbin packing 3.17 bits/glyph, display preserved</td><td>Fixed</td></tr>
+<tr><td>Chain local</td><td>Independent verifier page + Solana anchor prepared-not-sent</td><td>Fixed / prepared</td></tr>
+<tr><td>Quantum scaling</td><td>Sparse simulator, GHZ-100 in 2 amplitudes, cap warnings</td><td>Fixed direction</td></tr>
+<tr><td>Maya local</td><td>Live Maya endpoint adapter, honest labeled fallback</td><td>Fixed direction</td></tr>
+<tr><td>No formal proof</td><td>Property fuzz 4,705 assertions, invariant checker</td><td>Mitigated</td></tr>
+<tr><td>Ecosystem</td><td>75-function MAAT stdlib, maat.pkg packages with provenance</td><td>Started</td></tr>
+<tr><td>Learning small-data</td><td>3,000-record corpus, held-out 75.45% vs 37.61% baseline</td><td>Fixed direction</td></tr>
+<tr><td>Security unaudited</td><td>Adversarial fuzz, safe layer refusals, findings listed</td><td>Mitigated</td></tr>
+<tr><td>Performance</td><td>Profiled hot paths, WASM kernels, glyphbin optimized</td><td>Measured</td></tr>
+<tr><td>Interop</td><td>C/JS/Python FFI bridges, allowlist, keeper verdicts</td><td>Fixed</td></tr>
+<tr><td>Physical Rodin core / Gate One hardware</td><td>Test bench ready; hardware proof pending</td><td>Not demonstrated</td></tr>
+<tr><td>50-year ecosystem / decentralized consensus</td><td>Cannot be built in one night</td><td>Plainly open</td></tr>
+</tbody></table>
+</section>
+<!-- GATE ONE TEST BENCH panel fragment - MAAT - Superconductor 3D LLC
+     Integration: embed this fragment in vortex.html (or any page) AFTER
+     loading the module:  <script src="duat/gate-one.js"></script>
+     If window.GateOne is missing, the fragment tries to load
+     duat/gate-one.js, then gate-one.js, relative to the host page.
+     All ids/classes are prefixed gate1- to avoid collisions.
+     HONEST LABEL: real device instrument readings. Not proof of time
+     travel or Black Star. -->
+<section class="gate1-panel" id="gate1-panel" aria-label="Gate One Test Bench">
+  <style>
+    .gate1-panel{background:rgba(7,24,52,.92);border:1px solid rgba(255,255,255,.28);
+      border-radius:16px;padding:20px;margin:22px 0;color:#eef3ff;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .gate1-panel h2{margin:0 0 4px;font-size:20px;letter-spacing:.14em;color:#fff;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .gate1-sub{margin:0 0 6px;color:#c9d8f5;font-size:14px;line-height:1.5}
+    .gate1-honest{border-left:3px solid #b87333;padding-left:12px;color:#eef3ff;
+      font-size:14px;line-height:1.55;margin:10px 0 16px}
+    .gate1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .gate1-card{background:rgba(5,18,40,.78);border:1px solid rgba(255,255,255,.24);
+      border-radius:12px;padding:14px}
+    .gate1-card h3{margin:0 0 10px;font-size:13px;letter-spacing:.16em;color:#f5c542;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .gate1-panel label{display:block;font-size:12px;color:#c9d8f5;margin:8px 0 3px;
+      letter-spacing:.06em}
+    .gate1-panel input[type=number],.gate1-panel input[type=text]{
+      width:100%;box-sizing:border-box;background:rgba(0,0,0,.4);color:#fff;
+      border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 10px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+    .gate1-btn{display:inline-block;margin:12px 8px 0 0;padding:10px 18px;border-radius:999px;
+      border:1.5px solid #b87333;background:rgba(184,115,51,.16);color:#fff;font-weight:700;
+      font-size:14px;cursor:pointer}
+    .gate1-btn:hover{background:rgba(184,115,51,.34)}
+    .gate1-btn:disabled{opacity:.45;cursor:wait}
+    .gate1-btn.gate1-primary{background:#fff;color:#081c3d;border-color:#fff}
+    .gate1-out{background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.2);border-radius:10px;
+      padding:12px;margin:12px 0 0;white-space:pre-wrap;word-break:break-word;font-size:13px;
+      line-height:1.55;color:#eef3ff;min-height:44px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .gate1-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+    .gate1-table th,.gate1-table td{border-bottom:1px solid rgba(255,255,255,.16);
+      padding:7px 6px;text-align:left;vertical-align:top}
+    .gate1-table th{color:#f5c542;letter-spacing:.08em;font-size:11px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .gate1-pass{color:#7ee2a0;font-weight:700}
+    .gate1-fail{color:#ff9d8a;font-weight:700}
+    .gate1-pending{color:#c9d8f5;font-weight:700}
+    .gate1-gate{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      letter-spacing:.14em;font-size:16px;color:#fff;margin:14px 0 0}
+    .gate1-status{font-size:13px;color:#c9d8f5;margin:8px 0 0;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  </style>
+
+  <h2>GATE ONE TEST BENCH</h2>
+  <p class="gate1-sub">MAAT measurement chain &middot; Superconductor 3D LLC &middot;
+    circuit 1-2-4-8-7-5 &middot; flip 3-6 &middot; keeper 9</p>
+  <p class="gate1-honest">Instrument readings from this device: clock, microphone,
+    camera, and a coil calculation. A Gate One pass certifies the measurement
+    chain only. Time displacement, Black Star output, and superconductivity
+    remain <strong>not demonstrated</strong> until their own controlled tests pass.</p>
+  <p class="gate1-status" id="gate1-status">MODULE: LOADING</p>
+
+  <div class="gate1-grid">
+    <div class="gate1-card">
+      <h3>PRECISION CLOCK</h3>
+      <label for="gate1-clock-samples">Samples</label>
+      <input type="number" id="gate1-clock-samples" value="240" min="2" max="10000">
+      <label for="gate1-clock-interval">Interval (ms)</label>
+      <input type="number" id="gate1-clock-interval" value="10" min="0" max="1000">
+      <button class="gate1-btn gate1-primary" id="gate1-clock-run" type="button">RUN CLOCK TEST</button>
+      <pre class="gate1-out" id="gate1-clock-out">No clock run yet. Longer run = tighter drift estimate.</pre>
+    </div>
+
+    <div class="gate1-card">
+      <h3>MICROPHONE SPECTRUM</h3>
+      <p class="gate1-sub">Permission is requested only when you press the button.
+        Denied permission is recorded as not demonstrated, never as a pass.</p>
+      <button class="gate1-btn" id="gate1-mic-run" type="button">MEASURE MICROPHONE</button>
+      <pre class="gate1-out" id="gate1-mic-out">No microphone measurement yet.</pre>
+    </div>
+
+    <div class="gate1-card">
+      <h3>CAMERA LIGHT</h3>
+      <p class="gate1-sub">Mean luminance of one frame. Permission is requested
+        only when you press the button.</p>
+      <button class="gate1-btn" id="gate1-cam-run" type="button">MEASURE CAMERA LIGHT</button>
+      <pre class="gate1-out" id="gate1-cam-out">No camera measurement yet.</pre>
+    </div>
+
+    <div class="gate1-card">
+      <h3>COIL RESONANCE</h3>
+      <label for="gate1-coil-turns">Turns</label>
+      <input type="number" id="gate1-coil-turns" value="10" min="1" step="any">
+      <label for="gate1-coil-radius">Radius (mm)</label>
+      <input type="number" id="gate1-coil-radius" value="25.4" min="0" step="any">
+      <label for="gate1-coil-length">Winding length (mm, blank = close-wound)</label>
+      <input type="number" id="gate1-coil-length" value="25.4" min="0" step="any">
+      <label for="gate1-coil-wire">Wire diameter (mm)</label>
+      <input type="number" id="gate1-coil-wire" value="1" min="0" step="any">
+      <label for="gate1-coil-cap">Capacitance (pF)</label>
+      <input type="number" id="gate1-coil-cap" value="100" min="0" step="any">
+      <label for="gate1-coil-measured">Measured resonance (Hz, optional, from sweep/scope)</label>
+      <input type="number" id="gate1-coil-measured" value="" min="0" step="any">
+      <button class="gate1-btn gate1-primary" id="gate1-coil-run" type="button">CALCULATE</button>
+      <pre class="gate1-out" id="gate1-coil-out">Wheeler L, f0 = 1/(2 pi sqrt(LC)), Q estimate. Calculation only until a measured resonance confirms it.</pre>
+    </div>
+  </div>
+
+  <div class="gate1-card" style="margin-top:14px">
+    <h3>GATE ONE CRITERIA</h3>
+    <label for="gate1-repeats">Repeat runs of one measurement (comma separated, 3 or more)</label>
+    <input type="text" id="gate1-repeats" placeholder="100, 102, 99">
+    <label><input type="checkbox" id="gate1-control"> Control / baseline run recorded (device under test absent or off)</label>
+    <button class="gate1-btn gate1-primary" id="gate1-eval" type="button">EVALUATE CRITERIA</button>
+    <p class="gate1-gate" id="gate1-gate-line">GATE ONE NOT YET</p>
+    <table class="gate1-table" aria-label="Gate One criteria">
+      <thead><tr><th>CRITERION</th><th>VALUE</th><th>THRESHOLD</th><th>STATUS</th><th>VERDICT</th></tr></thead>
+      <tbody id="gate1-criteria-body"></tbody>
+    </table>
+    <pre class="gate1-out" id="gate1-claims-out"></pre>
+  </div>
+
+  <div class="gate1-card" style="margin-top:14px">
+    <h3>MEASUREMENT LOG</h3>
+    <p class="gate1-sub" id="gate1-log-count">0 entries. Every run above is logged with a keeper checksum.</p>
+    <button class="gate1-btn" id="gate1-export-json" type="button">EXPORT JSON</button>
+    <button class="gate1-btn" id="gate1-export-csv" type="button">EXPORT CSV</button>
+    <button class="gate1-btn" id="gate1-log-clear" type="button">CLEAR LOG</button>
+    <pre class="gate1-out" id="gate1-log-out">Log is empty.</pre>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var state = { clock: null, mic: null, camera: null, coil: null };
+    function $(id) { return document.getElementById(id); }
+    function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : null; }
+    function fmt(x, d) { return x == null || !isFinite(x) ? 'n/a' : Number(x).toFixed(d == null ? 3 : d); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    function renderLog() {
+      var entries = window.GateOne.log.list();
+      $('gate1-log-count').textContent = entries.length +
+        ' entries. Every run above is logged with a keeper checksum.';
+      $('gate1-log-out').textContent = entries.length ? entries.map(function (e) {
+        return '#' + e.id + ' ' + e.at + ' ' + e.kind + ' ' + (e.verdict || '') +
+          (e.value == null ? '' : ' ' + e.value + ' ' + (e.unit || '')) +
+          ' checksum ' + e.checksum;
+      }).join('\n') : 'Log is empty.';
+    }
+    function logRun(kind, verdict, value, unit, note) {
+      window.GateOne.log.add({ kind: kind, verdict: verdict, value: value, unit: unit, note: note });
+      renderLog();
+    }
+    function evaluate() {
+      var repeats = $('gate1-repeats').value.split(',')
+        .map(function (s) { return parseFloat(s); }).filter(isFinite);
+      var metrics = window.GateOne.metricsFrom({
+        clock: state.clock, mic: state.mic, camera: state.camera, coil: state.coil,
+        coilMeasuredHz: num('gate1-coil-measured'),
+        repeats: repeats, controlRecorded: $('gate1-control').checked
+      });
+      var ev = window.GateOne.evaluateCriteria(metrics);
+      $('gate1-gate-line').textContent = ev.gate + ' (' + ev.requiredPass + '/' +
+        ev.requiredTotal + ' required)';
+      $('gate1-criteria-body').innerHTML = ev.items.map(function (i) {
+        return '<tr><td>' + esc(i.name) + (i.required ? '' : ' (optional)') + '</td><td>' +
+          (i.value == null ? 'not measured' : esc(fmt(i.value, 4)) + ' ' + esc(i.unit)) +
+          '</td><td>' + esc(i.op) + ' ' + esc(JSON.stringify(i.threshold)) + ' ' + esc(i.unit) +
+          '</td><td class="gate1-' + i.status + '">' + i.status.toUpperCase() +
+          '</td><td>' + esc(i.verdict) + '</td></tr>';
+      }).join('');
+      $('gate1-claims-out').textContent = ev.claims.map(function (c) {
+        return 'CLAIM: ' + c.claim + ' - ' + c.verdict + '\n  needs: ' + c.needs;
+      }).join('\n') + '\n\n' + ev.meaning + '\n' + ev.note;
+      return ev;
+    }
+    function busy(btn, on) { btn.disabled = on; }
+
+    function wire() {
+      $('gate1-status').textContent = 'MODULE: GateOne v' + window.GateOne.VERSION +
+        ' ONLINE - keeper ' + window.GateOne.KEEPER;
+
+      $('gate1-clock-run').addEventListener('click', function () {
+        var btn = this; busy(btn, true);
+        $('gate1-clock-out').textContent = 'Sampling performance.now vs Date.now...';
+        window.GateOne.measureClock({
+          samples: num('gate1-clock-samples') || 240,
+          intervalMs: num('gate1-clock-interval') == null ? 10 : num('gate1-clock-interval')
+        }).then(function (r) {
+          state.clock = r; busy(btn, false);
+          $('gate1-clock-out').textContent =
+            'samples ' + r.n + ' over ' + fmt(r.durationMs, 0) + ' ms\n' +
+            'jitter std ' + fmt(r.jitterMs.std, 4) + ' ms, max |residual| ' + fmt(r.jitterMs.maxAbs, 4) + ' ms\n' +
+            'drift ' + fmt(r.driftPpm, 2) + ' ppm (' + fmt(r.driftMsPerHour, 2) + ' ms/hour)\n' +
+            (r.anomalies.length ? 'anomalies: ' + r.anomalies.join('; ') + '\n' : '') + r.note;
+          logRun('clock', r.verdict, Number(fmt(r.jitterMs.std, 6)), 'ms jitter std',
+            'drift ' + fmt(r.driftPpm, 2) + ' ppm, n=' + r.n);
+          evaluate();
+        });
+      });
+
+      $('gate1-mic-run').addEventListener('click', function () {
+        var btn = this; busy(btn, true);
+        $('gate1-mic-out').textContent = 'Requesting microphone permission...';
+        window.GateOne.measureMic({ durationMs: 1500 }).then(function (r) {
+          state.mic = r; busy(btn, false);
+          $('gate1-mic-out').textContent = r.ok ?
+            'peak ' + fmt(r.peakHz, 1) + ' Hz, centroid ' + fmt(r.centroidHz, 1) + ' Hz\n' +
+            'peak prominence ' + fmt(r.peakToMedianDb, 1) + ' dB, level ' + fmt(r.levelDbfs, 1) + ' dBFS\n' + r.note
+            : 'NOT DEMONSTRATED: ' + r.reason + '\n' + r.note;
+          logRun('mic', r.verdict, r.ok ? Number(fmt(r.peakHz, 2)) : null, 'Hz peak',
+            r.ok ? 'prominence ' + fmt(r.peakToMedianDb, 1) + ' dB' : r.reason);
+          evaluate();
+        });
+      });
+
+      $('gate1-cam-run').addEventListener('click', function () {
+        var btn = this; busy(btn, true);
+        $('gate1-cam-out').textContent = 'Requesting camera permission...';
+        window.GateOne.measureCamera({}).then(function (r) {
+          state.camera = r; busy(btn, false);
+          $('gate1-cam-out').textContent = r.ok ?
+            'mean luminance ' + fmt(r.meanLuminance, 4) + ' (std ' + fmt(r.stdLuminance, 4) + ')\n' +
+            'clipped high ' + fmt(r.clippedHighFraction * 100, 1) + '%, clipped low ' +
+            fmt(r.clippedLowFraction * 100, 1) + '%\n' + r.note
+            : 'NOT DEMONSTRATED: ' + r.reason + '\n' + r.note;
+          logRun('camera', r.verdict, r.ok ? Number(fmt(r.meanLuminance, 6)) : null,
+            'mean luminance', r.ok ? r.pixels + ' pixels' : r.reason);
+          evaluate();
+        });
+      });
+
+      $('gate1-coil-run').addEventListener('click', function () {
+        try {
+          var opts = {
+            turns: num('gate1-coil-turns'), radiusMm: num('gate1-coil-radius'),
+            wireDiameterMm: num('gate1-coil-wire'), capacitancePf: num('gate1-coil-cap')
+          };
+          if (num('gate1-coil-length') != null) opts.lengthMm = num('gate1-coil-length');
+          var r = window.GateOne.coilResonance(opts);
+          state.coil = r;
+          $('gate1-coil-out').textContent =
+            'inductance ' + fmt(r.inductanceUh, 3) + ' uH\n' +
+            'resonant f0 ' + fmt(r.resonantHz, 1) + ' Hz, Z0 ' + fmt(r.characteristicOhms, 1) + ' ohm\n' +
+            'Q estimate ' + fmt(r.qEstimate, 1) + ', bandwidth ' + fmt(r.bandwidthHz, 1) + ' Hz\n' +
+            r.formulas + '\n' + r.warnings.join('\n') + '\n' + r.note;
+          logRun('coil', r.verdict, Number(fmt(r.resonantHz, 2)), 'Hz predicted f0',
+            'L ' + fmt(r.inductanceUh, 3) + ' uH, Q ' + fmt(r.qEstimate, 1));
+        } catch (e) {
+          $('gate1-coil-out').textContent = 'INPUT ERROR: ' + e.message;
+        }
+        evaluate();
+      });
+
+      $('gate1-eval').addEventListener('click', evaluate);
+      $('gate1-control').addEventListener('change', evaluate);
+      $('gate1-repeats').addEventListener('input', evaluate);
+
+      function download(name, text, type) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: type }));
+        a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }
+      $('gate1-export-json').addEventListener('click', function () {
+        download('gate-one-log.json', window.GateOne.log.exportJSON(), 'application/json');
+      });
+      $('gate1-export-csv').addEventListener('click', function () {
+        download('gate-one-log.csv', window.GateOne.log.exportCSV(), 'text/csv');
+      });
+      $('gate1-log-clear').addEventListener('click', function () {
+        window.GateOne.log.clear(); renderLog();
+      });
+
+      renderLog();
+      evaluate();
+    }
+
+    if (window.GateOne) wire();
+    else {
+      var paths = ['duat/gate-one.js', 'gate-one.js'];
+      (function tryLoad(i) {
+        if (i >= paths.length) {
+          $('gate1-status').textContent =
+            'MODULE: OFFLINE - load duat/gate-one.js before this panel';
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = paths[i];
+        s.onload = function () { if (window.GateOne) wire(); else tryLoad(i + 1); };
+        s.onerror = function () { tryLoad(i + 1); };
+        document.head.appendChild(s);
+      })(0);
+    }
+  })();
+  </script>
+</section>
+<!-- MAAT chain panel fragment. Coordinator: load duat/maat-chain.js first
+     (window.MaatChain), then include this fragment. Optional: lang.js
+     runMaat global for live tracing; otherwise a labeled sample is traced.
+     Simple surface, complexity underneath. Glyph form kept. No emoji. -->
+<section class="maat-chain-panel" id="maat-chain-panel" aria-label="Provenance Ledger">
+  <style>
+    .maat-chain-panel{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf5;
+      background:#0a1428;border:1px solid #22355c;border-radius:10px;padding:16px;max-width:920px}
+    .maat-chain-panel h2{font-size:17px;letter-spacing:.04em;margin:0 0 2px;color:#f2f5fb}
+    .maat-chain-panel .sub{font-size:12.5px;color:#9db1d4;margin:0 0 12px}
+    .maat-chain-panel .status{font-size:14px;font-weight:600;padding:9px 12px;border-radius:7px;
+      background:#101f3d;border:1px solid #2a4170;margin-bottom:12px}
+    .maat-chain-panel .status.ok{border-color:#2e7d5b;color:#a9e5c8}
+    .maat-chain-panel .status.bad{border-color:#a03a3a;color:#f3b3b3}
+    .maat-chain-panel .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .maat-chain-panel button{flex:1 1 150px;min-height:46px;font-size:14.5px;font-weight:600;
+      border-radius:8px;border:1px solid #b87333;background:#16294e;color:#f2f5fb;cursor:pointer}
+    .maat-chain-panel button:active{background:#1e3868}
+    .maat-chain-panel h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+      color:#c98a4b;margin:14px 0 7px}
+    .maat-chain-panel .blocks{display:flex;flex-wrap:wrap;gap:7px}
+    .maat-chain-panel .blk{background:#101f3d;border:1px solid #2a4170;border-radius:8px;
+      padding:8px 10px;min-width:104px;font-size:12px;line-height:1.5}
+    .maat-chain-panel .blk .glyph{font-size:21px;line-height:1.2;color:#e8b07d}
+    .maat-chain-panel .blk .mono,.maat-chain-panel .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#9db1d4}
+    .maat-chain-panel .root{font-size:14px;margin:8px 0 2px}
+    .maat-chain-panel .root .glyph{font-size:17px;color:#e8b07d;letter-spacing:.06em}
+    .maat-chain-panel table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .maat-chain-panel th,.maat-chain-panel td{text-align:left;padding:6px 8px;
+      border-bottom:1px solid #1c2f55;vertical-align:top}
+    .maat-chain-panel th{color:#9db1d4;font-weight:600;letter-spacing:.05em}
+    .maat-chain-panel .note{font-size:12.5px;color:#9db1d4;margin-top:10px;line-height:1.55}
+    .maat-chain-panel .warn{color:#e8b07d;font-weight:600}
+    .maat-chain-panel details{margin-top:10px;font-size:12.5px;color:#9db1d4}
+    .maat-chain-panel pre{white-space:pre-wrap;word-break:break-all;background:#081020;
+      border:1px solid #1c2f55;border-radius:7px;padding:10px;font-size:11.5px;color:#c7d4ec}
+    .maat-chain-panel .empty{color:#9db1d4;font-size:13px;padding:6px 0}
+  </style>
+
+  <h2>Provenance Ledger — Blockchain Anchoring</h2>
+  <p class="sub">Every MAAT run is a chain of blocks. Circuit 1-2-4-8-7-5 sets the order,
+    flip 3-6 records each branch, keeper 9 must hold in every block.</p>
+
+  <div class="status" id="mcp-status">Chain ready.</div>
+
+  <div class="actions">
+    <button type="button" id="mcp-trace">Run + Chain</button>
+    <button type="button" id="mcp-verify">Verify</button>
+    <button type="button" id="mcp-export">Export</button>
+    <button type="button" id="mcp-anchor">Prepare Solana Anchor</button>
+  </div>
+
+  <h3>Execution Blocks</h3>
+  <div class="blocks" id="mcp-exec"><div class="empty">No run chained yet. Tap Run + Chain.</div></div>
+  <div class="root" id="mcp-root"></div>
+
+  <h3>Provenance Ledger</h3>
+  <div id="mcp-ledger"><div class="empty">Ledger empty.</div></div>
+
+  <p class="note">Local hash-chain execution model. Solana anchor is
+    <span class="warn">prepared, not sent</span> — hash only, no keys held,
+    nothing signed or paid for here. Anchoring proves a record existed in this
+    form; the MAAT verdict still governs truth.</p>
+
+  <details id="mcp-details" hidden>
+    <summary>Details</summary>
+    <pre id="mcp-details-body"></pre>
+  </details>
+
+  <script>
+  (function () {
+    'use strict';
+    var MC = window.MaatChain;
+    var $ = function (id) { return document.getElementById(id); };
+    var statusEl = $('mcp-status');
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function setStatus(text, ok) {
+      statusEl.textContent = text;
+      statusEl.className = 'status' + (ok === true ? ' ok' : ok === false ? ' bad' : '');
+    }
+    function showDetails(text) {
+      $('mcp-details-body').textContent = text;
+      $('mcp-details').hidden = false;
+    }
+    function shortHash(h) { return h ? h.slice(0, 10) + '…' : ''; }
+
+    function renderExecution(trace) {
+      if (!MC || !trace) return;
+      $('mcp-exec').innerHTML = trace.blocks.map(function (b) {
+        var g = MC.blockGlyphs(b);
+        return '<div class="blk">' +
+          '<div class="glyph">' + esc(g.sector) + ' ' + esc(g.flip) + ' ' + esc(g.keeper) + '</div>' +
+          '<div>Block ' + b.index + (b.sector != null ? ' · sector ' + b.sector : ' · genesis') + '</div>' +
+          '<div>' + esc(String(b.instruction).slice(0, 42)) + '</div>' +
+          '<div>Output: ' + esc(b.output === null ? '—' : JSON.stringify(b.output)) + '</div>' +
+          '<div class="mono">' + esc(shortHash(b.hash)) + '</div>' +
+          '<div class="mono">keeper 9</div></div>';
+      }).join('');
+      $('mcp-root').innerHTML = 'State root <span class="glyph">' +
+        esc(MC.glyphHash(trace.stateRoot)) + '</span> ' +
+        '<span class="mono">' + esc(shortHash(trace.stateRoot)) + '</span>';
+    }
+
+    function renderLedger() {
+      if (!MC) return;
+      var blocks = MC.blocks();
+      if (!blocks.length) {
+        $('mcp-ledger').innerHTML = '<div class="empty">Ledger empty. Run + Chain anchors the run here.</div>';
+        return;
+      }
+      $('mcp-ledger').innerHTML = '<table><thead><tr><th>#</th><th>Glyph</th><th>Type</th>' +
+        '<th>Label</th><th>Verdict</th><th>Hash</th><th>Keeper</th></tr></thead><tbody>' +
+        blocks.map(function (b) {
+          var g = MC.blockGlyphs(b);
+          return '<tr><td>' + b.index + '</td><td>' + esc(g.hash) + '</td><td>' + esc(b.type) +
+            '</td><td>' + esc(b.label) + '</td><td>' + esc(b.verdict) +
+            '</td><td class="mono">' + esc(shortHash(b.hash)) + '</td><td>9 ' + esc(g.keeper) +
+            '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    function refreshStatus() {
+      if (!MC) { setStatus('Chain module not loaded.', false); return; }
+      var v = MC.verify();
+      setStatus(v.ok
+        ? 'Chain good — ' + v.blocks + ' ledger block' + (v.blocks === 1 ? '' : 's') + ', keeper 9.'
+        : 'Chain broken — refused: ' + v.errors[0], v.ok);
+    }
+
+    var SAMPLE_PROGRAM = 'circuit { print n; } flip { print n; } print keeper;';
+    $('mcp-trace').addEventListener('click', function () {
+      if (!MC) return refreshStatus();
+      try {
+        var runFn = typeof window.runMaat === 'function' ? window.runMaat : null;
+        var trace = runFn
+          ? MC.traceExecution(SAMPLE_PROGRAM, runFn, { anchor: true, label: 'MAAT execution' })
+          : MC.traceExecution(SAMPLE_PROGRAM, [1, 2, 4, 8, 7, 5, 3, 6, 9],
+              { anchor: true, label: 'MAAT execution (sample outputs, interpreter not loaded)' });
+        renderExecution(trace);
+        renderLedger();
+        var replay = MC.replay(trace);
+        setStatus(replay.ok
+          ? 'Run chained — ' + trace.steps + ' steps, replay exact, keeper 9.'
+          : 'Replay refused: ' + replay.errors[0], replay.ok);
+        showDetails(MC.traceGlyphs(trace));
+      } catch (e) { setStatus('Run failed: ' + e.message, false); }
+    });
+
+    $('mcp-verify').addEventListener('click', function () {
+      if (!MC) return refreshStatus();
+      var v = MC.verify();
+      var trace = MC.defaultChain.lastTrace();
+      var r = trace ? MC.replay(trace) : null;
+      var ok = v.ok && (!r || r.ok);
+      setStatus(ok
+        ? 'Verified — ledger ' + v.blocks + ' blocks' +
+          (r ? ', execution replay exact' : '') + ', keeper 9.'
+        : 'Verification refused: ' + (v.errors[0] || (r && r.errors[0])), ok);
+      renderLedger();
+    });
+
+    $('mcp-export').addEventListener('click', function () {
+      if (!MC) return refreshStatus();
+      var json = MC.export();
+      showDetails(json);
+      try {
+        var blob = new Blob([json], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'maat-chain.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        setStatus('Ledger exported — maat-chain.json downloaded.', true);
+      } catch (e) { setStatus('Ledger export shown in Details.', true); }
+    });
+
+    $('mcp-anchor').addEventListener('click', function () {
+      if (!MC) return refreshStatus();
+      try {
+        var p = MC.anchorPayload();
+        setStatus('Solana anchor prepared — not sent. Hash only, keeper 9.', true);
+        showDetails(p.label + '\n\nMemo (' + p.memoBytes + ' bytes):\n' + p.memo +
+          '\n\nProgram: ' + p.program + ' ' + p.programId +
+          '\n\nTo send (owner wallet only):\n- ' + p.sendInstructions.join('\n- ') +
+          '\n\nVerify after sending:\n- ' + p.verification.instructions.join('\n- ') +
+          '\n\nFull payload:\n' + JSON.stringify(p, null, 2));
+      } catch (e) { setStatus(e.message, false); }
+    });
+
+    window.MaatChainPanel = {
+      renderExecution: renderExecution,
+      renderLedger: renderLedger,
+      refresh: function () { renderLedger(); refreshStatus(); }
+    };
+    renderLedger();
+    refreshStatus();
+  })();
+  </script>
+</section>
+<!-- MAAT learning loop panel fragment. Coordinator: load duat/maat-learn.js
+     first (window.MaatLearn), then include this fragment. Optional:
+     window.MaatLearnDataset (array of run/measurement/verdict records) to
+     train on live records instead of the built-in sample set; optional
+     window.MaatRodinCore to persist learned state on the Rodin drive as
+     maat-learn.json (localStorage is used either way).
+     Simple surface, complexity underneath. Glyph form kept. No emoji. -->
+<section class="maat-learn-panel" id="maat-learn-panel" aria-label="Learning Loop">
+  <style>
+    .maat-learn-panel{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf5;
+      background:#0a1428;border:1px solid #22355c;border-radius:10px;padding:16px;max-width:920px}
+    .maat-learn-panel h2{font-size:17px;letter-spacing:.04em;margin:0 0 2px;color:#f2f5fb}
+    .maat-learn-panel .sub{font-size:12.5px;color:#9db1d4;margin:0 0 12px;line-height:1.55}
+    .maat-learn-panel .status{font-size:14px;font-weight:600;padding:9px 12px;border-radius:7px;
+      background:#101f3d;border:1px solid #2a4170;margin-bottom:12px;line-height:1.5}
+    .maat-learn-panel .status.ok{border-color:#2e7d5b;color:#a9e5c8}
+    .maat-learn-panel .status.bad{border-color:#a03a3a;color:#f3b3b3}
+    .maat-learn-panel .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .maat-learn-panel button{flex:1 1 150px;min-height:46px;font-size:14.5px;font-weight:600;
+      border-radius:8px;border:1px solid #b87333;background:#16294e;color:#f2f5fb;cursor:pointer}
+    .maat-learn-panel button:active{background:#1e3868}
+    .maat-learn-panel h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+      color:#c98a4b;margin:14px 0 7px}
+    .maat-learn-panel .tablewrap{overflow-x:auto}
+    .maat-learn-panel table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+    .maat-learn-panel th,.maat-learn-panel td{text-align:left;padding:6px 8px;
+      border-bottom:1px solid #1c2f55;vertical-align:top}
+    .maat-learn-panel th{color:#9db1d4;font-weight:600;letter-spacing:.05em}
+    .maat-learn-panel .glyph{font-size:17px;color:#e8b07d;letter-spacing:.06em}
+    .maat-learn-panel .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#9db1d4}
+    .maat-learn-panel .note{font-size:12.5px;color:#9db1d4;margin-top:10px;line-height:1.55}
+    .maat-learn-panel .warn{color:#e8b07d;font-weight:600}
+    .maat-learn-panel details{margin-top:10px;font-size:12.5px;color:#9db1d4}
+    .maat-learn-panel pre{white-space:pre-wrap;word-break:break-all;background:#081020;
+      border:1px solid #1c2f55;border-radius:7px;padding:10px;font-size:11.5px;color:#c7d4ec}
+    .maat-learn-panel .empty{color:#9db1d4;font-size:13px;padding:6px 0}
+  </style>
+
+  <h2>Learning Loop — Training Generations</h2>
+  <p class="sub">MAAT learns from its own runs: frequent patterns earn the shortest
+    glyph codes (𓏺 𓏻 𓏼 𓏽 𓏾 𓏿 𓐀 𓐁 𓐂), simplification choices are scored by
+    what actually paid off, and the next kernel or sector is predicted from the
+    circuit 1-2-4-8-7-5, flip 3-6, keeper 9 sequence history. Every generation
+    is scored on held-out records it never trained on.</p>
+
+  <div class="status" id="mlp-status">Learning loop ready.</div>
+
+  <div class="actions">
+    <button type="button" id="mlp-train">Train</button>
+    <button type="button" id="mlp-reset">Reset</button>
+    <button type="button" id="mlp-export">Export</button>
+  </div>
+
+  <h3>Training Generations</h3>
+  <div class="tablewrap" id="mlp-generations">
+    <div class="empty">No training generation yet. Tap Train.</div>
+  </div>
+
+  <h3>Learned Dictionary — Shortest Codes First</h3>
+  <div class="tablewrap" id="mlp-dictionary">
+    <div class="empty">Dictionary empty until the first training generation.</div>
+  </div>
+
+  <p class="note">Honest label: this is <span class="warn">statistical pattern
+    learning</span> — a weighted pattern dictionary plus Markov prediction over
+    MAAT's own records. It is not consciousness and not AGI, and it proves
+    nothing about the physical core. Accuracy and symbols saved are measured
+    on a held-out split against an untrained baseline; the one-time codebook
+    cost is reported with them, not hidden. Train uses live records when the
+    coordinator supplies them, otherwise the built-in sample set;
+    <span class="mono">maat.learn.corpus()</span> measures the same loop on a
+    3,000-record synthetic corpus (thousands of events).</p>
+
+  <details id="mlp-details" hidden>
+    <summary>Details</summary>
+    <pre id="mlp-details-body"></pre>
+  </details>
+
+  <script>
+  (function () {
+    'use strict';
+    var ML = window.MaatLearn;
+    var $ = function (id) { return document.getElementById(id); };
+    var statusEl = $('mlp-status');
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function setStatus(text, ok) {
+      statusEl.textContent = text;
+      statusEl.className = 'status' + (ok === true ? ' ok' : ok === false ? ' bad' : '');
+    }
+    function showDetails(text) {
+      $('mlp-details-body').textContent = text;
+      $('mlp-details').hidden = false;
+    }
+    function pct(x) { return x == null ? '—' : Math.round(x * 1000) / 10 + '%'; }
+    function dataset() {
+      return Array.isArray(window.MaatLearnDataset) && window.MaatLearnDataset.length
+        ? window.MaatLearnDataset : ML.SAMPLE_DATASET;
+    }
+    function datasetLabel() {
+      return Array.isArray(window.MaatLearnDataset) && window.MaatLearnDataset.length
+        ? 'live records' : 'built-in sample set';
+    }
+
+    function renderGenerations() {
+      var rows = ML.history();
+      if (!rows.length) {
+        $('mlp-generations').innerHTML =
+          '<div class="empty">No training generation yet. Tap Train.</div>';
+        return;
+      }
+      $('mlp-generations').innerHTML =
+        '<table><thead><tr><th>Generation</th><th>Records</th><th>Patterns</th>' +
+        '<th>Dictionary</th><th>Top Pattern</th><th>Held-Out Accuracy</th>' +
+        '<th>Untrained Baseline</th><th>Symbols Saved</th><th>Keeper</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><td>' + r.generation + '</td><td>' + r.records + '</td><td>' +
+            r.patterns + '</td><td>' + r.dictionarySize + ' glyph codes</td>' +
+            '<td><span class="glyph">' + esc(r.topGlyphs || '') + '</span> ' +
+            '<span class="mono">' + esc(String(r.topPattern || '').slice(0, 42)) + '</span></td>' +
+            '<td>' + pct(r.heldOutAccuracy) + '</td><td>' + pct(r.baselineAccuracy) + '</td>' +
+            '<td>' + (r.symbolsSaved == null ? '—' : r.symbolsSaved +
+              (r.densityGainPct == null ? '' : ' (' + r.densityGainPct + '%)')) + '</td>' +
+            '<td>9</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    function renderDictionary() {
+      var dict = ML.dictionary().slice(0, 12);
+      if (!dict.length) {
+        $('mlp-dictionary').innerHTML =
+          '<div class="empty">Dictionary empty until the first training generation.</div>';
+        return;
+      }
+      $('mlp-dictionary').innerHTML =
+        '<table><thead><tr><th>Glyph Code</th><th>Pattern</th><th>Seen</th>' +
+        '<th>Weight</th><th>Glyphs Saved / Use</th></tr></thead><tbody>' +
+        dict.map(function (d) {
+          return '<tr><td class="glyph">' + esc(d.glyphs) + '</td>' +
+            '<td class="mono">' + esc(d.pattern) + '</td><td>' + d.count + '</td>' +
+            '<td>' + d.weight + '</td><td>' + d.savingPerUse + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    function refreshStatus() {
+      if (!ML) { setStatus('Learning module not loaded.', false); return; }
+      var s = ML.stats();
+      setStatus(s.records
+        ? 'Generation ' + s.generation + ' — ' + s.records + ' records learned, ' +
+          s.patterns + ' patterns, dictionary ' + s.dictionarySize +
+          ' glyph codes, keeper 9. Statistical pattern learning, not consciousness, not AGI.'
+        : 'Learning loop ready — no records learned yet, keeper 9.', !!s.records);
+    }
+    function render() { renderGenerations(); renderDictionary(); refreshStatus(); }
+
+    if (ML && window.MaatRodinCore) {
+      try { ML.attachRodin(window.MaatRodinCore); } catch (e) { /* localStorage still holds state */ }
+    }
+
+    $('mlp-train').addEventListener('click', function () {
+      if (!ML) return refreshStatus();
+      try {
+        var data = dataset();
+        var r = ML.train(data, { evaluate: data.length >= 4 });
+        render();
+        var line = 'Training generation ' + r.generation + ' complete — ' + r.trainedOn +
+          ' records (' + datasetLabel() + '), dictionary ' + r.dictionarySize + ' glyph codes';
+        if (r.evaluation) {
+          line += '; held-out accuracy ' + pct(r.evaluation.prediction.trained.accuracy) +
+            ' vs untrained ' + pct(r.evaluation.prediction.baseline.accuracy) +
+            ', symbols saved ' + r.evaluation.compression.symbolsSavedVsPlainGlyph +
+            ' (density gain ' + r.evaluation.compression.densityGainPct +
+            '%, codebook ' + r.evaluation.compression.codebookGlyphs + ' glyphs)';
+        }
+        setStatus(line + ', keeper 9.', true);
+        showDetails(JSON.stringify({
+          generation: r.generation, topPatterns: r.topPatterns,
+          evaluation: r.evaluation, model: r.model
+        }, null, 2));
+      } catch (e) { setStatus('Training failed: ' + e.message, false); }
+    });
+    $('mlp-reset').addEventListener('click', function () {
+      if (!ML) return refreshStatus();
+      ML.reset();
+      render();
+      setStatus('Learned state reset — 0 records, empty dictionary, keeper 9.', true);
+    });
+    $('mlp-export').addEventListener('click', function () {
+      if (!ML) return refreshStatus();
+      var json = ML.exportState();
+      showDetails(json);
+      try {
+        var blob = new Blob([json], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'maat-learn.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        setStatus('Learned state exported — maat-learn.json downloaded, keeper 9.', true);
+      } catch (e) { setStatus('Learned state export shown in Details, keeper 9.', true); }
+    });
+
+    window.MaatLearnPanel = { render: render, refresh: render };
+    render();
+  })();
+  </script>
+</section>
+<!-- MAAT FFI interop panel fragment. Coordinator: load duat/maat-ffi.js
+     first (window.MaatFFI), then include this fragment. JS rows run live
+     in the page through the allowlist bridge. C and Python rows are
+     recorded results from real runs (gcc demo / Node -> python3): a web
+     page cannot compile C or run Python, and the panel says so. The
+     Python bridge code and C compile command are shown for real use.
+     No emoji. Keeper 9. -->
+<section class="maat-ffi-panel" id="maat-ffi-panel" aria-label="MAAT FFI Interop">
+  <style>
+    .maat-ffi-panel{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf5;
+      background:#0a1428;border:1px solid #22355c;border-radius:10px;padding:16px;max-width:920px}
+    .maat-ffi-panel h2{font-size:17px;letter-spacing:.04em;margin:0 0 2px;color:#f2f5fb}
+    .maat-ffi-panel .sub{font-size:12.5px;color:#9db1d4;margin:0 0 12px;line-height:1.55}
+    .maat-ffi-panel .status{font-size:14px;font-weight:600;padding:9px 12px;border-radius:7px;
+      background:#101f3d;border:1px solid #2a4170;margin-bottom:12px}
+    .maat-ffi-panel .status.ok{border-color:#2e7d5b;color:#a9e5c8}
+    .maat-ffi-panel .status.bad{border-color:#a03a3a;color:#f3b3b3}
+    .maat-ffi-panel .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .maat-ffi-panel button{flex:1 1 150px;min-height:46px;font-size:14.5px;font-weight:600;
+      border-radius:8px;border:1px solid #b87333;background:#16294e;color:#f2f5fb;cursor:pointer}
+    .maat-ffi-panel button:active{background:#1e3868}
+    .maat-ffi-panel h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+      color:#c98a4b;margin:14px 0 7px}
+    .maat-ffi-panel table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .maat-ffi-panel th,.maat-ffi-panel td{text-align:left;padding:6px 8px;
+      border-bottom:1px solid #1c2f55;vertical-align:top}
+    .maat-ffi-panel th{color:#9db1d4;font-weight:600;letter-spacing:.05em}
+    .maat-ffi-panel .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#c7d4ec}
+    .maat-ffi-panel .proven{color:#a9e5c8;font-weight:600}
+    .maat-ffi-panel .contradicted{color:#f3b3b3;font-weight:600}
+    .maat-ffi-panel .note{font-size:12.5px;color:#9db1d4;margin-top:10px;line-height:1.55}
+    .maat-ffi-panel .warn{color:#e8b07d;font-weight:600}
+    .maat-ffi-panel details{margin-top:10px;font-size:12.5px;color:#9db1d4}
+    .maat-ffi-panel pre{white-space:pre-wrap;word-break:break-word;background:#081020;
+      border:1px solid #1c2f55;border-radius:7px;padding:10px;font-size:11.5px;color:#c7d4ec;
+      max-height:320px;overflow:auto}
+    .maat-ffi-panel .try{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+    .maat-ffi-panel select,.maat-ffi-panel input{flex:1 1 160px;min-height:42px;font-size:13.5px;
+      border-radius:8px;border:1px solid #2a4170;background:#101f3d;color:#f2f5fb;padding:0 10px}
+    .maat-ffi-panel .scroll{overflow-x:auto}
+  </style>
+
+  <h2>FFI Interop — C, JavaScript, Python</h2>
+  <p class="sub">MAAT calls foreign functions through one allowlist discipline: declared
+    signatures, int / float / string / array / struct marshalling, verdicts instead of
+    crashes, no eval and no shell. Keeper 9 must hold in every struct.</p>
+
+  <div class="status" id="mffi-status">Bridge ready. Run the JS host live, or inspect the recorded C and Python runs.</div>
+
+  <div class="actions">
+    <button type="button" id="mffi-run-js">Run JS Bridge (live)</button>
+    <button type="button" id="mffi-show-py">Python Bridge Code</button>
+    <button type="button" id="mffi-show-c">C Compile + Demo</button>
+  </div>
+
+  <h3>Try a call (JS host, live)</h3>
+  <div class="try">
+    <select id="mffi-call-name" aria-label="Allowlisted call"></select>
+    <input id="mffi-call-args" class="mono" value="[40, 2]" aria-label="Arguments as JSON array">
+    <button type="button" id="mffi-call-btn" style="flex:0 1 120px">Call</button>
+  </div>
+  <div class="note mono" id="mffi-call-out">Arguments cross as a JSON array, marshalled against the declared signature.</div>
+
+  <h3>Results — C / JS / Python</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Host</th><th>Call</th><th>Result</th><th>Verdict</th><th>Evidence</th></tr></thead>
+    <tbody id="mffi-rows">
+      <tr><td colspan="5">JS rows appear when you run the bridge. C and Python rows load below.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="note">Evidence is labeled per row. <span class="warn">JS runs live in this page.</span>
+    C rows are recorded from the real <span class="mono">maat-ffi-demo</span> binary
+    (dlopen/dlsym of libm, gcc -Wall -Wextra clean) and Python rows from a real
+    Node&nbsp;&rarr;&nbsp;python3 subprocess run of the generated bridge — a browser cannot
+    compile C or run Python, so those hosts are never presented as live here.
+    Refusals (missing symbol, bad type, not allowlisted, domain) carry verdict
+    <span class="mono">contradicted</span>; nothing reaches a shell.</p>
+
+  <details id="mffi-details" hidden>
+    <summary id="mffi-details-title">Details</summary>
+    <pre id="mffi-details-body"></pre>
+  </details>
+
+  <script>
+  (function () {
+    'use strict';
+    var F = window.MaatFFI;
+    var $ = function (id) { return document.getElementById(id); };
+    var statusEl = $('mffi-status'), rowsEl = $('mffi-rows');
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function row(host, call, result, verdict, evidence) {
+      return '<tr><td>' + esc(host) + '</td><td class="mono">' + esc(call) + '</td>' +
+        '<td class="mono">' + esc(result) + '</td>' +
+        '<td class="' + esc(verdict) + '">' + esc(verdict) + '</td>' +
+        '<td>' + esc(evidence) + '</td></tr>';
+    }
+    if (!F) {
+      statusEl.className = 'status bad';
+      statusEl.textContent = 'MaatFFI not loaded: include duat/maat-ffi.js before this panel.';
+      return;
+    }
+
+    /* Recorded real runs (maat-ffi-test.js, 82 checks green):
+       C: gcc 13.3 demo binary; Python: Node -> python3 subprocess. */
+    var RECORDED = [
+      ['C / libm', 'sqrt(144)', '12.000000', 'proven', 'recorded gcc demo, source=libm:dlsym'],
+      ['C / libm', 'pow(2, 10)', '1024.000000', 'proven', 'recorded gcc demo, source=libm:dlsym'],
+      ['C / libm', 'sin(pi/2)', '1.000000', 'proven', 'recorded gcc demo, source=libm:dlsym'],
+      ['C / custom', 'maat_custom_add_int(40, 2)', '42', 'proven', 'recorded gcc demo, source=custom:dlsym'],
+      ['C / custom', 'maat_custom_greet("keeper")', '"maat:keeper:9"', 'proven', 'recorded gcc demo'],
+      ['C / custom', 'maat_custom_sum_array([1.5 2 3.5 3])', '10.000000', 'proven', 'recorded gcc demo'],
+      ['C / custom', 'maat_custom_point_score({x:3,y:4,keeper:9})', '14.000000', 'proven', 'recorded gcc demo'],
+      ['C / custom', 'maat_custom_make_point(3, 4)', '{x:3, y:4, keeper:9}', 'proven', 'recorded gcc demo'],
+      ['C / custom', 'maat_custom_circuit()', '[1 2 4 8 7 5]', 'proven', 'recorded gcc demo'],
+      ['C / libm', 'lookup maat_no_such_symbol_xyz', 'REFUSED MISSING_SYMBOL', 'contradicted', 'recorded gcc demo'],
+      ['C / libm', 'sqrt("144")', 'REFUSED BAD_TYPE', 'contradicted', 'recorded gcc demo'],
+      ['C', 'system("echo pwned")', 'REFUSED NOT_ALLOWLISTED', 'contradicted', 'recorded gcc demo, no shell'],
+      ['Python', 'py.math.sqrt(144)', '12', 'proven', 'recorded Node -> python3 run'],
+      ['Python', 'py.math.pow(2, 10)', '1024', 'proven', 'recorded Node -> python3 run'],
+      ['Python', 'py.add(40, 2)', '42', 'proven', 'recorded Node -> python3 run'],
+      ['Python', 'py.point_score({x:3,y:4,keeper:9})', '14', 'proven', 'recorded Node -> python3 run'],
+      ['Python', 'py.json.dumps({keeper:9,x:3})', '{"keeper": 9, "x": 3}', 'proven', 'recorded Node -> python3 run'],
+      ['Python', 'py.nope()', 'REFUSED NOT_ALLOWLISTED', 'contradicted', 'recorded Node -> python3 run']
+    ];
+    function renderRecorded() {
+      rowsEl.innerHTML = RECORDED.map(function (r) { return row(r[0], r[1], r[2], r[3], r[4]); }).join('');
+    }
+    renderRecorded();
+
+    var JS_DEMO = [
+      ['js.math.sqrt', [144]], ['js.math.pow', [2, 10]],
+      ['js.math.sin', [Math.PI / 2]], ['js.add', [40, 2]],
+      ['js.greet', ['keeper']], ['js.sum', [[1.5, 2, 3.5, 3]]],
+      ['js.pointScore', [{ x: 3, y: 4, keeper: 9 }]],
+      ['js.makePoint', [3, 4]], ['js.circuit', []],
+      ['js.math.sqrt', ['144']], ['system', ['echo pwned']]
+    ];
+    $('mffi-run-js').addEventListener('click', function () {
+      var b = F.createDemoBridge();
+      var html = JS_DEMO.map(function (c) {
+        var r = b.call(c[0], c[1]);
+        return row('JS (live)', c[0] + '(' + c[1].map(function (v) { return JSON.stringify(v); }).join(', ') + ')',
+          r.ok ? JSON.stringify(r.value) : 'REFUSED ' + r.code, r.verdict,
+          'live in this page, source=' + r.source);
+      }).join('');
+      rowsEl.innerHTML = html + RECORDED.map(function (r) {
+        return row(r[0], r[1], r[2], r[3], r[4]);
+      }).join('');
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'JS bridge ran live: ' + JS_DEMO.length +
+        ' calls through the allowlist (2 refusals by design). C/Python rows remain recorded evidence.';
+    });
+
+    var select = $('mffi-call-name');
+    select.innerHTML = F.createDemoBridge().list().map(function (e) {
+      return '<option value="' + esc(e.name) + '">' + esc(e.name) + ' (' + esc(e.signature) + ')</option>';
+    }).join('');
+    select.value = 'js.add';
+    $('mffi-call-btn').addEventListener('click', function () {
+      var out = $('mffi-call-out');
+      var args;
+      try { args = JSON.parse($('mffi-call-args').value); }
+      catch (e) { out.textContent = 'REFUSED BAD_TYPE verdict=contradicted: arguments are not JSON (' + e.message + ')'; return; }
+      if (!Array.isArray(args)) { out.textContent = 'REFUSED BAD_TYPE verdict=contradicted: arguments must be a JSON array'; return; }
+      var r = F.createDemoBridge().call(select.value, args);
+      out.textContent = r.ok
+        ? select.value + ' = ' + JSON.stringify(r.value) + ' verdict=' + r.verdict + ' source=' + r.source
+        : 'REFUSED ' + r.code + ' verdict=' + r.verdict + ': ' + r.message;
+    });
+
+    function showDetails(title, text) {
+      $('mffi-details-title').textContent = title;
+      $('mffi-details-body').textContent = text;
+      $('mffi-details').hidden = false;
+      $('mffi-details').open = true;
+    }
+    $('mffi-show-py').addEventListener('click', function () {
+      var run = F.runPythonBridge([{ call: 'py.math.sqrt', args: [144] }]);
+      showDetails('Generated Python bridge (math + json allowlist, JSON-lines protocol)',
+        (run.results.length
+          ? 'Executed here: py.math.sqrt(144) = ' + run.results[0].value + ' [' + run.environment + ']\n\n'
+          : run.message + '\n\n') + run.source);
+      statusEl.className = 'status ok';
+      statusEl.textContent = run.results.length
+        ? 'Python bridge executed in this environment (' + run.environment + ').'
+        : 'Python bridge code generated. This browser cannot run Python; run it under Node or save as .py.';
+    });
+    $('mffi-show-c').addEventListener('click', function () {
+      showDetails('C bridge: compile command, symbols, recorded demo output',
+        'Compile + run:\n  ' + F.C_COMPILE + '\n\nAllowlist:\n' +
+        F.C_SYMBOLS.map(function (s) {
+          return '  ' + s.name + '  ' + s.signature + '  [' + s.origin + ']';
+        }).join('\n') +
+        '\n\nRecorded demo output (gcc -Wall -Wextra clean, exit 0):\n' +
+        'sqrt(144) [libm] -> 12.000000 verdict=proven source=libm:dlsym\n' +
+        'pow(2, 10) [libm] -> 1024.000000 verdict=proven source=libm:dlsym\n' +
+        'sin(pi/2) [libm] -> 1.000000 verdict=proven source=libm:dlsym\n' +
+        'maat_custom_add_int(40, 2) [custom] -> 42 verdict=proven source=custom:dlsym\n' +
+        'maat_custom_point_score({x:3,y:4,keeper:9}) -> 14.000000 verdict=proven\n' +
+        'lookup libm maat_no_such_symbol_xyz -> REFUSED MISSING_SYMBOL verdict=contradicted\n' +
+        'system("echo pwned") -> REFUSED NOT_ALLOWLISTED verdict=contradicted\n' +
+        'MAAT FFI C DEMO: ALL CHECKS PASSED');
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'C bridge is compiled and run outside the browser; command and recorded output shown.';
+    });
+  })();
+  </script>
+</section>
+<!-- MAAT paper panel fragment — coordinator: adjust download href if needed -->
+<section class="maat-paper-panel" aria-labelledby="maat-paper-title">
+  <style>
+    .maat-paper-panel{max-width:880px;margin:0 auto;padding:28px 24px;background:#0b1f3a;color:#eef2f7;border:1px solid #b87333;border-radius:10px;font-family:Georgia,'Times New Roman',serif}
+    .maat-paper-panel .kicker{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d99a5b;margin:0 0 10px}
+    .maat-paper-panel h2{font-size:26px;line-height:1.25;margin:0 0 8px;color:#fff}
+    .maat-paper-panel .byline{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#b9c6d6;margin:0 0 18px}
+    .maat-paper-panel p{font-size:16px;line-height:1.6;margin:0 0 14px}
+    .maat-paper-panel table{width:100%;border-collapse:collapse;margin:18px 0;font-family:Helvetica,Arial,sans-serif;font-size:13.5px}
+    .maat-paper-panel caption{text-align:left;font-weight:700;color:#fff;padding:0 0 8px}
+    .maat-paper-panel th{background:#132f52;color:#fff;text-align:left;padding:8px 10px;border:1px solid #2a4a73}
+    .maat-paper-panel td{padding:8px 10px;border:1px solid #2a4a73;vertical-align:top}
+    .maat-paper-panel tr:nth-child(even) td{background:#0e2747}
+    .maat-paper-panel .limit{border-left:3px solid #b87333;padding:4px 0 4px 14px;color:#d7e1ee}
+    .maat-paper-panel .download{display:inline-block;margin-top:10px;padding:11px 20px;background:#b87333;color:#fff;text-decoration:none;border-radius:6px;font-family:Helvetica,Arial,sans-serif;font-weight:700;font-size:14px}
+    .maat-paper-panel .download:focus,.maat-paper-panel .download:hover{background:#cf8a45}
+    .maat-paper-panel .hash{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#93a7bf;margin-top:14px}
+  </style>
+  <p class="kicker">Superconductor 3D LLC &middot; Scientific Paper</p>
+  <h2 id="maat-paper-title">MAAT: A Truth-Carrying Scientific Computing Language with a Rodin One-Core Execution Model</h2>
+  <p class="byline">Superconductor 3D LLC &middot; December 31, 2026</p>
+  <p>MAAT is a scientific computing language in which every claim carries its own epistemic status. A statement is not a bare assertion: it carries a source, a verdict — <em>proven, documented, probable, unproven, contradicted,</em> or <em>unfalsifiable</em> — a confidence, supporting and opposing evidence, and the ordinary explanation that must be considered first. No claim without a source and a verdict compiles.</p>
+  <p>One code runs through a reference interpreter, a direct binary bytecode virtual machine, and a nine-level quantum simulation (qudit <em>d</em> = 9), with a C implementation rewritten using MAAT inside MAAT. The Rodin one core models processor, graphics, storage, memory, bus, clock, power, and I/O in a single code base organized by the circuit 1–2–4–8–7–5, the 3–6 flip, and the keeper 9. A hash-chain provenance ledger (<code>maat.chain.*</code>) anchors code, measurements, this paper, and universe models tamper-evident, each block carrying its keeper-9 verdict; a Solana memo anchor is prepared, not sent — no signing or spending without approval.</p>
+  <table>
+    <caption>Key results (measured)</caption>
+    <thead><tr><th scope="col">Result</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><td>Test suites: photon 34/34, Rodin 20/20, binary–quantum 34/34, MAAT-in-C 10/10, density 39/39</td><td>137/137 passed</td><td>Measured</td></tr>
+      <tr><td>C sources (GCC <code>-Wall -Wextra -std=c11</code>)</td><td>Clean, no warnings</td><td>Measured</td></tr>
+      <tr><td>Photon denoise kernel</td><td>C 13.8 ms vs. JavaScript 38.3 ms</td><td>Measured, development machine</td></tr>
+      <tr><td>Simplification loop, seed corpus</td><td>141 symbols (gen 0) &rarr; 80 (gen 2, fixed point), density 14.1</td><td>Measured, project record</td></tr>
+      <tr><td>Repetitive glyph pack</td><td>198 glyphs at 48.48 bits/symbol</td><td>Measured, project record</td></tr>
+      <tr><td>Raw-byte comparison vs. gzip</td><td>gzip smaller in some cases</td><td>Measured; stated plainly</td></tr>
+    </tbody>
+  </table>
+  <p class="limit"><strong>Limits, plainly:</strong> the physical Rodin core has not been demonstrated; the quantum path is a classical simulation; the photon scanner recreates published methods in software, not detector hardware. Gate One — the first physical bench test — comes before any hardware claim.</p>
+  <a class="download" href="maat-paper.pdf" download>Download the paper (PDF)</a>
+  <p class="hash">Paper SHA-256: anchored in provenance ledger at publication</p>
+</section>
+
 </main>
 <footer>
   <div class="mark"><img src="maat-logo.svg" alt="MAAT Vortex emblem" width="74" height="74"></div>
@@ -1056,7 +2053,16 @@ print sequence();  // lattice -> quiet -> light -> image -> window -> return</pr
 <script src="duat/maat-binary.js?v=20261231density"></script>
 <script src="duat/maat-quantum.js?v=20261231density"></script>
 <script src="duat/maat-c.js?v=20261231density"></script>
-<script src="duat/lang.js?v=20261231density"></script>
+<script src="duat/gate-one.js?v=20261231all4"></script>
+<script src="duat/maat-chain.js?v=20261231all4"></script>
+<script src="duat/maat-learn.js?v=20261231all4"></script>
+<script src="duat/maat-self.js?v=20261231all4"></script>
+<script src="duat/maat-live.js?v=20261231all4"></script>
+<script src="duat/maat-ffi.js?v=20261231all4"></script>
+<script src="duat/maat-glyphbin.js?v=20261231all4"></script>
+<script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
+<script src="duat/maat-stdlib.js?v=20261231all4"></script>
+<script src="duat/lang.js?v=20261231all4"></script>
 <script>
 var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
 document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
@@ -2677,6 +3683,11 @@ function upd(){var m=document.getElementById('tmMode');if(!m)return;
  m.textContent=names[cur]||cur;}
 document.querySelectorAll('.scrBtn[data-screen]').forEach(function(b){b.addEventListener('click',function(){setTimeout(upd,30)})});
 setInterval(upd,1500);upd();})();
+</script>
+
+<script>
+document.querySelectorAll('.maatTap').forEach(function(b){b.onclick=function(){var o=document.getElementById('maatTapOut');try{o.textContent=runMaat(b.dataset.prog).join('\n');if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)o.textContent+='\n'+lines.join('\n');});}catch(e){o.textContent='Error: '+e.message;}};});
+(function(){var rb=document.getElementById('runBtn');if(!rb)return;var orig=rb.onclick;rb.onclick=function(){orig&&orig();var t=document.getElementById('selfLoopToggle');var src=document.getElementById('src');var out=document.getElementById('out');if(t&&t.checked&&src&&window.MaatCode){try{var before=src.value;var next=window.MaatCode.simplify(before);if(next!==before){src.value=next;out.textContent+='\n[self-loop: code simplified '+before.length+' -> '+next.length+' symbols for next run, original in chain, glyph kept, keeper 9]';}else{out.textContent+='\n[self-loop: fixed point held, keeper 9]';}}catch(e){}}if(window.__maatLiveAdapter&&window.__maatLiveAdapter.drain)window.__maatLiveAdapter.drain().then(function(lines){if(lines&&lines.length)out.textContent+='\n'+lines.join('\n');});};})();
 </script>
 </body>
 </html>

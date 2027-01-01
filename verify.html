@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAAT Chain Verifier — Independent Verification</title>
+<meta name="description" content="Standalone offline verifier for MAAT provenance ledgers (maat-chain/1) and execution chains (maat-execution-chain/1). Keeper 9.">
+<style>
+  :root{
+    --bg:#071224; --panel:#0b1b33; --panel2:#0e2242; --line:#1e3a63;
+    --text:#e8eef7; --muted:#9db4d4; --copper:#e8b07d; --copper2:#c98a4b;
+    --ok:#3ecf8e; --bad:#ff6b6b; --warn:#ffcf6b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;color:var(--text);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      linear-gradient(rgba(60,110,180,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(60,110,180,.07) 1px,transparent 1px),
+      var(--bg);
+    background-size:28px 28px,28px 28px,auto;
+  }
+  header{border-bottom:2px solid var(--copper2);background:rgba(7,18,36,.92)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+  header .wrap{padding-top:22px;padding-bottom:18px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--copper);text-transform:uppercase}
+  h1{margin:6px 0 4px;font-size:30px;line-height:1.15;font-weight:700}
+  .sub{color:var(--muted);max-width:820px;margin:0}
+  main .wrap{padding-top:20px;padding-bottom:44px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 18px}
+  h2{margin:0 0 10px;font-size:18px}
+  h2 .glyph{color:var(--copper);font-weight:400}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted)} .small{font-size:13.5px}
+  .mono{font-family:var(--mono);word-break:break-all}
+  .glyph{color:var(--copper);letter-spacing:.04em}
+  label{display:block;font-weight:600;margin:0 0 6px}
+  textarea{
+    width:100%;min-height:190px;resize:vertical;border-radius:8px;
+    border:1px solid var(--line);background:#05101f;color:var(--text);
+    font-family:var(--mono);font-size:13px;line-height:1.45;padding:12px;
+  }
+  textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+  input[type="text"]{
+    width:100%;border-radius:8px;border:1px solid var(--line);
+    background:#05101f;color:var(--text);font-family:var(--mono);font-size:13px;padding:10px 12px;
+  }
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr} h1{font-size:24px}}
+  button{
+    appearance:none;border:1px solid var(--copper2);border-radius:8px;cursor:pointer;
+    background:var(--copper2);color:#14100a;font-weight:700;font-size:15px;padding:10px 18px;
+  }
+  button.secondary{background:transparent;color:var(--copper)}
+  button:hover{filter:brightness(1.1)}
+  .drop-hint{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:13.5px;margin-top:12px}
+  body.dragover .drop-hint{border-color:var(--copper);color:var(--copper)}
+  .verdict{border-radius:10px;padding:18px;border:1px solid var(--line);background:var(--panel2)}
+  .verdict .big{font-size:26px;font-weight:800;letter-spacing:.04em}
+  .verdict.ok{border-color:var(--ok)} .verdict.ok .big{color:var(--ok)}
+  .verdict.bad{border-color:var(--bad)} .verdict.bad .big{color:var(--bad)}
+  .kv{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;margin-top:12px;font-size:14.5px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0}
+  @media (max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+  ul.checks{list-style:none;margin:0;padding:0}
+  ul.checks li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+  ul.checks li:last-child{border-bottom:0}
+  .tag{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;
+    border:1px solid currentColor;border-radius:20px;padding:1px 8px;white-space:nowrap;margin-top:2px}
+  .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)} .tag.warn{color:var(--warn)}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+  th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  tr.badrow td{background:rgba(255,107,107,.07)}
+  pre.glyphtext{
+    background:#05101f;border:1px solid var(--line);border-radius:8px;padding:14px;
+    overflow-x:auto;font-size:17px;line-height:1.7;color:var(--copper);margin:0;white-space:pre;
+  }
+  .err{color:var(--bad)} .warntext{color:var(--warn)}
+  footer{color:var(--muted);font-size:13.5px;padding:0 0 36px}
+  [hidden]{display:none!important}
+  @media print{
+    body{background:#fff;color:#000} header,section,.verdict{background:#fff;border-color:#999}
+    .sub,.muted,.kv dt,th,footer{color:#333} button,textarea,.drop-hint{display:none}
+    .glyph,pre.glyphtext{color:#7a4a12;background:#fff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">|||||| MAAT CODE |||||| &middot; Independent Verifier</div>
+    <h1>MAAT Chain Verifier</h1>
+    <p class="sub">Paste or drop an exported MAAT chain JSON and verify it here, from first
+    principles. This page loads <strong>no libraries and no MAAT code</strong> &mdash; it
+    re-derives every hash itself (including a built-in SHA-256), so it works offline,
+    straight from a saved file (<span class="mono">file://</span>), with nothing sent anywhere.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section aria-labelledby="input-h">
+    <h2 id="input-h">Chain JSON</h2>
+    <p class="muted small">Accepts a provenance ledger (<span class="mono">maat-chain/1</span>, the
+    <span class="mono">maat-chain.json</span> export), an execution chain
+    (<span class="mono">maat-execution-chain/1</span>), or a bare array of blocks.</p>
+    <label for="chain-input">Paste exported chain JSON</label>
+    <textarea id="chain-input" spellcheck="false" autocomplete="off"
+      placeholder='{"format":"maat-chain/1","keeper":9,"blocks":[ ... ]}'></textarea>
+    <div class="drop-hint" id="drop-hint">Or drag &amp; drop a <span class="mono">.json</span> file anywhere on this page,
+      or <label for="file-input" style="display:inline;font-weight:400;text-decoration:underline;cursor:pointer">choose a file</label>.
+      <input type="file" id="file-input" accept=".json,application/json,text/plain" hidden></div>
+
+    <div class="grid2">
+      <div>
+        <label for="expected-head">Expected head hash <span class="muted">(optional)</span></label>
+        <input type="text" id="expected-head" spellcheck="false" autocomplete="off"
+          placeholder="head hash from a Solana memo / published record">
+      </div>
+      <div>
+        <label for="expected-root">Expected state root <span class="muted">(optional)</span></label>
+        <input type="text" id="expected-root" spellcheck="false" autocomplete="off"
+          placeholder="state root published elsewhere">
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:8px">A hash chain alone cannot detect a full rewrite or
+    truncation &mdash; anyone can recompute a fresh chain. Comparing the head / state root against a
+    value anchored outside the file (for example a Solana memo) is what closes that gap.</p>
+
+    <div class="row">
+      <button type="button" id="verify-btn">Verify chain</button>
+      <button type="button" class="secondary" id="sample-prov-btn">Load provenance sample</button>
+      <button type="button" class="secondary" id="sample-exec-btn">Load execution sample</button>
+      <button type="button" class="secondary" id="clear-btn">Clear</button>
+    </div>
+  </section>
+
+  <section id="result-section" aria-labelledby="result-h" hidden>
+    <h2 id="result-h">Verdict</h2>
+    <div class="verdict" id="verdict-box" aria-live="polite">
+      <div class="big" id="verdict-big"></div>
+      <p id="verdict-line" style="margin:6px 0 0"></p>
+      <dl class="kv" id="verdict-kv"></dl>
+    </div>
+
+    <h2 style="margin-top:22px">Checks</h2>
+    <ul class="checks" id="checks-list"></ul>
+
+    <div id="warnings-wrap" hidden>
+      <h2 style="margin-top:22px">Warnings</h2>
+      <ul class="checks" id="warnings-list"></ul>
+    </div>
+
+    <h2 style="margin-top:22px">Blocks <span class="glyph" id="blocks-glyph-note"></span></h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Glyph (sector / flip / keeper)</th><th>Detail</th>
+          <th>Hash</th><th>State root / record</th><th>Status</th>
+        </tr></thead>
+        <tbody id="blocks-body"></tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:22px">Native glyph form</h2>
+    <pre class="glyphtext" id="glyph-text"></pre>
+
+    <div class="row">
+      <button type="button" class="secondary" id="copy-report-btn">Copy verification report</button>
+      <span class="muted small" id="copy-note" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">What is checked</h2>
+    <ul class="checks">
+      <li><span class="tag ok">HASH</span><span>Every block hash is recomputed from its canonical
+        field encoding and compared. One altered character anywhere in a covered field breaks it.</span></li>
+      <li><span class="tag ok">LINK</span><span>Each <span class="mono">prevHash</span> must equal the
+        previous block&rsquo;s hash, back to the all-zero genesis link; indexes must run 0, 1, 2, &hellip;</span></li>
+      <li><span class="tag ok">KEEPER 9</span><span>The keeper invariant: every block, and the export
+        header, must carry keeper <strong>9</strong> <span class="glyph" id="keeper-glyph"></span>.
+        A block with keeper &ne; 9 is invalid.</span></li>
+      <li><span class="tag ok">CIRCUIT</span><span>Execution blocks must be produced in vortex circuit
+        order <span class="mono">1-2-4-8-7-5</span> with matching phases, flip register 3/6 in
+        sequence (unless a branch choice is recorded in the block).</span></li>
+      <li><span class="tag ok">STATE ROOT</span><span>The state root is re-folded from genesis over the
+        normalized outputs (sector, flip, keeper 9 in every fold) and compared per block and at the head.</span></li>
+      <li><span class="tag ok">GLYPH</span><span>The native nonary glyph form is recomputed from the
+        hashes and compared against any glyph block embedded in the export.</span></li>
+    </ul>
+    <p class="muted small" style="margin-top:12px">Honest limits: a <strong>documented</strong> verdict means the
+    file is internally hash-consistent &mdash; the records existed in this form when chained. It does not prove
+    the records&rsquo; claims are true; MAAT verdicts still govern truth. Blocks hashed with the
+    <span class="mono">fnv1a64-fallback</span> checksum (browser synchronous path) are flagged: a checksum
+    catches corruption, it is not a cryptographic hash. Local hash-chain execution model; public Solana
+    anchoring is prepared, not sent, by MAAT &mdash; anchoring is the owner&rsquo;s act with the owner&rsquo;s wallet.</p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">MAAT &middot; Jawanza Charles, Superconductor 3D LLC &middot; One code: MAAT &middot; Keeper 9.
+  This verifier is a single self-contained file: save it, open it offline, verify anywhere.</div>
+</footer>
+
+<script>
+/* MAAT-VERIFY-CORE-START
+   Independent MAAT chain verifier core. Deliberately shares no code with
+   duat/maat-chain.js: canonical encoding, output normalization, FNV-1a,
+   SHA-256 (pure JS, so file:// works without SubtleCrypto), state-root
+   folding and glyph encoding are all re-derived here from the format
+   specification (maat-chain/1, maat-execution-chain/1).
+   Extracted and tested by duat/maat-verify-test.js. */
+var MaatVerify = (function () {
+  'use strict';
+
+  var KEEPER = 9;
+  var CIRCUIT = [1, 2, 4, 8, 7, 5];
+  var PHASES = { 1: 0, 2: 60, 4: 120, 8: 180, 7: 240, 5: 300 };
+  var VERDICTS = ['proven', 'documented', 'probable', 'unproven', 'contradicted', 'unfalsifiable'];
+  var GENESIS_PREV = '0000000000000000000000000000000000000000000000000000000000000000';
+  var GLYPHS = ['𓏺', '𓏻', '𓏼', '𓏽', '𓏾', '𓏿', '𓐀', '𓐁', '𓐂'];
+  var ALGO_HEX_LEN = { 'sha256': 64, 'fnv1a64-fallback': 16, 'fnv1a32-fallback': 8 };
+
+  /* ---------- UTF-8 (manual: no TextEncoder dependency) ---------- */
+  function utf8Bytes(str) {
+    var out = [], s = String(str);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var c2 = s.charCodeAt(++i);
+        var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f),
+                 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  /* ---------- SHA-256, pure JS (FIPS 180-4) ---------- */
+  var SHA_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(str);
+    var bitLenHi = Math.floor(bytes.length / 0x20000000);
+    var bitLenLo = (bytes.length << 3) >>> 0;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push((bitLenHi >>> 24) & 255, (bitLenHi >>> 16) & 255,
+               (bitLenHi >>> 8) & 255, bitLenHi & 255,
+               (bitLenLo >>> 24) & 255, (bitLenLo >>> 16) & 255,
+               (bitLenLo >>> 8) & 255, bitLenLo & 255);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+             0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w = new Array(64), i, t;
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (i = 0; i < bytes.length; i += 64) {
+      for (t = 0; t < 16; t++) {
+        var j = i + t * 4;
+        w[t] = (bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3];
+      }
+      for (t = 16; t < 64; t++) {
+        var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3],
+          e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + SHA_K[t] + w[t]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0;
+      H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0;
+      H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) {
+      var hex = (x >>> 0).toString(16);
+      while (hex.length < 8) hex = '0' + hex;
+      return hex;
+    }).join('');
+  }
+
+  /* ---------- FNV-1a fallback checksums (labeled, never SHA-256) ---------- */
+  function fnv1a64(str) {
+    var h = 0xcbf29ce484222325n, prime = 0x100000001b3n, mask = 0xffffffffffffffffn;
+    var bytes = utf8Bytes(str);
+    for (var i = 0; i < bytes.length; i++) { h ^= BigInt(bytes[i]); h = (h * prime) & mask; }
+    var hex = h.toString(16);
+    while (hex.length < 16) hex = '0' + hex;
+    return hex;
+  }
+  function fnv1a32(str) {
+    var h = 0x811c9dc5, bytes = utf8Bytes(str);
+    for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+    var hex = h.toString(16);
+    while (hex.length < 8) hex = '0' + hex;
+    return hex;
+  }
+  function hashWithAlgo(str, algo) {
+    if (algo === 'sha256') return sha256Hex(str);
+    if (algo === 'fnv1a64-fallback') return fnv1a64(str);
+    if (algo === 'fnv1a32-fallback') return fnv1a32(str);
+    return null;
+  }
+
+  /* ---------- canonical encoding + output normalization ---------- */
+  function canonical(v) {
+    if (v === undefined || v === null) return 'null';
+    if (typeof v === 'number') {
+      if (Number.isNaN(v)) return '"NaN"';
+      if (!Number.isFinite(v)) return v > 0 ? '"Infinity"' : '"-Infinity"';
+      return JSON.stringify(v);
+    }
+    if (typeof v === 'bigint') return JSON.stringify(v.toString() + 'n');
+    if (typeof v === 'string' || typeof v === 'boolean') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    if (typeof v === 'object') {
+      return '{' + Object.keys(v).sort().map(function (k) {
+        return JSON.stringify(k) + ':' + canonical(v[k]);
+      }).join(',') + '}';
+    }
+    return JSON.stringify(String(v));
+  }
+  function normalizeOutput(v) {
+    if (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v))) v = Number(v);
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      var r = Math.round(v * 1e9) / 1e9;
+      return r === 0 ? 0 : r;
+    }
+    if (Array.isArray(v)) return v.map(normalizeOutput);
+    if (v && typeof v === 'object') {
+      var o = {};
+      Object.keys(v).sort().forEach(function (k) { o[k] = normalizeOutput(v[k]); });
+      return o;
+    }
+    return v === undefined ? null : v;
+  }
+
+  /* ---------- glyph form (native nonary, digit d -> GLYPHS[d]) ---------- */
+  function glyphNumber(n) {
+    n = Math.abs(Math.floor(Number(n) || 0));
+    if (n === 0) return GLYPHS[0];
+    var s = '';
+    while (n > 0) { s = GLYPHS[n % 9] + s; n = Math.floor(n / 9); }
+    return s;
+  }
+  function glyphHash(hex, count) {
+    var out = [], s = String(hex || '');
+    for (var i = 0; i + 1 < s.length && out.length < (count || 18); i += 2) {
+      var byte = parseInt(s.slice(i, i + 2), 16);
+      if (!Number.isNaN(byte)) out.push(GLYPHS[byte % 9]);
+    }
+    var groups = [];
+    for (var j = 0; j < out.length; j += 3) groups.push(out.slice(j, j + 3).join(''));
+    return groups.join(' ');
+  }
+  function blockGlyphs(b) {
+    return {
+      index: glyphNumber(b.index),
+      sector: b.sector == null ? glyphNumber(KEEPER) : GLYPHS[b.sector % 9],
+      flip: b.flip == null ? '' : GLYPHS[b.flip % 9],
+      keeper: glyphNumber(KEEPER),
+      hash: glyphHash(b.hash),
+      stateRoot: b.stateRoot ? glyphHash(b.stateRoot) : null,
+      recordHash: b.recordHash ? glyphHash(b.recordHash) : null
+    };
+  }
+
+  /* ---------- state root folding ---------- */
+  function genesisRoot(algo) { return hashWithAlgo('MAAT|keeper:9|genesis', algo); }
+  function foldRoot(prevRoot, output, stepIndex, algo) {
+    var sector = CIRCUIT[stepIndex % CIRCUIT.length];
+    var flip = stepIndex % 2 === 0 ? 3 : 6;
+    return hashWithAlgo(prevRoot + '|' + canonical(normalizeOutput(output)) +
+      '|sector:' + sector + '|flip:' + flip + '|keeper:9', algo);
+  }
+
+  /* ---------- block hash inputs (the format specification) ---------- */
+  function provenanceHashInput(b) {
+    return canonical({
+      index: b.index, timestamp: b.timestamp, prevHash: b.prevHash,
+      recordHash: b.recordHash, type: b.type, label: b.label,
+      verdict: b.verdict, keeper: b.keeper, hashAlgo: b.hashAlgo
+    });
+  }
+  function executionHashInput(b) {
+    return canonical({
+      index: b.index, logicalTime: b.logicalTime, prevHash: b.prevHash,
+      instruction: b.instruction, inputs: b.inputs, output: b.output,
+      sector: b.sector, phase: b.phase, flip: b.flip, branch: b.branch,
+      keeper: b.keeper, stateRoot: b.stateRoot, hashAlgo: b.hashAlgo
+    });
+  }
+  var PROV_BLOCK_FIELDS = ['index','timestamp','prevHash','recordHash','type','label',
+    'verdict','keeper','hashAlgo','hash'];
+  var EXEC_BLOCK_FIELDS = ['index','logicalTime','prevHash','instruction','inputs','output',
+    'sector','phase','flip','branch','keeper','stateRoot','hashAlgo','hash'];
+  var PROV_TOP_FIELDS = ['format','keeper','circuit','model','exportedAt','blocks'];
+  var EXEC_TOP_FIELDS = ['format','model','program','programHash','keeper','circuit',
+    'steps','outputs','blocks','stateRoot','verdict','glyph'];
+
+  function isHex(s, len) {
+    return typeof s === 'string' && s.length === len && /^[0-9a-f]+$/.test(s);
+  }
+  function shortHash(h) {
+    return typeof h === 'string' && h.length > 20 ? h.slice(0, 12) + '…' + h.slice(-6) : String(h);
+  }
+
+  /* ---------- main entry ----------
+     verifyChain(input, opts) -> result
+       input: JSON string or parsed object (either format, or bare block array)
+       opts:  { expectedHead, expectedStateRoot }  (optional external anchors)
+     result: { ok, verdict, kind, format, errors[], warnings[],
+               checks[{name, ok, detail}], blocks[{index, ok, errors, glyphs, block}],
+               head, stateRoot, recomputedStateRoot, outputs, keeper, glyphText } */
+  function verifyChain(input, opts) {
+    opts = opts || {};
+    var errors = [], warnings = [], checks = [], blockResults = [];
+    function check(name, ok, detail) {
+      checks.push({ name: name, ok: !!ok, detail: detail || '' });
+      if (!ok) errors.push(name + (detail ? ': ' + detail : ''));
+      return !!ok;
+    }
+    function result(kind, format, extra) {
+      var r = {
+        ok: errors.length === 0,
+        verdict: errors.length === 0 ? 'documented' : 'contradicted',
+        kind: kind, format: format || null,
+        errors: errors, warnings: warnings, checks: checks,
+        blocks: blockResults, keeper: KEEPER,
+        head: null, stateRoot: null, recomputedStateRoot: null,
+        outputs: null, glyphText: null
+      };
+      if (extra) for (var k in extra) r[k] = extra[k];
+      r.ok = errors.length === 0;
+      r.verdict = r.ok ? 'documented' : 'contradicted';
+      return r;
+    }
+
+    var data = input;
+    if (typeof input === 'string') {
+      if (!input.trim()) {
+        check('parse', false, 'no input — paste or drop an exported chain JSON');
+        return result('unknown');
+      }
+      try { data = JSON.parse(input); }
+      catch (e) {
+        check('parse', false, 'not valid JSON (' + e.message + ')');
+        return result('unknown');
+      }
+    }
+    if (!data || typeof data !== 'object') {
+      check('parse', false, 'input is not a chain object or block array');
+      return result('unknown');
+    }
+    check('parse', true, 'valid JSON');
+
+    var blocks = Array.isArray(data) ? data : data.blocks;
+    if (!Array.isArray(blocks)) {
+      check('structure', false, 'no "blocks" array found');
+      return result('unknown', data.format);
+    }
+
+    /* Kind detection: declared format wins; otherwise block shape. */
+    var kind = null;
+    if (data.format === 'maat-chain/1') kind = 'provenance';
+    else if (data.format === 'maat-execution-chain/1') kind = 'execution';
+    else if (blocks.length && blocks[0] && typeof blocks[0] === 'object') {
+      if ('recordHash' in blocks[0]) kind = 'provenance';
+      else if ('instruction' in blocks[0] || 'stateRoot' in blocks[0]) kind = 'execution';
+    } else if (!Array.isArray(data) && 'stateRoot' in data) kind = 'execution';
+    else if (!Array.isArray(data)) kind = 'provenance';
+    if (data.format && kind && data.format !== 'maat-chain/1' &&
+        data.format !== 'maat-execution-chain/1') {
+      warnings.push('unrecognized format "' + data.format + '"; verified by block shape as ' + kind);
+    }
+    if (!kind) {
+      check('structure', false, 'cannot tell provenance from execution blocks (empty or malformed)');
+      return result('unknown', data.format);
+    }
+    check('structure', true, kind + ' chain, ' + blocks.length + ' block(s)' +
+      (data.format ? ', format ' + data.format : ', no format header'));
+
+    /* Header invariants. */
+    if (!Array.isArray(data)) {
+      if ('keeper' in data)
+        check('keeper header', data.keeper === KEEPER,
+          'header keeper is ' + data.keeper + (data.keeper === KEEPER ? '' : ', must be 9'));
+      if ('circuit' in data)
+        check('circuit header', canonical(data.circuit) === canonical(CIRCUIT),
+          'circuit is ' + JSON.stringify(data.circuit) + ', must be [1,2,4,8,7,5]');
+      var knownTop = kind === 'provenance' ? PROV_TOP_FIELDS : EXEC_TOP_FIELDS;
+      var extraTop = Object.keys(data).filter(function (k) { return knownTop.indexOf(k) < 0; });
+      if (extraTop.length)
+        warnings.push('top-level field(s) not covered by any hash: ' + extraTop.join(', '));
+    }
+
+    var knownBlockFields = kind === 'provenance' ? PROV_BLOCK_FIELDS : EXEC_BLOCK_FIELDS;
+    var prev = GENESIS_PREV;
+    var algosSeen = {};
+    var execAlgo = blocks.length && blocks[0] ? blocks[0].hashAlgo : null;
+    var root = execAlgo ? genesisRoot(execAlgo) : null;
+    var outputs = [];
+
+    blocks.forEach(function (b, i) {
+      var bErr = [];
+      function bCheck(cond, msg) { if (!cond) bErr.push(msg); return !!cond; }
+      if (!b || typeof b !== 'object' || Array.isArray(b)) {
+        bErr.push('not an object');
+        blockResults.push({ index: i, ok: false, errors: bErr, glyphs: null, block: b });
+        return;
+      }
+      algosSeen[b.hashAlgo] = true;
+      bCheck(b.index === i, 'index is ' + b.index + ', expected ' + i);
+      bCheck(b.keeper === KEEPER,
+        'keeper invariant violated (keeper=' + b.keeper + ', must be 9); block invalid');
+      bCheck(b.prevHash === prev, i === 0
+        ? 'genesis prevHash is not the all-zero link'
+        : 'prevHash does not link to previous block');
+      var algoKnown = b.hashAlgo in ALGO_HEX_LEN;
+      bCheck(algoKnown, 'unknown hashAlgo "' + b.hashAlgo + '"');
+      if (algoKnown) {
+        bCheck(isHex(b.hash, ALGO_HEX_LEN[b.hashAlgo]),
+          'hash is not ' + ALGO_HEX_LEN[b.hashAlgo] + ' lowercase hex chars for ' + b.hashAlgo);
+      }
+      var extraFields = Object.keys(b).filter(function (k) {
+        return knownBlockFields.indexOf(k) < 0;
+      });
+      if (extraFields.length)
+        warnings.push('block ' + i + ': field(s) not covered by the block hash: ' +
+          extraFields.join(', '));
+
+      if (kind === 'provenance') {
+        bCheck(VERDICTS.indexOf(b.verdict) >= 0, 'unknown verdict "' + b.verdict + '"');
+        bCheck(typeof b.timestamp === 'string' && b.timestamp.length > 0, 'missing timestamp');
+        if (algoKnown)
+          bCheck(isHex(b.recordHash, ALGO_HEX_LEN[b.hashAlgo]),
+            'recordHash malformed for ' + b.hashAlgo);
+      } else {
+        bCheck(b.logicalTime === i, 'logicalTime is ' + b.logicalTime + ', expected ' + i);
+        bCheck(b.hashAlgo === execAlgo,
+          'mixed hashAlgo in one execution chain (' + b.hashAlgo + ' vs ' + execAlgo + ')');
+        if (i === 0) {
+          bCheck(b.stateRoot === root, 'genesis state root is not the keeper genesis root');
+          bCheck(b.output === null || b.output === undefined, 'genesis block output must be null');
+        } else {
+          var step = i - 1;
+          var sector = CIRCUIT[step % CIRCUIT.length];
+          bCheck(b.sector === sector, 'sector ' + b.sector +
+            ' breaks circuit production order 1-2-4-8-7-5 (expected ' + sector + ')');
+          bCheck(b.phase === PHASES[sector], 'phase ' + b.phase +
+            ' does not match sector ' + sector + ' (expected ' + PHASES[sector] + ')');
+          if (b.flip !== 3 && b.flip !== 6) {
+            bErr.push('flip ' + b.flip + ' is not 3 or 6');
+          } else if (b.branch == null && b.flip !== (step % 2 === 0 ? 3 : 6)) {
+            bErr.push('flip register out of sequence (expected ' +
+              (step % 2 === 0 ? 3 : 6) + ', branch not recorded)');
+          }
+          if (root !== null) {
+            root = foldRoot(root, b.output, step, execAlgo);
+            bCheck(b.stateRoot === root,
+              'state root mismatch (output, order, or root tampered)');
+          }
+          outputs.push(normalizeOutput(b.output));
+        }
+      }
+
+      if (algoKnown) {
+        var recomputed = hashWithAlgo(
+          kind === 'provenance' ? provenanceHashInput(b) : executionHashInput(b), b.hashAlgo);
+        bCheck(recomputed === b.hash, 'hash mismatch — block contents were altered after chaining');
+      }
+      prev = b.hash;
+      blockResults.push({
+        index: i, ok: bErr.length === 0, errors: bErr,
+        glyphs: blockGlyphs(b), block: b
+      });
+    });
+
+    /* Per-block rollups as named checks. */
+    function rollup(name, match, okDetail) {
+      var bad = [];
+      blockResults.forEach(function (br) {
+        br.errors.forEach(function (e) { if (match(e)) bad.push('block ' + br.index + ': ' + e); });
+      });
+      check(name, bad.length === 0, bad.length ? bad.join('; ') : okDetail);
+    }
+    rollup('keeper 9 invariant', function (e) { return /keeper invariant/.test(e); },
+      'keeper 9 on all ' + blocks.length + ' block(s)');
+    rollup('hash chain links', function (e) { return /prevHash|index is|logicalTime/.test(e); },
+      'indexes sequential, every prevHash links to the previous block');
+    rollup('block hashes recomputed', function (e) {
+      return /hash mismatch|unknown hashAlgo|lowercase hex|recordHash malformed|not an object/.test(e);
+    }, 'every block hash reproduces from its canonical fields');
+    if (kind === 'provenance') {
+      rollup('verdicts + timestamps', function (e) {
+        return /unknown verdict|missing timestamp/.test(e);
+      }, 'every verdict is a MAAT verdict, timestamps present');
+    } else {
+      rollup('circuit 1-2-4-8-7-5 + flip 3-6', function (e) {
+        return /sector|phase|flip/.test(e);
+      }, 'production order, phases and flip register all in sequence');
+      rollup('state root re-folded', function (e) { return /state root/.test(e); },
+        'genesis root and every per-block root reproduce from the outputs');
+    }
+
+    var head = blocks.length ? blocks[blocks.length - 1].hash : null;
+    var stateRoot = kind === 'execution' ? root : head;
+
+    if (kind === 'provenance' && blocks.length === 0)
+      warnings.push('empty ledger: hash-consistent, but nothing is anchored in it');
+    if (kind === 'execution') {
+      check('execution structure', blocks.length >= 1,
+        blocks.length >= 1 ? 'genesis block present' : 'no genesis block');
+      if (!Array.isArray(data)) {
+        if ('stateRoot' in data)
+          check('head state root', data.stateRoot === root,
+            data.stateRoot === root ? shortHash(root)
+              : 'declared ' + shortHash(data.stateRoot) + ' != re-folded ' + shortHash(root));
+        if ('steps' in data)
+          check('step count', data.steps === Math.max(0, blocks.length - 1),
+            'declared steps ' + data.steps + ', blocks imply ' + Math.max(0, blocks.length - 1));
+        if ('outputs' in data)
+          check('declared outputs', canonical(normalizeOutput(data.outputs)) === canonical(outputs),
+            'declared outputs ' + canonical(data.outputs) +
+            (canonical(normalizeOutput(data.outputs)) === canonical(outputs)
+              ? ' match chained outputs' : ' != chained outputs ' + canonical(outputs)));
+        if ('program' in data && 'programHash' in data && execAlgo in ALGO_HEX_LEN) {
+          var ph = hashWithAlgo(String(data.program), execAlgo);
+          check('program hash', ph === data.programHash,
+            ph === data.programHash ? 'program text hashes to programHash'
+              : 'program text does not hash to programHash (program altered)');
+          var genesisInputs = blocks.length && blocks[0] ? blocks[0].inputs : null;
+          if (genesisInputs && typeof genesisInputs === 'object' && 'programHash' in genesisInputs)
+            check('genesis program link', genesisInputs.programHash === data.programHash,
+              genesisInputs.programHash === data.programHash
+                ? 'genesis block carries the same programHash'
+                : 'genesis block programHash differs from header programHash');
+        }
+        if ('verdict' in data && VERDICTS.indexOf(data.verdict) < 0)
+          check('declared verdict', false, 'unknown verdict "' + data.verdict + '"');
+        if (data.glyph && typeof data.glyph === 'object') {
+          var gErr = [];
+          if (data.glyph.keeper !== glyphNumber(KEEPER)) gErr.push('keeper glyph');
+          if (data.glyph.stateRoot !== glyphHash(data.stateRoot)) gErr.push('state-root glyphs');
+          if (Array.isArray(data.glyph.blocks)) {
+            if (data.glyph.blocks.length !== blocks.length) gErr.push('glyph block count');
+            data.glyph.blocks.forEach(function (gb, i) {
+              if (!blocks[i]) return;
+              var want = blockGlyphs(blocks[i]);
+              ['index','sector','flip','keeper','hash','stateRoot','recordHash'].forEach(function (f) {
+                if (gb[f] !== want[f]) gErr.push('block ' + i + ' glyph ' + f);
+              });
+            });
+          }
+          check('embedded glyph form', gErr.length === 0,
+            gErr.length ? 'glyph mismatch: ' + gErr.join(', ')
+                        : 'embedded glyphs reproduce exactly from the hashes');
+        }
+      }
+    }
+
+    /* Fallback-checksum honesty. */
+    Object.keys(algosSeen).forEach(function (algo) {
+      if (algo === 'fnv1a64-fallback' || algo === 'fnv1a32-fallback')
+        warnings.push(algo + ' is a checksum, not a cryptographic hash: it catches ' +
+          'corruption, but a deliberate forger can recompute it. Prefer a SHA-256 export ' +
+          '(Node, or browser addAsync/SubtleCrypto) for provenance you rely on.');
+    });
+    if (kind === 'provenance' && Object.keys(algosSeen).length > 1)
+      warnings.push('mixed hash algorithms in ledger: ' + Object.keys(algosSeen).join(', '));
+
+    /* External anchors: the only defense against full rewrite/truncation. */
+    if (opts.expectedHead) {
+      var eh = String(opts.expectedHead).trim().toLowerCase();
+      check('expected head anchor', head === eh,
+        head === eh ? 'head matches the externally anchored hash'
+                    : 'head ' + shortHash(head) + ' != expected ' + shortHash(eh) +
+                      ' (rewritten, truncated, or wrong chain)');
+    }
+    if (opts.expectedStateRoot) {
+      var er = String(opts.expectedStateRoot).trim().toLowerCase();
+      check('expected state-root anchor', stateRoot === er,
+        stateRoot === er ? 'state root matches the externally anchored root'
+                         : 'state root ' + shortHash(stateRoot) + ' != expected ' + shortHash(er));
+    }
+    if (!opts.expectedHead && !opts.expectedStateRoot)
+      warnings.push('no external anchor supplied: internal consistency verified, but a ' +
+        'wholly recomputed chain would also pass. Compare head/state root against a ' +
+        'Solana memo or other published value to rule out rewrite/truncation.');
+
+    /* Glyph text, recomputed — never trusted from the file. */
+    var lines = ['|||||| MAAT CODE |||||| ' + kind + ' chain - native nonary glyph form - keeper ' +
+      glyphNumber(KEEPER)];
+    blockResults.forEach(function (br) {
+      if (!br.glyphs) return;
+      var g = br.glyphs;
+      lines.push(g.index + ' sector ' + g.sector + (g.flip ? ' flip ' + g.flip : '') +
+        ' keeper ' + g.keeper + ' hash ' + g.hash +
+        (g.stateRoot ? ' root ' + g.stateRoot : '') +
+        (g.recordHash ? ' record ' + g.recordHash : ''));
+    });
+    if (stateRoot) lines.push((kind === 'execution' ? 'state root ' : 'head ') + glyphHash(stateRoot));
+
+    return result(kind, Array.isArray(data) ? null : data.format, {
+      head: head, stateRoot: stateRoot, recomputedStateRoot: root,
+      outputs: kind === 'execution' ? outputs : null,
+      glyphText: lines.join('\n'),
+      blockCount: blocks.length,
+      algos: Object.keys(algosSeen)
+    });
+  }
+
+  function formatReport(r) {
+    var out = [];
+    out.push('MAAT CHAIN VERIFICATION — independent verifier (verify.html)');
+    out.push('Verdict: ' + r.verdict.toUpperCase() + (r.ok ? ' (hash-consistent)' : ' (refused)'));
+    out.push('Kind: ' + r.kind + (r.format ? '  Format: ' + r.format : '') +
+      '  Blocks: ' + (r.blockCount != null ? r.blockCount : r.blocks.length) +
+      '  Keeper: 9 ' + glyphNumber(KEEPER));
+    if (r.head) out.push('Head: ' + r.head);
+    if (r.stateRoot) out.push('State root: ' + r.stateRoot + '  ' + glyphHash(r.stateRoot));
+    if (r.outputs) out.push('Outputs: ' + canonical(r.outputs));
+    out.push('');
+    out.push('Checks:');
+    r.checks.forEach(function (c) {
+      out.push('  [' + (c.ok ? 'PASS' : 'FAIL') + '] ' + c.name + (c.detail ? ' — ' + c.detail : ''));
+    });
+    if (r.warnings.length) {
+      out.push('');
+      out.push('Warnings:');
+      r.warnings.forEach(function (w) { out.push('  - ' + w); });
+    }
+    out.push('');
+    out.push(r.glyphText || '');
+    out.push('');
+    out.push('A documented verdict proves hash-consistency, not that the records\' claims are true.');
+    return out.join('\n');
+  }
+
+  return {
+    verifyChain: verifyChain,
+    formatReport: formatReport,
+    sha256Hex: sha256Hex,
+    fnv1a64: fnv1a64,
+    fnv1a32: fnv1a32,
+    canonical: canonical,
+    normalizeOutput: normalizeOutput,
+    glyphNumber: glyphNumber,
+    glyphHash: glyphHash,
+    blockGlyphs: blockGlyphs,
+    KEEPER: KEEPER, CIRCUIT: CIRCUIT.slice(), GLYPHS: GLYPHS.slice(),
+    SAMPLES: {"provenance":{"format":"maat-chain/1","keeper":9,"circuit":[1,2,4,8,7,5],"model":"local hash-chain execution model; public Solana anchoring prepared not sent","exportedAt":"2026-12-31T00:02:00.000Z","blocks":[{"index":0,"timestamp":"2026-12-31T00:00:00.000Z","prevHash":"0000000000000000000000000000000000000000000000000000000000000000","recordHash":"08c9ba5a022ab10c9b3acde4b689f4b1f9d376735aa8e6b1e4e50370cd375a99","type":"code","label":"demo program","verdict":"documented","keeper":9,"hashAlgo":"sha256","hash":"3e26f1ce417af28dc724c6746202054c449b6d33584d33b4252f9eb527b85a67"},{"index":1,"timestamp":"2026-12-31T00:01:00.000Z","prevHash":"3e26f1ce417af28dc724c6746202054c449b6d33584d33b4252f9eb527b85a67","recordHash":"fb029e192f326a646f080f557f22c711392fb69cd4c24516435b0ed7b4d59849","type":"measurement","label":"demo measurement","verdict":"documented","keeper":9,"hashAlgo":"sha256","hash":"c7cd9da64b7143a212ecf11c7a4436f3c8f8b5c76ee6c8470d0bab2e4a01b50a"}]},"execution":{"format":"maat-execution-chain/1","model":"local hash-chain execution model; public Solana anchoring prepared not sent","program":"print 42; print keeper;","programHash":"1c04912023cc344de129a6231f4f5c2a0e8387a7d59683a28620a5bbf7e6ffc9","keeper":9,"circuit":[1,2,4,8,7,5],"steps":2,"outputs":[42,9],"blocks":[{"index":0,"logicalTime":0,"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","keeper":9,"hashAlgo":"sha256","hash":"02e2539052d29b7e8ee21e5ef094051778bc34d96cf30f14c8ddd1bda9415944","instruction":"genesis: program loaded","inputs":{"programHash":"1c04912023cc344de129a6231f4f5c2a0e8387a7d59683a28620a5bbf7e6ffc9"},"output":null,"sector":null,"phase":null,"flip":3,"branch":null,"stateRoot":"04fdb7e380ebe9b759711e6b90531b8e6416999bf8be794ade8412865253e94c"},{"index":1,"logicalTime":1,"prevHash":"02e2539052d29b7e8ee21e5ef094051778bc34d96cf30f14c8ddd1bda9415944","keeper":9,"hashAlgo":"sha256","hash":"0f8d9d36b26f79bce6df115a5cefee030a5baae70d0e87fe52e94945a07dbc3d","instruction":"print 42","inputs":{"prevOutput":null},"output":42,"sector":1,"phase":0,"flip":3,"branch":null,"stateRoot":"998ae9e910885a9b77bcc408391f08a87a999a9c67769858d07a884b06b365c5"},{"index":2,"logicalTime":2,"prevHash":"0f8d9d36b26f79bce6df115a5cefee030a5baae70d0e87fe52e94945a07dbc3d","keeper":9,"hashAlgo":"sha256","hash":"0533f0b1643b71478c8b30b776daf7b3aff58f08814b088e3899fc5e80a4006d","instruction":"print keeper","inputs":{"prevOutput":42},"output":9,"sector":2,"phase":60,"flip":6,"branch":null,"stateRoot":"70d8abf4b6033d77d6bed75eeee1d1f76219bca897880a6612ac1e8088fe59b0"}],"stateRoot":"70d8abf4b6033d77d6bed75eeee1d1f76219bca897880a6612ac1e8088fe59b0","verdict":"documented","glyph":{"header":"|||||| MAAT CODE ||||||","stateRoot":"𓏾𓏺𓏺 𓏻𓏼𓏽 𓐁𓏼𓐁 𓏻𓐂𓏾 𓏾𓏺𓏼 𓏾𓐂𓐁","keeper":"𓏻𓏺","blocks":[{"index":"𓏺","sector":"𓏻𓏺","flip":"𓏽","keeper":"𓏻𓏺","hash":"𓏼𓏻𓏼 𓏺𓏻𓏽 𓏼𓏺𓐁 𓏻𓏽𓏾 𓐀𓏾𓏿 𓏿𓏽𓐂","stateRoot":"𓏾𓏻𓏽 𓏼𓏼𓏻 𓐂𓏽𓐂 𓏿𓏽𓐂 𓏺𓏼𓏺 𓐁𓏻𓏾","recordHash":null},{"index":"𓏻","sector":"𓏻","flip":"𓏽","keeper":"𓏻𓏺","hash":"𓐀𓐀𓏾 𓏺𓐁𓏽 𓏾𓐂𓏿 𓐁𓐂𓏺 𓏼𓏿𓏾 𓏽𓏻𓏻","stateRoot":"𓏺𓏽𓐂 𓐂𓐁𓏻 𓏺𓏼𓏼 𓐂𓐁𓐂 𓏽𓏾𓐂 𓐀𓏿𓏺","recordHash":null},{"index":"𓏼","sector":"𓏼","flip":"𓐀","keeper":"𓏻𓏺","hash":"𓏿𓐀𓐀 𓐀𓏻𓏿 𓏿𓐂𓏿 𓏾𓏽𓏽 𓏻𓏼𓏾 𓐂𓏾𓏼","stateRoot":"𓏾𓏺𓏺 𓏻𓏼𓏽 𓐁𓏼𓐁 𓏻𓐂𓏾 𓏾𓏺𓏼 𓏾𓐂𓐁","recordHash":null}],"text":"|||||| MAAT CODE |||||| execution chain - native nonary glyph form - keeper 𓏻𓏺\n𓏺 sector 𓏻𓏺 flip 𓏽 keeper 𓏻𓏺 hash 𓏼𓏻𓏼 𓏺𓏻𓏽 𓏼𓏺𓐁 𓏻𓏽𓏾 𓐀𓏾𓏿 𓏿𓏽𓐂 root 𓏾𓏻𓏽 𓏼𓏼𓏻 𓐂𓏽𓐂 𓏿𓏽𓐂 𓏺𓏼𓏺 𓐁𓏻𓏾\n𓏻 sector 𓏻 flip 𓏽 keeper 𓏻𓏺 hash 𓐀𓐀𓏾 𓏺𓐁𓏽 𓏾𓐂𓏿 𓐁𓐂𓏺 𓏼𓏿𓏾 𓏽𓏻𓏻 root 𓏺𓏽𓐂 𓐂𓐁𓏻 𓏺𓏼𓏼 𓐂𓐁𓐂 𓏽𓏾𓐂 𓐀𓏿𓏺\n𓏼 sector 𓏼 flip 𓐀 keeper 𓏻𓏺 hash 𓏿𓐀𓐀 𓐀𓏻𓏿 𓏿𓐂𓏿 𓏾𓏽𓏽 𓏻𓏼𓏾 𓐂𓏾𓏼 root 𓏾𓏺𓏺 𓏻𓏼𓏽 𓐁𓏼𓐁 𓏻𓐂𓏾 𓏾𓏺𓏼 𓏾𓐂𓐁\nstate root 𓏾𓏺𓏺 𓏻𓏼𓏽 𓐁𓏼𓐁 𓏻𓐂𓏾 𓏾𓏺𓏼 𓏾𓐂𓐁"}}}
+  };
+})();
+/* MAAT-VERIFY-CORE-END */
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('chain-input'), lastResult = null;
+  $('keeper-glyph').textContent = MaatVerify.glyphNumber(9);
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function shortHash(h) {
+    return typeof h === 'string' && h.length > 24 ? h.slice(0, 14) + '…' + h.slice(-8) : String(h == null ? '—' : h);
+  }
+
+  function render(r) {
+    lastResult = r;
+    $('result-section').hidden = false;
+    var box = $('verdict-box');
+    box.className = 'verdict ' + (r.ok ? 'ok' : 'bad');
+    $('verdict-big').textContent = r.verdict.toUpperCase() + (r.ok ? ' — chain verified' : ' — chain refused');
+    $('verdict-line').textContent = r.ok
+      ? 'Every hash, link, keeper, circuit step and state root reproduces independently. ' +
+        'This proves the file is hash-consistent, not that its claims are true.'
+      : 'Verification failed. Do not rely on this chain: ' +
+        (r.errors[0] || 'see failed checks below') + (r.errors.length > 1 ? ' (+' + (r.errors.length - 1) + ' more)' : '');
+
+    var kv = [
+      ['Kind', r.kind + (r.format ? ' · ' + r.format : '')],
+      ['Blocks', String(r.blockCount != null ? r.blockCount : r.blocks.length)],
+      ['Keeper', '9 ' + MaatVerify.glyphNumber(9)],
+      ['Hash algorithm', (r.algos && r.algos.length ? r.algos.join(', ') : '—')]
+    ];
+    if (r.head) kv.push(['Head hash', r.head]);
+    if (r.stateRoot) kv.push(['State root', r.stateRoot]);
+    if (r.stateRoot) kv.push(['State root glyphs', MaatVerify.glyphHash(r.stateRoot)]);
+    if (r.outputs) kv.push(['Outputs', MaatVerify.canonical(r.outputs)]);
+    $('verdict-kv').innerHTML = kv.map(function (pair) {
+      var isGlyph = /glyphs$/.test(pair[0]);
+      return '<dt>' + esc(pair[0]) + '</dt><dd class="' + (isGlyph ? 'glyph' : 'mono') + '">' +
+        esc(pair[1]) + '</dd>';
+    }).join('');
+
+    $('checks-list').innerHTML = r.checks.map(function (c) {
+      return '<li><span class="tag ' + (c.ok ? 'ok">PASS' : 'bad">FAIL') + '</span><span><strong>' +
+        esc(c.name) + '</strong>' + (c.detail ? ' <span class="muted">— ' + esc(c.detail) + '</span>' : '') +
+        '</span></li>';
+    }).join('');
+
+    $('warnings-wrap').hidden = !r.warnings.length;
+    $('warnings-list').innerHTML = r.warnings.map(function (w) {
+      return '<li><span class="tag warn">WARN</span><span>' + esc(w) + '</span></li>';
+    }).join('');
+
+    $('blocks-glyph-note').textContent = '· keeper ' + MaatVerify.glyphNumber(9);
+    $('blocks-body').innerHTML = r.blocks.map(function (br) {
+      var b = br.block || {}, g = br.glyphs || {};
+      var detail;
+      if (r.kind === 'execution') {
+        detail = esc(b.instruction) + '<br><span class="muted">output</span> <span class="mono">' +
+          esc(MaatVerify.canonical(b.output === undefined ? null : b.output)) + '</span>' +
+          (b.sector != null ? '<br><span class="muted">sector ' + esc(b.sector) + ' · phase ' +
+            esc(b.phase) + '° · flip ' + esc(b.flip) +
+            (b.branch != null ? ' · branch ' + esc(b.branch) : '') + '</span>' : '');
+      } else {
+        detail = '<strong>' + esc(b.type) + '</strong> ' + esc(b.label) +
+          '<br><span class="muted">' + esc(b.timestamp) + ' · verdict ' + esc(b.verdict) + '</span>';
+      }
+      var rootCell = r.kind === 'execution'
+        ? '<span class="mono">' + esc(shortHash(b.stateRoot)) + '</span>' +
+          (g.stateRoot ? '<br><span class="glyph">' + esc(g.stateRoot) + '</span>' : '')
+        : '<span class="muted">record</span> <span class="mono">' + esc(shortHash(b.recordHash)) + '</span>' +
+          (g.recordHash ? '<br><span class="glyph">' + esc(g.recordHash) + '</span>' : '');
+      return '<tr' + (br.ok ? '' : ' class="badrow"') + '>' +
+        '<td class="mono">' + esc(br.index) + '<br><span class="glyph">' + esc(g.index || '') + '</span></td>' +
+        '<td class="glyph" style="font-size:19px">' + esc(g.sector || '') + ' ' + esc(g.flip || '') +
+          ' ' + esc(g.keeper || '') + '</td>' +
+        '<td>' + detail + '</td>' +
+        '<td><span class="mono">' + esc(shortHash(b.hash)) + '</span>' +
+          (g.hash ? '<br><span class="glyph">' + esc(g.hash) + '</span>' : '') +
+          '<br><span class="muted">' + esc(b.hashAlgo || '') + '</span></td>' +
+        '<td>' + rootCell + '</td>' +
+        '<td>' + (br.ok
+          ? '<span class="tag ok">OK</span>'
+          : '<span class="tag bad">FAIL</span><br><span class="err small">' +
+            br.errors.map(esc).join('<br>') + '</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No blocks.</td></tr>';
+
+    $('glyph-text').textContent = r.glyphText || '';
+    $('copy-note').textContent = '';
+  }
+
+  function verify() {
+    render(MaatVerify.verifyChain(input.value, {
+      expectedHead: $('expected-head').value || null,
+      expectedStateRoot: $('expected-root').value || null
+    }));
+  }
+
+  $('verify-btn').addEventListener('click', verify);
+  input.addEventListener('paste', function () { setTimeout(verify, 0); });
+  $('expected-head').addEventListener('change', function () { if (input.value.trim()) verify(); });
+  $('expected-root').addEventListener('change', function () { if (input.value.trim()) verify(); });
+  $('clear-btn').addEventListener('click', function () {
+    input.value = ''; $('expected-head').value = ''; $('expected-root').value = '';
+    $('result-section').hidden = true; lastResult = null; input.focus();
+  });
+  function loadSample(name) {
+    input.value = JSON.stringify(MaatVerify.SAMPLES[name], null, 2);
+    $('expected-head').value = ''; $('expected-root').value = '';
+    verify();
+  }
+  $('sample-prov-btn').addEventListener('click', function () { loadSample('provenance'); });
+  $('sample-exec-btn').addEventListener('click', function () { loadSample('execution'); });
+
+  function readFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result || ''); verify(); };
+    reader.onerror = function () {
+      render(MaatVerify.verifyChain(''));
+      $('verdict-line').textContent = 'Could not read that file.';
+    };
+    reader.readAsText(file);
+  }
+  $('file-input').addEventListener('change', function (ev) { readFile(ev.target.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (name) {
+    document.addEventListener(name, function (ev) {
+      ev.preventDefault(); document.body.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (name) {
+    document.addEventListener(name, function (ev) {
+      ev.preventDefault(); document.body.classList.remove('dragover');
+    });
+  });
+  document.addEventListener('drop', function (ev) {
+    var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) readFile(file);
+    else if (ev.dataTransfer) {
+      var text = ev.dataTransfer.getData('text/plain');
+      if (text) { input.value = text; verify(); }
+    }
+  });
+
+  $('copy-report-btn').addEventListener('click', function () {
+    if (!lastResult) return;
+    var report = MaatVerify.formatReport(lastResult);
+    function done(ok) {
+      $('copy-note').textContent = ok ? 'Report copied.' : 'Copy failed — select the glyph form / checks manually.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = report; document.body.appendChild(ta); ta.select();
+      try { done(document.execCommand('copy')); } catch (e) { done(false); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* Deep link: verify.html#sample=execution or #sample=provenance */
+  if (/sample=execution/.test(location.hash)) loadSample('execution');
+  else if (/sample=provenance/.test(location.hash)) loadSample('provenance');
+})();
+</script>
+</body>
+</html>
