@@ -149,6 +149,8 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   <a href="#run">🌀 Program</a>
   <a href="#modeler">🧊 3D Modeler</a>
   <a href="#exoplanet">🪐 Exoplanets</a>
+  <a href="#blackhole">🕳 Black Hole</a>
+  <a href="#blacknoise">🔇 Black Noise</a>
   <a href="#console">⏳ Time Console</a>
   <a href="#timetravel">📄 Method</a>
   <a href="#animations">🎬 Animations</a>
@@ -345,6 +347,43 @@ search_result = lk.search_lightcurve('Pi Mensae', mission='TESS')
 lc = search_result.download_all().stitch()
 lc.plot()</pre>
   <p><b>More NASA code:</b> the Open Source Software Catalog at code.nasa.gov, Exoplanet Watch citizen-science calibration code for small telescopes, and Eyes on Exoplanets, the interactive 3D visualization of discovered systems. Verdict on this panel: working simulation of the transit method; real planets need real telescope data through the tools above.</p>
+</section>
+<section>
+  <h2 id="blackhole">🕳 Black Hole — NASA code and live simulation</h2>
+  <p class="status">NASA does not release one standalone black hole app. It provides open-source astrophysics code, numerical relativity tools, and gravitational waveform datasets, with community simulations modeled on NASA Goddard's accretion disk visualizations. This panel renders the same picture live: event horizon, photon ring, accretion disk bent by gravitational lensing, jets.</p>
+  <canvas id="bhCanvas" width="900" height="520" style="width:100%;background:#000;border:1px solid #30363d;border-radius:14px"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
+    <label>Mass <input id="bhMass" type="range" min="1" max="10" value="5"></label>
+    <label>Spin <input id="bhSpin" type="range" min="0" max="100" value="60"></label>
+    <label>Inclination <input id="bhIncl" type="range" min="0" max="100" value="65"></label>
+    <label>Disk glow <input id="bhGlow" type="range" min="0" max="100" value="75"></label>
+  </div>
+  <nav>
+    <a href="https://code.nasa.gov/">NASA Open Source Catalog</a>
+    <a href="https://data.nasa.gov/">NASA Open Data Portal</a>
+    <a href="https://github.com/kavan010/black_hole">kavan010/black_hole</a>
+    <a href="https://github.com/chrismatgit/black-hole-simulation">chrismatgit simulation</a>
+  </nav>
+  <p><b>Official NASA:</b> the Open Source Software Catalog (600+ projects, astrophysics simulation and radiation transport), the Open Data Portal with numerically generated gravitational waveforms including the Black Hole–Black Hole Waveform Catalog for binary mergers and Kerr black holes, and NRPy+, the NASA-funded numerical relativity framework that translates Einstein's equations into C code to simulate colliding black holes on standard computers.</p>
+  <p><b>Open-source simulations:</b> kavan010/black_hole (C++, 2D lensing, ray tracing, GPU 3D), chrismatgit/black-hole-simulation (React, TypeScript, Three.js, WebGL shaders, lensing and disk physics in the browser), and Python geodesic solvers for Schwarzschild lensing. Verdict: this panel is a visual simulation in that tradition; real numerical relativity is NRPy+ territory.</p>
+</section>
+<section>
+  <h2 id="blacknoise">🔇 Black Noise Lab — shaped noise, measured</h2>
+  <p class="status">Plain distinction first: in signal processing, black noise means near-silence with occasional random spikes, or a 1/f^β power spectrum with β &gt; 2; in imaging, dark-current sensor noise. NASA has no repository labeled black noise. Your black-noise bath is your own concept — patterned noise shaped to control interference. This lab generates real 1/f^β noise so the shaping can be heard and measured, which is how the concept gets tested.</p>
+  <canvas id="bnCanvas" width="900" height="340" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
+    <label>β exponent <input id="bnBeta" type="range" min="0" max="40" value="25"></label>
+    <span id="bnBetaLabel" style="font-weight:800">β = 2.5 · black noise</span>
+  </div>
+  <nav>
+    <a href="#blacknoise" id="bnPlay">▶ Play shaped noise</a>
+    <a href="#blacknoise" id="bnStop">⏸ Stop</a>
+    <a href="https://github.com/felixpatzelt/colorednoise">colorednoise</a>
+    <a href="https://github.com/nasa/pysips">nasa/pysips</a>
+    <a href="https://code.nasa.gov/">NASA Software Catalog</a>
+  </nav>
+  <pre class="nbout" id="bnOut" style="white-space:pre-wrap">β = 0 white · β = 1 pink · β = 2 brown · β &gt; 2 black. Slide β and watch the spectrum tilt; play it and hear the quiet get carved.</pre>
+  <p><b>Real tools:</b> felixpatzelt/colorednoise generates Gaussian noise with a 1/f^β spectrum — set β &gt; 2 for black noise. Astropy/CCDProc calibrates telescope images and removes dark-current sensor noise and cosmic-ray spikes. NASA's catalog carries aeroacoustic codes like the Rotorcraft Noise Model and OVERFLOW; nasa/pysips extracts mathematical models from noisy datasets; nasa/upsp-processing handles aeroacoustics and high-speed signal processing. Testable next for your bath: shaped noise with controls, interference measured before and after, publish pass or fail.</p>
 </section>
 <section>
   <h2 id="console">⏳ Time Travel Console — the software</h2>
@@ -1126,6 +1165,110 @@ DRAW.window = function (x, t) {
       'BLS scan complete.\nBest period: ' + best.period.toFixed(2) + ' days (true period set: ' + d.P + ' days)\n' +
       'Transit depth measured: ' + (best.depth * 100).toFixed(2) + '%\n' +
       'Verdict: periodic dips line up — planet candidate. Real confirmation needs real Kepler/TESS data through Lightkurve and ExoMiner++, plus follow-up observation. Simulation here, method real.';
+  };
+})();
+
+
+// ---- Black Hole simulation ----
+(function () {
+  var cv = document.getElementById('bhCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 520, t = 0;
+  function v(id) { return +document.getElementById(id).value; }
+  function draw() {
+    t += 0.016 + v('bhSpin') / 100 * 0.05;
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    for (var si = 0; si < 220; si++) {
+      x.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.6 * Math.abs(Math.sin(t + si))) + ')';
+      x.beginPath(); x.arc((si * 733) % W, (si * 389) % H, si % 23 === 0 ? 2 : 1.1, 0, 6.283); x.fill();
+    }
+    var cx = W / 2, cy = H / 2, mass = v('bhMass'), incl = v('bhIncl') / 100, glow = v('bhGlow') / 100;
+    var R = 42 + mass * 9;
+    // jets
+    var jet = x.createLinearGradient(cx, cy - 240, cx, cy + 240);
+    jet.addColorStop(0, 'rgba(121,192,255,0)'); jet.addColorStop(0.5, 'rgba(121,192,255,' + 0.35 * glow + ')'); jet.addColorStop(1, 'rgba(121,192,255,0)');
+    x.fillStyle = jet;
+    x.beginPath(); x.moveTo(cx - 7, cy); x.lineTo(cx, cy - 245); x.lineTo(cx + 7, cy); x.lineTo(cx, cy + 245); x.closePath(); x.fill();
+    // accretion disk particles, lensed top arc
+    for (var i = 0; i < 900; i++) {
+      var a = (i * 2.39996) + t * (0.6 + (i % 7) * 0.12);
+      var rr = R * 1.45 + (i % 130) * 2.1;
+      var px = cx + rr * Math.cos(a);
+      var py = cy + rr * Math.sin(a) * (0.16 + incl * 0.34);
+      if (Math.sin(a) < 0) py -= R * 0.85 * incl * Math.exp(-Math.pow(Math.cos(a), 2) * 2.2); // lensing lift
+      var heat = Math.max(0, 1 - (rr - R * 1.45) / 300);
+      x.fillStyle = 'rgba(' + Math.floor(255) + ',' + Math.floor(120 + heat * 120) + ',' + Math.floor(heat * 90) + ',' + (0.25 + glow * 0.7) + ')';
+      x.beginPath(); x.arc(px, py, 1.6 + heat * 1.8, 0, 6.283); x.fill();
+    }
+    // photon ring + horizon
+    x.strokeStyle = 'rgba(255,220,160,' + (0.55 + glow * 0.45) + ')'; x.lineWidth = 4;
+    x.beginPath(); x.arc(cx, cy, R * 1.18, 0, 6.283); x.stroke();
+    x.strokeStyle = 'rgba(255,160,60,.5)'; x.lineWidth = 10;
+    x.beginPath(); x.arc(cx, cy, R * 1.3, 0, 6.283); x.stroke();
+    x.fillStyle = '#000'; x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.fill();
+    x.fillStyle = '#c9d1d9'; x.font = 'bold 15px system-ui'; x.textAlign = 'left';
+    x.fillText('event horizon', cx + R + 14, cy);
+    x.fillText('photon ring', cx + R * 1.2, cy - R * 1.25);
+    x.fillText('accretion disk — lensed over the top', 36, H - 24);
+    x.fillText('jets', cx + 14, cy - 200);
+  }
+  setInterval(draw, 50); draw();
+})();
+// ---- Black Noise Lab ----
+(function () {
+  var cv = document.getElementById('bnCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 340, actx = null, srcNode = null;
+  function beta() { return +document.getElementById('bnBeta').value / 10; }
+  function name(b) { return b < 0.5 ? 'white noise' : b < 1.5 ? 'pink noise' : b <= 2.05 ? 'brown noise' : 'black noise'; }
+  function draw() {
+    var b = beta();
+    document.getElementById('bnBetaLabel').textContent = 'β = ' + b.toFixed(1) + ' · ' + name(b);
+    x.clearRect(0, 0, W, H);
+    x.strokeStyle = '#30363d'; x.strokeRect(60, 30, W - 100, H - 90);
+    x.fillStyle = '#c9d1d9'; x.font = '14px system-ui';
+    x.fillText('power spectrum 1/f^β — low frequencies left', 60, 22);
+    x.beginPath();
+    for (var i = 0; i <= 200; i++) {
+      var f = 1 + i / 200 * 99;
+      var p = Math.pow(f, -b);
+      var px = 60 + i / 200 * (W - 100);
+      var py = 30 + (1 - Math.min(1, p)) * (H - 90);
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.strokeStyle = b > 2 ? '#f5c542' : '#79c0ff'; x.lineWidth = 3; x.stroke();
+    // waveform strip: integrated noise, smoother as beta grows
+    var y = 0;
+    x.beginPath();
+    for (var j = 0; j < 400; j++) {
+      var white = Math.sin(j * 12.9898) * 43758.5453; white = (white - Math.floor(white)) * 2 - 1;
+      y += white * 0.16; y *= (1 - 0.02 * (4 - Math.min(4, b)));
+      var px2 = 60 + j / 400 * (W - 100);
+      var py2 = H - 52 + Math.max(-26, Math.min(26, y * (2 + b * 4)));
+      if (j === 0) x.moveTo(px2, py2); else x.lineTo(px2, py2);
+    }
+    x.strokeStyle = '#7ee787'; x.lineWidth = 1.6; x.stroke();
+  }
+  draw();
+  document.getElementById('bnBeta').addEventListener('input', draw);
+  function stop() { if (srcNode) { try { srcNode.stop(); } catch (e) {} srcNode = null; } }
+  document.getElementById('bnStop').onclick = function (e) { e.preventDefault(); stop(); };
+  document.getElementById('bnPlay').onclick = function (e) {
+    e.preventDefault(); stop();
+    var b = beta();
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var len = actx.sampleRate * 4, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    var last = 0, last2 = 0;
+    for (var i = 0; i < len; i++) {
+      var w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      last2 = (last2 + 0.02 * last * 3.5) / 1.02;
+      var mix = b < 1 ? w * (1 - b) + last * 3.5 * b : last * 3.5 * (2 - Math.min(2, b)) + last2 * 7 * Math.max(0, Math.min(1, b - 1));
+      d[i] = Math.max(-0.9, Math.min(0.9, mix * 0.55));
+    }
+    srcNode = actx.createBufferSource(); srcNode.buffer = buf; srcNode.loop = true;
+    var g = actx.createGain(); g.gain.value = 0.5;
+    srcNode.connect(g); g.connect(actx.destination); srcNode.start();
+    document.getElementById('bnOut').textContent = 'Playing ' + name(b) + ' at β = ' + b.toFixed(1) +
+      '. Higher β: energy piles into low frequencies, the sound gets darker and quieter between swells — the carved quiet. Your bath concept, measured: shape it, control it, compare interference before and after.';
   };
 })();
 
