@@ -24,3 +24,15 @@ lt('flip+keeper',runMaat('flip { print n; } print keeper;'),[3,6,9]);
 lt('break',runMaat('for i in 5..1 { if (i==3) { break; } print i; }'),[5,4]);
 lt('infinite guard',(()=>{try{runMaat('while (true) { let x=1; }');return 'no throw'}catch(e){return 'threw'}})(),'threw');
 console.log('lang',lp+'/13 tests pass');
+
+// Time travel constructs: mark/rewind = return, timeline/window = alternate timeline
+let tp=0;function tt(n,got,want){const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)throw new Error('time '+n+': got '+g+' want '+w);tp++;console.log('pass time',n)}
+tt('mark/rewind',runMaat('let x=1; mark; x=99; print x; rewind; print x;'),[99,1]);
+tt('timeline isolation',runMaat('let x=1; timeline { x=7; print x; } print x;'),[7,1]);
+tt('window alias',runMaat('let x=3; window { x=6; print x; } print x;'),[6,3]);
+tt('sequence',runMaat('print sequence();'),['lattice -> quiet -> light -> image -> window -> return']);
+tt('rewind guard',(()=>{try{runMaat('rewind;');return 'no throw'}catch(e){return 'threw'}})(),'threw');
+console.log('time',tp+'/5 tests pass');
+tt('travel builtin',runMaat('print travel(1969);'),['lattice -> quiet -> light -> image -> window -> 1969 -> return']);
+tt('subsystems builtin',runMaat('print subsystems();'),['lattice chip, cryostat, acoustic ring, black-noise electronics, photon optics, resonance control, BCI, interlocks, observer station']);
+console.log('time total',tp+'/7 tests pass');

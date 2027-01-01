@@ -22,3 +22,14 @@ Also: `fn add(a,b) { return a+b; }`, recursion, `if/else`, `while`, `for i in 1.
 `break`/`continue`, comparisons, `&&`/`||`/`!`, strings, builtins `fib(n) root(n) vortex() flip9(n)`.
 Legacy one-liners still run. Step limit stops infinite loops. Tests: `node duat/test.js` (MAAT 5/5, negative 3/3, lang 13/13).
 Combined page: `vortex.html` — playground, truth, explorer, all 13 animations, book, video, everything hub, native code, Rodin core, raw code. Maya's own page untouched.
+
+## Time travel in the language
+From the time-travel method (lattice, quiet, light, image, window, return):
+`mark;` snapshots state, `rewind;` returns to it. `timeline { }` / `window { }` runs an
+alternate timeline — prints stay, variable changes do not leak back. `sequence()` and
+`gate()` carry the method sequence and Gate One. The site (vortex.html) is the time travel
+site: method steps, nine subsystems, status, and the code mapping. Full PDFs stay private
+until Jawanza says publish.
+Time Travel Console on vortex.html: nine subsystem toggles with interlock refusal,
+full sequence run, dimensional window canvas, observer switch, rewind, target era,
+and the MAAT program running underneath. One working software simulation of the method.

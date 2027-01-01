@@ -12,6 +12,13 @@
 //   circuit { print n; }              // n = 1,2,4,8,7,5
 //   flip { print n; }                 // n = 3,6
 //   print keeper;                     // 9
+// Time travel in code (from the time-travel method: lattice, quiet, light,
+// image, window, return):
+//   mark; x = 99; rewind; print x;    // return: state restored to the mark
+//   timeline { x = 7; print x; }      // alternate timeline: prints stay,
+//   print x;                          // changes do not leak back
+//   window { print n; }               // dimensional window = timeline block
+//   print sequence();                 // lattice -> quiet -> light -> image -> window -> return
 //   print fib(10); print root(142857); print vortex();
 // Legacy still runs:  let x = 2; print x * 3; fib 10; vortex;
 
@@ -161,6 +168,10 @@ function parse(src) {
       return { k: 'loop', count, body: [statement()] }; // legacy: loop 3 print i;
     }
     if (isId('circuit')) { next(); return { k: 'circuit', body: block() }; }
+    if (isId('mark')) { next(); semi(); return { k: 'mark' }; }
+    if (isId('rewind')) { next(); semi(); return { k: 'rewind' }; }
+    if (isId('timeline')) { next(); return { k: 'timeline', body: block() }; }
+    if (isId('window')) { next(); return { k: 'timeline', body: block() }; }
     if (isId('flip')) { next(); return { k: 'flip', body: block() }; }
     if (isId('break')) { next(); semi(); return { k: 'break' }; }
     if (isId('continue')) { next(); semi(); return { k: 'continue' }; }
@@ -270,6 +281,10 @@ const BUILTINS = {
   circuit() { return CIRCUIT.join('-'); },
   flip9(n) { return digitalRoot(n * 2); }, // 3 -> 6 -> 3, never 9 from the flip
   keeper() { return 9; },
+  sequence() { return 'lattice -> quiet -> light -> image -> window -> return'; },
+  gate() { return 'Gate One: printed YBCO superconductivity at 77 K with controls, publish pass or fail'; },
+  subsystems() { return 'lattice chip, cryostat, acoustic ring, black-noise electronics, photon optics, resonance control, BCI, interlocks, observer station'; },
+  travel(era) { return 'lattice -> quiet -> light -> image -> window -> ' + era + ' -> return'; },
 };
 
 function runMaat(src) {
@@ -290,6 +305,16 @@ function runMaat(src) {
   function lookupFn(env, name) {
     for (let e = env; e; e = e.parent) if (name in e.fns) return e.fns[name];
     return null;
+  }
+
+  const marks = [];
+  function snapshot(env) {
+    const chain = [];
+    for (let e = env; e; e = e.parent) chain.push({ env: e, vars: Object.assign({}, e.vars) });
+    return chain;
+  }
+  function restore(chain) {
+    for (const item of chain) item.env.vars = Object.assign({}, item.vars);
   }
 
   function evalExpr(node, env) {
@@ -411,6 +436,18 @@ function runMaat(src) {
           }
         }
         return;
+      case 'mark': marks.push(snapshot(env)); return;
+      case 'rewind': {
+        if (!marks.length) throw new Error('MAAT: rewind with no mark — nothing to return to');
+        restore(marks[marks.length - 1]);
+        return;
+      }
+      case 'timeline': {
+        const before = snapshot(env);
+        try { execBlock(node.body, makeEnv(env)); }
+        finally { restore(before); }
+        return;
+      }
       case 'flip':
         for (const n of [3, 6]) {
           const local = makeEnv(env);
