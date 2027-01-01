@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle — Maya</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#160f1e;color:#fff;text-align:center;padding:20px 16px 48px}
+.wrap{max-width:640px;margin:0 auto}h1{font-size:34px;margin:8px 0 4px}.sub{font-size:20px;color:#e3d7ff;margin:0 0 16px}
+.fighters{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}.who{font-size:20px;font-weight:800}.face{font-size:76px;line-height:1.1}.vs{font-size:26px;font-weight:900;color:#fbbf24}
+.hp{height:22px;background:#3b2d55;border-radius:99px;overflow:hidden;margin-top:8px}.hp>div{height:100%;transition:width .4s}#youHp{background:#22c55e;width:100%}#bossHp{background:#ef4444;width:100%}.hpnum{font-size:17px;margin-top:5px;color:#e3d7ff}
+#q{background:#241736;border-radius:24px;padding:26px 20px;font-size:30px;font-weight:800;line-height:1.35;min-height:120px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+#opts{display:grid;gap:14px;margin-top:16px}button.big,a.big{display:flex;align-items:center;justify-content:center;min-height:72px;border:0;border-radius:20px;padding:16px;font-size:23px;font-weight:800;cursor:pointer;text-decoration:none;color:#fff;background:#3b2d55;width:100%}
+button.big:active,a.big:active{transform:scale(.98)}button:disabled{opacity:.75}.right{background:#16a34a!important}.wrong{background:#dc2626!important}.main{background:#7c3aed!important}
+#msg{font-size:23px;min-height:34px;margin:18px 0 0;font-weight:800}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}a.big{font-size:20px;min-height:64px}#score{font-size:20px;font-weight:700}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style></head><body><main class="wrap">
+<a class="big" href="index.html" style="min-height:56px">← Maya Home</a>
+<h1 id="title">⚔️ Battle</h1><p class="sub">Answer right to hit the boss. One question at a time!</p><div id="score"></div>
+<div class="fighters"><div><div class="face" id="youFace">🦸</div><div class="who">You</div><div class="hp"><div id="youHp"></div></div><div class="hpnum" id="youNum"></div></div><div class="vs">VS</div><div><div class="face" id="bossFace">👾</div><div class="who" id="bossName">Boss</div><div class="hp"><div id="bossHp"></div></div><div class="hpnum" id="bossNum"></div></div></div>
+<div id="q"></div><div id="opts"></div><p id="msg" role="status"></p>
+<div class="row"><button class="big" id="hintBtn" onclick="hint()">💡 Hint</button><button class="big main" onclick="restart()">↺ Play again</button></div>
+<nav class="nav"><a class="big" id="flashcardsLink" href="flashcards.html">🃏 Flashcards</a><a class="big" id="lessonLink" href="lesson.html">📖 Lesson</a><a class="big" id="gameLink" href="game.html">🎮 Game</a><a class="big" href="index.html">🏠 Home</a></nav>
+</main><script>
+var topic=(new URLSearchParams(location.search).get('topic')||'learning').trim().slice(0,60)||'learning';
+var T=topic.charAt(0).toUpperCase()+topic.slice(1);
+document.title=T+' Battle — Maya';document.getElementById('title').textContent='⚔️ '+T+' Battle';document.getElementById('bossName').textContent=T+' Boss';
+['flashcards','lesson','game'].forEach(function(n){document.getElementById(n+'Link').href=n+'.html?topic='+encodeURIComponent(topic)});
+var BANKS={
+animals:[['Which animal roars?','Lion',['Frog','Lion','Duck']],['Which animal is biggest on land?','Elephant',['Cat','Elephant','Mouse']],['What do bees make?','Honey',['Milk','Honey','Bread']],['Which bird swims but cannot fly?','Penguin',['Penguin','Eagle','Owl']],['What does a caterpillar become?','Butterfly',['Frog','Butterfly','Bee']],['Which animal has a very long neck?','Giraffe',['Giraffe','Pig','Dog']]],
+french:[['How do you say Hello in French?','Bonjour',['Merci','Bonjour','Chat']],['Merci means…','Thank you',['Hello','Thank you','Cat']],['Chat means…','Cat',['Dog','Cat','Water']],['Chien means…','Dog',['Dog','House','Love']],['Eau means…','Water',['Fire','Water','Bread']],['Au revoir means…','Goodbye',['Hello','Goodbye','Please']]],
+spanish:[['How do you say Hello in Spanish?','Hola',['Gracias','Hola','Gato']],['Gracias means…','Thank you',['Hello','Thank you','Cat']],['Gato means…','Cat',['Dog','Cat','Water']],['Perro means…','Dog',['Dog','House','Love']],['Agua means…','Water',['Fire','Water','Bread']],['Adiós means…','Goodbye',['Hello','Goodbye','Please']]],
+japanese:[['Konnichiwa means…','Hello',['Hello','Cat','Water']],['Arigatou means…','Thank you',['Goodbye','Thank you','Dog']],['Neko means…','Cat',['Cat','Bird','Fish']],['Inu means…','Dog',['Horse','Dog','Cat']],['Mizu means…','Water',['Fire','Water','Wind']],['Sakura is…','Cherry blossom',['Snow','Cherry blossom','Rain']]],
+gravity:[['What pulls an apple to the ground?','Gravity',['Wind','Gravity','Magnet']],['Gravity pulls things toward…','Each other',['The sky','Each other','Nothing']],['Why does the Moon orbit Earth?','Gravity holds it',['It is tied','Gravity holds it','It cannot move']],['More mass means gravity is…','Stronger',['Weaker','Stronger','Gone']],['After you jump, gravity…','Pulls you down',['Pushes you up','Pulls you down','Stops']]],
+math:[['2 + 3 = ?','5',['4','5','6']],['9 − 4 = ?','5',['3','5','7']],['3 × 4 = ?','12',['7','12','14']],['12 ÷ 3 = ?','4',['3','4','6']],['Half of 10 is…','5',['2','5','20']],['Double 7 is…','14',['9','14','17']]],
+space:[['What is at the center of our solar system?','The Sun',['Earth','The Sun','The Moon']],['Which planet is the Red Planet?','Mars',['Mars','Venus','Saturn']],['We live on…','Earth',['Mars','Earth','Jupiter']],['A star is…','Hot glowing gas',['A rock','Hot glowing gas','Ice']],['Astronauts ride to space in a…','Rocket',['Boat','Rocket','Train']]],
+music:[['What keeps the beat?','Drums',['Drums','Silence','Paint']],['A piano has…','Black and white keys',['Strings only','Black and white keys','No keys']],['Tempo means…','How fast or slow',['How loud','How fast or slow','How high']],['A guitar usually has how many strings?','6',['2','6','20']]]};
+function bankFor(t){var k=t.toLowerCase();for(var key in BANKS){if(k.indexOf(key)>-1)return BANKS[key]}return [
+['What are we learning about?',''+t,[''+t,'Nothing','Sleeping']],
+['What is the best first step to learn '+t+'?','Start with one small idea',['Start with one small idea','Give up','Skip everything']],
+['How do we remember '+t+'?','Practice a little every day',['Never practice','Practice a little every day','Forget it']],
+['What do great learners do?','Ask questions',['Ask questions','Stay silent','Hide']],
+['How do you know you learned '+t+'?','You can teach it to someone',['You can teach it to someone','You never tried','You closed the book']],
+['When '+t+' feels hard, you should…','Take one small step',['Take one small step','Quit forever','Cry and stop']]];}
+var qs=bankFor(topic),i=0,you=100,boss=100,score=0,locked=false,hints=3;
+function shuffle(a){a=a.slice();for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1));var x=a[j];a[j]=a[r];a[r]=x}return a}
+function bars(){document.getElementById('youHp').style.width=Math.max(0,you)+'%';document.getElementById('bossHp').style.width=Math.max(0,boss)+'%';document.getElementById('youNum').textContent=Math.max(0,you)+' HP';document.getElementById('bossNum').textContent=Math.max(0,boss)+' HP';document.getElementById('score').textContent='⭐ Score: '+score+'  •  Question '+(Math.min(i+1,qs.length))+' of '+qs.length}
+function show(){locked=false;bars();var q=qs[i%qs.length];document.getElementById('q').textContent=q[0];var box=document.getElementById('opts');box.innerHTML='';shuffle(q[2]).forEach(function(o){var b=document.createElement('button');b.className='big';b.textContent=o;b.onclick=function(){answer(b,o,q[1])};box.appendChild(b)});document.getElementById('hintBtn').textContent='💡 Hint ('+hints+')'}
+function say(s){document.getElementById('msg').textContent=s}
+function answer(btn,pick,right){if(locked)return;locked=true;var btns=document.querySelectorAll('#opts button');btns.forEach(function(b){b.disabled=true;if(b.textContent===right)b.classList.add('right')});
+if(pick===right){boss-=25;score+=10;say('💥 Hit! +10 points!');document.getElementById('bossFace').classList.add('shake')}else{btn.classList.add('wrong');you-=20;say('😮 Ouch! The answer is: '+right);document.getElementById('youFace').classList.add('shake')}
+bars();setTimeout(function(){document.getElementById('bossFace').classList.remove('shake');document.getElementById('youFace').classList.remove('shake');
+if(boss<=0){document.getElementById('bossFace').textContent='💫';document.getElementById('q').textContent='🏆 YOU WIN! You beat the '+T+' Boss!';document.getElementById('opts').innerHTML='';say('🎉 Final score: '+score+'. Tap Play again or try Flashcards!');return}
+if(you<=0){document.getElementById('youFace').textContent='😵';document.getElementById('q').textContent='💪 Good try! The boss wins this time.';document.getElementById('opts').innerHTML='';say('Practice with Flashcards, then battle again!');return}
+i++;say('');show()},1400)}
+function hint(){if(locked)return;if(hints<=0){say('No hints left — you can do it!');return}hints--;var right=qs[i%qs.length][1];say('💡 Hint: it starts with “'+right.charAt(0)+'”');document.getElementById('hintBtn').textContent='💡 Hint ('+hints+')'}
+function restart(){i=0;you=100;boss=100;score=0;hints=3;document.getElementById('youFace').textContent='🦸';document.getElementById('bossFace').textContent='👾';say('⚔️ New battle — good luck!');show()}
+show();
+</script></body></html>
