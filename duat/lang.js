@@ -77,6 +77,8 @@ function lex(src) {
       toks.push({ t: 'str', v: s });
       continue;
     }
+    const glyphIdx = ['\u{133FA}','\u{133FB}','\u{133FC}','\u{133FD}','\u{133FE}','\u{133FF}','\u{13400}','\u{13401}','\u{13402}'].indexOf(String.fromCodePoint(src.codePointAt(i)));
+    if (glyphIdx >= 0) { i += 2; toks.push({ t: 'id', v: 'maatglyph' + glyphIdx }); continue; }
     if (/[A-Za-z_]/.test(c)) {
       let s = '';
       while (i < src.length && /[A-Za-z0-9_]/.test(src[i])) s += src[i++];
@@ -196,6 +198,8 @@ function parse(src) {
       if (isOp('{')) return { k: 'loop', count, body: block() };
       return { k: 'loop', count, body: [statement()] }; // legacy: loop 3 print i;
     }
+    if (/^maatglyph[0-8]$/.test(peek().v)) { const gi = Number(next().v.slice(9)); semi();
+      return { k: 'print', value: { k: 'call', name: 'maat.glyph', args: [{ k: 'num', v: gi }] } }; }
     if (isId('circuit')) { next(); return { k: 'circuit', body: block() }; }
     if (isId('mark')) { next(); semi(); return { k: 'mark' }; }
     if (isId('rewind')) { next(); semi(); return { k: 'rewind' }; }
@@ -879,45 +883,540 @@ function maatDecode(text) {
   if (maatChecksum(bytes) !== chk) throw new Error('MAAT verdict: keeper checksum mismatch - corrupted glyph refused, keeper 9');
   return new TextDecoder().decode(new Uint8Array(bytes));
 }
+
+// ---- MAAT SIMPLIFY + PACK: MAAT code simplifying itself, maximum density ----
+// Jawanza: simpler than all other codes, way more complicated underneath —
+// more data stored in the code itself. Measured honestly below (maat.density):
+// a MAAT glyph symbol carries 9 states (log2(9) = 3.17 bits of capacity per
+// symbol vs 1 bit for binary, 6 for a base64 character), the pack dictionary
+// is built from the code itself (self-referencing LZ matches, overlapping =
+// recursive/fractal pattern references), and every packed form carries its
+// codex header + verdict + keeper checksum inside the code. Raw gzip bytes
+// can still be smaller as bytes — the benchmark says so plainly.
+
+function maatGenExpr(e) {
+  switch (e.k) {
+    case 'num': return e.v === 9 ? 'keeper' : String(e.v);
+    case 'str': return '"' + String(e.v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    case 'bool': return e.v ? 'true' : 'false';
+    case 'var': return e.name;
+    case 'neg': return '-' + maatGenExpr(e.v);
+    case 'not': return '!' + maatGenExpr(e.v);
+    case 'bin': return '(' + maatGenExpr(e.l) + e.op + maatGenExpr(e.r) + ')';
+    case 'call': return e.name + '(' + e.args.map(maatGenExpr).join(',') + ')';
+  }
+  throw new Error('MAAT simplify: bad expression ' + e.k);
+}
+function maatGenStmt(s) {
+  switch (s.k) {
+    case 'let': return 'let ' + s.name + '=' + maatGenExpr(s.value) + ';';
+    case 'set': return s.name + '=' + maatGenExpr(s.value) + ';';
+    case 'fn': return 'fn ' + s.name + '(' + s.params.join(',') + '){' + s.body.map(maatGenStmt).join('') + '}';
+    case 'print': return 'print ' + maatGenExpr(s.value) + ';';
+    case 'expr': return maatGenExpr(s.value) + ';';
+    case 'return': return 'return' + (s.value ? ' ' + maatGenExpr(s.value) : '') + ';';
+    case 'break': return 'break;';
+    case 'continue': return 'continue;';
+    case 'if': return 'if(' + maatGenExpr(s.cond) + '){' + s.then.map(maatGenStmt).join('') + '}' +
+      (s.els ? 'else{' + s.els.map(maatGenStmt).join('') + '}' : '');
+    case 'while': return 'while(' + maatGenExpr(s.cond) + '){' + s.body.map(maatGenStmt).join('') + '}';
+    case 'for': return 'for ' + s.name + ' in ' + maatGenExpr(s.from) + '..' + maatGenExpr(s.to) +
+      '{' + s.body.map(maatGenStmt).join('') + '}';
+    case 'loop': return 'loop ' + maatGenExpr(s.count) + '{' + s.body.map(maatGenStmt).join('') + '}';
+    case 'circuit': return 'circuit{' + s.body.map(maatGenStmt).join('') + '}';
+    case 'flip': return 'flip{' + s.body.map(maatGenStmt).join('') + '}';
+    case 'mark': return 'mark;';
+    case 'rewind': return 'rewind;';
+    case 'timeline': return 'timeline{' + s.body.map(maatGenStmt).join('') + '}';
+  }
+  throw new Error('MAAT simplify: bad statement ' + s.k);
+}
+const maatIsConst = e => e && (e.k === 'num' || e.k === 'str' || e.k === 'bool');
+const maatIsPure = e => !!e && (maatIsConst(e) || e.k === 'var' ||
+  ((e.k === 'neg' || e.k === 'not') && maatIsPure(e.v)) ||
+  (e.k === 'bin' && maatIsPure(e.l) && maatIsPure(e.r)));
+function maatFold(e, stats) {
+  if (!e) return e;
+  if (e.k === 'neg' || e.k === 'not') {
+    const v = maatFold(e.v, stats);
+    if (maatIsConst(v)) { stats.folded++; return e.k === 'neg' ? { k: 'num', v: -v.v } : { k: 'bool', v: !v.v }; }
+    return { k: e.k, v };
+  }
+  if (e.k === 'call') {
+    // rodin.keeper() is the keeper invariant: shorthand.
+    if (e.name === 'rodin.keeper' && e.args.length === 0) { stats.shorthand++; return { k: 'num', v: 9 }; }
+    return { k: 'call', name: e.name, args: e.args.map(a => maatFold(a, stats)) };
+  }
+  if (e.k !== 'bin') return e;
+  const l = maatFold(e.l, stats), r = maatFold(e.r, stats);
+  if (maatIsConst(l) && maatIsConst(r)) {
+    try {
+      const v = { '+': l.v + r.v, '-': l.v - r.v, '*': l.v * r.v, '/': l.v / r.v, '%': l.v % r.v,
+        '==': l.v === r.v, '!=': l.v !== r.v, '<': l.v < r.v, '<=': l.v <= r.v,
+        '>': l.v > r.v, '>=': l.v >= r.v, '&&': !!l.v && !!r.v, '||': !!l.v || !!r.v }[e.op];
+      if (v !== undefined && !(typeof v === 'number' && !isFinite(v))) {
+        stats.folded++;
+        return typeof v === 'boolean' ? { k: 'bool', v } : typeof v === 'string' ? { k: 'str', v } : { k: 'num', v };
+      }
+    } catch (err) { /* keep unfolded */ }
+  }
+  // Identities, only where the dropped side cannot have side effects.
+  const isNum = (x, n) => x.k === 'num' && x.v === n;
+  if (e.op === '+' && isNum(r, 0)) { stats.folded++; return l; }
+  if (e.op === '+' && isNum(l, 0)) { stats.folded++; return r; }
+  if (e.op === '-' && isNum(r, 0)) { stats.folded++; return l; }
+  if (e.op === '*' && isNum(r, 1)) { stats.folded++; return l; }
+  if (e.op === '*' && isNum(l, 1)) { stats.folded++; return r; }
+  if (e.op === '*' && isNum(r, 0) && maatIsPure(l)) { stats.folded++; return { k: 'num', v: 0 }; }
+  if (e.op === '*' && isNum(l, 0) && maatIsPure(r)) { stats.folded++; return { k: 'num', v: 0 }; }
+  if (e.op === '/' && isNum(r, 1)) { stats.folded++; return l; }
+  return { k: 'bin', op: e.op, l, r };
+}
+function maatCountRefs(stmts, refs) {
+  const walkE = e => { if (!e) return;
+    if (e.k === 'var') refs[e.name] = (refs[e.name] || 0) + 1;
+    if (e.k === 'bin') { walkE(e.l); walkE(e.r); }
+    if (e.k === 'neg' || e.k === 'not') walkE(e.v);
+    if (e.k === 'call') e.args.forEach(walkE); };
+  const walkS = s => {
+    if (s.value) walkE(s.value);
+    if (s.cond) walkE(s.cond);
+    if (s.from) { walkE(s.from); walkE(s.to); }
+    if (s.count) walkE(s.count);
+    ['body', 'then', 'els'].forEach(k => { if (Array.isArray(s[k])) s[k].forEach(walkS); });
+  };
+  stmts.forEach(walkS);
+  return refs;
+}
+function maatSimplifyBlock(stmts, stats, refs) {
+  const out = [];
+  for (let s of stmts) {
+    // Fold expressions everywhere first.
+    if (s.value) s = Object.assign({}, s, { value: maatFold(s.value, stats) });
+    if (s.cond) s = Object.assign({}, s, { cond: maatFold(s.cond, stats) });
+    if (s.from) s = Object.assign({}, s, { from: maatFold(s.from, stats), to: maatFold(s.to, stats) });
+    if (s.count) s = Object.assign({}, s, { count: maatFold(s.count, stats) });
+    ['body', 'then', 'els'].forEach(k => {
+      if (Array.isArray(s[k])) s = Object.assign({}, s, { [k]: maatSimplifyBlock(s[k], stats, refs) });
+    });
+    // Dead branches.
+    if (s.k === 'if' && maatIsConst(s.cond)) {
+      stats.dead++;
+      out.push(...(s.cond.v ? s.then : (s.els || [])));
+      continue;
+    }
+    if (s.k === 'while' && maatIsConst(s.cond) && !s.cond.v) { stats.dead++; continue; }
+    if (s.k === 'loop' && s.count.k === 'num' && s.count.v <= 0) { stats.dead++; continue; }
+    // Pure expression statement: no effect.
+    if (s.k === 'expr' && maatIsPure(s.value)) { stats.dead++; continue; }
+    // Unused let with pure value (name referenced nowhere in the program).
+    if (s.k === 'let' && maatIsPure(s.value) && !refs[s.name]) { stats.dead++; continue; }
+    out.push(s);
+    // Unreachable after return/break/continue in this block.
+    if (s.k === 'return' || s.k === 'break' || s.k === 'continue') {
+      const rest = stmts.length - stmts.indexOf(s) - 1;
+      if (rest > 0) stats.dead += rest;
+      break;
+    }
+  }
+  // Circuit/flip shorthand: print 1;print 2;print 4;print 8;print 7;print 5;
+  // is exactly circuit{print n;} — the vortex writes itself shorter.
+  const isPrintNum = (s, n) => s && s.k === 'print' && s.value.k === 'num' && s.value.v === n;
+  for (let i = 0; i + 6 <= out.length; i++) {
+    if (CIRCUIT.every((n, j) => isPrintNum(out[i + j], n))) {
+      out.splice(i, 6, { k: 'circuit', body: [{ k: 'print', value: { k: 'var', name: 'n' } }] });
+      stats.shorthand++;
+    }
+  }
+  for (let i = 0; i + 2 <= out.length; i++) {
+    if (isPrintNum(out[i], 3) && isPrintNum(out[i + 1], 6)) {
+      out.splice(i, 2, { k: 'flip', body: [{ k: 'print', value: { k: 'var', name: 'n' } }] });
+      stats.shorthand++;
+    }
+  }
+  // Dictionary of repeated patterns: consecutive identical statements become
+  // one loop — the pattern is stored once, referenced by count.
+  for (let i = 0; i < out.length; i++) {
+    const key = maatGenStmt(out[i]);
+    let j = i + 1;
+    while (j < out.length && maatGenStmt(out[j]) === key) j++;
+    const run = j - i;
+    if (run >= 3 && out[i].k !== 'let' && out[i].k !== 'fn') {
+      out.splice(i, run, { k: 'loop', count: { k: 'num', v: run }, body: [out[i]] });
+      stats.patterns++;
+    }
+  }
+  return out;
+}
+function maatSimplifyWithStats(src) {
+  const stats = { folded: 0, dead: 0, shorthand: 0, patterns: 0 };
+  const ast = parse(String(src));
+  const refs = maatCountRefs(ast, {});
+  const simple = maatSimplifyBlock(ast, stats, refs);
+  const code = simple.map(maatGenStmt).join('\n');
+  return { code, stats, before: String(src).length, after: code.length };
+}
+function maatSimplify(src) { return maatSimplifyWithStats(src).code; }
+
+// Self-dictionary LZ: matches reference the code's own earlier patterns;
+// overlapping matches (offset < length) are recursive pattern references.
+function maatLZCompress(bytes) {
+  const out = [];
+  const table = new Map();
+  const key3 = i => (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+  const varint = n => { do { let b = n & 127; n >>= 7; out.push(n ? b | 128 : b); } while (n); };
+  let litStart = 0, i = 0, matches = 0, longest = 0, recursive = 0;
+  const flushLit = end => {
+    if (end <= litStart) return;
+    out.push(0); varint(end - litStart);
+    for (let k = litStart; k < end; k++) out.push(bytes[k]);
+  };
+  while (i < bytes.length) {
+    let bestLen = 0, bestOff = 0;
+    if (i + 3 <= bytes.length) {
+      const cands = table.get(key3(i)) || [];
+      for (let c = cands.length - 1; c >= 0 && c >= cands.length - 32; c--) {
+        const pos = cands[c], off = i - pos;
+        if (off === 0 || off > 65535) continue;
+        let len = 0;
+        while (i + len < bytes.length && bytes[pos + (len % off)] === bytes[i + len] && len < 4096) len++;
+        if (len > bestLen) { bestLen = len; bestOff = off; }
+      }
+    }
+    if (bestLen >= 4) {
+      flushLit(i);
+      out.push(1); varint(bestOff); varint(bestLen);
+      matches++; longest = Math.max(longest, bestLen);
+      if (bestOff < bestLen) recursive++;
+      for (let k = i; k < Math.min(i + bestLen, bytes.length - 2); k++) {
+        const kk = key3(k);
+        if (!table.has(kk)) table.set(kk, []);
+        table.get(kk).push(k);
+      }
+      i += bestLen; litStart = i;
+    } else {
+      if (i + 3 <= bytes.length) {
+        const kk = key3(i);
+        if (!table.has(kk)) table.set(kk, []);
+        table.get(kk).push(i);
+      }
+      i++;
+    }
+  }
+  flushLit(bytes.length);
+  return { bytes: out, matches, longest, recursive };
+}
+function maatLZDecompress(bytes, origLen) {
+  const out = [];
+  let i = 0;
+  const varint = () => { let n = 0, shift = 0;
+    while (i < bytes.length) { const b = bytes[i++]; n |= (b & 127) << shift; shift += 7; if (!(b & 128)) return n; }
+    throw new Error('MAAT verdict: packed stream truncated - refused, keeper 9'); };
+  while (i < bytes.length) {
+    const tag = bytes[i++];
+    if (tag === 0) {
+      const len = varint();
+      for (let k = 0; k < len; k++) { if (i >= bytes.length) throw new Error('MAAT verdict: packed literal truncated - refused, keeper 9'); out.push(bytes[i++]); }
+    } else if (tag === 1) {
+      const off = varint(), len = varint();
+      if (off === 0 || off > out.length) throw new Error('MAAT verdict: packed reference out of range - refused, keeper 9');
+      for (let k = 0; k < len; k++) out.push(out[out.length - off]);
+    } else throw new Error('MAAT verdict: packed tag invalid - refused, keeper 9');
+    if (out.length > origLen) throw new Error('MAAT verdict: packed length overflow - refused, keeper 9');
+  }
+  if (out.length !== origLen) throw new Error('MAAT verdict: packed length mismatch - refused, keeper 9');
+  return out;
+}
+// Optimal nonary packing: bytes as base-256 numbers written in base 9,
+// chunked — about 2.52 glyphs per byte instead of 3, every glyph 9 states.
+const MAAT_PACK_CHUNK = 48;
+const maatChunkDigits = nbytes => Math.ceil(nbytes * 8 / Math.log2(9));
+function maatBytesToDigits(bytes) {
+  const digits = [];
+  for (let off = 0; off < bytes.length; off += MAAT_PACK_CHUNK) {
+    const chunk = bytes.slice(off, off + MAAT_PACK_CHUNK);
+    let v = 0n;
+    chunk.forEach(b => { v = v * 256n + BigInt(b); });
+    const width = maatChunkDigits(chunk.length);
+    const d = new Array(width).fill(0);
+    for (let k = width - 1; k >= 0; k--) { d[k] = Number(v % 9n); v /= 9n; }
+    digits.push(...d);
+  }
+  return digits;
+}
+function maatDigitsToBytes(digits, byteLen) {
+  const bytes = [];
+  let pos = 0;
+  while (bytes.length < byteLen) {
+    const chunkLen = Math.min(MAAT_PACK_CHUNK, byteLen - bytes.length);
+    const width = maatChunkDigits(chunkLen);
+    if (pos + width > digits.length) throw new Error('MAAT verdict: packed glyphs truncated - refused, keeper 9');
+    let v = 0n;
+    for (let k = 0; k < width; k++) v = v * 9n + BigInt(digits[pos++]);
+    const chunk = new Array(chunkLen).fill(0);
+    for (let k = chunkLen - 1; k >= 0; k--) { chunk[k] = Number(v % 256n); v /= 256n; }
+    if (v !== 0n) throw new Error('MAAT verdict: packed value overflow - refused, keeper 9');
+    bytes.push(...chunk);
+  }
+  if (pos !== digits.length) throw new Error('MAAT verdict: packed glyph count mismatch - refused, keeper 9');
+  return bytes;
+}
+function maatChecksumWide(bytes) {
+  let h = 2166136261;
+  bytes.forEach(b => { h ^= b; h = Math.imul(h, 16777619); });
+  return (h >>> 0) % 6561; // 4 nonary digits
+}
+function maatPackWithStats(data) {
+  const bytes = Array.from(new TextEncoder().encode(String(data)));
+  const lz = maatLZCompress(bytes);
+  const useLZ = lz.bytes.length < bytes.length;
+  const payload = useLZ ? lz.bytes : bytes;
+  // Header, all inside the code: version 2, codex 23x73=1679, mode,
+  // original length, payload length, wide checksum, verdict keeper 9, primes.
+  const header = [].concat(maatDigits(2, 2), maatDigits(23, 2), maatDigits(73, 2), maatDigits(1679, 4),
+    [useLZ ? 1 : 0], maatDigits(bytes.length, 6), maatDigits(payload.length, 6),
+    maatDigits(maatChecksumWide(bytes), 4), maatDigits(9, 2), [2, 3, 5, 7]); // verdict: keeper 9
+  const digits = header.concat(maatBytesToDigits(payload));
+  const glyphs = digits.map(d => MAAT_GLYPHS[d]);
+  const groups = [];
+  for (let i = 0; i < glyphs.length; i += 3) groups.push(glyphs.slice(i, i + 3).join(''));
+  const lines = ['|||||| MAAT CODE |||||| packed · self-dictionary · verdict + keeper checksum inside'];
+  for (let i = 0; i < groups.length; i += 12) lines.push(groups.slice(i, i + 12).join(' '));
+  lines.push(maatBars());
+  return { code: lines.join('\n'), glyphs: glyphs.length, origBytes: bytes.length,
+    payloadBytes: payload.length, mode: useLZ ? 'self-dictionary' : 'raw-nonary',
+    matches: lz.matches, longest: lz.longest, recursive: lz.recursive };
+}
+function maatPack(data) { return maatPackWithStats(data).code; }
+function maatUnpack(text) {
+  const digits = Array.from(String(text)).filter(ch => MAAT_GLYPHS.includes(ch)).map(ch => MAAT_GLYPHS.indexOf(ch));
+  const num = (off, w) => digits.slice(off, off + w).reduce((a, d) => a * 9 + d, 0);
+  if (digits.length < 33) throw new Error('MAAT verdict: packed code too short - refused, keeper 9');
+  const ver = num(0, 2), gw = num(2, 2), gh = num(4, 2), bits = num(6, 4), mode = digits[10];
+  const origLen = num(11, 6), payloadLen = num(17, 6), chk = num(23, 4), verdict = num(27, 2);
+  const primes = digits.slice(29, 33);
+  if (ver !== 2 || gw !== 23 || gh !== 73 || bits !== 1679 || verdict !== 9 || primes.join(',') !== '2,3,5,7')
+    throw new Error('MAAT verdict: packed codex header mismatch - refused, keeper 9');
+  const payload = maatDigitsToBytes(digits.slice(33), payloadLen);
+  const bytes = mode === 1 ? maatLZDecompress(payload, origLen) : payload;
+  if (bytes.length !== origLen) throw new Error('MAAT verdict: packed length mismatch - refused, keeper 9');
+  if (maatChecksumWide(bytes) !== chk)
+    throw new Error('MAAT verdict: keeper checksum mismatch - corrupted glyph refused, keeper 9');
+  return new TextDecoder().decode(new Uint8Array(bytes));
+}
+// One-line pipelines: the simplest surface, the whole system underneath.
+const MAAT_PIPELINES = {
+  photon: () => [PHOTON_BUILTINS['photon.scan'](4000), PHOTON_BUILTINS['photon.denoise'](), PHOTON_BUILTINS['photon.ct']()],
+  universe: () => [FORGE_BUILTINS['forge.universe']('observable'), FORGE_BUILTINS['forge.show']('universe')],
+  rodin: () => [RODIN_BUILTINS['rodin.boot'](), RODIN_BUILTINS['rodin.gpu']('maat-kernel', 6)],
+  binary: () => [BINARY_BUILTINS['binary.run']('circuit { print n; } print keeper;')],
+  quantum: () => [QUANTUM_BUILTINS['quantum.run']('mark; circuit { print n; } print keeper;')],
+  keeper: () => CIRCUIT.concat([3, 6, 9]),
+  teach: () => [MAYA_BUILTINS['maya.teach']('keeper 9')],
+};
+function maatPipe(spec) {
+  const out = [];
+  String(spec).split(/[+,]/).map(s => s.trim()).filter(Boolean).forEach(name => {
+    if (!MAAT_PIPELINES[name]) throw new Error('MAAT pipe: unknown pipeline ' + name +
+      ' (photon, universe, rodin, binary, quantum, keeper, teach)');
+    out.push(...MAAT_PIPELINES[name]());
+  });
+  return out.join(' | ');
+}
+// Single-glyph commands: one glyph, one whole pipeline.
+// 𓏺 photon · 𓏻 universe · 𓏼 binary · 𓏽 quantum · 𓏾 keeper · 𓏿 rodin · 𓐀 teach · 𓐁 photon+universe · 𓐂 everything
+const MAAT_GLYPH_COMMANDS = ['photon', 'universe', 'binary', 'quantum', 'keeper', 'rodin', 'teach', 'photon+universe', 'photon+universe+rodin+binary+quantum+keeper'];
+function maatGlyphCommand(index) { const out=[]; MAAT_GLYPH_COMMANDS[index].split('+').forEach(n=>out.push(...MAAT_PIPELINES[n]())); return out; }
+
+function maatDensity(data) {
+  const src = String(data);
+  const bytes = Array.from(new TextEncoder().encode(src));
+  const pack = maatPackWithStats(src);
+  const glyphsOnly = maatEncode(src);
+  const glyphCount = Array.from(glyphsOnly).filter(ch => MAAT_GLYPHS.includes(ch)).length;
+  let bytecode = null;
+  try { bytecode = binaryLib().compile(src).byteCount; } catch (e) { /* not a program */ }
+  let gzip = null;
+  try {
+    if (typeof require !== 'undefined') gzip = require('zlib').gzipSync(Buffer.from(src)).length;
+  } catch (e) { /* browser: panel fills via CompressionStream */ }
+  const b64 = typeof Buffer !== 'undefined' ? Buffer.from(src).toString('base64')
+    : btoa(unescape(encodeURIComponent(src)));
+  const json = JSON.stringify({ program: src });
+  const rows = [
+    { form: 'Raw text', symbols: Array.from(src).length, bytes: bytes.length, capacity: 8 },
+    { form: 'JSON', symbols: Array.from(json).length, bytes: new TextEncoder().encode(json).length, capacity: 8 },
+    { form: 'Base64', symbols: b64.length, bytes: b64.length, capacity: 6 },
+    { form: 'MAAT glyph code (encode)', symbols: glyphCount, bytes: new TextEncoder().encode(glyphsOnly).length, capacity: Math.log2(9) },
+    { form: 'MAAT packed (self-dictionary)', symbols: pack.glyphs, bytes: new TextEncoder().encode(pack.code).length, capacity: Math.log2(9) },
+  ];
+  if (bytecode !== null) rows.push({ form: 'MAAT binary bytecode', symbols: bytecode, bytes: bytecode, capacity: 8 });
+  if (gzip !== null) rows.push({ form: 'gzip', symbols: gzip, bytes: gzip, capacity: 8 });
+  rows.forEach(r => {
+    r.effectiveBitsPerSymbol = Math.round(bytes.length * 8 / Math.max(1, r.symbols) * 100) / 100;
+    r.ratioVsRawBytes = Math.round(r.bytes / Math.max(1, bytes.length) * 1000) / 1000;
+  });
+  return { origBytes: bytes.length, pack, rows, gzip, bytecode };
+}
+function maatDensityText(data) {
+  const d = maatDensity(data);
+  const lines = ['MAAT density — ' + d.origBytes + ' bytes original, pack mode ' + d.pack.mode +
+    ', ' + d.pack.matches + ' self-references (longest ' + d.pack.longest + ', recursive ' + d.pack.recursive + ')'];
+  d.rows.forEach(r => lines.push(r.form + ': ' + r.symbols + ' symbols, ' + r.bytes + ' bytes, capacity ' +
+    (Math.round(r.capacity * 100) / 100) + ' bits/symbol, effective ' + r.effectiveBitsPerSymbol +
+    ' original-bits/symbol, ratio ' + r.ratioVsRawBytes + 'x raw bytes'));
+  lines.push('Verdict: MAAT glyph = 9 states/symbol (binary 2, base64 64 states but 6 bits/char); ' +
+    'packed form carries codex + verdict + keeper checksum inside the code. ' +
+    'UTF-8 glyph bytes and raw gzip bytes can be smaller as bytes — measured, not claimed.');
+  return lines.join('\n');
+}
+
+
+
+// ---- MAAT LOOP: keep simplifying with MAAT code until fixed point ----
+// Each generation compiles more complex behavior into simpler form:
+//   gen 1  simplify (fold / dead / shorthand / pattern loop)
+//   gen 2  dictionary extraction (repeated literals stored once, referenced)
+//   gen 3  pipeline compilation (known call sequences -> maat.pipeEach / glyph)
+//   gen 4  packed native glyph form (self-dictionary, verdict inside)
+//   then   try again: no further simplification = fixed point, stated honestly.
+// Every generation's output is verified identical to the original; a
+// generation that breaks equivalence is refused by keeper verdict and the
+// loop stops there. It does not fake infinite progress.
+function maatDictionaryExtract(src) {
+  const ast = parse(String(src));
+  const counts = {};
+  const walkE = e => { if (!e) return;
+    if (e.k === 'str' && e.v.length >= 6) counts[e.v] = (counts[e.v] || 0) + 1;
+    if (e.k === 'bin') { walkE(e.l); walkE(e.r); }
+    if (e.k === 'neg' || e.k === 'not') walkE(e.v);
+    if (e.k === 'call') e.args.forEach(walkE); };
+  const walkS = s => { if (s.value) walkE(s.value); if (s.cond) walkE(s.cond);
+    if (s.from) { walkE(s.from); walkE(s.to); } if (s.count) walkE(s.count);
+    ['body', 'then', 'els'].forEach(k => { if (Array.isArray(s[k])) s[k].forEach(walkS); }); };
+  ast.forEach(walkS);
+  const repeated = Object.keys(counts).filter(v => counts[v] >= 3)
+    .sort((a, b) => counts[b] * b.length - counts[a] * a.length);
+  if (!repeated.length) return src;
+  let code = String(src);
+  const decls = [];
+  repeated.forEach((v, i) => {
+    const name = 's' + (i + 1);
+    const literal = '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    const replaced = code.split(literal).join(name);
+    if (replaced !== code) { decls.push('let ' + name + '=' + literal + ';'); code = replaced; }
+  });
+  const out = decls.join('\n') + '\n' + code;
+  return out.length < String(src).length ? out : src;
+}
+const MAAT_PIPELINE_PATTERNS = [
+  { spec: 'photon', stmts: ['print photon.scan(4000);', 'print photon.denoise();', 'print photon.ct();'] },
+  { spec: 'universe', stmts: ['print forge.universe("observable");', 'print forge.show("universe");'] },
+  { spec: 'rodin', stmts: ['print rodin.boot();', 'print rodin.gpu("maat-kernel",6);'] },
+  { spec: 'keeper', stmts: ['circuit{print n;}', 'flip{print n;}', 'print keeper;'] },
+];
+function maatPipelineCompile(src) {
+  let code = String(src);
+  MAAT_PIPELINE_PATTERNS.forEach(p => {
+    const seq = p.stmts.join('');
+    const joined = code.split('\n').map(l => l.trim()).join('');
+    if (joined.includes(seq)) {
+      // Rebuild from normalized text so spacing cannot hide the pattern.
+      code = joined.split(seq).join('\nprint maat.pipeEach("' + p.spec + '");\n').replace(/^\n+|\n+$/g, '').replace(/;(?=[a-z])/g, ';\n');
+    }
+  });
+  return code;
+}
+function maatLoop(src, maxGenerations) {
+  const max = Math.max(1, Math.min(24, Math.trunc(maxGenerations) || 9));
+  const original = String(src);
+  const baseline = runMaat(original);
+  const generations = [];
+  const record = (form, code, equivalent) => {
+    const bytes = new TextEncoder().encode(code).length;
+    const symbols = Array.from(code).filter(ch => MAAT_GLYPHS.includes(ch)).length || Array.from(code).length;
+    generations.push({ gen: generations.length, form, code, symbols, bytes,
+      density: Math.round(original.length * 8 / Math.max(1, symbols) * 100) / 100,
+      equivalent });
+  };
+  record('original', original, true);
+  let current = original, fixedPoint = false, refused = null;
+  const stages = [
+    { form: 'simplified', fn: c => maatSimplify(c) },
+    { form: 'dictionary', fn: c => maatDictionaryExtract(maatSimplify(c)) },
+    { form: 'pipeline-compiled', fn: c => maatPipelineCompile(maatSimplify(c)) },
+    { form: 'packed glyph form', fn: c => maatPack(c), packed: true },
+  ];
+  for (const stage of stages) {
+    if (generations.length > max) break;
+    let candidate;
+    try { candidate = stage.fn(current); } catch (e) { refused = stage.form + ': ' + e.message; break; }
+    if (candidate === current) continue; // no simplification at this stage
+    let equivalent = false;
+    try {
+      const decoded = stage.packed ? maatUnpack(candidate) : candidate;
+      equivalent = JSON.stringify(runMaat(decoded)) === JSON.stringify(baseline);
+    } catch (e) { equivalent = false; }
+    if (!equivalent) {
+      refused = 'MAAT verdict: generation "' + stage.form + '" broke output equivalence - refused, keeper 9';
+      break;
+    }
+    record(stage.form, candidate, true);
+    if (!stage.packed) current = candidate;
+  }
+  // Fixed-point check: simplifying the final human form again changes nothing,
+  // and re-packing it produces the same glyph count. Honest stop.
+  if (!refused) {
+    const again = maatSimplify(current);
+    const repack = maatPackWithStats(current).glyphs;
+    const lastPacked = generations.filter(g => g.form === 'packed glyph form').pop();
+    fixedPoint = again === current && (!lastPacked || repack === lastPacked.symbols);
+  }
+  return { generations, fixedPoint, refused, baseline,
+    finalCode: generations[generations.length - 1].code,
+    verdict: refused || (fixedPoint
+      ? 'fixed point reached: further simplification changes nothing, keeper 9'
+      : 'generation limit reached before fixed point, keeper 9') };
+}
+function maatLoopText(src, maxGenerations) {
+  const r = maatLoop(src, maxGenerations);
+  const lines = ['MAAT loop — simplify with MAAT code until fixed point'];
+  r.generations.forEach(g => lines.push('gen ' + g.gen + ' ' + g.form + ': ' + g.symbols +
+    ' symbols, ' + g.bytes + ' bytes, density ' + g.density +
+    ' original-bits/symbol, output identical: ' + (g.equivalent ? 'yes' : 'NO')));
+  lines.push('Verdict: ' + r.verdict);
+  return lines.join('\n');
+}
+
+
 const MAAT_CODE_BUILTINS = {
   'alien.encode': src => maatEncode(src),
   'alien.decode': glyphs => maatDecode(glyphs),
   'alien.run': glyphs => runMaat(maatDecode(glyphs)).join(', ') + ' [MAAT code decoded + run, keeper ' + rodinCore().keeperChecksum() + ']',
   'alien.bars': () => maatBars(),
   'maat.encode': src => maatEncode(src),
-  'maat.decode': glyphs => maatDecode(glyphs),
+  'maat.decode': glyphs => { const d = Array.from(String(glyphs)).filter(ch => MAAT_GLYPHS.includes(ch)); return d.length > 1 && MAAT_GLYPHS.indexOf(d[0]) * 9 + MAAT_GLYPHS.indexOf(d[1]) === 2 ? maatUnpack(glyphs) : maatDecode(glyphs); },
   'maat.run': glyphs => runMaat(maatDecode(glyphs)).join(', ') + ' [MAAT code decoded + run, keeper ' + rodinCore().keeperChecksum() + ']',
   'maat.bars': () => maatBars(),
+  'maat.simplify': src => maatSimplify(src),
+  'maat.pack': data => maatPack(data),
+  'maat.unpack': glyphs => maatUnpack(glyphs),
+  'maat.density': data => maatDensityText(data),
+  'maat.benchmark': data => maatDensityText(data),
+  'maat.pipe': spec => maatPipe(spec),
+  'maat.pipeEach': spec => { const out=[]; String(spec).split(/[+,]/).map(x=>x.trim()).filter(Boolean).forEach(n=>{ if(!MAAT_PIPELINES[n]) throw new Error('MAAT pipe: unknown pipeline '+n); out.push(...MAAT_PIPELINES[n]()); }); return out; },
+  'maat.loop': (src, gens) => maatLoopText(src, gens),
+  'maat.glyph': index => maatGlyphCommand(Math.trunc(index)),
+  'maat': src => runMaat(maatSimplify(src)).join(', ') + ' [MAAT simplified + run, keeper ' + rodinCore().keeperChecksum() + ']',
 };
 
-const THREE_WAYS_EXAMPLE = [
-  '# Same MAAT program, three execution paths',
-  'let x = 6;',
-  'circuit { print n; }',
-  'flip { print n; }',
-  'print x * 7;',
-  'print keeper;',
-].join('\n');
-const PHOTON_EXAMPLE = [
-  '# Photon Scanner + Rodin one core, all in MAAT code',
-  'print rodin.boot();',
-  'print photon.scan(4000);',
-  'print photon.timestamps(4000);',
-  'print photon.gate(38.5, 41.5);',
-  'print photon.count(20000);',
-  'print photon.denoise();',
-  'print photon.sources();',
-  'print photon.gamma();',
-  'print photon.ct();',
-  'print photon.qmap();',
-  'print photon.volume();',
-  'print photon.deepspace("BLACK STAR", 14);',
-  'print rodin.store("scan-result", "photon scan complete, keeper 9");',
-  'print rodin.load("scan-result");',
-  'print rodin.gpu("maat-kernel", 6);',
-  'print rodin.keeper();',
-  'print photon.report();',
-].join('\n');
+const THREE_WAYS_EXAMPLE = '# Same MAAT program, three execution paths\nlet x=6;circuit{print n;}flip{print n;}print x*7;print keeper;';
+const PHOTON_EXAMPLE = '# Photon Scanner + Rodin one core, all in MAAT code (simplest form)\n' +
+  'print rodin.boot();print photon.scan(4000);print photon.timestamps(4000);print photon.gate(38.5,41.5);' +
+  'print photon.count(20000);print photon.denoise();print photon.sources();print photon.gamma();print photon.ct();' +
+  'print photon.qmap();print photon.volume();print photon.deepspace("BLACK STAR",14);' +
+  'print rodin.store("scan-result","photon scan complete, keeper 9");print rodin.load("scan-result");' +
+  'print rodin.gpu("maat-kernel",6);print keeper;print photon.report();';
 
 function runMaat(src) {
   const out = [];
@@ -1018,7 +1517,7 @@ function runMaat(src) {
       case 'let': env.vars[node.name] = evalExpr(node.value, env); return;
       case 'set': setVar(env, node.name, evalExpr(node.value, env)); return;
       case 'fn': env.fns[node.name] = { params: node.params, body: node.body, env }; return;
-      case 'print': out.push(evalExpr(node.value, env)); return;
+      case 'print': { const v = evalExpr(node.value, env); if (Array.isArray(v)) out.push(...v); else out.push(v); return; }
       case 'expr': evalExpr(node.value, env); return;
       case 'return': throw { signal: RETURN, value: node.value ? evalExpr(node.value, env) : null };
       case 'break': throw { signal: BREAK };
@@ -1120,6 +1619,6 @@ function runMaat(src) {
 const runMaat2 = runMaat;
 const parseMaatLang = parse;
 
-if (typeof globalThis !== 'undefined') globalThis.MaatCode = { encode: maatEncode, decode: maatDecode, bars: maatBars };
+if (typeof globalThis !== 'undefined') globalThis.MaatCode = { encode: maatEncode, decode: maatDecode, bars: maatBars, simplify: maatSimplify, simplifyWithStats: maatSimplifyWithStats, pack: maatPack, packWithStats: maatPackWithStats, unpack: maatUnpack, density: maatDensity, densityText: maatDensityText, pipe: maatPipe, glyphCommand: maatGlyphCommand, loop: maatLoop, loopText: maatLoopText };
 if (typeof globalThis !== 'undefined') globalThis.MaatAlien = globalThis.MaatCode; // compatibility alias
-if (typeof module !== 'undefined') module.exports = { lex, parseMaatLang, runMaat, runMaat2, CIRCUIT, PHOTON_EXAMPLE, THREE_WAYS_EXAMPLE, rodinCore, RODIN_BUILTINS, PHOTON_BUILTINS, BINARY_BUILTINS, QUANTUM_BUILTINS, MC_BUILTINS, FORGE_BUILTINS, MAYA_BUILTINS, UNIVERSE_BUILTINS, UNIVERSE_SCALES, SCENE_BUILTINS, MAAT_CODE_BUILTINS, ALIEN_BUILTINS: MAAT_CODE_BUILTINS, maatEncode, maatDecode, maatBars, alienEncode: maatEncode, alienDecode: maatDecode, alienBars: maatBars, universeScene, hostCall };
+if (typeof module !== 'undefined') module.exports = { lex, parseMaatLang, runMaat, runMaat2, CIRCUIT, PHOTON_EXAMPLE, THREE_WAYS_EXAMPLE, rodinCore, RODIN_BUILTINS, PHOTON_BUILTINS, BINARY_BUILTINS, QUANTUM_BUILTINS, MC_BUILTINS, FORGE_BUILTINS, MAYA_BUILTINS, UNIVERSE_BUILTINS, UNIVERSE_SCALES, SCENE_BUILTINS, MAAT_CODE_BUILTINS, ALIEN_BUILTINS: MAAT_CODE_BUILTINS, maatEncode, maatDecode, maatBars, maatSimplify, maatSimplifyWithStats, maatPack, maatPackWithStats, maatUnpack, maatDensity, maatDensityText, maatPipe, maatGlyphCommand, maatLoop, maatLoopText, maatDictionaryExtract, maatPipelineCompile, MAAT_PIPELINES, MAAT_GLYPH_COMMANDS, alienEncode: maatEncode, alienDecode: maatDecode, alienBars: maatBars, universeScene, hostCall };
