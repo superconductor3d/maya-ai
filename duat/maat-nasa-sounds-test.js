@@ -1,0 +1,41 @@
+'use strict';
+const M=require('./maat-nasa-sounds.js');
+let pass=0,fail=0;
+function ok(name,cond){if(cond){pass++;console.log('pass '+name);}else{fail++;console.log('FAIL '+name);}}
+ok('source saved',M.SOURCE.url==='https://www.nasa.gov/sounds-from-beyond/'&&M.SOURCE.accessed==='2027-01-01');
+ok('catalog verified count 14',M.CATALOG.length===14);
+ok('catalog kinds honest',M.CATALOG.some(c=>c.kind==='actual-microphone')&&M.CATALOG.some(c=>c.kind==='seismometer-sonification')&&M.CATALOG.some(c=>c.kind==='radio-emission-conversion'));
+ok('juno radio not vacuum sound',M.CATALOG.find(c=>c.id==='juno-ganymede').note.includes('Not sound traveling'));
+ok('marsquake sonification',M.CATALOG.find(c=>c.id==='insight-quake37').note.includes('sped up'));
+ok('all documented',M.CATALOG.every(c=>c.verdict==='documented'));
+ok('assert proven alien-style refused',M.assertClaim('All NASA space sounds are direct microphone recordings','proven').refused===true);
+ok('unknown claim refused',M.assertClaim('NASA recorded aliens','proven').refused===true);
+for(const id of Object.keys(M.PROFILES)){
+  const lab=M.runLab(id,{snrDb:12,beta:2.5});
+  ok('lab '+id+' snr target',Math.abs(lab.measuredSnrDb-12)<0.01);
+  ok('lab '+id+' labeled recreation',lab.label.includes('not NASA audio'));
+}
+const strong=M.runLab('mars-laser',{snrDb:20,threshold:1.5});
+ok('strong detected',strong.detected===true&&strong.peakSigma>=1.5);
+const noise=M.coloredNoise(4000,2.5,1);
+ok('black noise unit rms',Math.abs(M.rms(noise)-1)<1e-6);
+ok('freq sector keeper high',M.freqToSector(3900)===9&&M.SECTOR_ROLE[9]==='keeper');
+ok('freq sector low circuit',M.freqToSector(45)===1);
+ok('sector roles flip',M.SECTOR_ROLE[3]==='flip'&&M.SECTOR_ROLE[6]==='flip');
+const tr=M.trainGlyphFeed({});
+console.log('glyph feed baseline '+(tr.baselineAccuracy*100).toFixed(1)+'% held-out '+(tr.heldOutAccuracy*100).toFixed(1)+'%');
+ok('glyph training improves',tr.heldOutAccuracy>tr.baselineAccuracy&&tr.heldOutAccuracy>0.8);
+ok('training deterministic',M.trainGlyphFeed({}).heldOutAccuracy===tr.heldOutAccuracy);
+ok('examples verdict',tr.examples.every(e=>e.verdict==='documented'));
+ok('freq table 5 profiles',M.FREQ_TABLE.length===5);
+ok('only ingenuity verified freq',M.FREQ_TABLE.filter(f=>f.verified).length===1&&M.FREQ_TABLE.find(f=>f.verified).dominantHz===84);
+ok('unverified labeled recreation',M.FREQ_TABLE.filter(f=>!f.verified).every(f=>f.basis.includes('not measured NASA')));
+ok('freq feeds sector/tone/filter',M.FREQ_TABLE.every(f=>f.sector>=1&&f.sector<=9&&f.glyphToneHz===700+(f.sector-1)*150&&f.filterCenterHz===f.dominantHz));
+ok('profile training from frequencies',M.profileTraining().length===200&&M.profileTraining().every(e=>e.glyphToneHz>0));
+ok('real audio 7 NASA wav links',M.REAL_AUDIO.length===7&&M.REAL_AUDIO.every(r=>r.url.startsWith('https://www.nasa.gov/wp-content/uploads/')&&r.url.endsWith('.wav')));
+ok('real audio kinds labeled',M.REAL_AUDIO.filter(r=>r.kind.includes('microphone')).length===5&&M.REAL_AUDIO.some(r=>r.label.includes('sonification'))&&M.REAL_AUDIO.some(r=>r.label.includes('Radio')));
+ok('real audio credits present',M.REAL_AUDIO.every(r=>r.credit.length>5));
+ok('ingenuity real url',M.REAL_AUDIO.find(r=>r.id==='mars-ingenuity').url.includes('ingenuity'));
+console.log('freq table '+M.FREQ_TABLE.map(f=>f.id+' '+f.dominantHz+'Hz->sector'+f.sector+'/'+f.role+' tone'+f.glyphToneHz+'Hz'+(f.verified?' verified':' recreation')).join(' | '));
+console.log('maat-nasa-sounds-test: '+pass+'/'+(pass+fail)+' passed');
+if(fail)process.exit(1);
