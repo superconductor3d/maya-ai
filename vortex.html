@@ -302,6 +302,20 @@ print era;</textarea>
   <div id="animExplore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #f5c542;border-bottom:0;border-radius:10px 10px 0 0"><span>🌀</span><b id="animTitle">circuit — the doubling path</b><span class="x">×</span></div>
   <pre class="nbout" id="animExplain" style="white-space:pre-wrap"></pre>
+
+  <h3 style="color:#fff">🔣 Visual math of the MAAT code — all combined</h3>
+  <p class="status">Not just vortex math: the code itself drawn. Native nonary glyphs, claim → source → verdict flow, the balance of evidence, derivation upgrades, qudit probabilities, and the execution trace of your program lighting step by step.</p>
+  <canvas id="vmCanvas" width="900" height="480" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
+  <nav>
+    <a href="#modeler" id="vmTrace">▶ Trace my code</a>
+    <a href="#modeler" data-vm="glyphs">Glyphs</a>
+    <a href="#modeler" data-vm="flow">Claim flow</a>
+    <a href="#modeler" data-vm="balance">Balance</a>
+    <a href="#modeler" data-vm="derive">Derivation</a>
+    <a href="#modeler" data-vm="qudit">Qudit</a>
+    <a href="#modeler" data-vm="all">All combined</a>
+  </nav>
+  <pre class="nbout" id="vmOut" style="white-space:pre-wrap">Visual math ready. Trace runs your model.maat code and draws every value it produces as a node on the circuit.</pre>
   <h3 style="color:#fff">🛠 3D Forge functions, combined</h3>
   <nav>
     <a href="#modeler" id="fWire">Wireframe</a>
@@ -1436,6 +1450,131 @@ DRAW.window = function (x, t) {
       speechSynthesis.cancel();
       speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent.slice(0, 600)));
     } catch (err) { out.textContent += '\nSpeech not available in this browser.'; }
+  };
+})();
+
+
+// ---- Visual math of the MAAT code, all combined ----
+(function () {
+  var cv = document.getElementById('vmCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 480, t = 0, mode = 'all', traceVals = [];
+  var GLYPH = ['𓏺','𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂'];
+  function box(px, py, w, h, label, sub, color) {
+    x.fillStyle = '#111827'; x.strokeStyle = color; x.lineWidth = 2;
+    x.beginPath(); x.roundRect(px, py, w, h, 10); x.fill(); x.stroke();
+    x.fillStyle = '#fff'; x.font = 'bold 17px system-ui'; x.textAlign = 'center';
+    x.fillText(label, px + w / 2, py + 26);
+    x.fillStyle = '#9ca3af'; x.font = '13px system-ui';
+    x.fillText(sub, px + w / 2, py + 46);
+  }
+  function arrow(x1, y1, x2, y2, color) {
+    x.strokeStyle = color; x.lineWidth = 2.5;
+    x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+    x.fillStyle = color;
+    x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - 9, y2 - 5); x.lineTo(x2 - 9, y2 + 5); x.closePath(); x.fill();
+  }
+  function draw() {
+    t += 0.03;
+    x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H);
+    for (var si = 0; si < 110; si++) {
+      x.fillStyle = 'rgba(255,255,255,.45)';
+      x.beginPath(); x.arc((si * 733) % W, (si * 389) % H, 1.1, 0, 6.283); x.fill();
+    }
+    var show = function (m) { return mode === 'all' || mode === m; };
+    // glyphs row
+    if (show('glyphs')) {
+      x.font = '34px system-ui'; x.textAlign = 'center';
+      for (var i = 0; i < 9; i++) {
+        var hot = Math.floor(t * 2) % 9 === i;
+        x.fillStyle = hot ? '#22c55e' : '#f5c542';
+        x.fillText(GLYPH[i], 150 + i * 76, 58);
+        x.fillStyle = '#9ca3af'; x.font = '14px system-ui';
+        x.fillText(String(i + 1), 150 + i * 76, 82);
+        x.font = '34px system-ui';
+      }
+      x.fillStyle = '#c9d1d9'; x.font = '14px system-ui';
+      x.fillText('native nonary glyph code · nine states · decoder round-trips lossless', W / 2, 108);
+    }
+    // claim flow
+    if (show('flow')) {
+      box(50, 140, 170, 58, 'CLAIM', 'no source, no compile', '#79c0ff');
+      box(280, 140, 170, 58, 'SOURCE', 'where it came from', '#f5c542');
+      box(510, 140, 170, 58, 'TEST', 'pass or fail, published', '#7ee787');
+      box(720, 140, 150, 58, 'VERDICT', 'proven → unfalsifiable', '#ff9e64');
+      arrow(222, 169, 276, 169, '#79c0ff'); arrow(452, 169, 506, 169, '#f5c542'); arrow(682, 169, 716, 169, '#7ee787');
+      x.fillStyle = '#9ca3af'; x.font = '13px system-ui'; x.textAlign = 'center';
+      x.fillText('pattern + pattern is never proof · no test → unfalsifiable automatically', W / 2, 222);
+    }
+    // balance
+    if (show('balance')) {
+      var tilt = Math.sin(t * 0.9) * 0.06, bx = 240, by = 300;
+      x.strokeStyle = '#e6edf3'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(bx, by - 46); x.lineTo(bx, by + 52); x.stroke();
+      x.beginPath();
+      x.moveTo(bx - 130 * Math.cos(tilt), by - 46 - 130 * Math.sin(tilt));
+      x.lineTo(bx + 130 * Math.cos(tilt), by - 46 + 130 * Math.sin(tilt)); x.stroke();
+      [[-130,'FOR'],[130,'AGAINST']].forEach(function (side) {
+        var px = bx + side[0] * Math.cos(tilt), py = by - 46 + side[0] * Math.sin(tilt);
+        x.strokeStyle = '#9ca3af'; x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px - 34, py + 44); x.moveTo(px, py); x.lineTo(px + 34, py + 44); x.stroke();
+        x.strokeStyle = '#f5c542'; x.lineWidth = 3;
+        x.beginPath(); x.arc(px, py + 44, 36, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
+        x.fillStyle = '#fff'; x.font = 'bold 14px system-ui'; x.textAlign = 'center';
+        x.fillText(side[1], px, py + 66);
+      });
+      x.fillStyle = '#f5c542'; x.beginPath(); x.arc(bx, by - 46, 9, 0, 6.283); x.fill();
+      x.fillStyle = '#c9d1d9'; x.font = '14px system-ui';
+      x.fillText('balance · ordinary explanation required', bx, by + 82);
+    }
+    // derivation ladder
+    if (show('derive')) {
+      var steps = ['unproven','documented','probable','proven'];
+      steps.forEach(function (st, i) {
+        var hot = Math.floor(t * 1.2) % 4 === i;
+        box(520 + i * 4, 352 - i * 34, 150, 30, st, '', hot ? '#22c55e' : '#374151');
+      });
+      x.fillStyle = '#9ca3af'; x.font = '13px system-ui'; x.textAlign = 'left';
+      x.fillText('derivation: weakest link wins', 520, 402);
+    }
+    // qudit bars
+    if (show('qudit')) {
+      for (var q = 0; q < 9; q++) {
+        var p = 0.11 + 0.55 * Math.pow(Math.max(0, Math.sin(t * 2 + q)), 3);
+        x.fillStyle = q === 8 ? '#f5c542' : '#79c0ff';
+        x.fillRect(716 + q * 19, 392 - p * 130, 14, p * 130);
+      }
+      x.fillStyle = '#c9d1d9'; x.font = '13px system-ui'; x.textAlign = 'center';
+      x.fillText('qudit d=9 · Σp = 1', 800, 414);
+    }
+    // execution trace nodes on circuit
+    if (traceVals.length) {
+      var C = [1,2,4,8,7,5];
+      traceVals.slice(0, 14).forEach(function (val, i) {
+        var n = C[i % 6], a = n / 9 * 6.283 - 1.5708;
+        var px = 450 + 330 * Math.cos(a) * 0.9, py = 262 + 150 * Math.sin(a);
+        x.fillStyle = 'rgba(34,197,94,.9)';
+        x.beginPath(); x.arc(px, py, 17, 0, 6.283); x.fill();
+        x.fillStyle = '#05070a'; x.font = 'bold 12px system-ui'; x.textAlign = 'center';
+        x.fillText(String(val).slice(0, 6), px, py + 4);
+      });
+    }
+    x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
+    x.fillText('visual math · MAAT code drawn · glyphs + flow + balance + derivation + qudit + trace', 16, H - 14);
+  }
+  setInterval(draw, 60); draw();
+  document.querySelectorAll('[data-vm]').forEach(function (b) {
+    b.onclick = function (e) { e.preventDefault(); mode = b.getAttribute('data-vm'); draw(); };
+  });
+  document.getElementById('vmTrace').onclick = function (e) {
+    e.preventDefault();
+    var src = document.getElementById('modelSrc').value;
+    try {
+      traceVals = runMaat(src);
+      document.getElementById('vmOut').textContent = 'Trace complete · ' + traceVals.length + ' values drawn on the circuit:\n' + traceVals.join(' → ');
+    } catch (err) {
+      document.getElementById('vmOut').textContent = 'Trace error: ' + err.message;
+    }
+    mode = 'all'; draw();
   };
 })();
 
