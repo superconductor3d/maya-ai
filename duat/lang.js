@@ -282,9 +282,10 @@ function parse(src) {
     }
     if (tk.t === 'id') {
       if (tk.v === 'true') return { k: 'bool', v: true };
-      if ((tk.v === 'rodin' || tk.v === 'photon' || tk.v === 'binary' || tk.v === 'quantum' || tk.v === 'mc' || tk.v === 'maatc' || tk.v === 'forge' || tk.v === 'maya' || tk.v === 'universe' || tk.v === 'alien' || tk.v === 'maat') && isOp('.')) {
+      if ((tk.v === 'rodin' || tk.v === 'photon' || tk.v === 'binary' || tk.v === 'quantum' || tk.v === 'mc' || tk.v === 'maatc' || tk.v === 'forge' || tk.v === 'maya' || tk.v === 'universe' || tk.v === 'alien' || tk.v === 'maat' || tk.v === 'gate' || tk.v === 'maatbin' || tk.v === 'stdlib') && isOp('.')) {
         next(); // .
-        const method = next().v;
+        let method = next().v;
+        while (isOp('.')) { next(); method += '.' + next().v; }
         expectOp('(');
         const args = [];
         if (!isOp(')')) {
@@ -520,6 +521,7 @@ function hostCall(name, args) {
   if (UNIVERSE_BUILTINS[name]) return UNIVERSE_BUILTINS[name](...args);
   if (SCENE_BUILTINS[name]) return SCENE_BUILTINS[name](...args);
   if (MAAT_CODE_BUILTINS[name]) return MAAT_CODE_BUILTINS[name](...args);
+  if (typeof EXTRA_BUILTINS !== 'undefined' && EXTRA_BUILTINS[name]) return EXTRA_BUILTINS[name](...args);
   if (BUILTINS[name]) return BUILTINS[name](...args);
   throw new Error('MAAT binary VM: unknown host call ' + name);
 }
@@ -1410,6 +1412,81 @@ const MAAT_CODE_BUILTINS = {
   'maat': src => runMaat(maatSimplify(src)).join(', ') + ' [MAAT simplified + run, keeper ' + rodinCore().keeperChecksum() + ']',
 };
 
+// ---- Integrated modules: Gate One, chain, learn, self-host, live, FFI, glyphbin, sparse, stdlib ----
+const _extraCache = {};
+function extraLib(file, globalName) {
+  if (_extraCache[file]) return _extraCache[file];
+  let lib = null;
+  if (typeof module !== 'undefined' && typeof require !== 'undefined') { try { lib = require('./' + file); } catch (e) {} }
+  if (!lib && typeof globalThis !== 'undefined' && globalThis[globalName]) lib = globalThis[globalName];
+  if (!lib) throw new Error('MAAT: duat/' + file + ' not loaded');
+  _extraCache[file] = lib; return lib;
+}
+let _liveAdapter = null;
+function liveAdapter() {
+  if (!_liveAdapter) { const L = extraLib('maat-live.js', 'MaatLive'); _liveAdapter = L.create({ rodinCore: rodinCore() }); if (typeof globalThis !== 'undefined') globalThis.__maatLiveAdapter = _liveAdapter; }
+  return _liveAdapter;
+}
+let _lastTrace = null;
+const EXTRA_BUILTINS = {
+  'gate.clock': n => { const G = extraLib('gate-one.js', 'GateOne'); const r = G.sampleClockBurst(Math.trunc(n) || 240); return 'clock burst: ' + JSON.stringify(r) + ' keeper 9'; },
+  'gate.coil': (t, r, w, c) => { const G = extraLib('gate-one.js', 'GateOne'); const x = G.coilResonance({ turns: t, radiusMm: r, wireDiameterMm: w, capacitancePf: c }); return 'coil L=' + x.inductanceUh.toFixed(3) + 'uH f0=' + (x.resonantHz / 1e6).toFixed(3) + 'MHz Q~' + Math.round(x.qEstimate) + ' verdict testable next, keeper 9'; },
+  'gate.criteria': () => extraLib('gate-one.js', 'GateOne').report(extraLib('gate-one.js', 'GateOne').metricsFrom({})),
+  'gate.claims': () => JSON.stringify(extraLib('gate-one.js', 'GateOne').CLAIMS),
+  'gate.keeper': () => 9,
+  'maat.chain.add': (type, label, rec) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.add(String(rec), String(type), String(label)); return 'chain block ' + b.index + ' hash ' + String(b.hash).slice(0, 16) + ' keeper 9'; },
+  'maat.chain.code': (src, label) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.anchorCode(String(src), String(label || 'code')); return 'code anchored block ' + b.index + ' keeper 9'; },
+  'maat.chain.measurement': (rec, label) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.anchorMeasurement(String(rec), String(label || 'measurement')); return 'measurement anchored block ' + b.index + ' keeper 9'; },
+  'maat.chain.paper': (hash, label) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.anchorPaper(String(hash), String(label || 'paper')); return 'paper anchored block ' + b.index + ' keeper 9'; },
+  'maat.chain.universe': (json, label) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.anchorUniverse(String(json), String(label || 'universe')); return 'universe anchored block ' + b.index + ' verdict unproven, keeper 9'; },
+  'maat.chain.trace': prog => { const C = extraLib('maat-chain.js', 'MaatChain'); _lastTrace = C.traceExecution(String(prog), runMaat, { anchor: true }); return 'execution chain ' + _lastTrace.blocks.length + ' blocks, state root ' + String(_lastTrace.stateRoot).slice(0, 16) + ' glyph ' + (_lastTrace.glyph && _lastTrace.glyph.header || '') + ' keeper 9'; },
+  'maat.chain.replay': () => { const C = extraLib('maat-chain.js', 'MaatChain'); if (!_lastTrace) return 'no trace yet: run maat.chain.trace(program) first, keeper 9'; const r = C.replay(_lastTrace); return 'replay ' + (r.ok ? 'exact' : 'refused') + ' outputs ' + (r.outputs || []).join(',') + ' keeper 9'; },
+  'maat.chain.stateRoot': () => extraLib('maat-chain.js', 'MaatChain').stateRoot(),
+  'maat.chain.verify': () => { const C = extraLib('maat-chain.js', 'MaatChain'); const v = C.verify(); return 'chain verify ' + JSON.stringify(v) + ' keeper 9'; },
+  'maat.chain.head': () => JSON.stringify(extraLib('maat-chain.js', 'MaatChain').head()),
+  'maat.chain.blocks': () => extraLib('maat-chain.js', 'MaatChain').length() + ' ledger blocks, keeper 9',
+  'maat.chain.export': () => extraLib('maat-chain.js', 'MaatChain').export(),
+  'maat.chain.import': json => { const C = extraLib('maat-chain.js', 'MaatChain'); C.import(String(json)); return 'chain imported ' + C.length() + ' blocks, keeper 9'; },
+  'maat.chain.anchor': () => { const C = extraLib('maat-chain.js', 'MaatChain'); const a = C.anchorPayload(); return 'Solana anchor prepared-not-sent: ' + a.memo + ' keeper 9'; },
+  'maat.chain.glyph': () => { const C = extraLib('maat-chain.js', 'MaatChain'); return _lastTrace && _lastTrace.glyph ? _lastTrace.glyph.text : C.traceGlyphs(_lastTrace || { blocks: [] }); },
+  'maat.chain.generation': (n, bytes, glyphs) => { const C = extraLib('maat-chain.js', 'MaatChain'); const b = C.anchorGeneration({ generation: Math.trunc(n), bytes: Math.trunc(bytes), glyphs: Math.trunc(glyphs) }); return 'generation anchored block ' + (b && b.index) + ' keeper 9'; },
+  'maat.chain.keeper': () => 9,
+  'maat.compileSelf': prog => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.compileSelf'](prog),
+  'maat.runSelf': prog => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.runSelf'](prog),
+  'maat.selfHosted': () => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.selfHosted'](),
+  'maat.compilerSource': () => extraLib('maat-self.js', 'MaatSelf').MAAT_SOURCE_COMPILER,
+  'maya.ask': q => liveAdapter().builtins()['maya.ask'](q),
+  'maya.live': () => liveAdapter().builtins()['maya.live'](),
+  'forge.save': () => liveAdapter().builtins()['forge.save'](),
+  'forge.load': () => liveAdapter().builtins()['forge.load'](),
+  'forge.export': () => liveAdapter().builtins()['forge.export'](),
+  'forge.import': json => liveAdapter().builtins()['forge.import'](json),
+  'maatbin.size': data => { const B = extraLib('maat-glyphbin.js', 'MaatGlyphBin'); const e = B.sourceToMaatbin(String(data)); return e.glyphCount + ' glyphs -> ' + e.byteLength + 'B .maatbin, keeper 9'; },
+  'maatbin.benchmark': data => JSON.stringify(extraLib('maat-glyphbin.js', 'MaatGlyphBin').benchmarkText([{ name: 'source', source: String(data) }])),
+  'quantum.sparse': src => { const Q = extraLib('maat-quantum-sparse.js', 'MaatQuantumSparse'); const r = Q.runMaatSparse(String(src)); return r.gateCount + ' gates, ' + r.amplitudes + ' amplitudes, prob sum ' + Math.round(r.probSum * 1000) / 1000 + ', keeper 9'; },
+  'quantum.scaling': n => extraLib('maat-quantum-sparse.js', 'MaatQuantumSparse').capWarning(Math.trunc(n) || 30, 2, 2).warning,
+  'stdlib.call': (fn, a, b) => { const S = extraLib('maat-stdlib.js', 'MaatStdlib'); return S.callStdlib(String(fn), [a, b].filter(x => x !== undefined)); },
+  'stdlib.list': () => 'MAAT stdlib: 75 functions written in MAAT (math/string/array/file-safe), keeper 9',
+  'maat.selfLoop': src => {
+    let cur = String(src); const rows = [];
+    for (let g = 0; g < 8; g++) {
+      const before = runMaat(cur).join('|');
+      const next = maatSimplify(cur);
+      const after = runMaat(next).join('|');
+      rows.push('gen ' + g + ': ' + cur.length + ' symbols, equivalent ' + (before === after ? 'yes' : 'NO'));
+      try { EXTRA_BUILTINS['maat.chain.generation'](g, cur.length, maatPack(cur).length); } catch (e) {}
+      try { const L = extraLib('maat-learn.js', 'MaatLearn'); if (L.BUILTINS && L.BUILTINS['maat.learn']) L.BUILTINS['maat.learn'](cur); } catch (e) {}
+      if (next === cur || before !== after) { rows.push('fixed point reached, keeper 9'); break; }
+      cur = next;
+    }
+    return rows.join('\n') + '\nsimplest: ' + cur;
+  },
+};
+// merge learn + ffi builtin tables
+try { const L = extraLib('maat-learn.js', 'MaatLearn'); if (L.BUILTINS) Object.assign(EXTRA_BUILTINS, L.BUILTINS); } catch (e) {}
+try { const F = extraLib('maat-ffi.js', 'MaatFFI'); if (F.FFI_BUILTINS) Object.assign(EXTRA_BUILTINS, F.FFI_BUILTINS); } catch (e) {}
+
+
 const THREE_WAYS_EXAMPLE = '# Same MAAT program, three execution paths\nlet x=6;circuit{print n;}flip{print n;}print x*7;print keeper;';
 const PHOTON_EXAMPLE = '# Photon Scanner + Rodin one core, all in MAAT code (simplest form)\n' +
   'print rodin.boot();print photon.scan(4000);print photon.timestamps(4000);print photon.gate(38.5,41.5);' +
@@ -1500,6 +1577,7 @@ function runMaat(src) {
         if (UNIVERSE_BUILTINS[node.name]) return UNIVERSE_BUILTINS[node.name](...args);
         if (SCENE_BUILTINS[node.name]) return SCENE_BUILTINS[node.name](...args);
         if (MAAT_CODE_BUILTINS[node.name]) return MAAT_CODE_BUILTINS[node.name](...args);
+        if (typeof EXTRA_BUILTINS !== 'undefined' && EXTRA_BUILTINS[node.name]) return EXTRA_BUILTINS[node.name](...args);
         if (BUILTINS[node.name]) return BUILTINS[node.name](...args);
         throw new Error('MAAT: unknown function ' + node.name);
       }
