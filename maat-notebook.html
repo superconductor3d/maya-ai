@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAAT Code |||||| — Glyph Notebook</title>
+<title>MAAT ||||||</title>
 <meta name="description" content="MAAT glyph notebook: native MAAT Code, 3D vortex animation, run loops. Code that carries its own truth — every claim sourced, every run chained, every generation simpler.">
 <link rel="icon" type="image/svg+xml" href="maat-logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="maat-favicon.png">
@@ -12,8 +12,9 @@
 *{box-sizing:border-box}
 html,body{overflow-x:clip;max-width:100%}
 body{margin:0;background:#070d18;color:#e6edf3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:auto;padding:16px}
-section{background:#0a1428;border:1px solid #2a3a55;border-radius:10px;padding:18px;margin:0 0 22px;min-width:0}
+main{max-width:none;margin:auto;padding:0}
+section{background:#0a1428;border:1px solid #2a3a55;border-radius:10px;padding:12px;margin:0 0 14px;min-width:0}
+section[aria-label="MAAT Code glyph notebook"]{min-height:100dvh;display:flex;flex-direction:column;border:0;border-radius:0;margin:0;padding:8px}
 h1{font-size:clamp(26px,6vw,40px);margin:0 0 8px;line-height:1.15}
 h2{font-size:clamp(21px,5vw,30px);margin:0 0 12px;line-height:1.25;overflow-wrap:anywhere}
 h3{font-size:18px;margin:18px 0 8px}
@@ -23,7 +24,7 @@ a{color:#f3d7bd}
 .status{border-left:3px solid #b87333;padding-left:12px}
 .mono{font-family:ui-monospace,Menlo,monospace}
 .panel{background:#081426;border:1px solid #2a3a55;border-left:3px solid #b87333;border-radius:8px;padding:10px 12px;margin:10px 0;font:13px/1.7 ui-monospace,Menlo,monospace;color:#e6edf3;overflow-wrap:anywhere}
-textarea#glyphSrc{width:100%;min-height:220px;max-height:46vh;background:#0d1117;color:#a5f3c5;border:1px solid #30363d;border-radius:8px;padding:14px;font:13px/1.7 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;overflow:auto}
+textarea#glyphSrc{width:100%;flex:1;min-height:66dvh;height:72dvh;max-height:none;background:#0d1117;color:#a5f3c5;border:1px solid #30363d;border-radius:8px;padding:16px;font:clamp(26px,4.5vw,38px)/1.85 ui-monospace,Menlo,monospace;letter-spacing:.1em;white-space:pre-wrap;word-break:break-all;overflow:auto}
 pre{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:14px;font:13.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;max-width:100%}
 button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .run{background:#fff;color:#081c3d;border:1.5px solid #fff;border-radius:999px;padding:12px 28px;font-size:16px;font-weight:800;margin:10px 8px 10px 0}
@@ -45,7 +46,7 @@ nav.profNav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 nav.profNav a{display:inline-block;padding:11px 16px;border:1.5px solid #2a3a55;border-radius:6px;color:#e6edf3;background:rgba(255,255,255,.04);text-decoration:none;font-weight:700;font-size:14px}
 .brandRow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .kicker{color:#f5c542;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
-footer{max-width:980px;margin:auto;padding:0 16px 28px;color:#9fb3c8;font-size:14px;line-height:1.6}
+footer{max-width:none;margin:auto;padding:0 16px 28px;color:#9fb3c8;font-size:14px;line-height:1.6}
 .inWordsBtn{display:inline-flex;align-items:center;vertical-align:middle;margin:4px 0 4px 10px;padding:6px 11px;min-height:36px;border:1px solid #b87333;border-radius:999px;background:rgba(184,115,51,.16);color:#f3d7bd;font:700 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;white-space:nowrap}
 .inWordsBtn:hover,.inWordsBtn:focus-visible{background:rgba(184,115,51,.34);color:#fff;outline:2px solid #f5c542;outline-offset:2px}
 .inWordsOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,16,.78)}
@@ -58,6 +59,19 @@ footer{max-width:980px;margin:auto;padding:0 16px 28px;color:#9fb3c8;font-size:1
 .inWordsVerdict{border-left:3px solid #b87333;background:#0a1428;padding:10px 12px;border-radius:0 8px 8px 0}
 .inWordsClose{float:right;width:40px;height:40px;min-height:40px;border:1px solid #2a3a55;border-radius:999px;background:#0a1428;color:#fff;font-size:22px;line-height:1}
 .inWordsDone{display:block;margin:16px 0 0 auto;padding:10px 18px;border:1px solid #b87333;border-radius:999px;background:#b87333;color:#fff;font:700 13px ui-monospace,Menlo,monospace}
+html:fullscreen body{background:#04070d}
+html:fullscreen main{height:100dvh;display:grid;grid-template-rows:1fr auto}
+html:fullscreen section[aria-label="MAAT Code glyph notebook"]{min-height:0;height:100%}
+html:fullscreen textarea#glyphSrc{min-height:0;height:auto}
+html:fullscreen canvas#vortex3d{max-height:46dvh}
+@media(orientation:landscape){
+ html:fullscreen main{grid-template-columns:1.25fr 1fr;grid-template-rows:100dvh}
+ html:fullscreen section{margin:0;height:100dvh;overflow:auto}
+ html:fullscreen canvas#vortex3d{height:calc(100dvh - 150px);max-height:none}
+}
+@media(orientation:portrait){
+ html:fullscreen section[aria-label="3D vortex animation"]{max-height:48dvh;overflow:auto}
+}
 @media(max-width:640px){
  main{padding:10px}section{padding:12px}
  .inWordsOverlay{align-items:flex-end;padding:10px}
@@ -88,10 +102,9 @@ footer{max-width:980px;margin:auto;padding:0 16px 28px;color:#9fb3c8;font-size:1
 <body>
 <main>
 <section aria-label="MAAT Code glyph notebook">
-<h2 id="run">1 · MAAT Code |||||| — Glyph Notebook <button type="button" class="inWordsBtn" data-inwords="glyph" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
-<p class="sub"><b>MAAT: code that carries its own truth</b> — every claim sourced, every run chained, every generation simpler. This page runs the native glyph code only: packed dense form, codex header, verdict and keeper checksum inside. It decodes internally to run; output is the keeper verdict.</p>
-<div class="panel" id="glyphCounters" aria-live="polite">MAAT Code |||||| packed counters loading · keeper 9</div>
-<label class="mono" for="glyphSrc" style="font-size:13px;color:#9fb3c8">MAAT Code |||||| (packed, editable glyphs)</label>
+<h2 id="run">|||||| <button type="button" class="inWordsBtn" data-inwords="glyph" aria-haspopup="dialog" aria-controls="inWordsOverlay" aria-label="About">?</button></h2>
+<div class="panel" id="glyphCounters" aria-live="polite">K9</div>
+<label class="mono" for="glyphSrc" style="font-size:13px;color:#9fb3c8"></label>
 <textarea id="glyphSrc" spellcheck="false" aria-label="MAAT Code glyph notebook, packed native form">𓏺 𓏼 𓏼 𓏿 𓐂 𓏻 𓏼 𓏼 𓐀 𓏿 𓏻 𓏺 𓏺 𓏻 𓏼 𓐀 𓏽 𓏺 𓏺 𓏻 𓏺 𓏻 𓏽 𓐀 𓏺 𓏻 𓏺 𓏻 𓏺 𓏼 𓏽 𓏿 𓐁 𓏺 𓏺 𓏺 𓏻 𓏼 𓏼 𓏾 𓐂 𓐂 𓐁 𓏿 𓏼 𓏽 𓏼 𓐀 𓐂 𓐀 𓏺 𓏺 𓏽 𓏿 𓐀 𓏻 𓐁 𓏾 𓏻 𓐁 𓏿 𓐂 𓏽 𓏻 𓐀 𓐀 𓐁 𓏽 𓏻 𓐂 𓏽 𓏾
 𓏽 𓏺 𓐀 𓐁 𓐀 𓏾 𓐂 𓏾 𓐀 𓐀 𓐂 𓐀 𓏿 𓐂 𓏿 𓐀 𓏾 𓏾 𓏿 𓏻 𓐀 𓐀 𓐂 𓐀 𓐁 𓐁 𓏿 𓏻 𓏻 𓐀 𓏽 𓐁 𓐂 𓏻 𓏻 𓏻 𓐂 𓏺 𓏿 𓏿 𓏽 𓏻 𓏺 𓐁 𓏼 𓏿 𓏿 𓏼 𓏼 𓐁 𓏾 𓏿 𓏺 𓏺 𓐀 𓏽 𓏻 𓐂 𓐁 𓐂 𓏻 𓏻 𓏼 𓏺 𓏻 𓏼 𓏾 𓐀 𓏺 𓏾 𓏾 𓏿
 𓐁 𓏻 𓐁 𓏿 𓏼 𓏿 𓐁 𓏺 𓐁 𓐁 𓏻 𓏺 𓏿 𓏾 𓏾 𓏿 𓏾 𓏾 𓏾 𓏼 𓏽 𓏼 𓐁 𓐂 𓐀 𓏻 𓏼 𓐀 𓐀 𓐂 𓏿 𓏼 𓐂 𓐁 𓏿 𓏾 𓐂 𓐂 𓐂 𓐀 𓏽 𓐁 𓐁 𓏺 𓏺 𓏾 𓐀 𓏺 𓏾 𓏾 𓐁 𓐀 𓏺 𓐀 𓏺 𓏿 𓏽 𓐁 𓏽 𓐀 𓏻 𓏿 𓏼 𓐂 𓏼 𓐂 𓏺 𓐀 𓏾 𓏺 𓏻 𓏾
@@ -131,99 +144,41 @@ footer{max-width:980px;margin:auto;padding:0 16px 28px;color:#9fb3c8;font-size:1
 <button type="button" class="scrBtn glyphBtn" data-glyphcmd="8" aria-label="Run glyph command everything">𓐂</button>
 </div>
 <div class="bar">
-<button type="button" class="run" id="runBtn">Run</button>
-<span class="mono" style="font-size:12.5px;color:#9fb3c8">superconductor3d.github.io/maya-ai/maat-notebook.html</span>
+<button type="button" class="run" id="runBtn" aria-label="Run">▶</button><button type="button" class="scrBtn glyphBtn" id="fsBtn" aria-label="Fullscreen landscape">⛶</button>
 </div>
 <div class="panel bar" id="autoRunBar">
-<label><input type="checkbox" id="autoRunToggle" checked> Auto-run — glyph code runs itself, simpler every generation</label>
-<button type="button" class="scrBtn" id="autoRunBtn" aria-pressed="true">Stop auto-run</button>
-<label>Speed <select id="autoRunSpeed" aria-label="Auto-run speed"><option value="250">0.25s</option><option value="500">0.5s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="8000">8s</option><option value="60000">60s</option></select></label>
-<span style="flex:1 1 100%;color:#9fb3c8">Fast speeds use more CPU, battery, and heat. At fixed point the loop holds on a 60s heartbeat instead of spinning uselessly. Typing pauses the loop; hidden page pauses it.</span>
-<span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;color:#9fb3c8">AUTO-RUN · starting · keeper 9</span>
+<label><input type="checkbox" id="autoRunToggle" checked> ↻</label>
+<button type="button" class="scrBtn" id="autoRunBtn" aria-pressed="true" aria-label="Stop or resume auto-run">■</button>
+<label>◷ <select id="autoRunSpeed" aria-label="Auto-run speed"><option value="250">0.25s</option><option value="500">0.5s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="8000">8s</option><option value="60000">60s</option></select></label>
+<span id="autoRunStatus" aria-live="polite" style="flex:1 1 260px;color:#9fb3c8">↻ · K9</span>
 </div>
-<h3>Output — Keeper Verdict</h3>
-<pre id="out" aria-live="polite">Output shows here. Keeper 9.</pre>
+
+<pre id="out" aria-live="polite">9</pre>
 </section>
 
 <section aria-label="3D vortex animation">
-<h2 id="modeler">2 · Visual 3D Vortex <button type="button" class="inWordsBtn" data-inwords="vortex3d" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
-<p class="sub">Live procedural model — layered spheres, horizontal Rodin coil ring, levitating core, circuit 1-2-4-8-7-5, flip 3-6, keeper 9. Simulation/model, not a photograph. Full editable universe modeler: <a href="maat-info.html#modeler">Information &amp; 3D</a>.</p>
+<h2 id="modeler">◉ <button type="button" class="inWordsBtn" data-inwords="vortex3d" aria-haspopup="dialog" aria-controls="inWordsOverlay" aria-label="About">?</button></h2>
 <canvas id="vortex3d" width="900" height="520" aria-label="Rotating 3D vortex model: layered spheres, Rodin coil ring and keeper core"></canvas>
-<div id="vortex3dLabel">VORTEX · circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9</div>
+<div id="vortex3dLabel">1-2-4-8-7-5 · 3-6 · 9</div><div class="panel" id="visualRunReadout" aria-live="polite">◉ · K9</div>
 <div class="bar" role="group" aria-label="3D vortex modes">
-<button type="button" class="scrBtn v3mode on" data-v3="vortex">Vortex</button>
-<button type="button" class="scrBtn v3mode" data-v3="universe">Universe</button>
-<button type="button" class="scrBtn v3mode" data-v3="rodin">Rodin Core</button>
-<button type="button" class="scrBtn v3mode" data-v3="timetravel">Time Window</button>
-<button type="button" class="scrBtn" id="v3Pause">Pause</button>
+<button type="button" class="scrBtn v3mode on" data-v3="vortex" aria-label="Vortex">◉</button>
+<button type="button" class="scrBtn v3mode" data-v3="universe" aria-label="Universe">◎</button>
+<button type="button" class="scrBtn v3mode" data-v3="rodin" aria-label="Rodin Core">⬢</button>
+<button type="button" class="scrBtn v3mode" data-v3="timetravel" aria-label="Time Window">◐</button>
+<button type="button" class="scrBtn" id="v3Pause" aria-label="Pause or resume">❚❚</button>
 </div>
-<p class="status">Drag to rotate. Running the glyph code above drives this screen through the same MAAT system.</p>
+
 </section>
 
-<section aria-label="Run loops">
-<h2 id="backend">3 · Run Loops, Simplified <button type="button" class="inWordsBtn" data-inwords="backend" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>
-<p class="sub">Plain version: the code runs itself, simplifies itself, trains its learning weights, and anchors every generation in the chain — in this page, in the backend without the page, and on demand through the live endpoint. Fixed point is held honestly; nothing spins uselessly.</p>
-<div class="panel" id="loopsSummary" aria-live="polite">Loops: auto-run in page · backend every 15 minutes (500 generations) · live endpoint on demand · consciousness battery progress checking… keeper 9.</div>
-<div class="panel" id="maatBackendStatus" aria-live="polite">Backend loop: checking state…</div>
-<h3>Live Endpoint — Site Loops the Backend</h3>
-<div class="bar">
-<label>Batch <select id="bcBatch" aria-label="Backend batch size"><option>50</option><option>100</option><option selected>500</option><option>1000</option></select> generations</label>
-<button type="button" class="scrBtn" id="bcLoopNow">Loop backend now</button>
-<button type="button" class="scrBtn" id="bcAutoStart">Start auto-loop</button>
-<button type="button" class="scrBtn" id="bcAutoStop">Stop auto-loop</button>
-<label>Every <select id="bcAutoEvery" aria-label="Auto-loop interval"><option value="5">5s</option><option value="15" selected>15s</option><option value="60">60s</option><option value="300">5 min</option></select></label>
-</div>
-<p><label class="mono" style="font-size:13px">Live endpoint URL<br><input type="url" id="bcEndpoint" value="https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maat-backend-loop" aria-label="Live endpoint URL"></label></p>
-<div class="panel" id="bcEndpointStatus" aria-live="polite">Live endpoint ONLINE — default endpoint set, no pasting needed. Tap Loop backend now or Start auto-loop; scheduled backend loop and in-page self-run also continue, keeper 9.</div>
-<h3 id="speed">Speed Over Time <button type="button" class="inWordsBtn" data-inwords="speed" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h3>
-<div class="panel" id="maatSpeedLatest" aria-live="polite">Speed history: checking state…</div>
-<div id="maatSpeedChart" role="img" aria-label="Line chart of backend run time per generation" style="max-width:100%;overflow-x:auto"></div>
-<p class="sub" id="maatSpeedNote" style="font-size:13px;color:#9fb3c8"></p>
-</section>
-
-<section aria-label="Links and explanation">
-<h2 id="links">4 · Links and Explanation</h2>
-<p><b>MAAT: code that carries its own truth — every claim sourced, every run chained, every generation simpler.</b></p>
-<p>One code in every form: MAAT Code |||||| glyph native form on this page, binary bytecode/VM, quantum qudit simulation, C rewritten using MAAT, Rodin one core (CPU/GPU/storage/photon scanner in one simulated core), blockchain execution with keeper 9 consensus, self-simplification and learning loops. Demonstrated in software; physical Rodin core not yet demonstrated — Gate One measurement first. Quantum path is classical simulation, not physical quantum hardware.</p>
-<div class="brandRow">
-<img src="maat-logo.svg" alt="MAAT Vortex emblem — Rodin vortex circuit, keeper 9" width="76" height="76">
-<div>
-<div class="kicker">Superconductor 3D LLC · Research Software</div>
-<h1>MAAT Code ||||||</h1>
-<p class="sub" style="margin:0">Glyph notebook only: code, animation, run loops. Full information and film on the Information &amp; 3D page.</p>
-</div>
-</div>
-<div class="telemetry" aria-label="System status">
-<div><span class="lab">System</span><span class="val"><span class="dot"></span>Operational</span></div>
-<div><span class="lab">Keeper invariant</span><span class="val">9</span></div>
-<div><span class="lab">Circuit / Flip</span><span class="val">1-2-4-8-7-5 / 3-6</span></div>
-<div><span class="lab">Rodin core</span><span class="val">Simulated</span></div>
-<div><span class="lab">Page</span><span class="val">Glyph Notebook</span></div>
-<div><span class="lab">Build</span><span class="val">2027-01-01</span></div>
-</div>
-<nav class="profNav" aria-label="Primary">
-<a href="maat-notebook.html" aria-current="page" style="border-color:#b87333">Glyph Notebook</a>
-<a href="vortex.html">Code Notebook</a>
-<a href="maat-info.html">Information &amp; 3D</a>
-<a href="photon-scanner.html">Photon Scanner</a>
-<a href="maat-paper.pdf">MAAT Paper (PDF)</a>
-<a href="verify.html">Chain Verifier</a>
-<a href="./">Maya</a>
-</nav>
-</section>
 </main>
-<footer>
-<p><b>MAAT CODE ||||||</b> — circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9 · Superconductor 3D LLC</p>
-<p><a href="vortex.html">Code Notebook</a> · <a href="maat-info.html">Information &amp; 3D</a> · <a href="photon-scanner.html">Photon Scanner</a> · <a href="./">Maya</a> · <a href="https://superconductor3d.github.io/black-star/">Black Star</a> · <a href="https://superconductor3d.github.io/black-dollar/">Black Dollar</a></p>
-</footer>
 
 <div class="inWordsOverlay" id="inWordsOverlay" hidden>
 <section class="inWordsCard" role="dialog" aria-modal="true" aria-labelledby="inWordsTitle" aria-describedby="inWordsBody">
 <button type="button" class="inWordsClose" id="inWordsClose" aria-label="Close In words summary">×</button>
-<p class="inWordsKicker">In words · measured snapshot · Jan 1, 2027</p>
-<h2 id="inWordsTitle">In words</h2>
+<p class="inWordsKicker">?</p>
+<h2 id="inWordsTitle">?</h2>
 <div class="inWordsBody" id="inWordsBody"></div>
-<button type="button" class="inWordsDone" id="inWordsDone">Close</button>
+<button type="button" class="inWordsDone" id="inWordsDone" aria-label="Close">✕</button>
 </section>
 </div>
 
@@ -253,17 +208,20 @@ function refreshCounters(gen){
     var decoded=window.MaatCode.unpack(src.value);
     var st=window.MaatCode.packWithStats(decoded);
     var density=st.glyphs?Math.round(st.origBytes*8/st.glyphs*100)/100:0;
-    extra=' · density '+density+' effective bits/glyph · payload '+st.payloadBytes+' of '+st.origBytes+' bytes ('+st.mode+', '+st.matches+' self-references) · decode byte-identical';
-  }catch(e){extra=' · keeper checksum not verified yet — press Run';}
-  counters.textContent=(gen!=null?'Auto-run generation '+gen+' · ':'')+
-    'Packed MAAT Code: '+n+' glyph symbols / '+lines+' compact lines'+extra+', keeper 9.';
+    extra=' · '+density+' b/𓏺 · '+st.payloadBytes+'/'+st.origBytes+' · '+st.matches+'↺';
+  }catch(e){extra=' · ?';}
+  counters.textContent=(gen!=null?'↻ '+gen+' · ':'')+n+' · '+lines+extra+' · K9';
   return n;
+}
+function publishVisual(label,values,ms){
+  var trace=(values||[]).map(function(v){var n=Number(v);return isFinite(n)?n:String(v).length;});
+  window.__maatVisualRun={label:label,trace:trace,generation:generation,symbols:glyphCount(src.value),
+    outputValues:trace.length,lastValue:trace.length?trace[trace.length-1]:9,runMs:ms==null?null:Math.round(ms),keeper:9,at:Date.now()};
+  try{document.dispatchEvent(new CustomEvent('maat-visual-run',{detail:window.__maatVisualRun}));}catch(e){}
 }
 function verdictLine(label,values,ms){
   var last=values.length?values[values.length-1]:'—';
-  return label+' · output values '+values.length+' · last value '+last+
-    (ms!=null?' · run '+Math.round(ms)+' ms':'')+
-    ' · keeper 9 · verdict documented (software simulation; physical core not yet demonstrated)';
+  return '▶ '+values.length+' · '+last+(ms!=null?' · '+Math.round(ms)+'ms':'')+' · K9';
 }
 function runGlyphs(label){
   var t0=(window.performance&&performance.now)?performance.now():Date.now();
@@ -271,20 +229,22 @@ function runGlyphs(label){
   var values=runMaat(decoded);
   var t1=(window.performance&&performance.now)?performance.now():Date.now();
   out.textContent=verdictLine(label,values,t1-t0);
+  publishVisual(label,values,t1-t0);
   if(window.__maatScreen&&window.__maatForge&&window.__maatForge.screen)
     window.__maatScreen.set(window.__maatForge.screen);
   return {decoded:decoded,values:values};
 }
 document.getElementById('runBtn').onclick=function(){
   try{runGlyphs('RUN COMPLETE · glyph code decoded internally + run');refreshCounters(null);}
-  catch(e){out.textContent='RUN REFUSED · verdict contradicted · '+e.message+' · keeper 9';}
+  catch(e){out.textContent='✕ · K9';}
 };
 document.querySelectorAll('[data-glyphcmd]').forEach(function(b){
   b.onclick=function(){
     try{
       var values=window.MaatCode.glyphCommand(+b.getAttribute('data-glyphcmd'));
       out.textContent=verdictLine('GLYPH COMMAND '+b.textContent+' COMPLETE',values,null);
-    }catch(e){out.textContent='GLYPH COMMAND REFUSED · verdict contradicted · '+e.message+' · keeper 9';}
+      publishVisual('glyph '+b.textContent,values,null);
+    }catch(e){out.textContent='✕ · K9';}
   };
 });
 src.addEventListener('input',function(){lastEdit=Date.now();fixedPoint=false;refreshCounters(null);});
@@ -295,14 +255,14 @@ function schedule(ms){
 }
 function step(){
   if(!running)return;
-  if(document.hidden){status.textContent='AUTO-RUN PAUSED · page hidden · generation '+generation+' · keeper 9';schedule(2000);return;}
+  if(document.hidden){status.textContent='❚❚ ↻ '+generation+' · K9';schedule(2000);return;}
   if(Date.now()-lastEdit<15000&&lastEdit>0){
-    status.textContent='AUTO-RUN PAUSED · typing · generation '+generation+' · resumes after 15s idle · keeper 9';
+    status.textContent='❚❚ ✎ '+generation+' · K9';
     schedule(2000);return;
   }
   if(generation>=MAX_GEN){
-    status.textContent='AUTO-RUN HELD · session cap '+MAX_GEN+' generations · keeper 9';
-    running=false;stopBtn.textContent='Resume auto-run';stopBtn.setAttribute('aria-pressed','false');return;
+    status.textContent='■ ↻ '+MAX_GEN+' · K9';
+    running=false;stopBtn.textContent='▶';stopBtn.setAttribute('aria-pressed','false');return;
   }
   try{
     var before=glyphCount(src.value);
@@ -315,27 +275,26 @@ function step(){
       src.value=wrapGlyphs(packed);
       fixedPoint=false;
       var after=glyphCount(src.value);
-      status.textContent='AUTO-RUN · generation '+generation+' · glyphs '+before+' -> '+after+
-        ' · output '+(lastOutputKey===key?'identical':'updated')+' · next in '+(+speedSel.value/1000)+'s · keeper 9';
+      status.textContent='↻ '+generation+' · '+before+'→'+after+' · '+(lastOutputKey===key?'=':'≠')+' · K9';
     }else{
       fixedPoint=true;
-      status.textContent='AUTO-RUN FIXED POINT · generation '+generation+' · glyphs '+before+' -> '+before+
-        ' · simplification changes nothing, held honestly · heartbeat recheck 60s · keeper 9';
+      status.textContent='↻ '+generation+' · '+before+'→'+before+' · ■ · K9';
     }
     lastOutputKey=key;
+    publishVisual('generation '+generation,r.values,null);
     refreshCounters(generation);
   }catch(e){
-    out.textContent='AUTO-RUN REFUSED · verdict contradicted · '+e.message+' · glyph code unchanged · keeper 9';
-    status.textContent='AUTO-RUN · generation '+generation+' · error held, loop continues · keeper 9';
+    out.textContent='✕ · K9';
+    status.textContent='↻ '+generation+' · ✕ · K9';
   }
   schedule(fixedPoint?60000:Math.max(250,+speedSel.value||1000));
 }
 function setRunning(on){
   running=on&&toggle.checked;
-  stopBtn.textContent=running?'Stop auto-run':'Resume auto-run';
+  stopBtn.textContent=running?'■':'▶';
   stopBtn.setAttribute('aria-pressed',running?'true':'false');
-  if(running){status.textContent='AUTO-RUN · generation '+generation+' · keeper 9';schedule(600);}
-  else{clearTimeout(timer);status.textContent='AUTO-RUN PAUSED · generation '+generation+' · keeper 9';}
+  if(running){status.textContent='↻ '+generation+' · K9';schedule(600);}
+  else{clearTimeout(timer);status.textContent='❚❚ ↻ '+generation+' · K9';}
 }
 stopBtn.onclick=function(){setRunning(!running);};
 toggle.onchange=function(){setRunning(toggle.checked);};
@@ -353,12 +312,24 @@ window.__maatGlyphNotebook={run:function(){return runGlyphs('RUN COMPLETE · gly
 var cv=document.getElementById('vortex3d');if(!cv)return;
 var ctx=cv.getContext('2d'),mode='vortex',paused=false,drag=false,px=0,py=0,ax=0.55,ay=0.4,t=0;
 var label=document.getElementById('vortex3dLabel');
+var readout=document.getElementById('visualRunReadout');
+var visual={trace:[1,2,4,8,7,5,3,6,9],step:0,sector:1,generation:0,symbols:0,outputValues:9,lastValue:9,runMs:null,keeper:9,label:'waiting'};
+function sectorOf(v){var n=Math.abs(Math.round(Number(v)||9));return ((n-1)%9)+1;}
+function applyVisual(d){if(!d)return;visual.trace=(d.trace&&d.trace.length)?d.trace:[9];visual.step=0;
+ visual.sector=sectorOf(visual.trace[0]);visual.generation=d.generation||0;visual.symbols=d.symbols||0;
+ visual.outputValues=d.outputValues||visual.trace.length;visual.lastValue=d.lastValue;visual.runMs=d.runMs;
+ visual.label=d.label||'run';updateReadout();draw();}
+function updateReadout(){if(readout)readout.textContent='◉ ↻'+visual.generation+' · '+visual.sector+' · '+(visual.step+1)+'/'+visual.trace.length+' · '+visual.symbols+'𓏺 · '+visual.outputValues+'▶'+(visual.runMs!=null?' · '+visual.runMs+'ms':'')+' · K9';
+ if(label)label.textContent='◉ '+visual.sector+' · 1-2-4-8-7-5 · 3-6 · 9';}
+document.addEventListener('maat-visual-run',function(e){applyVisual(e.detail);});
+if(window.__maatVisualRun)applyVisual(window.__maatVisualRun);
+window.__maatVisualState=function(){return visual;};
 var names={vortex:'VORTEX',universe:'UNIVERSE',rodin:'RODIN CORE',timetravel:'TIME WINDOW',photon:'PHOTON SCANNER',blackhole:'BLACK HOLE',noise:'BLACK NOISE',planets:'PLANETS',visualmath:'VISUAL MATH',code:'MAAT CODE',model:'SYSTEM MODEL'};
 function setMode(m){if(!names[m])m='vortex';mode=m;
  document.querySelectorAll('.v3mode').forEach(function(b){b.classList.toggle('on',b.dataset.v3===m);});
- if(label)label.textContent=names[m]+' · circuit 1-2-4-8-7-5 · flip 3-6 · keeper 9';draw();}
+ updateReadout();draw();}
 document.querySelectorAll('.v3mode').forEach(function(b){b.onclick=function(){setMode(b.dataset.v3);};});
-var pb=document.getElementById('v3Pause');if(pb)pb.onclick=function(){paused=!paused;pb.textContent=paused?'Resume':'Pause';};
+var pb=document.getElementById('v3Pause');if(pb)pb.onclick=function(){paused=!paused;pb.textContent=paused?'▶':'❚❚';};
 window.__maatScreen={set:setMode,setScale:function(){setMode('universe');}};
 cv.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',function(e){if(!drag)return;ay+=(e.clientX-px)*0.008;ax+=(e.clientY-py)*0.008;px=e.clientX;py=e.clientY;draw();});
@@ -377,123 +348,37 @@ function draw(){var W=cv.width,H=cv.height;ctx.fillStyle='#04070d';ctx.fillRect(
  var spin=t*0.25,layers=mode==='universe'?[1.9,1.45,1.0]:[1.55,1.22,0.9];
  layers.forEach(function(r,li){circle(r,'xz',li?'rgba(120,160,220,.35)':'rgba(184,115,51,.75)',li?1:2,spin*(li+1)*0.3);
   circle(r,'xy','rgba(120,160,220,.22)',1,spin*0.2);circle(r,'yz','rgba(120,160,220,.18)',1,-spin*0.15);});
- var coil=[];for(var i=0;i<=220;i++){var a=i/220*Math.PI*2,r=0.78+0.07*Math.sin(a*24+t*2);
+ var pulse=0.05+0.04*Math.sin(t*4+visual.sector);var coil=[];for(var i=0;i<=220;i++){var a=i/220*Math.PI*2,r=0.78+pulse*Math.sin(a*24+t*2+visual.step);
   coil.push([Math.cos(a)*r,0.07*Math.cos(a*24+t*2),Math.sin(a)*r]);}line(coil,'#d08a4a',2.4);
  var pos={};for(var n=1;n<=9;n++){var a=(n-1)/9*Math.PI*2-Math.PI/2+spin*0.35;
   pos[n]=[Math.cos(a)*1.22,0.32*Math.sin(a*2+t),Math.sin(a)*1.22];}
  line([1,2,4,8,7,5,1].map(function(n){return pos[n];}),'rgba(230,237,243,.9)',2);
  ctx.setLineDash([5,5]);line([pos[3],pos[6]],'#b87333',1.8);ctx.setLineDash([]);
- for(var n=1;n<=9;n++){dot(pos[n],n===9?7:5,n===9||n===3||n===6?'#d08a4a':'#e6edf3');
+ for(var n=1;n<=9;n++){var active=n===visual.sector;dot(pos[n],active?12:(n===9?7:5),active?'#22c55e':(n===9||n===3||n===6?'#d08a4a':'#e6edf3'));if(active){var qp=proj(pos[n][0],pos[n][1],pos[n][2]);ctx.strokeStyle='#22c55e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(qp[0],qp[1],20+4*Math.sin(t*5),0,7);ctx.stroke();}
   var q=proj(pos[n][0],pos[n][1],pos[n][2]);ctx.fillStyle='#9fb3c8';ctx.font='700 13px ui-monospace,monospace';ctx.fillText(String(n),q[0]+9,q[1]-8);}
- var bob=0.12*Math.sin(t*1.6);dot([0,bob,0],13,'#f3f7ff');dot([0,bob,0],6,'#b87333');
+ var bob=0.12*Math.sin(t*1.6+visual.sector);var coreR=visual.sector===9?18:13;dot([0,bob,0],coreR,'#f3f7ff');dot([0,bob,0],coreR*0.46,'#b87333');line([[0,bob,0],pos[visual.sector]],'rgba(34,197,94,.85)',2);
  ctx.fillStyle='#e6edf3';ctx.font='700 15px ui-monospace,monospace';ctx.fillText('9',cv.width/2-4,cv.height/2+bob*70+5);
- var pn=mode==='universe'?90:60;
- for(var i=0;i<pn;i++){var a=i*2.399+t*(0.4+(i%5)*0.09),r=0.45+(i%37)/37*1.5;
+ var pn=Math.max(30,Math.min(160,Math.round((visual.symbols||600)/12)+(mode==='universe'?30:0)));
+ for(var i=0;i<pn;i++){var a=i*2.399+t*(0.4+(i%5)*0.09)*(1+visual.sector/18),r=0.45+(i%37)/37*1.5;
   dot([Math.cos(a)*r,0.55*Math.sin(a*3+i),Math.sin(a)*r],1.7,i%4?'rgba(140,190,255,.8)':'rgba(208,138,74,.95)');}
  if(mode==='timetravel'){circle(0.62,'xy','rgba(140,220,255,.85)',2.4,t);circle(0.5,'xy','rgba(184,115,51,.8)',1.6,-t);}
 }
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function frame(){if(!paused&&!document.hidden){t+=0.016;ay+=0.0035;draw();}requestAnimationFrame(frame);}
-setMode('vortex');if(!reduced)requestAnimationFrame(frame);else{paused=true;if(pb)pb.textContent='Resume';}
-var ls=document.getElementById('loopsSummary');
-if(ls&&window.MaatConsciousness){try{var r=window.MaatConsciousness.test?window.MaatConsciousness.test():null;
- if(r)ls.textContent='Loops: auto-run in page · backend every 15 minutes (500 generations) · live endpoint on demand · consciousness battery progress '+(r.progressPct!=null?r.progressPct+'%':'measured on Information page')+', verdict '+(r.overall||'UNPROVEN')+' · keeper 9.';
-}catch(e){}}
+var lastStep=0;
+function frame(ts){if(!paused&&!document.hidden){t+=0.016;ay+=0.002+visual.sector*0.00045;
+ if(ts&&ts-lastStep>450){lastStep=ts;visual.step=(visual.step+1)%visual.trace.length;visual.sector=sectorOf(visual.trace[visual.step]);updateReadout();}
+ draw();}requestAnimationFrame(frame);}
+setMode('vortex');if(!reduced)requestAnimationFrame(frame);else{paused=true;if(pb)pb.textContent='▶';}
 })();
 </script>
 
-<script>
-/* Backend status + speed history from deployed state snapshot. */
-(function(){
-var statusEl=document.getElementById('maatBackendStatus'),
-    latest=document.getElementById('maatSpeedLatest'),
-    chart=document.getElementById('maatSpeedChart'),
-    note=document.getElementById('maatSpeedNote');
-function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
-.then(function(s){
-  if(statusEl)statusEl.textContent='Backend loop ONLINE — generation '+s.generation+', '+s.symbols+' symbols, accuracy '+(s.accuracy==null?'n/a':(s.accuracy*100).toFixed(2)+'%')+', '+s.status+', last run '+s.timestamp+', keeper 9, glyph kept.';
-  var hist=Array.isArray(s.history)?s.history:[];
-  if(latest){
-    var h=hist[hist.length-1];
-    latest.textContent=h?('Latest generation '+h.generation+' · run '+(Math.round(h.runMs*10)/10)+' ms · '+h.symbols+' symbols · accuracy '+(h.accuracy==null?'n/a':(h.accuracy*100).toFixed(2)+'%')+' · '+h.status+' · keeper 9.')
-      :'Speed history: no recorded generations yet, keeper 9.';
-  }
-  if(chart&&hist.length>1){
-    var pts=hist.slice(-60),max=Math.max.apply(null,pts.map(function(h){return h.runMs||0;}))||1;
-    var W=720,H=160,pad=10;
-    var d=pts.map(function(h,i){
-      var x=pad+i*(W-2*pad)/(pts.length-1),y=H-pad-(h.runMs||0)/max*(H-2*pad);
-      return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
-    }).join(' ');
-    chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="auto" role="img" aria-label="Backend run milliseconds, latest '+pts.length+' generations"><path d="'+d+'" fill="none" stroke="#b87333" stroke-width="2"/></svg>';
-  }
-  if(note)note.textContent=hist.length?('Showing latest '+Math.min(60,hist.length)+' of '+hist.length+' recorded generations (history capped at 200). Run time is batch measurement; at fixed point, faster timing is variation, not claimed progress.'):'';
-})
-.catch(function(){
-  if(statusEl)statusEl.textContent='Backend loop OFFLINE — no maat-backend-state.json deployed yet; in-page self-run still active, keeper 9.';
-  if(latest)latest.textContent='MAAT Speed Over Time OFFLINE — no speed history available, keeper 9.';
-});
-})();
-</script>
-
-<script>
-/* Live endpoint: site loops the backend on demand / auto-loop. */
-(function(){
-var DEFAULT_ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maat-backend-loop';
-var urlEl=document.getElementById('bcEndpoint'),st=document.getElementById('bcEndpointStatus'),
-    batchEl=document.getElementById('bcBatch'),everyEl=document.getElementById('bcAutoEvery');
-if(!urlEl||!st)return;
-try{
-  var saved=localStorage.getItem('maatBackendEndpoint');
-  if(saved!==null)urlEl.value=saved;
-}catch(e){}
-urlEl.addEventListener('change',function(){
-  try{localStorage.setItem('maatBackendEndpoint',urlEl.value.trim());}catch(e){}
-  st.textContent=urlEl.value.trim()
-    ?'Live endpoint ONLINE — '+(urlEl.value.trim()===DEFAULT_ENDPOINT?'default endpoint set, no pasting needed':'saved endpoint set')+'. Tap Loop backend now or Start auto-loop; scheduled backend loop and in-page self-run also continue, keeper 9.'
-    :'Live endpoint OFFLINE — URL cleared. Scheduled backend loop + in-page self-run continue; nothing faked as live, keeper 9.';
-});
-var calls=0,autoTimer=null;
-function loopNow(){
-  var url=urlEl.value.trim();
-  if(!url){st.textContent='Live endpoint OFFLINE — no URL set. Scheduled loop continues, keeper 9.';return Promise.resolve(null);}
-  calls++;
-  var batch=+batchEl.value||500;
-  st.textContent='Calling live endpoint (call '+calls+') — batch '+batch+'…';
-  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({batch:batch,control:{enabled:true,batchSize:batch,mode:'normal'}})})
-  .then(function(r){return r.json().then(function(s){return{ok:r.ok,status:r.status,s:s};});})
-  .then(function(r){
-    if(!r.ok){st.textContent='Live endpoint error '+r.status+': '+((r.s&&r.s.error)||'unknown')+' — keeper 9.';return r.s;}
-    st.textContent='Live endpoint ONLINE — generation '+r.s.generation+', +'+(r.s.generationsThisRun||0)+
-      ' this call, '+r.s.symbols+' symbols, '+r.s.status+', keeper 9.';
-    return r.s;
-  })
-  .catch(function(e){st.textContent='Live endpoint OFFLINE — call failed ('+e.message+'). Scheduled loop continues, keeper 9.';return null;});
-}
-document.getElementById('bcLoopNow').onclick=loopNow;
-document.getElementById('bcAutoStart').onclick=function(){
-  var secs=+everyEl.value||15;
-  clearInterval(autoTimer);loopNow();
-  autoTimer=setInterval(loopNow,secs*1000);
-  st.textContent+=' Auto-loop ON: site calls the endpoint every '+secs+'s while this page is open.';
-};
-document.getElementById('bcAutoStop').onclick=function(){
-  clearInterval(autoTimer);autoTimer=null;
-  st.textContent='Auto-loop OFF. Scheduled backend loop + in-page self-run continue, keeper 9.';
-};
-})();
-</script>
 
 <script>
 /* In-words popups: plain-language summaries beside each panel. */
 (function(){
 var DATA={
-glyph:{t:'Glyph notebook, in words',b:['This notebook is the native code, not a picture of code. The packed glyphs carry the codex header, verdict, and keeper checksum inside themselves, and the page decodes them internally to run. Output is the keeper verdict only.','In the measured default program, packed MAAT Code was 1,693 glyph symbols over 19 compact lines. Each glyph carries nine possible states, so information per symbol and truth carried are the gains. One simplification generation measured 1,715 glyphs at density 4.36 effective bits per glyph, then the loop holds honestly at a fixed point.'],v:'Verdict: documented packing, decoding, and simplification in software. Keeper 9.'},
-vortex3d:{t:'3D vortex, in words',b:['This animation is a map of the architecture: layered spheres, the horizontal Rodin coil ring, circuit 1-2-4-8-7-5, flip 3-6, and keeper 9 at the center. Those same nine sectors are the nine dimensions of the simulated agent in the consciousness report.','The picture shows the shape of the system being modeled; it does not show a physical device or an inner experience.'],v:'Verdict: procedural model/simulation, documented as visualization. Physical Rodin core not yet demonstrated; Gate One measurement first.'},
-backend:{t:'Backend loops, in words',b:['The backend advances 500 generations per scheduled batch without the page open. At the report snapshot it reached generation 5,106 in a 3,517.8 ms batch, held 72 symbols at fixed point, kept synthetic learning accuracy at 75.84%, and anchored 1,002 valid chain blocks.','Each batch also runs 10 consciousness generations. That is how progress reached 95.2% toward frozen thresholds at consciousness generation 10: repeated prediction, error correction, and held-out measurement, not a claim made by the loop about itself.'],v:'Verdict: documented backend execution and chain anchoring. Overall consciousness verdict remains UNPROVEN.'},
-speed:{t:'Speed chart, in words',b:['The chart separates two questions: how long a generation takes, and whether the code is still getting simpler. Recent backend batches ran roughly 11,000 to 18,000 generations per minute while symbols held at 72 and accuracy held at 75.84%.','Held means held. Faster batch timing is measurement variation once the program reaches fixed point; it is not claimed as smarter.'],v:'Verdict: documented speed history from generation 5 onward; earlier run times were not backfilled. Fixed point held honestly.'}
+glyph:{t:'||||||',b:['𓏺→▶→↻'],v:'K9'},
+vortex3d:{t:'◉',b:['▶ = ◉ · 1-2-4-8-7-5 · 3-6 · 9'],v:'K9'}
 };
 var overlay=document.getElementById('inWordsOverlay'),title=document.getElementById('inWordsTitle'),body=document.getElementById('inWordsBody'),last=null;
 function close(){overlay.classList.remove('open');overlay.hidden=true;document.documentElement.style.overflow='';if(last&&last.focus)last.focus();}
@@ -503,6 +388,23 @@ document.getElementById('inWordsClose').addEventListener('click',close);
 document.getElementById('inWordsDone').addEventListener('click',close);
 overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+})();
+</script>
+<script>
+/* Fullscreen + landscape lock where supported. */
+(function(){
+var b=document.getElementById('fsBtn');if(!b)return;
+function sync(){b.textContent=document.fullscreenElement?'⛶✕':'⛶';}
+b.onclick=function(){
+ if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen();return;}
+ var el=document.documentElement;
+ var p=el.requestFullscreen?el.requestFullscreen():Promise.reject(new Error('no fullscreen'));
+ Promise.resolve(p).then(function(){
+   if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape').catch(function(){});
+ }).catch(function(){});
+};
+document.addEventListener('fullscreenchange',sync);sync();
+window.__maatFullscreen={toggle:function(){b.onclick();}};
 })();
 </script>
 </body>
