@@ -63,18 +63,82 @@
   footer{text-align:center;padding:34px 18px;background:rgba(6,20,44,.94);border-top:1px solid rgba(255,255,255,.25)}
   footer .mark{width:74px;height:74px;margin:0 auto 10px;border:1.5px solid #fff;border-radius:50%;
     display:flex;align-items:center;justify-content:center;font-size:32px;color:#f5c542}
+
+  /* 3D Forge shell */
+  body{background:#000}
+  #forgeIntro{position:fixed;inset:0;z-index:9999;background:#082048 url(blueprint-bg.png) center/cover;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .6s}
+  #forgeIntro .mark{width:150px;height:150px;border-radius:28px;box-shadow:0 0 60px #0ff;background:rgba(7,24,52,.85);
+    display:flex;align-items:center;justify-content:center;font-size:74px}
+  #forgeIntro h1{font-size:44px;margin:16px 0 4px}
+  header{height:52px;background:#050505;border-bottom:1px solid #222;padding:0 12px}
+  .brand{font-size:17px;letter-spacing:0}
+  .brand .mark{width:auto;height:auto;border:0;background:none;font-size:24px;color:#fff}
+  .pro{background:#facc15;color:#000;font-size:11px;padding:2px 6px;border-radius:3px;font-weight:800;letter-spacing:0}
+  .hbtn{background:#22c55e;color:#000;border:0;border-radius:4px;padding:8px 12px;font-weight:800;text-decoration:none;font-size:14px}
+  .hbtn.gray{background:#374151;color:#fff}
+  .sub{min-height:44px;background:#0a0a0a;display:flex;align-items:center;gap:8px;padding:6px 10px;
+    border-bottom:1px solid #1f2937;flex-wrap:wrap;position:sticky;top:52px;z-index:49}
+  .sub button,.sub a{background:#1f2937;color:#fff;border:0;border-radius:5px;padding:8px 12px;font-weight:700;
+    text-decoration:none;font-size:14px;cursor:pointer}
+  .sub .heart{color:#fb7185;background:#1f2937}
+  #sidebar{position:fixed;left:10px;top:108px;z-index:60;width:230px;background:rgba(13,17,23,.97);
+    border:1px solid #30363d;border-radius:12px;padding:14px;display:none;flex-direction:column;gap:6px;
+    box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  #sidebar.open{display:flex}
+  #sidebar b{margin-bottom:6px}
+  #sidebar a{background:none;border:0;color:#e6edf3;text-align:left;padding:9px 10px;border-radius:6px;
+    text-decoration:none;font:14px ui-monospace,Menlo,monospace}
+  #sidebar a:hover{background:#1f2937}
+  section{background:rgba(17,24,39,.92);border:1px solid #30363d}
+  .card,.explorer{background:#0d1117;border:1px solid #30363d}
+  .pane{display:flex;flex-direction:column;border:1px solid #30363d;border-radius:10px;overflow:hidden;background:#0d1117}
+  .tab{height:38px;background:#161b22;border-top:2px solid #22c55e;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px}
+  .tab .x{color:#9ca3af}.tab .expand{margin-left:auto;color:#9ca3af}
+  .pane textarea{border:0;border-radius:0;background:#0d1117;color:#e6edf3;caret-color:#fff;min-height:250px}
+  .nbout{background:#05070a;color:#7ee787;font:14px/1.6 ui-monospace,Menlo,monospace;padding:12px 14px;
+    border:1px solid #30363d;border-top:0;border-radius:0 0 10px 10px;white-space:pre-wrap;max-height:300px;overflow:auto}
+  .previewbar{display:flex;align-items:center;gap:10px;background:#050505;border:1px solid #30363d;
+    border-radius:10px;padding:8px 10px;margin:14px 0}
+  .previewbar .addr{flex:1;background:#111827;border:1px solid #374151;border-radius:6px;padding:8px 12px;color:#9ca3af;font-size:14px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  button.run{background:#22c55e;color:#000;border:0;border-radius:5px;padding:10px 18px;font-weight:800;margin:0}
+  footer{background:#050505;border-top:1px solid #222}
 </style>
 </head>
 <body>
+<div id="forgeIntro"><div class="mark">🌀</div><h1>MAAT Vortex</h1><p>truth · vortex · code · book · video</p></div>
+<script>setTimeout(function(){var i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},650)}},1400);
+document.getElementById('forgeIntro').onclick=function(){this.remove()};</script>
 <header>
-  <a class="brand" href="./"><span class="mark">🌀</span> MAAT VORTEX</a>
+  <a class="brand" href="./"><span class="mark">⬡</span> MAAT Vortex <span class="pro">PRO</span></a>
+  <span style="flex:1"></span>
+  <a class="hbtn" href="./">Maya</a>
+  <a class="hbtn gray" href="https://superconductor3d.github.io/black-star/">Black Star</a>
   <button id="menuBtn" aria-label="Menu">☰</button>
-  <nav id="topNav">
-    <a href="#run">Run</a><a href="#truth">Truth</a><a href="#explorer">Explorer</a>
-    <a href="#animations">Animations</a><a href="#book">Book</a><a href="#video">Video</a>
-    <a href="#everything">Everything</a><a href="#code">Code</a><a href="./">Maya</a>
-  </nav>
 </header>
+<div class="sub">
+  <button onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button>
+  <a href="#run">🌀 Program</a>
+  <a href="#animations">🎬 Animations</a>
+  <a href="#book">📖 Book</a>
+  <a href="#video">🎥 Video</a>
+  <span style="flex:1"></span>
+  <button class="heart" aria-label="Love">♥</button>
+</div>
+<aside id="sidebar"><b>MAAT Vortex</b>
+  <a href="#run">program.maat</a>
+  <a href="#truth">truth.maat</a>
+  <a href="#explorer">explorer.html</a>
+  <a href="#animations">animations.html</a>
+  <a href="#book">book.md</a>
+  <a href="#video">video.mp4</a>
+  <a href="#native">native.glyph</a>
+  <a href="#core">rodin.core</a>
+  <a href="#code">lang.js</a>
+  <a href="one.html">⬡ 3D Forge</a>
+  <a href="./">Maya</a>
+</aside>
 <main>
 <section class="hero">
   <p><a href="./">← Back to Maya</a></p>
@@ -92,7 +156,8 @@
 <section>
 <h2 id="run">Run MAAT — functions, loops, conditionals</h2>
   <p>Vortex is the control flow: <code>circuit</code> loops 1-2-4-8-7-5, <code>flip</code> branches 3↔6, <code>keeper</code> is 9, the still point. Edit it and run it right here.</p>
-  <textarea id="src" spellcheck="false">fn add(a, b) { return a + b; }
+  <div class="pane"><div class="tab"><span>🟩</span><b>program.maat</b><span class="x">×</span><span class="expand">⤢⌄</span></div>
+<textarea id="src" spellcheck="false">fn add(a, b) { return a + b; }
 fn fact(n) {
   if (n &lt;= 1) { return 1; }
   return n * fact(n - 1);
@@ -104,9 +169,10 @@ for i in 1..5 { total = total + i; }
 print total;
 circuit { print n; }
 flip { print n; }
-print keeper;</textarea>
-  <br><button class="run" id="runBtn">▶ Run</button>
-  <pre id="out">Output shows here.</pre>
+print keeper;</textarea></div>
+  <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
+  <pre class="nbout" id="out">Output shows here.</pre>
 
   
 </section>
@@ -240,8 +306,8 @@ print keeper;</textarea>
 
 <script src="duat/lang.js"></script>
 <script>
-document.getElementById('menuBtn').onclick=function(){document.getElementById('topNav').classList.toggle('open')};
-document.querySelectorAll('#topNav a').forEach(function(a){a.onclick=function(){document.getElementById('topNav').classList.remove('open')}});
+var mb=document.getElementById('menuBtn');if(mb)mb.onclick=function(){document.getElementById('sidebar').classList.toggle('open')};
+document.querySelectorAll('#sidebar a').forEach(function(a){a.onclick=function(){document.getElementById('sidebar').classList.remove('open')}});
 document.getElementById('runBtn').onclick = function () {
   var out = document.getElementById('out');
   try {
