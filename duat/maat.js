@@ -50,3 +50,8 @@ const GLYPH=['𓏺','𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂'];
 function toNative(n){let s='';do{s=GLYPH[n%9]+s;n=Math.floor(n/9)}while(n>0);return s}
 function fromNative(s){let n=0;for(const ch of s)n=n*9+GLYPH.indexOf(ch);return n}
 if(typeof module!=='undefined')Object.assign(module.exports,{toNative,fromNative,GLYPH});
+// 9-level qudit simulation, classical computer, not hardware.
+function qudit(){return Array.from({length:9},(_,i)=>({re:i===0?1:0,im:0}))}
+function probs(q){return q.map(a=>a.re*a.re+a.im*a.im)}
+function shiftGate(q){const order=[0,1,3,7,6,4,2,5,8];return order.map(i=>q[i])}
+if(typeof module!=='undefined')Object.assign(module.exports,{qudit,probs,shiftGate});
