@@ -47,6 +47,22 @@ ok('webb not actual claim contradicted',M.assertClaim('Webb sonifications are ac
 ok('us first order',M.US_FIRST.order.startsWith('America first')&&M.AGENCY_ORDER[0].includes('America first'));
 ok('other agencies honest',M.OTHER_AGENCIES.note.includes('ISRO')&&M.OTHER_AGENCIES.note.includes('nothing invented'));
 ok('agency freq feeds code',M.AGENCY_CATALOG.every(a=>{const f=M.FREQ_TABLE.find(x=>x.id===a.id);return f&&f.sector>=1&&f.glyphToneHz>0&&f.filterCenterHz===f.dominantHz;}));
+
+ok('world registry 15 America first',M.worldSources().length===15&&M.worldSources()[0].id==='us'&&M.worldSources()[0].country.includes('America first'));
+ok('world countries complete',['esa-europe','japan','canada','india','china','russia','uk','france','germany','italy','australia','brazil','south-korea','uae'].every(id=>M.worldSources().some(w=>w.id===id)));
+ok('world query india',M.queryWorld('india')[0].agency.includes('ISRO'));
+ok('world query regulator FCC',M.queryWorld('FCC')[0].id==='us');
+ok('world sounds honest thin',M.worldSources().filter(w=>w.soundsStatus==='none-found-thin').length>=9&&M.worldSources().find(w=>w.id==='us').soundsStatus==='verified');
+ok('world claims source verdict',M.worldClaims().length===17&&M.worldClaims().every(c=>c.source&&c.verdict&&c.test));
+ok('world transmitted contradicted',M.worldClaims().find(c=>c.text.includes('transmitted')).verdict==='contradicted');
+ok('world freq to glyph',M.worldFreqToGlyph(84).sector===2&&M.worldFreqToGlyph(84).glyphToneHz===850&&M.worldFreqToGlyph(84).keeper===9);
+ok('world radio frequencies verified',M.WORLD_RADIO_FREQUENCIES.length===6&&M.WORLD_RADIO_FREQUENCIES.every(r=>r.verified&&r.source.includes('amsat.org')));
+ok('radio sector mapping',M.radioFreqToSector(145.9)>=1&&M.radioFreqToSector(10489)===9);
+ok('world profiles training lab',M.WORLD_PROFILES.length===15&&M.worldTraining().length===300&&M.runWorldLab('india',{snrDb:12}).label.includes('not agency audio'));
+ok('world topics six',M.WORLD_TOPICS.length===6);
+ok('world data portals urls or null honest',M.worldSources().every(w=>w.dataPortal.name&&(w.dataPortal.url===null||w.dataPortal.url.startsWith('http'))));
+
 console.log('freq table '+M.FREQ_TABLE.map(f=>f.id+' '+f.dominantHz+'Hz->sector'+f.sector+'/'+f.role+' tone'+f.glyphToneHz+'Hz'+(f.verified?' verified':' recreation')).join(' | '));
 console.log('maat-nasa-sounds-test: '+pass+'/'+(pass+fail)+' passed');
 if(fail)process.exit(1);
+// WORLD registry added into MAAT (appended checks run via second pass below)
