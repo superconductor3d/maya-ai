@@ -1111,7 +1111,7 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 <div id="maatBackendControl">
 <h3>Backend Control — Site Controls the Backend Loop</h3>
 <p>Start or pause the backend loop, set its batch size, generation target, and speed mode. The backend runner reads <code>maat-backend-control.json</code> fresh every scheduled run and obeys it: paused advances exactly 0 generations.</p>
-<p style="font-size:13px;color:#f5c542">Honest transport: this is a static GitHub Pages site — the page cannot write server files directly. Panel changes save locally in this browser immediately (local preview) and apply to the scheduled backend when the exported <code>maat-backend-control.json</code> is deployed with the site — control applies on next deploy for the scheduled loop. The live endpoint below (Supabase Edge Function, source in <code>duat/supabase/maat-backend-loop/</code>) triggers a backend batch immediately once deployed and its URL pasted in; until then it reads OFFLINE — it is not faked as live.</p>
+<p style="font-size:13px;color:#f5c542">Honest transport: this is a static GitHub Pages site — the page cannot write server files directly. Panel changes save locally in this browser immediately (local preview) and apply to the scheduled backend when the exported <code>maat-backend-control.json</code> is deployed with the site — control applies on next deploy for the scheduled loop. The live endpoint below (Supabase Edge Function, source in <code>duat/supabase/maat-backend-loop/</code>) is deployed and set by default, so every visitor's panel is ONLINE without pasting; a saved URL in this browser overrides the default.</p>
 <p>
 <button type="button" class="scrBtn" id="bcStart">Start backend</button>
 <button type="button" class="scrBtn" id="bcPause">Pause backend</button>
@@ -1124,7 +1124,7 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 <button type="button" class="scrBtn" id="bcCopy">Copy control JSON</button>
 </p>
 <p>
-<label>Live endpoint URL <input id="bcEndpoint" type="url" placeholder="https://&lt;project&gt;.supabase.co/functions/v1/maat-backend-loop" style="width:min(520px,90vw)"></label>
+<label>Live endpoint URL <input id="bcEndpoint" type="url" value="https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maat-backend-loop" placeholder="https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maat-backend-loop" style="width:min(520px,90vw)"></label>
 </p>
 <p>
 <button type="button" class="scrBtn" id="bcLoopNow">Loop backend now</button>
@@ -1133,13 +1133,14 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 <label>Auto-loop every <select id="bcAutoEvery"><option value="5">5s</option><option value="15" selected>15s</option><option value="60">60s</option><option value="300">5 min</option></select></label>
 <button type="button" class="scrBtn" id="bcLocalLoop">Run local fallback (in-page only)</button>
 </p>
-<div id="bcEndpointStatus" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Live endpoint OFFLINE — not deployed yet. Deploy step: <code>supabase functions deploy maat-backend-loop --no-verify-jwt</code>, then paste the function URL above. Until then the scheduled backend loop and in-page self-run continue; nothing is faked as live, keeper 9.</div>
+<div id="bcEndpointStatus" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Live endpoint ONLINE — default endpoint set, no pasting needed. Tap Loop backend now or Start auto-loop; scheduled backend loop and in-page self-run also continue, keeper 9.</div>
 <script>
 (function(){
 var urlEl=document.getElementById('bcEndpoint'),st=document.getElementById('bcEndpointStatus');
 if(!urlEl||!st)return;
 var KEY='maatBackendEndpoint';
-try{urlEl.value=localStorage.getItem(KEY)||'';}catch(e){}
+var DEFAULT_ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maat-backend-loop';
+try{var saved=localStorage.getItem(KEY);urlEl.value=(saved!==null?saved:DEFAULT_ENDPOINT);}catch(e){urlEl.value=DEFAULT_ENDPOINT;}
 var timer=null,calls=0;
 function ctl(){
   var t=parseInt(document.getElementById('bcTarget').value,10);
