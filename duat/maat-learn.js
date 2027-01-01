@@ -476,6 +476,10 @@
     // train(dataset[, opts]) — one training generation over a dataset.
     // opts.evaluate: also run the held-out evaluation first and record its
     // measured metrics on this generation's history row.
+    // opts.deferDictionary: skip the O(patterns) prune + dictionary rebuild
+    // (the dominant per-call cost at scale) for batch training; call
+    // refreshDictionary() once at the end of the batch. Weights still update
+    // every generation; only the codebook ranking is deferred.
     function train(dataset, trainOpts) {
       trainOpts = trainOpts || {};
       var data = Array.isArray(dataset) ? dataset : [dataset];
@@ -484,8 +488,10 @@
         evaluation = evaluate(data, trainOpts);
       }
       data.forEach(function (record) { learnOne(record, trainOpts); });
-      prunePatterns();
-      rebuildDictionary();
+      if (!trainOpts.deferDictionary) {
+        prunePatterns();
+        rebuildDictionary();
+      }
       state.generation += 1;
       var row = {
         generation: state.generation,
@@ -503,6 +509,7 @@
         keeper: KEEPER
       };
       state.history.push(row);
+      if (state.history.length > 200) state.history = state.history.slice(-200);
       persist();
       return { generation: state.generation, trainedOn: data.length,
                records: state.records, patterns: row.patterns,
@@ -904,6 +911,13 @@
       scoreChoices: scoreChoices, bestChoice: bestChoice,
       encode: encode, encodeWithStats: encodeWithStats, decode: decode,
       dictionary: function () { return dictionary.map(publicDictRow); },
+      refreshDictionary: function () {
+        prunePatterns();
+        rebuildDictionary();
+        persist();
+        return { dictionarySize: dictionary.length,
+                 patterns: Object.keys(state.patterns).length, keeper: KEEPER };
+      },
       topPatterns: function (n) { return dictionary.slice(0, n || 8).map(publicDictRow); },
       stats: stats, history: function () { return JSON.parse(JSON.stringify(state.history)); },
       state: function () { return JSON.parse(JSON.stringify(state)); },
