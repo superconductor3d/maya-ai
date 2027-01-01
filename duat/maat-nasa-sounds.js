@@ -301,6 +301,8 @@
   function worldByCountry(country){return queryWorld(country)[0]||null;}
   function worldClaims(){return WORLD_SOURCES.map(function(w){return {text:w.country+' space data source registered in MAAT: '+w.dataPortal.name,verdict:w.verdict,source:w.sourceUrl,test:'official/search source verified 2027-01-01; sounds status '+w.soundsStatus};}).concat([
     {text:'MAAT transmitted to a satellite',verdict:'contradicted',source:'this module',test:'no RF sent; legal route registered only, keeper 9'},
+    {text:'April Fools origin calendar mockery theory',verdict:'unproven',source:'Britannica/Library of Congress 2027-01-01',test:'contemporary link required; pattern not proof'},
+    {text:'France year start January 1 standardized 1564; England Lady Day March 25 until 1752; January 1 Roman convention; equinox Nowruz new year documented',verdict:'documented',source:'Edict Roussillon; Calendar Act 1750; HISTORY; UNESCO Nowruz',test:'primary/statute/astronomical records'},
     {text:'Every country has a verified public space-sound library',verdict:'contradicted',source:'WORLD_SOURCES soundsStatus',test:'only US, ESA, Japan/Canada via joint missions verified; others none-found-thin'}]);}
   /* World lab/training profiles: recreation design frequencies per
      region for black-noise + glyph training where no verified sound

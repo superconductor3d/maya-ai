@@ -16,14 +16,14 @@ ok('untestable = unfalsifiable', T.groundTruth({ srcTheory: 1, testable: 0 }) ==
 ok('no source = unproven, never proven', T.groundTruth({ srcNone: 1, testable: 1 }) === 'unproven');
 
 /* Curriculum shape */
-ok('5 lessons', T.CURRICULUM.length === 5);
+ok('6 lessons incl calendar', T.CURRICULUM.length === 6);
 ok('lessons cover required topics', ['truth-verdicts', 'vortex-math', 'science-basics',
   'slang-explanation', 'claim-discipline'].every(id => T.CURRICULUM.some(l => l.id === id)));
 
 /* Train / held-out disjoint seeds, sizes */
 const r1 = T.train({ generations: 24 });
-ok('train size 200', r1.trainSize === 200);
-ok('held-out size 120', r1.heldOutSize === 120);
+ok('train size 240', r1.trainSize === 240);
+ok('held-out size 144', r1.heldOutSize === 144);
 ok('history gen0..24', r1.history.length === 25 && r1.history[0].generation === 0);
 
 /* Real improvement on held-out (not teaching to the test) */

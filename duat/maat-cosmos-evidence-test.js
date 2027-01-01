@@ -10,5 +10,6 @@ t('assert no source refused',!M.assertClaim({claim:'aliens proven',verdict:'prov
 t('coverage keeper',M.coverage().keeper===9);t('predictions',M.predictions().length>=8);
 t('huygens titan documented',M.query('Huygens Titan')[0].verdict==='documented');t('huygens life unproven',M.query('prove alien life')[0].verdict==='unproven');
 t('categories all',Object.keys(M.coverage().categories).length>=8);
+t('april fools unproven',M.query('April Fools origin')[0].verdict==='unproven');t('france 1564 documented',M.query('Edict of Roussillon')[0].verdict==='documented');t('lady day documented',M.query('Lady Day')[0].verdict==='documented');t('equinox documented',M.query('Nowruz')[0].verdict==='documented');
 console.log('maat-cosmos-evidence-test: '+p+'/'+(p+f)+' passed');console.log(JSON.stringify(M.verdictCounts()));console.log(JSON.stringify(M.coverage()));
 if(f)process.exit(1);

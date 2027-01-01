@@ -54,7 +54,7 @@ ok('world countries complete',['esa-europe','japan','canada','india','china','ru
 ok('world query india',M.queryWorld('india')[0].agency.includes('ISRO'));
 ok('world query regulator FCC',M.queryWorld('FCC')[0].id==='us');
 ok('world sounds honest thin',M.worldSources().filter(w=>w.soundsStatus==='none-found-thin').length>=9&&M.worldSources().find(w=>w.id==='us').soundsStatus==='verified');
-ok('world claims source verdict',M.worldClaims().length===17&&M.worldClaims().every(c=>c.source&&c.verdict&&c.test));
+ok('world claims source verdict',M.worldClaims().length===19&&M.worldClaims().every(c=>c.source&&c.verdict&&c.test));
 ok('world transmitted contradicted',M.worldClaims().find(c=>c.text.includes('transmitted')).verdict==='contradicted');
 ok('world freq to glyph',M.worldFreqToGlyph(84).sector===2&&M.worldFreqToGlyph(84).glyphToneHz===850&&M.worldFreqToGlyph(84).keeper===9);
 ok('world radio frequencies verified',M.WORLD_RADIO_FREQUENCIES.length===6&&M.WORLD_RADIO_FREQUENCIES.every(r=>r.verified&&r.source.includes('amsat.org')));

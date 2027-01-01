@@ -35,6 +35,11 @@
         'a famous quote proves the theory', 'the pattern repeats so it must be true',
         'this device travels through time', 'the document was signed in 2016',
         'two independent labs measured the same result', 'nobody can test this claim ever'] },
+    { id: 'calendar-new-year', title: 'April Fools and real new year', difficulty: 2,
+      goal: 'Calendar history verdicts: France 1564 documented, England Lady Day to 1752 documented, Jan 1 Roman convention documented, equinox Nowruz documented, April Fools origin unproven, pattern not proof.',
+      claims: ['France standardized January 1 year start in 1564', 'England legal year began March 25 until 1752',
+        'January 1 is an astronomical event', 'Nowruz new year falls at spring equinox',
+        'April Fools definitely began mocking old calendar holdouts', 'April 1 was universal real new year'] },
     { id: 'vortex-math', title: 'Vortex math', difficulty: 2,
       goal: 'Circuit 1-2-4-8-7-5, flip 3-6, keeper 9: modular arithmetic documented; physical claims need tests.',
       claims: ['doubling mod 9 gives 1-2-4-8-7-5', 'the circuit never visits 3, 6, 9',
@@ -214,7 +219,10 @@
       var lr = 0.12 / (1 + gen * 0.05);
       /* One curriculum batch per generation (rotating window), so the
          progress curve is measured learning, not one-shot memorization. */
-      var batchSize = opts.batchSize || 10;
+      // Bounded doubling: curriculum batch 10->20->40->80 cap per
+      // generation (opts.batchSize / doubling:false override).
+      var batchSize = opts.batchSize > 0 ? Math.min(80, Math.trunc(opts.batchSize))
+        : (opts.doubling === false ? 10 : Math.min(80, 10 * Math.pow(2, gen - 1)));
       var start = ((gen - 1) * batchSize) % order.length;
       var batch = [];
       for (var b = 0; b < batchSize; b++) batch.push(order[(start + b) % order.length]);
@@ -248,6 +256,7 @@
       }),
       trainSize: trainItems.length, heldOutSize: heldOut.length,
       generations: generations,
+      doubling: { sequence: 'batch 10->20->40->80 cap', cap: 80, keeper: 9 },
       baseline: { heldOutAccuracy: baseline.accuracy, refusalRate: baseline.refusalRate,
         sourceRate: baseline.sourceRate, simplicity: baseline.simplicity },
       final: { heldOutAccuracy: final.heldOutAccuracy, trainAccuracy: final.trainAccuracy,
