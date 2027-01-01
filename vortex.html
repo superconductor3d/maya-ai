@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAAT Vortex — All In One</title>
+<title>MAAT Vortex — The Time Travel Site</title>
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -107,7 +107,7 @@
 </style>
 </head>
 <body>
-<div id="forgeIntro"><div class="mark">🌀</div><h1>MAAT Vortex</h1><p>truth · vortex · code · book · video</p></div>
+<div id="forgeIntro"><div class="mark">🌀</div><h1>MAAT Vortex</h1><p>the time travel site · lattice · quiet · light · image · window · return</p></div>
 <script>setTimeout(function(){var i=document.getElementById('forgeIntro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},650)}},1400);
 document.getElementById('forgeIntro').onclick=function(){this.remove()};</script>
 <header>
@@ -120,6 +120,8 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 <div class="sub">
   <button onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button>
   <a href="#run">🌀 Program</a>
+  <a href="#console">⏳ Time Console</a>
+  <a href="#timetravel">📄 Method</a>
   <a href="#animations">🎬 Animations</a>
   <a href="#book">📖 Book</a>
   <a href="#video">🎥 Video</a>
@@ -128,6 +130,9 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 </div>
 <aside id="sidebar"><b>MAAT Vortex</b>
   <a href="#run">program.maat</a>
+  <a href="#console">time-console.app</a>
+  <a href="#timetravel">time-travel.method</a>
+  <a href="#timetravel">device.package</a>
   <a href="#truth">truth.maat</a>
   <a href="#explorer">explorer.html</a>
   <a href="#animations">animations.html</a>
@@ -142,8 +147,8 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 <main>
 <section class="hero">
   <p><a href="./">← Back to Maya</a></p>
-  <h1>🌀 MAAT Vortex</h1>
-  <p class="status">Everything combined in one page — truth language, vortex math, visual code, animations, native glyphs, qudit, codex and the Rodin one core. Circuit <b>1-2-4-8-7-5</b>, flip <b>3↔6</b>, keeper <b>9</b>.</p>
+  <h1>⏳ MAAT Vortex — The Time Travel Site</h1>
+  <p class="status">This is the time travel site. The method: qubit-sized mechanical atoms in a lattice, bathed in shaped black noise, positioned by acoustic levitation, read and arranged by photons, stabilized by resonance — lattice, quiet, light, image, window, return. Around it, everything combined: truth language, vortex math, visual code, animations, native glyphs, qudit, codex, the book, the video and the Rodin one core. Circuit <b>1-2-4-8-7-5</b>, flip <b>3↔6</b>, keeper <b>9</b>.</p>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
   <nav>
     <a href="#run">Run the language</a><a href="#truth">Truth</a><a href="#explorer">Explorer</a>
@@ -169,12 +174,106 @@ for i in 1..5 { total = total + i; }
 print total;
 circuit { print n; }
 flip { print n; }
-print keeper;</textarea></div>
+print keeper;
+let era = 2026;
+mark;
+era = 1969;
+print era;
+rewind;
+print era;
+timeline { era = 3000; print era; }
+print era;
+print sequence();</textarea></div>
   <div class="previewbar"><span class="addr">superconductor3d.github.io/maya-ai/vortex.html</span><button class="run" id="runBtn">▶ Run</button></div>
   <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⬛</span><b>output</b><span class="x">×</span></div>
   <pre class="nbout" id="out">Output shows here.</pre>
 
   
+</section>
+<section>
+  <h2 id="console">⏳ Time Travel Console — the software</h2>
+  <p class="status">Everything in one working program: the nine subsystems, the method sequence, the dimensional window, the observer switch, rewind — with MAAT code running underneath. Working simulation of the method, plainly: this software runs the sequence and the logic; real time travel is not demonstrated, Gate One first.</p>
+  <canvas id="ttCanvas" width="720" height="400" style="width:100%;max-width:720px;background:#05070a;border:1px solid #30363d;border-radius:14px"></canvas>
+  <div class="previewbar">
+    <label style="color:#fff">Target era <input id="ttEra" type="number" value="1969" style="width:110px;background:#111827;color:#fff;border:1px solid #374151;border-radius:6px;padding:9px;font-size:16px"></label>
+    <span class="addr" id="ttState">era 2026 · window closed · lattice asleep</span>
+  </div>
+  <div id="ttSubs" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+  <nav>
+    <a href="#console" id="ttWake">1 · Wake lattice</a>
+    <a href="#console" id="ttRun">▶ Run full sequence</a>
+    <a href="#console" id="ttWindow">Open window</a>
+    <a href="#console" id="ttObserver">Observer switch — end window</a>
+    <a href="#console" id="ttRewind">↩ Rewind / return</a>
+  </nav>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>⏳</span><b>console log</b><span class="x">×</span></div>
+  <pre class="nbout" id="ttLog">Console ready. Wake the lattice, or run the full sequence.</pre>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>maat code underneath</b><span class="x">×</span></div>
+  <pre class="nbout" id="ttCode">—</pre>
+</section>
+<section>
+  <h2 id="timetravel">⏳ Time travel — the method and the device</h2>
+  <p class="status"><b>What Time Travel Looks Like With This Method</b> (14 pages) and <b>The Time Travel Device — Complete Concept Design Package V2</b> (35 pages), December 29, 2026. Not a machine you step into first — a sequence you watch form: <b>lattice, quiet, light, image, window, return</b>.</p>
+  <p><b>The destination image:</b> a circular dimensional window ringed with ordered photon points, another era visible inside it, the mechanical-atom lattice below, acoustic carriers floating at its base. Concept visualization — not a photograph of built hardware or an actual time-travel event.</p>
+  <p><b>Nine subsystems, one structure:</b> lattice chip · cryostat · acoustic phased-array ring · black-noise shaping electronics · photon arrangement optics · resonance control · BCI interface · safety interlocks · observer station. Sound handles the large, fields handle the qubit-sized. Intention selects, electronics execute. The window exists only while all nine agree — and the observer owns the switch that ends it.</p>
+  <p><b>Status, short.</b> Demonstrated: superconducting qubits, acoustic levitation, shaped noise, holography, photon scanning, BCI, interlocks. Testable next: printed YBCO superconductivity at 77 K with controls, then one atom's spectrum. Not demonstrated: a mechanical atom, a dimensional window, or time travel by any method. <b>Gate One</b> is that YBCO test — publish pass or fail.</p>
+  <details>
+    <summary>The method, step by step (13)</summary>
+    <ol style="line-height:1.7">
+      <li>First you see the lattice wake up</li>
+      <li>Acoustic hands build the stage around it</li>
+      <li>The black-noise bath is shaped, and the room feels quieter</li>
+      <li>Photons are arranged: light learns the lattice's shape</li>
+      <li>Resonance locks: the pattern stops breathing</li>
+      <li>The dimensional image forms inside the ring</li>
+      <li>What the observer experiences standing in front of it</li>
+      <li>Choosing where and when: tuning, not steering</li>
+      <li>The decay connection, stated carefully</li>
+      <li>Verification: how anyone would know it is real</li>
+      <li>Failure modes: what it looks like when it does not work</li>
+      <li>Passage, the far extension: if observation ever became travel</li>
+      <li>Conclusion and sources</li>
+    </ol>
+  </details>
+  <details>
+    <summary>The device package (21 sections)</summary>
+    <ol style="line-height:1.7">
+      <li>Device overview: nine subsystems, one structure</li>
+      <li>The mechanical atom: one qubit-sized unit</li>
+      <li>The lattice chip: artificial matter at regular pitch</li>
+      <li>The cryostat: cold, quiet, shielded</li>
+      <li>Ceramic resin and YBCO printing: how units are born</li>
+      <li>The acoustic phased-array ring: hands that never touch</li>
+      <li>Black-noise shaping electronics: carving the quiet bath</li>
+      <li>Photon arrangement optics: light as architecture</li>
+      <li>The photon-ring window: where the image forms</li>
+      <li>Resonance control: the loop that stills everything</li>
+      <li>BCI interface: intention selects, electronics execute</li>
+      <li>Safety interlocks: what is allowed to energize</li>
+      <li>Observer station: watch, verify, own the switch</li>
+      <li>Assembly sequence: earned in order</li>
+      <li>Operation sequence: from quiet chip to window and back</li>
+      <li>Verification instruments: judges that owe the lattice nothing</li>
+      <li>Power, cooling, and facility concept</li>
+      <li>Failure modes and what each one teaches</li>
+      <li>The far extension: passage, instrument-first</li>
+      <li>Gates to evidence and the road from here</li>
+      <li>Plate index, image index, and sources</li>
+    </ol>
+  </details>
+  <h3>Time travel in the code</h3>
+  <p>The method is wired into the MAAT language above — run it in the playground:</p>
+  <pre>let era = 2026;
+mark;              // lattice holds the present
+era = 1969;        // window opens on another era
+print era;
+rewind;            // return
+print era;         // 2026 — state restored
+timeline { era = 3000; print era; }  // alternate timeline
+print era;         // still 2026 — nothing leaks back
+print sequence();  // lattice -> quiet -> light -> image -> window -> return</pre>
+  <p>Mapping: lattice = <code>circuit</code> 1-2-4-8-7-5 · quiet = <code>keeper</code> 9 · light = qudit phase · image = codex grid · window = <code>timeline { }</code> · return = <code>rewind</code>. Full PDFs and the explained video stay in Jawanza's private files until he says publish — this page carries the method, structure and working code.</p>
+  <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
 </section>
 <section>
 <h2 id="truth">MAAT truth language</h2>
@@ -298,7 +397,7 @@ print keeper;</textarea></div>
 </main>
 <footer>
   <div class="mark">🌀</div>
-  <p><b>MAAT VORTEX</b> — circuit 1-2-4-8-7-5 · flip 3↔6 · keeper 9</p>
+  <p><b>MAAT VORTEX — THE TIME TRAVEL SITE</b> — lattice · quiet · light · image · window · return</p>
   <p class="glyph">𓏾𓏿𓏺 𓐂 𓏼𓏿 𓏺𓏻𓏽𓐀𓏾𓏿</p>
   <p><a href="./">Maya</a> · <a href="https://superconductor3d.github.io/black-star/">Black Star</a> · <a href="https://superconductor3d.github.io/black-dollar/">Black Dollar</a></p>
 </footer>
@@ -351,7 +450,8 @@ var CARDS = [
   ['flower', 'Flower', 'Petals from the circuit rhythm.'],
   ['platonic', 'Platonic', 'Triangle, square, pentagon — turning together.'],
   ['codex', 'Codex grid', 'Every circle, sector, groove and direction.'],
-  ['qudit', 'Qudit states', '9 states, probabilities sum to 1.']
+  ['qudit', 'Qudit states', '9 states, probabilities sum to 1.'],
+  ['window', 'Dimensional window', 'Photon ring over the lattice. Another era inside.']
 ];
 var grid = document.getElementById('grid');
 var canvases = CARDS.map(function (c) {
@@ -516,6 +616,159 @@ var DRAW = {
     label(x, 'Σ=1', [150, 150], GOLD);
   }
 };
+
+DRAW.window = function (x, t) {
+  for (var i = 0; i < 36; i++) {
+    var a = i / 36 * 6.283 + t / 2600;
+    dot(x, pt(150, 138, 96, a), 3.2, GOLD);
+  }
+  circle(x, 150, 138, 84, DIM);
+  circle(x, 150, 138, 58 + 8 * Math.sin(t / 700), GOLD);
+  label(x, '◉', [150, 138], GOLD);
+  for (var j = 0; j < 9; j++) {
+    var px = 62 + j * 22;
+    dot(x, [px, 262 + 6 * Math.sin(t / 500 + j)], 4, j === 4 ? GOLD : DIM);
+  }
+  label(x, 'lattice', [150, 286], WHITE);
+};
+
+
+// ---- Time Travel Console: all of it, one working software ----
+(function () {
+  var SUBS = ['Lattice chip','Cryostat','Acoustic ring','Black-noise electronics','Photon optics','Resonance control','BCI interface','Safety interlocks','Observer station'];
+  var on = SUBS.map(function () { return true; });
+  var era = 2026, homeEra = 2026, windowOpen = false, awake = false, phase = 0, busy = false;
+  var logEl = document.getElementById('ttLog'), codeEl = document.getElementById('ttCode'),
+      stateEl = document.getElementById('ttState'), eraEl = document.getElementById('ttEra'),
+      cv = document.getElementById('ttCanvas'), x = cv.getContext('2d');
+  var subsEl = document.getElementById('ttSubs');
+  function renderSubs() {
+    subsEl.innerHTML = '';
+    SUBS.forEach(function (name, i) {
+      var b = document.createElement('button');
+      b.textContent = (on[i] ? '● ' : '○ ') + name;
+      b.style.cssText = 'border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;border:1.5px solid ' +
+        (on[i] ? '#22c55e' : '#374151') + ';background:' + (on[i] ? 'rgba(34,197,94,.15)' : '#111827') +
+        ';color:' + (on[i] ? '#7ee787' : '#9ca3af');
+      b.onclick = function () { on[i] = !on[i]; renderSubs(); log(name + (on[i] ? ' online.' : ' OFFLINE — interlock will refuse the window.')); draw(); };
+      subsEl.appendChild(b);
+    });
+  }
+  function log(line) {
+    if (logEl.textContent.indexOf('Console ready') === 0) logEl.textContent = '';
+    logEl.textContent += line + '\n';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function state() {
+    stateEl.textContent = 'era ' + era + ' · window ' + (windowOpen ? 'OPEN' : 'closed') +
+      ' · lattice ' + (awake ? 'awake' : 'asleep') + ' · subsystems ' + on.filter(Boolean).length + '/9';
+  }
+  function draw() {
+    x.clearRect(0, 0, 720, 400);
+    // lattice chip
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 18; c++) {
+      var lit = awake && ((r * 18 + c) % 9 === phase % 9 || phase > 2);
+      x.fillStyle = lit ? '#f5c542' : '#26314d';
+      x.beginPath(); x.arc(90 + c * 32, 330 + r * 16, 4.5, 0, 6.283); x.fill();
+    }
+    x.fillStyle = '#9ca3af'; x.font = '14px system-ui'; x.textAlign = 'center';
+    x.fillText('mechanical-atom lattice', 360, 392);
+    // acoustic carriers
+    if (phase >= 1) for (var i = 0; i < 7; i++) {
+      x.fillStyle = '#79c0ff';
+      x.beginPath(); x.arc(150 + i * 70, 292 + 5 * Math.sin(Date.now() / 500 + i), 6, 0, 6.283); x.fill();
+    }
+    // photon ring / window
+    var R = windowOpen ? 118 : 46 + phase * 12;
+    for (var j = 0; j < 48; j++) {
+      var a = j / 48 * 6.283 + Date.now() / 3000;
+      x.fillStyle = phase >= 3 ? '#f5c542' : '#374151';
+      x.beginPath(); x.arc(360 + R * Math.cos(a), 160 + R * 0.82 * Math.sin(a), 3.4, 0, 6.283); x.fill();
+    }
+    if (windowOpen) {
+      var g = x.createRadialGradient(360, 160, 8, 360, 160, R);
+      g.addColorStop(0, 'rgba(245,197,66,.5)'); g.addColorStop(1, 'rgba(0,140,255,.06)');
+      x.fillStyle = g;
+      x.beginPath(); x.ellipse(360, 160, R - 8, (R - 8) * 0.82, 0, 0, 6.283); x.fill();
+      x.fillStyle = '#fff'; x.font = 'bold 44px system-ui';
+      x.fillText(String(era), 360, 172);
+      x.font = '15px system-ui'; x.fillText('dimensional window — image, not passage', 360, 200);
+    } else {
+      x.fillStyle = '#e6edf3'; x.font = 'bold 26px system-ui';
+      x.fillText(String(era), 360, 168);
+    }
+    state();
+  }
+  setInterval(draw, 120);
+  function runMaatUnderneath(target) {
+    var src = 'let era = ' + homeEra + ';\nmark;\nera = ' + target + ';\nprint era;\nrewind;\nprint era;\n' +
+      'timeline { era = 3000; print era; }\nprint era;\nprint sequence();\nprint travel(' + target + ');';
+    try { codeEl.textContent = src + '\n→ ' + runMaat(src).join(' · '); }
+    catch (e) { codeEl.textContent = src + '\nError: ' + e.message; }
+  }
+  function missing() { return SUBS.filter(function (_, i) { return !on[i]; }); }
+  function wake() {
+    awake = true; phase = Math.max(phase, 1);
+    log('1 · Lattice wakes: units answer at their resonant frequencies, map of points lights up.');
+    draw();
+  }
+  function openWindow() {
+    var miss = missing();
+    if (!awake) { log('Interlock: lattice asleep. Wake it first.'); return false; }
+    if (miss.length) { log('Interlock REFUSES window — offline: ' + miss.join(', ') + '. All nine must agree.'); return false; }
+    windowOpen = true; phase = 5;
+    era = parseInt(eraEl.value, 10) || era;
+    log('6 · Dimensional image forms inside the ring — era ' + era + ' visible. Image first, passage is the far extension.');
+    runMaatUnderneath(era);
+    draw();
+    return true;
+  }
+  function endWindow(why) {
+    if (!windowOpen) { log('Window already closed.'); return; }
+    windowOpen = false;
+    log(why || 'Observer switch: window ended on command. That disappearance is the test.');
+    draw();
+  }
+  function rewind() {
+    endWindow('Return: window closes as the sequence runs backward.');
+    era = homeEra; phase = 0; awake = false;
+    log('↩ Rewind complete — era ' + era + ', lattice quiet. mark/rewind in the code underneath.');
+    runMaatUnderneath(parseInt(eraEl.value, 10) || 1969);
+    draw();
+  }
+  var STEPS = [
+    '1 · Lattice wakes — order appearing, point by point.',
+    '2 · Acoustic hands build the stage — carriers hang at pressure nodes, ring geometry forms.',
+    '3 · Black-noise bath shaped — the room feels quieter, atoms in a carved quiet.',
+    '4 · Photons arranged — light learns the lattice shape, ordered ring of points.',
+    '5 · Resonance locks — the pattern stops breathing. Keeper holds it still.'
+  ];
+  document.getElementById('ttWake').onclick = function (e) { e.preventDefault(); wake(); };
+  document.getElementById('ttWindow').onclick = function (e) { e.preventDefault(); openWindow(); };
+  document.getElementById('ttObserver').onclick = function (e) { e.preventDefault(); endWindow(); };
+  document.getElementById('ttRewind').onclick = function (e) { e.preventDefault(); rewind(); };
+  document.getElementById('ttRun').onclick = function (e) {
+    e.preventDefault();
+    if (busy) return;
+    busy = true; awake = true;
+    var i = 0;
+    log('▶ Full sequence — lattice, quiet, light, image, window, return.');
+    (function step() {
+      if (i < STEPS.length) {
+        phase = i + 1; log(STEPS[i]); draw(); i++;
+        setTimeout(step, 750);
+      } else {
+        if (openWindow()) {
+          setTimeout(function () {
+            log('7 · Observer stands in front of it. Tuning, not steering: era ' + era + ' selected.');
+            setTimeout(function () { rewind(); busy = false; }, 1600);
+          }, 900);
+        } else busy = false;
+      }
+    })();
+  };
+  renderSubs(); draw(); runMaatUnderneath(1969);
+})();
 
 var last = 0;
 function frame(t) {
