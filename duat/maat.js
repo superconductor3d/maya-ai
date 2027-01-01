@@ -45,3 +45,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{modularCircuit,COIL
 function digitalRoot(n){return n===0?0:((n-1)%9)+1}
 function threeSix(){const s=[];let n=3;for(let i=0;i<6;i++){s.push(n);n=digitalRoot(n*2)}return s} // 3 6 flip, 9 keeper
 if(typeof module!=='undefined')Object.assign(module.exports,{digitalRoot,threeSix});
+// Native form: nonary glyph/phase, unreadable surface, decoder private.
+const GLYPH=['𓏺','𓏻','𓏼','𓏽','𓏾','𓏿','𓐀','𓐁','𓐂'];
+function toNative(n){let s='';do{s=GLYPH[n%9]+s;n=Math.floor(n/9)}while(n>0);return s}
+function fromNative(s){let n=0;for(const ch of s)n=n*9+GLYPH.indexOf(ch);return n}
+if(typeof module!=='undefined')Object.assign(module.exports,{toNative,fromNative,GLYPH});
