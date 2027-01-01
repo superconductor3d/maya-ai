@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards — Maya</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0f1a;color:#f4f4ff;text-align:center;padding:20px 16px 48px}
+.wrap{max-width:640px;margin:0 auto}h1{font-size:34px;margin:8px 0 4px}.sub{font-size:20px;color:#c9c9e8;margin:0 0 18px}
+.bar{height:16px;background:#26264a;border-radius:99px;overflow:hidden;margin:14px 0}#fill{height:100%;width:0;background:#7c6cff;transition:width .3s}
+#count{font-size:20px;font-weight:700}.card{width:100%;min-height:300px;border:0;border-radius:28px;background:linear-gradient(160deg,#7c6cff,#a855f7);color:#fff;padding:32px 24px;cursor:pointer;box-shadow:0 16px 40px #0008}
+.card:active{transform:scale(.99)}#emoji{font-size:72px;line-height:1}#front{font-size:36px;font-weight:800;margin:14px 0 8px;overflow-wrap:anywhere}#back{font-size:26px;line-height:1.4;overflow-wrap:anywhere}.hint{font-size:18px;opacity:.9;margin-top:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}button.big,a.big{display:flex;align-items:center;justify-content:center;min-height:72px;border:0;border-radius:20px;padding:16px;font-size:22px;font-weight:800;cursor:pointer;text-decoration:none;color:#fff;background:#26264a;width:100%}
+button.big:active,a.big:active{transform:scale(.98)}.good{background:#16a34a!important}.again{background:#d97706!important}.main{background:#7c6cff!important}
+#msg{font-size:22px;min-height:32px;margin:16px 0 0;font-weight:700}.nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}a.big{font-size:20px;min-height:64px}
+</style></head><body><main class="wrap">
+<a class="big" href="index.html" style="min-height:56px">← Maya Home</a>
+<h1 id="title">🃏 Flashcards</h1><p class="sub">Tap the card to flip it. One card at a time.</p>
+<div id="count"></div><div class="bar"><div id="fill"></div></div>
+<button class="card" id="card" onclick="flip()" aria-label="Flashcard, tap to flip"><div id="emoji">⭐</div><div id="front"></div><div id="back" hidden></div><div class="hint" id="hint">👆 Tap to see the answer</div></button>
+<div class="row"><button class="big again" onclick="mark(false)">↻ Still learning</button><button class="big good" onclick="mark(true)">✓ I know it!</button></div>
+<div class="row"><button class="big" onclick="move(-1)">← Back</button><button class="big main" onclick="move(1)">Next →</button></div>
+<div class="row"><button class="big" onclick="shuffle()">🔀 Shuffle</button><button class="big" onclick="restart()">↺ Start over</button></div>
+<p id="msg" role="status"></p>
+<nav class="nav"><a class="big" id="lessonLink" href="lesson.html">📖 Lesson</a><a class="big" id="battleLink" href="battle.html">⚔️ Battle</a><a class="big" id="gameLink" href="game.html">🎮 Game</a><a class="big" href="index.html">🏠 Home</a></nav>
+</main><script>
+var topic=(new URLSearchParams(location.search).get('topic')||'learning').trim().slice(0,60)||'learning';
+var T=topic.charAt(0).toUpperCase()+topic.slice(1);
+document.title=T+' Flashcards — Maya';document.getElementById('title').textContent='🃏 '+T+' Flashcards';
+['lesson','battle','game'].forEach(function(n){document.getElementById(n+'Link').href=n+'.html?topic='+encodeURIComponent(topic)});
+var DECKS={
+animals:[['🦁','What sound does a lion make?','A lion roars!'],['🐘','Which animal is the biggest on land?','The elephant.'],['🐧','Can penguins fly?','No — but they swim very well!'],['🦉','When is an owl awake?','Mostly at night.'],['🐝','What do bees make?','Honey.'],['🦒','What is special about a giraffe?','It has a very long neck.'],['🐸','What does a frog say?','Ribbit!'],['🦋','What does a caterpillar become?','A butterfly.']],
+french:[['👋','Bonjour','Hello'],['🙏','Merci','Thank you'],['🐱','Chat','Cat'],['🐶','Chien','Dog'],['💧','Eau','Water'],['🏠','Maison','House'],['❤️','Amour','Love'],['👋','Au revoir','Goodbye']],
+spanish:[['👋','Hola','Hello'],['🙏','Gracias','Thank you'],['🐱','Gato','Cat'],['🐶','Perro','Dog'],['💧','Agua','Water'],['🏠','Casa','House'],['❤️','Amor','Love'],['👋','Adiós','Goodbye']],
+japanese:[['👋','こんにちは (Konnichiwa)','Hello'],['🙏','ありがとう (Arigatou)','Thank you'],['🐱','ねこ (Neko)','Cat'],['🐶','いぬ (Inu)','Dog'],['💧','みず (Mizu)','Water'],['🌸','さくら (Sakura)','Cherry blossom'],['❤️','あい (Ai)','Love'],['👋','さようなら (Sayounara)','Goodbye']],
+gravity:[['🌍','What is gravity?','A pull that draws things toward each other.'],['🍎','Why does an apple fall down?','Earth gravity pulls it down.'],['🌕','Why does the Moon stay near Earth?','Earth gravity holds it in orbit.'],['🚀','Why do astronauts float?','They are falling around Earth in orbit.'],['⚖️','Does gravity pull big things more?','Yes — more mass means a stronger pull.'],['🦘','Why do we land after jumping?','Gravity pulls us back down.']],
+math:[['➕','2 + 3 = ?','5'],['➖','9 − 4 = ?','5'],['✖️','3 × 4 = ?','12'],['➗','12 ÷ 3 = ?','4'],['🔢','What comes after 19?','20'],['🟰','5 + 5 = ?','10'],['⭐','Half of 10 is…','5'],['🎯','Double 7 is…','14']],
+space:[['☀️','What is at the center of our solar system?','The Sun.'],['🌍','Which planet do we live on?','Earth.'],['🔴','Which planet is called the Red Planet?','Mars.'],['🌕','What shines at night and orbits Earth?','The Moon.'],['⭐','What is a star?','A huge ball of hot, glowing gas.'],['🚀','What do astronauts ride to space?','A rocket or spacecraft.']],
+music:[['🎵','How many notes are in a scale?','Usually 7 different notes.'],['🎹','What instrument has black and white keys?','A piano.'],['🥁','What do drums keep?','The beat / rhythm.'],['🎸','How many strings does a guitar usually have?','6 strings.'],['🎤','What do we call singing together?','A choir or chorus.'],['🔊','What does tempo mean?','How fast or slow the music is.']]};
+function deckFor(t){var k=t.toLowerCase();for(var key in DECKS){if(k.indexOf(key)>-1)return DECKS[key]}return [
+['⭐','What is '+t+'?','Think of one simple sentence that explains '+t+'. Then tap: '+t+' is the topic we are learning, one small step at a time!'],
+['💡','Name one thing about '+t+'.','Any true fact counts. Say it out loud — saying it helps you remember!'],
+['❓','What is a good question about '+t+'?','Ask: Why? How? What happens next? Great learners ask questions.'],
+['🎯','What is the first step to learn '+t+'?','Start small: learn one word or one idea, then practice it.'],
+['🧠','How do we remember '+t+'?','Practice a little every day and teach someone else.'],
+['🏆','Teach it!','Explain '+t+' in your own words, like a teacher. If you can teach it, you know it!']];}
+var cards=deckFor(topic).slice(),i=0,known={};
+function show(){var c=cards[i];document.getElementById('emoji').textContent=c[0];document.getElementById('front').textContent=c[1];var b=document.getElementById('back');b.textContent=c[2];b.hidden=true;document.getElementById('hint').textContent='👆 Tap to see the answer';var done=Object.keys(known).length;document.getElementById('count').textContent='Card '+(i+1)+' of '+cards.length+'  •  ✓ Known: '+done;document.getElementById('fill').style.width=((i+1)/cards.length*100)+'%';}
+function flip(){var b=document.getElementById('back');b.hidden=!b.hidden;document.getElementById('hint').textContent=b.hidden?'👆 Tap to see the answer':'👆 Tap to hide the answer'}
+function say(s){document.getElementById('msg').textContent=s}
+function move(d){i=(i+d+cards.length)%cards.length;show();say('')}
+function mark(ok){if(ok){known[i]=1;say('🎉 Great job!')}else{delete known[i];say('💪 Keep going — you will get it!')}if(Object.keys(known).length===cards.length){say('🏆 You know every card! Try the Battle next!')}else setTimeout(function(){move(1)},650)}
+function shuffle(){for(var j=cards.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1));var x=cards[j];cards[j]=cards[r];cards[r]=x}i=0;known={};show();say('🔀 Shuffled!')}
+function restart(){i=0;known={};show();say('↺ Back to the start!')}
+show();
+</script></body></html>
