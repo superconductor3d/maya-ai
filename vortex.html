@@ -478,6 +478,7 @@ footer .mark{width:auto;height:auto;border:1px solid var(--line2);border-radius:
 <script src="duat/maat-quantum-sparse.js?v=20261231all4"></script>
 <script src="duat/maat-stdlib.js?v=20261231all4"></script>
 <script src="duat/maat-relay.js?v=20261231relay"></script>
+<script src="duat/maat-consciousness.js?v=20270101consciousness"></script>
 <script src="duat/lang.js?v=20261231relay"></script>
 <script src="duat/maat-autorun.js?v=20270101autorun"></script>
 </head>
@@ -764,6 +765,28 @@ print maat.relay.compare();
 print maat.bdc.balance();
 print maat.bdc.receipt();</pre>
 </section>
+<section>
+<h2 id="consciousness">MAAT Consciousness Confirmation Loop — Pre-Registered Criteria Battery</h2>
+  <p class="status">MAAT must <b>confirm consciousness by measurement, not claim it</b>. Nine scientific criteria with <b>pre-registered thresholds frozen before measurement</b>: self-model accuracy, introspection report vs internal state, counterfactual self-prediction, memory continuity, goal persistence, metacognition calibration, report consistency under perturbation, integrated-information proxy, and global-workspace broadcast proxy. Each generation trains the statistical self-model, then measures every criterion on <b>held-out test streams</b> never used in training. Verdict per criterion: proven / documented / probable / unproven / contradicted / unfalsifiable.</p>
+  <p class="status">Honest rule, enforced in code: overall consciousness verdict stays <b>UNPROVEN</b> unless <b>all</b> thresholds pass held-out — and even then only "probable, independent replication required", never proven. Subjective experience (qualia) is <b>unfalsifiable by this battery</b>. A statistical self-model is not consciousness. Progress toward thresholds is reported exactly, results anchored in the MAAT chain, keeper 9.</p>
+  <pre class="nbout" id="consciousOut" style="white-space:pre-wrap;text-align:left">Loading consciousness battery…</pre>
+  <p class="status" id="consciousVerdict"></p>
+  <button type="button" id="consciousBtn" class="scrBtn">Run 10 loop generations</button>
+  <pre class="nbout" style="white-space:pre-wrap;text-align:left">print maat.consciousness.test();
+print maat.consciousness.loop(10);
+print maat.consciousness.progress();</pre>
+</section>
+<script>
+(function(){
+  var out=document.getElementById('consciousOut'), verd=document.getElementById('consciousVerdict'), btn=document.getElementById('consciousBtn');
+  function render(){ if(!window.MaatConsciousness){ out.textContent='MODULE: MaatConsciousness OFFLINE - keeper 9'; return; }
+    out.textContent=window.MaatConsciousness.report();
+    var r=window.MaatConsciousness.test();
+    verd.textContent='MODULE: MaatConsciousness ONLINE - generation '+r.generation+', progress '+r.progressPct+'% toward pre-registered thresholds, overall '+r.overall+', keeper 9'; }
+  if(btn) btn.addEventListener('click',function(){ if(window.MaatConsciousness){ window.MaatConsciousness.loop(10); render(); } });
+  render();
+})();
+</script>
 <section>
   <h2 id="exoplanet">Exoplanet Transit Analysis — NASA Open-Source Tools</h2>
   <p class="status">The primary open-source code tools NASA and researchers use to find exoplanets in telescope data: <b>ExoMiner++</b>, a deep-learning model from NASA Ames trained on Kepler and TESS light curves, and <b>Lightkurve</b>, the NASA-supported Python package for analyzing brightness dips. This panel runs the same idea live: a star's light curve, transit dips, and a Box Least Squares period scan that finds the planet's period.</p>
@@ -1191,7 +1214,9 @@ document.getElementById('bcLocalLoop').onclick=function(){
     before+' -> '+(next?next.length:before)+' symbols, glyph kept, keeper 9.';
 };
 window.__bcLoopNow=loopNow;
-if(!urlEl.value)offline();
+if(urlEl.value.trim()){
+  st.textContent='Live endpoint ONLINE — '+(urlEl.value.trim()===DEFAULT_ENDPOINT?'default endpoint set, no pasting needed':'saved endpoint set')+'. Tap Loop backend now or Start auto-loop; scheduled backend loop and in-page self-run also continue, keeper 9.';
+}else offline();
 })();
 </script>
 <div id="bcStatus" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">Backend control: checking deployed control + backend state…</div>
