@@ -13,3 +13,8 @@ claim "MKUltra experiments happened" {
  ordinary "documented program" evidence_for "Church Committee"
  connects "hypnosis" via documented
 }
+claim "Hutchison effect levitation" {
+ source "claimant videos" date "1979-1991" verdict "unproven" confidence "low"
+ ordinary "camera support static vibration" test "controlled replication"
+ connects "Tesla coils" via unverified
+}
