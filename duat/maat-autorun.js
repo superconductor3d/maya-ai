@@ -248,7 +248,10 @@
         hold('error');
         return state;
       }
-      if (src.hidden) { /* source-tab view open: never fight the user */
+      if (src.hidden && !(win && win.__maatGlyphTabOpen)) {
+        /* source-tab view open: never fight the user. The MAAT Code
+           glyph tab is the main tab: generations run there and the
+           packed counters refresh shrinking visibly. */
         schedule(intervalMs, 'running');
         if (statusEl) statusEl.textContent = statusText() + ' · source view open, editor untouched';
         return state;
@@ -278,6 +281,9 @@
             ' · code unchanged · keeper 9]';
         }
         busy = false;
+        if (win && win.__maatGlyphTabOpen && win.__maatGlyphRefresh) {
+          try { win.__maatGlyphRefresh(gen); } catch (e) {}
+        }
         schedule(intervalMs, 'running');
         return state;
       }
@@ -322,6 +328,9 @@
         }
       }
       busy = false;
+      if (win && win.__maatGlyphTabOpen && win.__maatGlyphRefresh) {
+        try { win.__maatGlyphRefresh(gen); } catch (e) {}
+      }
       if (shrunk) schedule(intervalMs, 'running');
       else schedule(heartbeatMs, 'fixed');
       return state;
