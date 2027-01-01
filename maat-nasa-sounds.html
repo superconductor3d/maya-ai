@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAAT NASA Sounds — Verdicts, Frequencies, Black Noise Lab</title>
+<style>
+:root{--bg:#050914;--panel:#0b1226;--line:#1d2b52;--text:#e8eefc;--muted:#9fb0d8;--gold:#e8b34b;--cyan:#57d7ff;--ok:#5eeaa0;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin-top:1.6em;color:var(--cyan)}
+.sub{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted)}button{background:#12325e;color:var(--text);border:1px solid var(--cyan);border-radius:10px;padding:12px 16px;min-height:48px;font-size:1rem;cursor:pointer}
+select,input[type=range]{min-height:48px}label{display:block;margin:10px 0;color:var(--muted)}pre{white-space:pre-wrap;background:#04070f;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto}
+canvas{width:100%;height:160px;background:#04070f;border:1px solid var(--line);border-radius:10px}.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+a{color:var(--cyan)}audio{width:100%;margin:8px 0}.real{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.kind{color:var(--gold)}@media(max-width:640px){table{font-size:.76rem}th,td{padding:5px 4px}}
+</style></head><body><main>
+<h1>MAAT NASA Sounds from Beyond</h1>
+<p class="sub">One code: MAAT. Keeper 9. No claim without source + verdict. Source saved:
+<a href="https://www.nasa.gov/sounds-from-beyond/">NASA Sounds from Beyond</a> (accessed 2027-01-01).
+Real NASA audio below streams directly from nasa.gov; no NASA files are downloaded or hosted here. For sound file use policy, see NASA media usage guidelines (linked on the source page). Lab sounds further down are synthesized recreations, labeled plainly and kept separate.</p>
+
+<section><h2>Real NASA Space Sounds — Play the Actual Files</h2>
+<p class="sub">Streamed from NASA. Perseverance = actual microphone audio on Mars. Marsquake = seismometer sonification sped up. Juno = radio emissions converted to audio. Credits per NASA page.</p>
+<div id="realAudio"></div></section>
+
+<section><h2>Verdict Catalog — What Each Sound Actually Is</h2><div id="catalog"></div>
+<pre id="claims"></pre></section>
+
+<section><h2>Frequency Table — How Each Frequency Feeds the Code</h2>
+<p class="sub">Dominant Hz maps log-scale to glyph sector 1–9, then glyph tone Hz and detection filter center.
+Only Ingenuity 84 Hz is verified from the NASA page; other frequencies are recreation design values, not measured NASA data.</p>
+<div id="freq"></div></section>
+
+<section><h2>Black Noise Lab — Recreation Test Signals</h2>
+<label>Profile <select id="profile"></select></label>
+<label>Noise beta <span id="betaV">2.5</span> (black-noise region)
+<input id="beta" type="range" min="0" max="4" step="0.1" value="2.5" style="width:100%"></label>
+<label>Target SNR dB <span id="snrV">12</span>
+<input id="snr" type="range" min="-10" max="30" step="1" value="12" style="width:100%"></label>
+<button id="run">Synthesize + Detect</button> <button id="play">Play Recreation</button>
+<canvas id="wave" width="880" height="160"></canvas><pre id="labOut">—</pre></section>
+
+<section><h2>Glyph / Sound-Modeler Training Feed</h2>
+<p class="sub">Frequency features train a nearest-centroid student beside Maya: dominant Hz to sector
+(circuit 1-2-4-8-7-5 gold, flip 3-6 blue, keeper 9 center). Curriculum-bound synthetic features; live Maya untouched.</p>
+<button id="train">Run Training</button><pre id="trainOut">—</pre></section>
+
+<section><h2>Ceilings</h2><pre>Perseverance: real microphone audio in Martian atmosphere - documented.
+InSight: seismometer vibration sonifications, sped up / pitch-raised - documented.
+Juno Ganymede: radio emissions converted to audio - documented.
+Sound traveling through vacuum as audio: contradicted.
+Real audio section streams NASA files from nasa.gov; recreations in the lab are synthesized test signals, not NASA recordings.
+Frequency values except Ingenuity 84 Hz are recreation design values.</pre></section>
+</main>
+<script src="duat/maat-nasa-sounds.js"></script>
+<script>
+(function(){'use strict';var M=MaatNasaSounds;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+document.getElementById('realAudio').innerHTML=M.REAL_AUDIO.map(function(r){return '<div class="real"><strong>'+esc(r.title)+'</strong><br><span class="kind">'+esc(r.label)+'</span> · '+esc(r.date)+'<br><span class="sub">'+esc(r.note)+'</span><audio controls preload="none" src="'+r.url+'"></audio><span class="sub">Credit: '+esc(r.credit)+' · <a href="'+r.url+'">direct NASA WAV file</a></span></div>';}).join('');
+document.getElementById('catalog').innerHTML='<table><tr><th>Sound</th><th>Mechanism</th><th>Verdict</th><th>Note</th></tr>'+
+M.CATALOG.map(function(c){return '<tr><td>'+esc(c.title)+'<br><span style="color:var(--muted)">'+esc(c.mission)+' · '+esc(c.date)+'</span></td><td>'+esc(c.kind)+'</td><td class="ok">'+esc(c.verdict)+'</td><td>'+esc(c.note)+'</td></tr>';}).join('')+'</table>';
+document.getElementById('claims').textContent=M.CLAIMS.map(function(c){return c.text+' — '+c.verdict;}).join('\n')+
+'\nassertClaim("All NASA space sounds are direct microphone recordings", proven): '+
+JSON.stringify(M.assertClaim('All NASA space sounds are direct microphone recordings','proven'));
+document.getElementById('freq').innerHTML='<table><tr><th>Profile</th><th>Dominant</th><th>Basis</th><th>Sector</th><th>Glyph tone</th><th>Filter</th></tr>'+
+M.FREQ_TABLE.map(function(f){return '<tr><td>'+esc(f.label)+'</td><td>'+f.dominantHz+' Hz<br>'+f.bandHz[0]+'–'+f.bandHz[1]+' Hz</td><td>'+(f.verified?'<span class="ok">verified</span>':'recreation')+'<br>'+esc(f.basis)+'</td><td>'+f.sector+' · '+f.role+'</td><td>'+f.glyphToneHz+' Hz</td><td>'+f.filterCenterHz+' Hz</td></tr>';}).join('')+'</table>';
+var sel=document.getElementById('profile');
+Object.keys(M.PROFILES).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=M.PROFILES[id].label;sel.appendChild(o);});
+var last=null,ctx=null;
+function draw(samples){var c=document.getElementById('wave'),g=c.getContext('2d');g.fillStyle='#04070f';g.fillRect(0,0,c.width,c.height);
+g.strokeStyle='#57d7ff';g.beginPath();var step=Math.max(1,Math.floor(samples.length/c.width));
+for(var x=0;x<c.width;x++){var v=samples[x*step]||0,y=c.height/2-v*c.height*0.22;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+function run(){var beta=parseFloat(document.getElementById('beta').value),snr=parseFloat(document.getElementById('snr').value);
+document.getElementById('betaV').textContent=beta;document.getElementById('snrV').textContent=snr;
+last=M.runLab(sel.value,{beta:beta,snrDb:snr,threshold:1.5});draw(last.samples);
+var f=M.FREQ_TABLE.filter(function(x){return x.id===sel.value;})[0];
+document.getElementById('labOut').textContent=last.label+'\nbeta '+beta+' · measured SNR '+last.measuredSnrDb.toFixed(2)+' dB (target '+snr+') · window-energy statistic '+last.peakSigma.toFixed(2)+' · threshold '+last.threshold+' · '+(last.detected?'DETECTED':'not detected')+
+'\nfrequency feeds code: '+f.dominantHz+' Hz -> sector '+f.sector+' ('+f.role+') -> glyph tone '+f.glyphToneHz+' Hz · filter center '+f.filterCenterHz+' Hz · '+(f.verified?'verified NASA frequency':'recreation frequency');}
+document.getElementById('run').addEventListener('click',run);
+document.getElementById('beta').addEventListener('input',run);document.getElementById('snr').addEventListener('input',run);sel.addEventListener('change',run);
+document.getElementById('play').addEventListener('click',function(){if(!last)run();
+ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();var sr=8000,buf=ctx.createBuffer(1,last.samples.length,sr),ch=buf.getChannelData(0);
+var peak=0,i;for(i=0;i<last.samples.length;i++)peak=Math.max(peak,Math.abs(last.samples[i]));
+for(i=0;i<last.samples.length;i++)ch[i]=last.samples[i]/(peak||1)*0.7;
+var src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start();});
+document.getElementById('train').addEventListener('click',function(){var t=M.trainGlyphFeed({});
+document.getElementById('trainOut').textContent='baseline '+(t.baselineAccuracy*100).toFixed(1)+'% -> held-out '+(t.heldOutAccuracy*100).toFixed(1)+'% (train '+t.train+', held-out '+t.heldOut+')\n'+
+t.examples.map(function(e){return e.hz+' Hz -> sector '+e.sector+' '+e.role+' predicted '+e.predicted+' verdict '+e.verdict;}).join('\n')+'\n'+t.mechanism;});
+run();
+})();
+</script></body></html>
