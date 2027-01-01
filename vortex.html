@@ -104,6 +104,33 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   button.run{background:#22c55e;color:#000;border:0;border-radius:5px;padding:10px 18px;font-weight:800;margin:0}
   footer{background:#050505;border-top:1px solid #222}
+
+  /* GitHub repo style */
+  .gh{background:#0d1117;border-bottom:1px solid #30363d;padding:14px 16px 0}
+  .gh-top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto}
+  .gh-burger{border:1px solid #30363d;border-radius:8px;padding:7px 10px;color:#e6edf3;background:#161b22}
+  .gh-owner{color:#e6edf3;font-size:15px}
+  .gh-repo{color:#fff;font-weight:800;font-size:21px}
+  .gh-ava{width:40px;height:40px;border-radius:50%;background:#2dd4bf;color:#04211c;display:flex;align-items:center;justify-content:center;font-weight:900;margin-left:auto}
+  .gh-tabs{display:flex;gap:26px;max-width:1100px;margin:16px auto 0;font-size:17px}
+  .gh-tabs a{color:#e6edf3;text-decoration:none;padding-bottom:10px}
+  .gh-tabs a.active{color:#fff;font-weight:800;border-bottom:3px solid #f78166}
+  .gh-main{max-width:1100px;margin:auto;padding:20px 0 6px}
+  .gh-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .gh-title h2{font-size:32px;margin:0}
+  .gh-public{border:1px solid #30363d;border-radius:999px;padding:3px 12px;color:#9ca3af;font-size:14px}
+  .gh-btns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .gh-btn{background:#21262d;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:9px 16px;font-weight:700;text-decoration:none}
+  .gh-btn .count{background:#30363d;border-radius:999px;padding:1px 9px;margin-left:6px}
+  .gh-about{border-top:1px solid #30363d;padding:16px 0;color:#c9d1d9}
+  .gh-about a{color:#58a6ff;text-decoration:none;font-weight:700}
+  .gh-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .gh-branch{background:#21262d;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:10px 16px;font-weight:700}
+  .gh-code{background:#238636;border:1px solid #2ea043;color:#fff;border-radius:8px;padding:10px 22px;font-weight:800;text-decoration:none}
+  .gh-files{border:1px solid #30363d;border-radius:10px;overflow:hidden;margin-bottom:20px}
+  .gh-files .head{background:#161b22;padding:13px 16px;color:#e6edf3}
+  .gh-files a{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;color:#e6edf3;text-decoration:none;border-top:1px solid #21262d;background:#0d1117}
+  .gh-files a span:last-child{color:#8b949e}
 </style>
 </head>
 <body>
@@ -144,6 +171,49 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
   <a href="one.html">⬡ 3D Forge</a>
   <a href="./">Maya</a>
 </aside>
+
+<div class="gh">
+  <div class="gh-top">
+    <span class="gh-burger">☰</span>
+    <span><span class="gh-owner">superconductor3d</span><br><span class="gh-repo">maat-vortex</span> ▾</span>
+    <span class="gh-ava">S3</span>
+  </div>
+  <nav class="gh-tabs" style="margin-top:16px">
+    <a class="active" href="#console">Code</a><a href="#timetravel">Method</a><a href="#book">Book</a><a href="#video">Video</a><a href="#animations">Animations</a><a href="#everything">More ▾</a>
+  </nav>
+  <div class="gh-main">
+    <div class="gh-title"><span class="gh-ava" style="margin:0">S3</span><h2>maat-vortex</h2><span class="gh-public">Public</span></div>
+    <div class="gh-btns">
+      <a class="gh-btn" href="#console">📌 Pin</a>
+      <a class="gh-btn" href="#console">👁 Watch<span class="count">9</span></a>
+      <a class="gh-btn" href="#run">⑂ Fork<span class="count">3·6</span></a>
+      <a class="gh-btn" href="#timetravel">☆ Star</a>
+    </div>
+    <div class="gh-about">
+      <h3 style="color:#fff;margin:0 0 10px">About</h3>
+      <p>🔗 <a href="https://superconductor3d.github.io/maya-ai/vortex.html">superconductor3d.github.io/maya-ai/vortex.html</a></p>
+      <p>⏳ The time travel site — MAAT truth language, vortex control flow, nine subsystems, one working console. Lattice · quiet · light · image · window · return.</p>
+      <p>☆ 9 stars &nbsp; 👁 9 watching &nbsp; ⑂ 3·6 forks</p>
+    </div>
+    <div class="gh-row">
+      <span class="gh-branch">⑂ main ▾</span>
+      <a class="gh-code" href="https://github.com/superconductor3d/maya-ai">Code ▾</a>
+      <span class="gh-branch">···</span>
+    </div>
+    <div class="gh-files">
+      <div class="head"><b>superconductor3d</b> <span style="color:#8b949e">time travel console, language, book and video combined</span></div>
+      <a href="#console"><span>📁 console/</span><span>working software</span></a>
+      <a href="#run"><span>📄 program.maat</span><span>functions · loops · conditionals</span></a>
+      <a href="duat/lang.js"><span>📄 duat/lang.js</span><span>interpreter</span></a>
+      <a href="duat/maat.js"><span>📄 duat/maat.js</span><span>truth rules</span></a>
+      <a href="#timetravel"><span>📄 time-travel.method</span><span>13 steps</span></a>
+      <a href="#book"><span>📖 book/</span><span>31 chapters + updated edition</span></a>
+      <a href="#video"><span>🎥 video/</span><span>companion film</span></a>
+      <a href="#animations"><span>📁 animations/</span><span>14 visual codes</span></a>
+      <a href="#native"><span>📄 native.glyph</span><span>nonary code</span></a>
+    </div>
+  </div>
+</div>
 <main>
 <section class="hero">
   <p><a href="./">← Back to Maya</a></p>
