@@ -147,6 +147,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 <div class="sub">
   <button onclick="document.getElementById('sidebar').classList.toggle('open')">▦ Sidebar</button>
   <a href="#run">🌀 Program</a>
+  <a href="#modeler">🧊 3D Modeler</a>
   <a href="#console">⏳ Time Console</a>
   <a href="#timetravel">📄 Method</a>
   <a href="#animations">🎬 Animations</a>
@@ -157,6 +158,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
 </div>
 <aside id="sidebar"><b>MAAT Vortex</b>
   <a href="#run">program.maat</a>
+  <a href="#modeler">modeler.3d</a>
   <a href="#console">time-console.app</a>
   <a href="#timetravel">time-travel.method</a>
   <a href="#timetravel">device.package</a>
@@ -202,6 +204,7 @@ document.getElementById('forgeIntro').onclick=function(){this.remove()};</script
     </div>
     <div class="gh-files">
       <div class="head"><b>superconductor3d</b> <span style="color:#8b949e">time travel console, language, book and video combined</span></div>
+      <a href="#modeler"><span>📁 modeler/</span><span>code + 3D, everything displayed</span></a>
       <a href="#console"><span>📁 console/</span><span>working software</span></a>
       <a href="#run"><span>📄 program.maat</span><span>functions · loops · conditionals</span></a>
       <a href="duat/lang.js"><span>📄 duat/lang.js</span><span>interpreter</span></a>
@@ -259,6 +262,36 @@ print sequence();</textarea></div>
   <pre class="nbout" id="out">Output shows here.</pre>
 
   
+</section>
+<section>
+  <h2 id="modeler">🧊 3D Modeler — code and model, whole page</h2>
+  <p class="status">The whole page is the code and the 3D modeler. Drag the model to turn it. The model displays everything: layered spheres, horizontal coil ring, levitating core, lattice chip, acoustic carriers, photon ring, dimensional window. Change the MAAT code, run it, the model answers.</p>
+  <div class="tab" style="border:1px solid #30363d;border-top:2px solid #22c55e;border-bottom:0;border-radius:10px 10px 0 0"><span>🟩</span><b>model.maat</b><span class="x">×</span></div>
+  <textarea id="modelSrc" spellcheck="false" style="width:100%;min-height:130px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;box-sizing:border-box">let era = 1969;
+mark;
+print travel(era);
+circuit { print n; }
+print keeper;
+timeline { era = 3000; print era; }
+rewind;
+print era;</textarea>
+  <div class="previewbar"><span class="addr">modeler · drag to rotate · scroll sliders</span><button class="runbtn" id="modelRun" type="button">▶ Run code on model</button></div>
+  <pre class="nbout" id="modelOut">—</pre>
+  <canvas id="modelCanvas" width="900" height="560" style="width:100%;background:#05070a;border:1px solid #30363d;border-radius:14px;touch-action:none;cursor:grab"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:#e6edf3">
+    <label>Exploded <input id="mExplode" type="range" min="0" max="100" value="18"></label>
+    <label>Window <input id="mWindow" type="range" min="0" max="100" value="55"></label>
+    <label>Spin <input id="mSpin" type="range" min="0" max="100" value="35"></label>
+    <label>Layers <input id="mLayers" type="range" min="1" max="5" value="4"></label>
+  </div>
+  <nav>
+    <a href="#modeler" data-view="all">Display everything</a>
+    <a href="#modeler" data-view="lattice">Lattice</a>
+    <a href="#modeler" data-view="window">Window</a>
+    <a href="#modeler" data-view="exploded">Exploded</a>
+    <a href="#console">⏳ Console</a>
+    <a href="#animations">Animations</a>
+  </nav>
 </section>
 <section>
   <h2 id="console">⏳ Time Travel Console — the software</h2>
@@ -702,6 +735,146 @@ DRAW.window = function (x, t) {
   label(x, 'lattice', [150, 286], WHITE);
 };
 
+
+
+// ---- 3D Modeler: whole page is code + model, displaying everything ----
+(function () {
+  var cv = document.getElementById('modelCanvas'); if (!cv) return;
+  var x = cv.getContext('2d'), W = 900, H = 560;
+  var rx = -0.45, ry = 0.6, drag = null, eraLabel = '1969', pulse = 0;
+  function val(id) { return +document.getElementById(id).value; }
+  function proj(px, py, pz) {
+    var cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    var X = px * cy - pz * sy, Z = px * sy + pz * cy;
+    var Y = py * cx - Z * sx; Z = py * sx + Z * cx;
+    var s = 620 / (620 + Z);
+    return [W / 2 + X * s, H / 2 - 30 + Y * s, Z, s];
+  }
+  function line(a, b, color, w) {
+    var A = proj(a[0], a[1], a[2]), B = proj(b[0], b[1], b[2]);
+    x.strokeStyle = color; x.lineWidth = w || 1.2;
+    x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke();
+  }
+  function dot(p, r, color) {
+    var A = proj(p[0], p[1], p[2]);
+    x.fillStyle = color; x.beginPath(); x.arc(A[0], A[1], r * A[3], 0, 6.283); x.fill();
+    return A;
+  }
+  function label(p, text, color) {
+    var A = proj(p[0], p[1], p[2]);
+    x.fillStyle = color || '#c9d1d9'; x.font = 'bold 15px system-ui'; x.textAlign = 'left';
+    x.fillText(text, A[0] + 10, A[1]);
+  }
+  function sphere(R, cy, color, latN, lonN) {
+    var i, j, a, b;
+    for (i = 0; i <= latN; i++) {
+      var phi = -Math.PI / 2 + i / latN * Math.PI, pts = [];
+      for (j = 0; j <= 40; j++) { a = j / 40 * 6.283; pts.push([R * Math.cos(phi) * Math.cos(a), cy + R * Math.sin(phi), R * Math.cos(phi) * Math.sin(a)]); }
+      for (j = 0; j < 40; j++) line(pts[j], pts[j + 1], color, 1);
+    }
+    for (i = 0; i < lonN; i++) {
+      a = i / lonN * 6.283; var pts2 = [];
+      for (j = 0; j <= 32; j++) { b = -Math.PI / 2 + j / 32 * Math.PI; pts2.push([R * Math.cos(b) * Math.cos(a), cy + R * Math.sin(b), R * Math.cos(b) * Math.sin(a)]); }
+      for (j = 0; j < 32; j++) line(pts2[j], pts2[j + 1], color, 1);
+    }
+  }
+  function ring(R, cy, color, w, tube) {
+    var j, a, prev = null, first = null;
+    for (j = 0; j <= 72; j++) {
+      a = j / 72 * 6.283;
+      var p = [R * Math.cos(a), cy + (tube ? tube * Math.sin(a * 9) : 0), R * Math.sin(a)];
+      if (prev) line(prev, p, color, w);
+      if (!first) first = p;
+      prev = p;
+    }
+  }
+  function draw() {
+    pulse += 0.03; ry += val('mSpin') / 100 * 0.012;
+    x.clearRect(0, 0, W, H);
+    var ex = val('mExplode') / 100, win = val('mWindow') / 100, layers = val('mLayers');
+    // blueprint grid floor
+    for (var g = -5; g <= 5; g++) {
+      line([g * 55, 215, -275], [g * 55, 215, 275], 'rgba(56,120,220,.25)', 1);
+      line([-275, 215, g * 55], [275, 215, g * 55], 'rgba(56,120,220,.25)', 1);
+    }
+    // lattice chip base
+    for (var r = 0; r < 7; r++) for (var c = 0; c < 13; c++) {
+      var lit = (r * 13 + c) % 9 === Math.floor(pulse * 2) % 9;
+      dot([-180 + c * 30, 205 - ex * 30, -90 + r * 30], lit ? 5 : 3.4, lit ? '#f5c542' : '#3b82f6');
+    }
+    label([195, 205 - ex * 30, 0], 'lattice chip', '#79c0ff');
+    // acoustic carriers
+    for (var i = 0; i < 9; i++) {
+      var aa = i / 9 * 6.283 + pulse * 0.4;
+      dot([205 * Math.cos(aa), 150 - ex * 55 + 6 * Math.sin(pulse * 3 + i), 205 * Math.sin(aa)], 7, '#79c0ff');
+    }
+    label([215, 150 - ex * 55, 0], 'acoustic ring', '#79c0ff');
+    // layered spheres
+    var cols = ['rgba(245,197,66,.75)', 'rgba(184,115,51,.8)', 'rgba(120,200,255,.65)', 'rgba(160,160,255,.55)', 'rgba(126,231,135,.5)'];
+    var names = ['solar sphere', 'wireless coils', 'thermoelectric', 'superconducting sphere', 'outer field'];
+    for (var L = 0; L < layers; L++) {
+      var R = 62 + L * 34, cy = -10 - ex * L * 46;
+      sphere(R, cy, cols[L], 7, 10);
+      label([R + 6, cy - R * 0.55, 0], names[L], cols[L]);
+    }
+    // horizontal coil ring + levitating core
+    ring(96, -10, '#e8b06a', 4.5, 7);
+    ring(96, -10, '#8a5a2b', 1.6, -7);
+    label([102, -4, 0], 'coil ring · horizontal', '#e8b06a');
+    sphere(30, -10 + 7 * Math.sin(pulse * 2), 'rgba(230,237,243,.9)', 6, 8);
+    label([36, -34 + 7 * Math.sin(pulse * 2), 0], 'levitating core · no contact', '#fff');
+    // photon ring + dimensional window
+    var WR = 40 + win * 130;
+    for (var j = 0; j < 56; j++) {
+      var a2 = j / 56 * 6.283 + pulse * 0.7;
+      dot([WR * Math.cos(a2), -150 - ex * 40 + WR * 0.34 * Math.sin(a2), WR * 0.55 * Math.sin(a2)], 3.6, '#f5c542');
+    }
+    if (win > 0.08) {
+      var C = proj(0, -150 - ex * 40, 0);
+      var grad = x.createRadialGradient(C[0], C[1], 6, C[0], C[1], WR);
+      grad.addColorStop(0, 'rgba(245,197,66,' + (0.55 * win) + ')');
+      grad.addColorStop(1, 'rgba(0,140,255,.05)');
+      x.fillStyle = grad;
+      x.beginPath(); x.ellipse(C[0], C[1], WR * 0.92, WR * 0.34, 0, 0, 6.283); x.fill();
+      x.fillStyle = '#fff'; x.font = 'bold 40px system-ui'; x.textAlign = 'center';
+      x.fillText(eraLabel, C[0], C[1] + 13);
+      x.font = '15px system-ui'; x.fillText('dimensional window — image, not passage', C[0], C[1] + 40);
+    }
+    label([WR + 8, -150 - ex * 40, 0], 'photon ring', '#f5c542');
+    x.fillStyle = '#8b949e'; x.font = '14px system-ui'; x.textAlign = 'left';
+    x.fillText('MAAT Vortex 3D modeler · everything displayed · drag to rotate', 16, H - 16);
+  }
+  setInterval(draw, 50); draw();
+  cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    ry += (e.clientX - drag[0]) * 0.008; rx += (e.clientY - drag[1]) * 0.006;
+    rx = Math.max(-1.3, Math.min(1.3, rx)); drag = [e.clientX, e.clientY];
+  });
+  cv.addEventListener('pointerup', function () { drag = null; });
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.onclick = function (e) {
+      e.preventDefault();
+      var v = b.getAttribute('data-view');
+      if (v === 'all') { set('mExplode', 18); set('mWindow', 55); set('mLayers', 4); }
+      if (v === 'lattice') { set('mExplode', 45); set('mWindow', 10); set('mLayers', 2); }
+      if (v === 'window') { set('mExplode', 8); set('mWindow', 100); set('mLayers', 4); }
+      if (v === 'exploded') { set('mExplode', 100); set('mWindow', 40); set('mLayers', 5); }
+      draw();
+    };
+  });
+  function set(id, v) { document.getElementById(id).value = v; }
+  document.getElementById('modelRun').onclick = function () {
+    var src = document.getElementById('modelSrc').value, out = document.getElementById('modelOut');
+    var m = src.match(/era\s*=\s*(\d+)/);
+    if (m) eraLabel = m[1];
+    try {
+      out.textContent = runMaat(src).join('\n');
+      set('mWindow', 100);
+    } catch (err) { out.textContent = 'Error: ' + err.message; }
+    draw();
+  };
+})();
 
 // ---- Time Travel Console: all of it, one working software ----
 (function () {
