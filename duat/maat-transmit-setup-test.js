@@ -16,4 +16,9 @@ t('free path first $0',M.FREE_PATH.length>=8&&M.freeTotal().freeCost===0&&M.FREE
 t('unavoidable FCC fee plain',/UNAVOIDABLE/.test(M.UNAVOIDABLE_FEE.note)&&/35/.test(M.UNAVOIDABLE_FEE.cost));
 t('paid optional separated',M.PAID_OPTIONAL.length>=3&&M.PAID_OPTIONAL.every(x=>/Optional|optional|estimate|verify/.test(x.note+x.cost)));
 t('free sources sounds data',M.FREE_SOURCES.length>=5&&M.FREE_SOURCES.some(x=>/NASA Sounds/.test(x.name)));
+t('dragonfly free deadline not submitted',M.DRAGONFLY.cost==='$0'&&/2027-01-15/.test(M.DRAGONFLY.deadline)&&M.DRAGONFLY.submitted===false&&/nasa\.gov/.test(M.DRAGONFLY.url));
+t('clubs verified near North Liberty',M.CLUBS.length>=3&&M.CLUBS.some(c=>/North Liberty/.test(c.meeting))&&M.CLUBS.some(c=>c.call==='W0GQ')&&M.CLUBS.every(c=>c.verified&&c.url));
+t('club guest rule control operator',/control operator/.test(M.CLUB_GUEST.rule)&&M.CLUB_GUEST.transmitted===false&&/No outreach sent/.test(M.CLUB_GUEST.note));
+t('outreach draft not sent',/Jawanza Charles/.test(M.OUTREACH_DRAFT.body)&&/not sent/i.test(M.OUTREACH_DRAFT.status)&&/Technician/.test(M.OUTREACH_DRAFT.body));
+t('club guest plan keeper',M.clubGuestPlan().keeper===9&&M.clubGuestPlan().transmitted===false);
 console.log(`maat-transmit-setup-test: ${p}/${p+f} passed`);process.exit(f?1:0);
