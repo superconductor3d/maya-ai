@@ -248,7 +248,7 @@
         hold('error');
         return state;
       }
-      if (src.hidden && !(win && win.__maatGlyphTabOpen)) {
+      if ((win && win.__maatSourceTabOpen) || (src.hidden && !(win && win.__maatGlyphTabOpen))) {
         /* source-tab view open: never fight the user. The MAAT Code
            glyph tab is the main tab: generations run there and the
            packed counters refresh shrinking visibly. */

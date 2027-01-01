@@ -1,0 +1,214 @@
+{
+ "keeper": 9,
+ "generatedFrom": "repo code/docs in ~/workspace/maya-ai (see excluded list)",
+ "excluded": [
+  "duat/lang.js",
+  "vortex.html",
+  "index.html",
+  "one.html",
+  "CONVERSATION_TRANSCRIPT.md",
+  "index-*.html",
+  "maya-*.html",
+  "generated JSON/state",
+  "duat/maat-corpus* outputs"
+ ],
+ "seed": 9,
+ "testRatio": 0.2,
+ "chunkChars": 1000,
+ "maxChunksPerFile": 80,
+ "minTokens": 4,
+ "corpus": {
+  "sourceFiles": 76,
+  "records": 1043,
+  "tokens": 15497,
+  "chars": 990864,
+  "droppedDuplicateChunks": 16,
+  "droppedThinChunks": 385,
+  "cappedChunks": 112
+ },
+ "split": {
+  "method": "group split by source file (no file on both sides), dedupe before split",
+  "trainRecords": 760,
+  "testRecords": 283,
+  "trainFiles": [
+   "SYSTEM.md",
+   "admin.html",
+   "animation.html",
+   "balance.html",
+   "business.html",
+   "careers.html",
+   "classroom.html",
+   "code.html",
+   "courses.html",
+   "duat/binary-quantum-test.js",
+   "duat/chain-panel.html",
+   "duat/density-test.js",
+   "duat/gate-one-test.js",
+   "duat/gate-one.js",
+   "duat/gate-panel.html",
+   "duat/maat-autorun-test.js",
+   "duat/maat-autorun.js",
+   "duat/maat-backend-control-test.js",
+   "duat/maat-backend-endpoint-test.js",
+   "duat/maat-backend-server.js",
+   "duat/maat-backend-test.js",
+   "duat/maat-backend.js",
+   "duat/maat-binary.js",
+   "duat/maat-c-test.js",
+   "duat/maat-c.js",
+   "duat/maat-chain-test.js",
+   "duat/maat-chain.js",
+   "duat/maat-consciousness-test.js",
+   "duat/maat-ffi-test.js",
+   "duat/maat-ffi.c",
+   "duat/maat-ffi.h",
+   "duat/maat-ffi.js",
+   "duat/maat-fuzz-test.js",
+   "duat/maat-glyphbin-test.js",
+   "duat/maat-glyphbin.js",
+   "duat/maat-learn.js",
+   "duat/maat-live-test.js",
+   "duat/maat-quantum-sparse-test.js",
+   "duat/maat-quantum.js",
+   "duat/maat-relay-test.js",
+   "duat/maat-relay.js",
+   "duat/maat-self-test.js",
+   "duat/maat-self.js",
+   "duat/maat-speed-test.js",
+   "duat/maat-stdlib.js",
+   "duat/maat-verify-test.js",
+   "duat/maat-workspace-test.js",
+   "duat/maat.js",
+   "duat/paper-panel.html",
+   "duat/perf-test.js",
+   "duat/rodin-core.js",
+   "duat/rodin-test.js",
+   "duat/rodin.c",
+   "duat/seed.maat",
+   "duat/test.js",
+   "features.html",
+   "languages.html",
+   "photon-scanner.html",
+   "qa-section.html",
+   "voiceforge.html"
+  ],
+  "testFiles": [
+   "duat/README.md",
+   "duat/ffi-panel.html",
+   "duat/learn-panel.html",
+   "duat/maat-consciousness.js",
+   "duat/maat-learn-test.js",
+   "duat/maat-live.js",
+   "duat/maat-quantum-sparse.js",
+   "duat/maat-workspace.js",
+   "duat/maat.c",
+   "duat/photon-core.js",
+   "duat/photon-test.js",
+   "duat/rodin.h",
+   "maat-info.html",
+   "money.html",
+   "sound-voice.html",
+   "verify.html"
+  ],
+  "leakedChunks": 0
+ },
+ "heldOut": {
+  "predictions": 3557,
+  "trainedAccuracy": 0.1647,
+  "untrainedBaselineAccuracy": 0.0523,
+  "majorityBaselineAccuracy": 0.0523,
+  "majorityToken": "keeper",
+  "compression": {
+   "origBytes": 272352,
+   "trainedGlyphs": 1014810,
+   "plainGlyphs": 822716,
+   "dictionaryUses": 3325,
+   "roundTrip": true,
+   "codebookGlyphs": 1683,
+   "symbolsSavedVsPlainGlyph": -192094,
+   "netSymbolsSavedIncludingCodebook": -193777,
+   "densityGainPct": -23.35
+  },
+  "dictionarySize": 48,
+  "topPatterns": [
+   {
+    "pattern": "function",
+    "glyphs": "𓏺",
+    "count": 2024
+   },
+   {
+    "pattern": "return",
+    "glyphs": "𓏻",
+    "count": 2606
+   },
+   {
+    "pattern": "const",
+    "glyphs": "𓏼",
+    "count": 1140
+   },
+   {
+    "pattern": "keeper",
+    "glyphs": "𓏽",
+    "count": 829
+   },
+   {
+    "pattern": "if (",
+    "glyphs": "𓏾",
+    "count": 924
+   },
+   {
+    "pattern": "throw new Error('MAAT",
+    "glyphs": "𓏿",
+    "count": 162
+   },
+   {
+    "pattern": "JSON.stringify(",
+    "glyphs": "𓐀𓏺",
+    "count": 182
+   },
+   {
+    "pattern": "typeof",
+    "glyphs": "𓐀𓏻",
+    "count": 450
+   }
+  ],
+  "learnerStats": {
+   "records": 760,
+   "tokens": 11657,
+   "vocabulary": 4070,
+   "patterns": 6000,
+   "dictionarySize": 48
+  }
+ },
+ "splitSeedRobustness": [
+  {
+   "seed": 42,
+   "trainRecords": 767,
+   "testRecords": 276,
+   "predictions": 4202,
+   "accuracy": 0.1373
+  },
+  {
+   "seed": 2027,
+   "trainRecords": 816,
+   "testRecords": 227,
+   "predictions": 2983,
+   "accuracy": 0.0895
+  }
+ ],
+ "syntheticBefore": {
+  "note": "built-in generateCorpus(3000), per-record shuffle split (evaluate())",
+  "split": {
+   "records": 3000,
+   "train": 2400,
+   "test": 600,
+   "testRatio": 0.2,
+   "seed": 9
+  },
+  "trainedAccuracy": 0.7545,
+  "untrainedBaselineAccuracy": 0.3761,
+  "majorityBaselineAccuracy": 0.1581
+ },
+ "model": "statistical pattern learning (weighted dictionary + Markov prediction); not consciousness, not AGI; proves nothing about the physical core (Gate One first)",
+ "note": "Repo-corpus accuracy is NOT comparable head-to-head with the synthetic number: different data (real code/docs vs templated synthetic sequences), stricter file-grouped split, far larger vocabulary. Reported as measured."
+}

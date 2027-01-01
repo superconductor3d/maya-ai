@@ -58,7 +58,11 @@
     ['broadcast','Global workspace broadcast proxy']
   ]);
 
-  function rng(seed){ var s = seed>>>0 || 1; return function(){ s ^= s<<13; s ^= s>>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+  function rng(seed){ var s = seed>>>0 || 1;
+    var f = function(){ s ^= s<<13; s ^= s>>>17; s ^= s<<5; s>>>=0; return s/4294967296; };
+    f.getState = function(){ return s>>>0; };       // for backend persistence
+    f.setState = function(v){ s = (v>>>0) || 1; };
+    return f; }
   function sha(str){ // FNV-1a hex, chain linkage (not crypto)
     var h1=0x811c9dc5,h2=0x01000193;
     for(var i=0;i<str.length;i++){ h1^=str.charCodeAt(i); h1=Math.imul(h1,0x01000193)>>>0; h2^=str.charCodeAt(i)+i; h2=Math.imul(h2,0x85ebca6b)>>>0; }
@@ -261,6 +265,47 @@
   function reset(){ agent=createAgent(20261231); model=createSelfModel();
     generation=0; history=[]; chain=[]; lastResult=null; confidenceBias=0.25; lastIntegrationDetail=null;
     return { ok:true, keeper:KEEPER }; }
+  // Backend persistence: self-model weights + agent + generation + chain
+  // survive across scheduled batches (internal file, not deployed).
+  // Thresholds are NEVER imported - the frozen pre-registered values in
+  // code always win; a state file claiming different thresholds is refused.
+  function exportState(){
+    return JSON.stringify({ format:'maat-consciousness-state/1', keeper:KEEPER,
+      generation:generation, confidenceBias:confidenceBias, thresholds:THRESHOLDS,
+      agent:{ state:agent.state, goal:agent.goal, memory:agent.memory.slice(-128),
+        stepCount:agent.stepCount,
+        rngState: agent.rng.getState ? agent.rng.getState() : null },
+      model:{ W:model.W, trained:model.trained },
+      chain:chain, history:history.slice(-50), lastResult:lastResult });
+  }
+  function importState(json){
+    var s; try { s = (typeof json==='string') ? JSON.parse(json) : json; }
+    catch(e){ return { ok:false, reason:'unparseable state', keeper:KEEPER }; }
+    if(!s || s.format!=='maat-consciousness-state/1' || s.keeper!==KEEPER)
+      return { ok:false, reason:'format/keeper mismatch', keeper:KEEPER };
+    for(var k in THRESHOLDS)
+      if(!s.thresholds || s.thresholds[k]!==THRESHOLDS[k])
+        return { ok:false, reason:'threshold mismatch refused (frozen): '+k, keeper:KEEPER };
+    var finite9 = function(a){ return Array.isArray(a) && a.length===9 &&
+      a.every(function(v){ return typeof v==='number' && isFinite(v); }); };
+    if(!s.agent || !finite9(s.agent.state) || !s.model ||
+       !Array.isArray(s.model.W) || s.model.W.length!==9 || !s.model.W.every(finite9))
+      return { ok:false, reason:'agent/model shape invalid', keeper:KEEPER };
+    agent = createAgent(20261231);
+    agent.state = s.agent.state.slice(); agent.goal = s.agent.goal;
+    agent.memory = Array.isArray(s.agent.memory) ? s.agent.memory.slice(-128) : [];
+    agent.stepCount = s.agent.stepCount|0;
+    if(s.agent.rngState && agent.rng.setState) agent.rng.setState(s.agent.rngState);
+    model = { W:s.model.W.map(function(r){ return r.slice(); }), trained:s.model.trained|0 };
+    generation = s.generation|0;
+    confidenceBias = (typeof s.confidenceBias==='number' && isFinite(s.confidenceBias))
+      ? s.confidenceBias : 0.25;
+    chain = Array.isArray(s.chain) ? s.chain : [];
+    history = Array.isArray(s.history) ? s.history.slice(-50) : [];
+    lastResult = s.lastResult || null;
+    lastIntegrationDetail = lastResult ? lastResult.integrationDetail : null;
+    return { ok:true, generation:generation, keeper:KEEPER };
+  }
   function verifyChain(){
     for(var i=0;i<chain.length;i++){ var b=chain[i];
       var expect=sha(JSON.stringify([b.index,b.generation,b.progressPct,b.overall,b.scores,b.prevHash,KEEPER]));
@@ -271,6 +316,7 @@
   return { KEEPER:KEEPER, CIRCUIT:CIRCUIT, FLIP:FLIP, THRESHOLDS:THRESHOLDS,
     CRITERIA:CRITERIA, MODEL_LABEL:MODEL_LABEL, test:test, loop:loop,
     report:report, reset:reset, verifyChain:verifyChain,
+    exportState:exportState, importState:importState,
     history:function(){return history.slice();},
     chain:function(){return chain.slice();},
     generation:function(){return generation;} };

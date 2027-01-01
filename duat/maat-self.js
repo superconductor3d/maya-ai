@@ -21,20 +21,28 @@
    program and the full compiler source (in glyph blocks under the
    6560-byte single-block limit) round-trip glyph-exact, tested.
 
-   Honest limits (subset): source buffer <= 1024 bytes, but the lang.js
-   interpreter step cap (100000 steps, ~390 steps per dense source char)
-   is the binding limit: dense programs compile up to roughly 250 chars;
-   main code <= 2048 bytes;
-   fn code <= 2048 bytes; <= 128 constants (<= 2048 JSON bytes); <= 16
-   top-level functions, <= 8 params each; no nested fn; reserved words
-   (let/fn/print/if/...) cannot be identifiers; numbers canonical decimal
-   (digits, optional .digits); keyword recognition is length + base-31 hash
-   (a same-length identifier with a colliding hash would misread as that
-   keyword; fn/var names themselves are stored and compared exactly);
-   dotted host calls accept any namespace.method (JS parser restricts the
-   namespace list); glyph statements are not compiled (glyph form is kept
-   as the native encoding of source, round-trip tested, not simplified);
-   not reentrant (one fixed Rodin RAM region, cells 0..9727).
+   Coverage: nested fn anywhere a statement fits (fn table order and the
+   JS compiler's double-collect of fn bodies replicated byte-for-byte),
+   glyph statements and glyph variables (maat.glyph / maatglyphN), multi-dot
+   host calls (maat.chain.generation), else-if, legacy single-statement
+   if/loop bodies, number forms 5. / 1.50 / 007.500 / 1.2.3 normalized to
+   the JS constant. A prescan pass records every fn declaration before the
+   main pass, so hoisted calls, builtin-shadowing fns and unknown host
+   calls all emit constants in JS compiler order.
+
+   Honest limits (subset): source <= 2048 bytes; the interpreter step
+   budget for the compiler run scales with source size (100000 +
+   900/byte, opt-in via lang.js runMaat opts.maxSteps, default cap for
+   ordinary programs unchanged) so the full source buffer is usable;
+   main code <= 2560 bytes; fn code <= 2560 bytes; <= 256 constants
+   (<= 1536 JSON bytes, one constant <= 1280); <= 32 functions counting
+   nested duplicates, <= 12 params each; dotted names <= 8 segments;
+   reserved words (let/fn/print/if/...) cannot be identifiers, and glyph
+   names cannot be let/parameter names; keyword recognition is length +
+   base-31 hash (a same-length identifier with a colliding hash would
+   misread as that keyword; fn/var names are stored and compared exactly);
+   dotted host calls accept any namespace (JS parser restricts the list);
+   not reentrant (one fixed Rodin RAM region, cells 0..12175).
    Physical superconducting core not yet demonstrated; Gate One first. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -50,10 +58,11 @@
   var MAAT_SOURCE_COMPILER = `
 # MAAT self-hosting compiler: MAAT compiling MAAT to MAAT binary.
 # Lexer, parser, codegen, constant pool, serializer, keeper checksum: MAAT.
-# RAM map (word cells, byte addr 16384+cell*4): source 0, main code 1024,
-# fn code 3072, constant bytes 5120, scratch 7168, const table 8192,
-# fn table 8448, break patches 8832, continue patches 9088, loop frames 9344,
-# forward-call patch sites 9472.
+# RAM map (word cells, byte addr 16384+cell*4): source 0 (2048), main code
+# 2048 (2560), fn code 4608 (2560), constant bytes 7168 (1536), scratch
+# 8704 (1280),
+# const table 9984 (256), fn table 10496 (32 x 32), break patches 11520,
+# continue patches 11776, loop frames 12032, dotted-name segments 12160.
 let halted = 0;
 let errCode = 0;
 let pos = 0;
@@ -64,9 +73,9 @@ let tokHash = 0;
 let tokVal = 0;
 let eKind = 0;
 let eVal = 0;
-let emitBase = 20480;
+let emitBase = 24576;
 let emitLen = 0;
-let emitCap = 2048;
+let emitCap = 2560;
 let mainLen = 0;
 let fnCodeLen = 0;
 let constCount = 0;
@@ -81,12 +90,10 @@ let loopDepth = 0;
 let outPos = 0;
 let sumW = 0;
 let sum9 = 0;
-let siteCount = 0;
-let inFnBody = 0;
-let cch0l = 0; let cch0a = 0; let cch0b = 0; let cch0i = 0;
-let cch1l = 0; let cch1a = 0; let cch1b = 0; let cch1i = 0;
-let cch2l = 0; let cch2a = 0; let cch2b = 0; let cch2i = 0;
-let cch3l = 0; let cch3a = 0; let cch3b = 0; let cch3i = 0;
+let cch0l = 0; let cch0a = 0; let cch0b = 0; let cch0c = 0; let cch0i = 0;
+let cch1l = 0; let cch1a = 0; let cch1b = 0; let cch1c = 0; let cch1i = 0;
+let cch2l = 0; let cch2a = 0; let cch2b = 0; let cch2c = 0; let cch2i = 0;
+let cch3l = 0; let cch3a = 0; let cch3b = 0; let cch3c = 0; let cch3i = 0;
 let cchNext = 0;
 
 fn rd(c) = rodin.ram(16384 + c * 4);
@@ -163,19 +170,16 @@ fn advance() {
   let c = rodin.ram(16384 + pos * 4);
   tokStart = pos;
   if (c >= 48 && c <= 57) {
-    let dots = 0;
     while (pos < srcLen) {
       c = rodin.ram(16384 + pos * 4);
       if (c >= 48 && c <= 57) { pos = pos + 1; }
       else {
-        if (c == 46 && pos + 1 < srcLen && rodin.ram(16384 + (pos + 1) * 4) != 46) { dots = dots + 1; pos = pos + 1; }
+        if (c == 46 && pos + 1 < srcLen && rodin.ram(16384 + (pos + 1) * 4) != 46) { pos = pos + 1; }
         else { break; }
       }
     }
     tok = 1;
     tokLen = pos - tokStart;
-    if (dots > 1) { err(2); }
-    if (rodin.ram(16384 + (pos - 1) * 4) == 46) { err(2); }
     return 0;
   }
   if (c == 34) {
@@ -199,6 +203,12 @@ fn advance() {
     tokLen = pos - tokStart;
     tokHash = h;
     return 0;
+  }
+  if (c == 240 && pos + 3 < srcLen && rodin.ram(16384 + (pos + 1) * 4) == 147) {
+    let g2 = rodin.ram(16384 + (pos + 2) * 4);
+    let g3 = rodin.ram(16384 + (pos + 3) * 4);
+    if (g2 == 143 && g3 >= 186 && g3 <= 191) { tok = 5; tokVal = g3 - 186; tokLen = 4; pos = pos + 4; return 0; }
+    if (g2 == 144 && g3 >= 128 && g3 <= 130) { tok = 5; tokVal = 6 + g3 - 128; tokLen = 4; pos = pos + 4; return 0; }
   }
   let c2 = 0;
   if (pos + 1 < srcLen) { c2 = rodin.ram(16384 + (pos + 1) * 4); }
@@ -239,56 +249,60 @@ fn patchI32(p, v) {
   return 0;
 }
 fn scrByte(b) {
-  if (scrLen >= 1024) { err(4); return 0; }
-  rodin.ram(45056 + scrLen * 4, b);
+  if (scrLen >= 1280) { err(4); return 0; }
+  rodin.ram(51200 + scrLen * 4, b);
   scrLen = scrLen + 1;
   return b;
 }
 fn scrSpan(s, l) {
-  if (scrLen + l > 1024) { err(4); return 0; }
+  if (scrLen + l > 1280) { err(4); return 0; }
   let i = 0;
-  while (i < l) { rodin.ram(45056 + scrLen * 4, rodin.ram(16384 + (s + i) * 4)); scrLen = scrLen + 1; i = i + 1; }
+  while (i < l) { rodin.ram(51200 + scrLen * 4, rodin.ram(16384 + (s + i) * 4)); scrLen = scrLen + 1; i = i + 1; }
   return 0;
 }
 fn hexDigit(d) { if (d < 10) { return 48 + d; } return 87 + d; }
 fn scrQuoted(s, l) {
-  if (scrLen + l * 6 + 2 > 1024) { err(4); return 0; }
-  rodin.ram(45056 + scrLen * 4, 34);
+  if (scrLen + l + 2 > 1280) { err(4); return 0; }
+  rodin.ram(51200 + scrLen * 4, 34);
   scrLen = scrLen + 1;
   let i = 0;
   while (i < l) {
+    if (scrLen + 6 > 1280) { err(4); return 0; }
     let c = rodin.ram(16384 + (s + i) * 4);
-    if (c == 34 || c == 92) {
-      rodin.ram(45056 + scrLen * 4, 92);
-      rodin.ram(45056 + (scrLen + 1) * 4, c);
+    if (c > 34 && c != 92) {
+      rodin.ram(51200 + scrLen * 4, c);
+      scrLen = scrLen + 1;
+    } else { if (c == 34 || c == 92) {
+      rodin.ram(51200 + scrLen * 4, 92);
+      rodin.ram(51200 + (scrLen + 1) * 4, c);
       scrLen = scrLen + 2;
     } else { if (c == 10) {
-      rodin.ram(45056 + scrLen * 4, 92);
-      rodin.ram(45056 + (scrLen + 1) * 4, 110);
+      rodin.ram(51200 + scrLen * 4, 92);
+      rodin.ram(51200 + (scrLen + 1) * 4, 110);
       scrLen = scrLen + 2;
     } else { if (c == 13) {
-      rodin.ram(45056 + scrLen * 4, 92);
-      rodin.ram(45056 + (scrLen + 1) * 4, 114);
+      rodin.ram(51200 + scrLen * 4, 92);
+      rodin.ram(51200 + (scrLen + 1) * 4, 114);
       scrLen = scrLen + 2;
     } else { if (c == 9) {
-      rodin.ram(45056 + scrLen * 4, 92);
-      rodin.ram(45056 + (scrLen + 1) * 4, 116);
+      rodin.ram(51200 + scrLen * 4, 92);
+      rodin.ram(51200 + (scrLen + 1) * 4, 116);
       scrLen = scrLen + 2;
     } else { if (c < 32) {
-      rodin.ram(45056 + scrLen * 4, 92);
-      rodin.ram(45056 + (scrLen + 1) * 4, 117);
-      rodin.ram(45056 + (scrLen + 2) * 4, 48);
-      rodin.ram(45056 + (scrLen + 3) * 4, 48);
-      rodin.ram(45056 + (scrLen + 4) * 4, hexDigit((c - c % 16) / 16));
-      rodin.ram(45056 + (scrLen + 5) * 4, hexDigit(c % 16));
+      rodin.ram(51200 + scrLen * 4, 92);
+      rodin.ram(51200 + (scrLen + 1) * 4, 117);
+      rodin.ram(51200 + (scrLen + 2) * 4, 48);
+      rodin.ram(51200 + (scrLen + 3) * 4, 48);
+      rodin.ram(51200 + (scrLen + 4) * 4, hexDigit((c - c % 16) / 16));
+      rodin.ram(51200 + (scrLen + 5) * 4, hexDigit(c % 16));
       scrLen = scrLen + 6;
     } else {
-      rodin.ram(45056 + scrLen * 4, c);
+      rodin.ram(51200 + scrLen * 4, c);
       scrLen = scrLen + 1;
-    } } } } }
+    } } } } } }
     i = i + 1;
   }
-  rodin.ram(45056 + scrLen * 4, 34);
+  rodin.ram(51200 + scrLen * 4, 34);
   scrLen = scrLen + 1;
   return 0;
 }
@@ -304,10 +318,10 @@ fn scrInt(v) {
   return 0;
 }
 fn constEq(idx) {
-  let off = rodin.ram(49152 + idx * 8);
+  let off = rodin.ram(56320 + idx * 8);
   let j = 0;
   while (j < scrLen) {
-    if (rodin.ram(36864 + (off + j) * 4) != rodin.ram(45056 + j * 4)) { return 0; }
+    if (rodin.ram(45056 + (off + j) * 4) != rodin.ram(51200 + j * 4)) { return 0; }
     j = j + 1;
   }
   return 1;
@@ -315,32 +329,34 @@ fn constEq(idx) {
 fn addConst() {
   let b0 = 0;
   let b1 = 0;
-  if (scrLen > 0) { b0 = rodin.ram(45056); }
-  if (scrLen > 1) { b1 = rodin.ram(45060); }
-  if (scrLen > 0 && scrLen == cch0l && b0 == cch0a && b1 == cch0b && constEq(cch0i) == 1) { return cch0i; }
-  if (scrLen > 0 && scrLen == cch1l && b0 == cch1a && b1 == cch1b && constEq(cch1i) == 1) { return cch1i; }
-  if (scrLen > 0 && scrLen == cch2l && b0 == cch2a && b1 == cch2b && constEq(cch2i) == 1) { return cch2i; }
-  if (scrLen > 0 && scrLen == cch3l && b0 == cch3a && b1 == cch3b && constEq(cch3i) == 1) { return cch3i; }
+  let b2 = 0;
+  if (scrLen > 0) { b0 = rodin.ram(51200); }
+  if (scrLen > 1) { b1 = rodin.ram(51204); }
+  if (scrLen > 2) { b2 = rodin.ram(51208); }
+  if (scrLen > 0 && scrLen == cch0l && b0 == cch0a && b1 == cch0b && b2 == cch0c && (scrLen <= 3 || constEq(cch0i) == 1)) { return cch0i; }
+  if (scrLen > 0 && scrLen == cch1l && b0 == cch1a && b1 == cch1b && b2 == cch1c && (scrLen <= 3 || constEq(cch1i) == 1)) { return cch1i; }
+  if (scrLen > 0 && scrLen == cch2l && b0 == cch2a && b1 == cch2b && b2 == cch2c && (scrLen <= 3 || constEq(cch2i) == 1)) { return cch2i; }
+  if (scrLen > 0 && scrLen == cch3l && b0 == cch3a && b1 == cch3b && b2 == cch3c && (scrLen <= 3 || constEq(cch3i) == 1)) { return cch3i; }
   let res = 0 - 1;
   let i = 0;
   while (i < constCount) {
-    if (rodin.ram(49156 + i * 8) == scrLen && constEq(i) == 1) { res = i; i = constCount; }
+    if (rodin.ram(56324 + i * 8) == scrLen && constEq(i) == 1) { res = i; i = constCount; }
     else { i = i + 1; }
   }
   if (res < 0) {
-    if (constCount >= 128 || constBytesLen + scrLen > 2048) { err(4); return 0; }
+    if (constCount >= 256 || constBytesLen + scrLen > 1536) { err(4); return 0; }
     let j = 0;
-    while (j < scrLen) { rodin.ram(36864 + (constBytesLen + j) * 4, rodin.ram(45056 + j * 4)); j = j + 1; }
-    rodin.ram(49152 + constCount * 8, constBytesLen);
-    rodin.ram(49156 + constCount * 8, scrLen);
+    while (j < scrLen) { rodin.ram(45056 + (constBytesLen + j) * 4, rodin.ram(51200 + j * 4)); j = j + 1; }
+    rodin.ram(56320 + constCount * 8, constBytesLen);
+    rodin.ram(56324 + constCount * 8, scrLen);
     constBytesLen = constBytesLen + scrLen;
     res = constCount;
     constCount = constCount + 1;
   }
-  if (cchNext == 0) { cch0l = scrLen; cch0a = b0; cch0b = b1; cch0i = res; }
-  if (cchNext == 1) { cch1l = scrLen; cch1a = b0; cch1b = b1; cch1i = res; }
-  if (cchNext == 2) { cch2l = scrLen; cch2a = b0; cch2b = b1; cch2i = res; }
-  if (cchNext == 3) { cch3l = scrLen; cch3a = b0; cch3b = b1; cch3i = res; }
+  if (cchNext == 0) { cch0l = scrLen; cch0a = b0; cch0b = b1; cch0c = b2; cch0i = res; }
+  if (cchNext == 1) { cch1l = scrLen; cch1a = b0; cch1b = b1; cch1c = b2; cch1i = res; }
+  if (cchNext == 2) { cch2l = scrLen; cch2a = b0; cch2b = b1; cch2c = b2; cch2i = res; }
+  if (cchNext == 3) { cch3l = scrLen; cch3a = b0; cch3b = b1; cch3c = b2; cch3i = res; }
   cchNext = (cchNext + 1) % 4;
   return res;
 }
@@ -369,7 +385,19 @@ fn constHidden(op, kind, n) {
   return emitConstOp(op);
 }
 
-fn ftab(i) = 8448 + i * 24;
+fn constGlyph(op, kind, gi) {
+  scrLen = 0;
+  scrByte(34); scrByte(109); scrByte(97); scrByte(97); scrByte(116);
+  if (kind == 1) { scrByte(46); scrByte(103); scrByte(108); scrByte(121); scrByte(112); scrByte(104); }
+  else {
+    scrByte(103); scrByte(108); scrByte(121); scrByte(112); scrByte(104);
+    scrByte(48 + gi);
+  }
+  scrByte(34);
+  return emitConstOp(op);
+}
+
+fn ftab(i) = 10496 + i * 32;
 fn spanEq(s1, l1, s2, l2) {
   if (l1 != l2) { return 0; }
   let i = 0;
@@ -403,10 +431,42 @@ fn skipBlockTokens() {
   err(5);
   return 0;
 }
+fn skipExprSemi() {
+  advance();
+  let depth = 0;
+  while (tok != 0 && halted == 0) {
+    if (tok == 4 && tokVal == 40) { depth = depth + 1; }
+    if (tok == 4 && tokVal == 41) { depth = depth - 1; }
+    if (depth == 0 && tok == 4 && tokVal == 59) { advance(); return 0; }
+    if (depth == 0 && tok == 4 && tokVal == 125) { return 0; }
+    advance();
+  }
+  return 0;
+}
+fn isFnDeclAhead() {
+  let resume = tokStart;
+  let ok = 0;
+  advance();
+  if (tok == 3) {
+    advance();
+    if (tok == 4 && tokVal == 40) {
+      let depth = 0;
+      while (tok != 0 && halted == 0) {
+        if (tok == 4 && tokVal == 40) { depth = depth + 1; }
+        if (tok == 4 && tokVal == 41) { depth = depth - 1; if (depth == 0) { advance(); break; } }
+        advance();
+      }
+      if (tok == 4 && (tokVal == 123 || tokVal == 61)) { ok = 1; }
+    }
+  }
+  pos = resume;
+  advance();
+  return ok;
+}
 fn recordFnDecl() {
   advance();
   if (tok != 3) { err(2); return 0; }
-  if (fnCount >= 16) { err(4); return 0; }
+  if (fnCount >= 32) { err(4); return 0; }
   let fi = fnCount;
   fnCount = fnCount + 1;
   wr(ftab(fi), tokStart);
@@ -418,7 +478,7 @@ fn recordFnDecl() {
   if (tok != 4 || tokVal != 41) {
     while (halted == 0) {
       if (tok != 3) { err(2); return 0; }
-      if (pc >= 8) { err(4); return 0; }
+      if (pc >= 12) { err(4); return 0; }
       wr(ftab(fi) + 5 + pc * 2, tokStart);
       wr(ftab(fi) + 6 + pc * 2, tokLen);
       pc = pc + 1;
@@ -429,45 +489,69 @@ fn recordFnDecl() {
   wr(ftab(fi) + 4, pc);
   expectOp(41);
   if (tok == 4 && tokVal == 61) {
-    wr(ftab(fi) + 23, 0 - tokStart);
-    advance();
-    while (tok != 0 && (tok != 4 || tokVal != 59) && halted == 0) { advance(); }
-    semi();
+    wr(ftab(fi) + 31, 0 - tokStart);
+    skipExprSemi();
   } else {
-    if (tok == 4 && tokVal == 123) { wr(ftab(fi) + 23, tokStart); skipBlockTokens(); }
-    else { err(2); }
+    if (tok == 4 && tokVal == 123) {
+      let bp = tokStart;
+      wr(ftab(fi) + 31, bp);
+      skipBlockTokens();
+      let resume = tokStart;
+      if (hasFnBytes(bp, resume) == 1) { scanNested(bp); scanNested(bp); }
+      pos = resume;
+      advance();
+    } else { err(2); }
   }
   return 0;
 }
-fn recordSite(p, s, l) {
-  if (siteCount >= 85) { err(4); return 0; }
-  wr(9472 + siteCount * 3, p);
-  wr(9472 + siteCount * 3 + 1, s);
-  wr(9472 + siteCount * 3 + 2, l);
-  siteCount = siteCount + 1;
-  return 0;
-}
-fn resolveCalls() {
-  let i = 0;
-  while (i < siteCount) {
-    let p = rd(9472 + i * 3);
-    let s = rd(9472 + i * 3 + 1);
-    let l = rd(9472 + i * 3 + 2);
-    let fi = findFn(s, l);
-    if (fi >= 0) {
-      rodin.ram(20480 + p * 4, 24);
-      rodin.ram(20480 + (p + 1) * 4, fi % 256);
-      rodin.ram(20480 + (p + 2) * 4, (fi - fi % 256) / 256);
-    } else {
-      if (rodin.ram(20480 + (p + 1) * 4) == 0 && rodin.ram(20480 + (p + 2) * 4) == 0) {
-        scrLen = 0;
-        scrQuoted(s, l);
-        let idx = addConst();
-        rodin.ram(20480 + (p + 1) * 4, idx % 256);
-        rodin.ram(20480 + (p + 2) * 4, (idx - idx % 256) / 256);
+fn scanNested(bp) {
+  pos = bp;
+  advance();
+  let depth = 0;
+  while (tok != 0 && halted == 0) {
+    if (tok == 4 && tokVal == 123) { depth = depth + 1; advance(); }
+    else {
+      if (tok == 4 && tokVal == 125) {
+        depth = depth - 1;
+        advance();
+        if (depth == 0) { return 0; }
+      } else {
+        if (tok == 3 && tokLen == 2 && tokHash == 3272 && isFnDeclAhead() == 1) { recordFnDecl(); }
+        else { advance(); }
       }
     }
+  }
+  return 0;
+}
+fn hasFnBytes(a, b) {
+  let i = a;
+  while (i + 1 < b) {
+    if (rodin.ram(16384 + i * 4) == 102 && rodin.ram(16384 + (i + 1) * 4) == 110) { return 1; }
     i = i + 1;
+  }
+  return 0;
+}
+fn prescanFns() {
+  if (hasFnBytes(0, srcLen) == 0) { return 0; }
+  pos = 0;
+  advance();
+  while (tok != 0 && halted == 0) {
+    if (tok == 3 && tokLen == 2 && tokHash == 3272 && isFnDeclAhead() == 1) { recordFnDecl(); }
+    else { advance(); }
+  }
+  return 0;
+}
+fn skipFnDecl() {
+  advance();
+  if (tok != 3) { err(2); return 0; }
+  advance();
+  expectOp(40);
+  while (tok != 0 && (tok != 4 || tokVal != 41) && halted == 0) { advance(); }
+  expectOp(41);
+  if (tok == 4 && tokVal == 61) { skipExprSemi(); }
+  else {
+    if (tok == 4 && tokVal == 123) { skipBlockTokens(); }
+    else { err(2); }
   }
   return 0;
 }
@@ -531,14 +615,29 @@ fn primary() {
     let s = tokStart;
     let l = tokLen;
     while (l > 1 && srcAt(s) == 48 && isDigit(srcAt(s + 1)) == 1) { s = s + 1; l = l - 1; }
+    let end = s + l;
+    let i = s;
+    let dotPos = 0 - 1;
+    while (i < end) {
+      if (srcAt(i) == 46) {
+        if (dotPos >= 0) { end = i; i = end; }
+        else { dotPos = i; i = i + 1; }
+      } else { i = i + 1; }
+    }
+    if (dotPos >= 0) {
+      while (end > dotPos + 1 && srcAt(end - 1) == 48) { end = end - 1; }
+      if (end == dotPos + 1) { end = dotPos; }
+    }
+    l = end - s;
     scrLen = 0;
     scrSpan(s, l);
     emitConstOp(1);
     eKind = 1;
-    eVal = numValue(tokStart, tokLen);
+    eVal = numValue(s, l);
     advance();
     return 0;
   }
+  if (tok == 5) { constGlyph(2, 0, tokVal); eKind = 0; advance(); return 0; }
   if (tok == 2) { constName(1, tokStart, tokLen); eKind = 0; advance(); return 0; }
   if ((tok == 4 && tokVal == 40)) { advance(); parseExpr(0); expectOp(41); return 0; }
   if (tok == 3) {
@@ -568,31 +667,10 @@ fn parseArgs() {
   expectOp(41);
   return argc;
 }
-fn isBuiltinName(l, h) {
-  if (l == 3 && h == 101375) { return 1; }
-  if (l == 4 && h == 3506402) { return 1; }
-  if (l == 6 && h == 3484261550) { return 1; }
-  if (l == 7 && h == 90977271785) { return 1; }
-  if (l == 5 && h == 97521004) { return 1; }
-  if (l == 6 && h == 3159714546) { return 1; }
-  if (l == 8 && h == 3256934758337) { return 1; }
-  if (l == 4 && h == 3165387) { return 1; }
-  if (l == 10 && h == 3143146672852452) { return 1; }
-  if (l == 6 && h == 3429269274) { return 1; }
-  return 0;
-}
 fn emitCallName(s, l, h, argc) {
   let fi = findFn(s, l);
   if (fi >= 0) { emit(24); emitU16(fi); emit(argc); return 0; }
-  if (inFnBody == 1 || isBuiltinName(l, h) == 1) {
-    constName(23, s, l);
-    emit(argc);
-    if (inFnBody == 0) { recordSite(emitLen - 4, s, l); }
-    return 0;
-  }
-  recordSite(emitLen, s, l);
-  emit(23);
-  emitU16(0);
+  constName(23, s, l);
   emit(argc);
   return 0;
 }
@@ -603,17 +681,28 @@ fn emitName(s, l, h) {
   if (l == 5 && h == 97196323) { scrLen = 0; scrSpan(s, l); emitConstOp(1); return 0; }
   if (l == 6 && h == 3159714546 && (tok != 4 || tokVal != 40)) { constInt(1, keeper); return 0; }
   if ((tok == 4 && tokVal == 46)) {
-    advance();
-    if (tok != 3) { err(2); return 0; }
-    let ms = tokStart;
-    let ml = tokLen;
-    advance();
+    let segs = 0;
+    wr(12160, s);
+    wr(12161, l);
+    segs = 1;
+    while (tok == 4 && tokVal == 46 && halted == 0) {
+      advance();
+      if (tok != 3) { err(2); return 0; }
+      if (segs >= 8) { err(4); return 0; }
+      wr(12160 + segs * 2, tokStart);
+      wr(12161 + segs * 2, tokLen);
+      segs = segs + 1;
+      advance();
+    }
     let argc = parseArgs();
     scrLen = 0;
     scrByte(34);
-    scrSpan(s, l);
-    scrByte(46);
-    scrSpan(ms, ml);
+    let gi = 0;
+    while (gi < segs) {
+      if (gi > 0) { scrByte(46); }
+      scrSpan(rd(12160 + gi * 2), rd(12161 + gi * 2));
+      gi = gi + 1;
+    }
     scrByte(34);
     let idx = addConst();
     emit(23);
@@ -632,7 +721,7 @@ fn emitName(s, l, h) {
 
 fn pushLoop(contTarget) {
   if (loopDepth >= 32) { err(4); return 0; }
-  let f = 9344 + loopDepth * 4;
+  let f = 12032 + loopDepth * 4;
   wr(f, breakTop);
   wr(f + 1, contTop);
   wr(f + 2, contTarget);
@@ -641,24 +730,24 @@ fn pushLoop(contTarget) {
 }
 fn popLoop(endPos, contPos) {
   loopDepth = loopDepth - 1;
-  let f = 9344 + loopDepth * 4;
+  let f = 12032 + loopDepth * 4;
   let i = rd(f);
-  while (i < breakTop) { patchI32(rd(8832 + i), endPos); i = i + 1; }
+  while (i < breakTop) { patchI32(rd(11520 + i), endPos); i = i + 1; }
   breakTop = rd(f);
   i = rd(f + 1);
-  while (i < contTop) { patchI32(rd(9088 + i), contPos); i = i + 1; }
+  while (i < contTop) { patchI32(rd(11776 + i), contPos); i = i + 1; }
   contTop = rd(f + 1);
   return 0;
 }
 fn recordBreak(p) {
   if (breakTop >= 256) { err(4); return 0; }
-  wr(8832 + breakTop, p);
+  wr(11520 + breakTop, p);
   breakTop = breakTop + 1;
   return 0;
 }
 fn recordCont(p) {
   if (contTop >= 256) { err(4); return 0; }
-  wr(9088 + contTop, p);
+  wr(11776 + contTop, p);
   contTop = contTop + 1;
   return 0;
 }
@@ -691,6 +780,16 @@ fn emitSeqEntry(v, i) {
 }
 fn statement(top) {
   if (halted == 1 || tok == 0) { return 0; }
+  if (tok == 5) {
+    let gi = tokVal;
+    advance();
+    semi();
+    constInt(1, gi);
+    constGlyph(23, 1, gi);
+    emit(1);
+    emit(5);
+    return 0;
+  }
   let kc = 0;
   if (tok == 3) { kc = kwCode(); }
   if (kc == 1) {
@@ -705,11 +804,7 @@ fn statement(top) {
     constName(3, s, l);
     return 0;
   }
-  if (kc == 2) {
-    if (top == 0) { err(3); advance(); return 0; }
-    recordFnDecl();
-    return 0;
-  }
+  if (kc == 2) { skipFnDecl(); return 0; }
   if (kc == 3) {
     advance();
     if ((tok == 4 && tokVal == 59) || (tok == 4 && tokVal == 125) || tok == 0) { constNull(1); }
@@ -873,7 +968,7 @@ fn statement(top) {
     advance();
     semi();
     if (loopDepth == 0) { err(2); return 0; }
-    let ct = rd(9344 + (loopDepth - 1) * 4 + 2);
+    let ct = rd(12032 + (loopDepth - 1) * 4 + 2);
     if (ct >= 0) { emit(21); emitI32(ct); }
     else { emit(21); recordCont(emitLen); emitI32(0); }
     return 0;
@@ -919,8 +1014,8 @@ fn statement(top) {
 fn mainPass() {
   pos = 0;
   advance();
-  emitBase = 20480;
-  emitCap = 2048;
+  emitBase = 24576;
+  emitCap = 2560;
   emitLen = 0;
   while (halted == 0 && tok != 0) { statement(1); }
   emit(0);
@@ -928,14 +1023,13 @@ fn mainPass() {
   return 0;
 }
 fn compileFns() {
-  emitBase = 28672;
-  emitCap = 2048;
+  emitBase = 34816;
+  emitCap = 2560;
   emitLen = 0;
-  inFnBody = 1;
   let fi = 0;
   while (fi < fnCount && halted == 0) {
     wr(ftab(fi) + 2, emitLen);
-    let bp = rd(ftab(fi) + 23);
+    let bp = rd(ftab(fi) + 31);
     if (bp < 0) {
       pos = 0 - bp;
       advance();
@@ -953,7 +1047,6 @@ fn compileFns() {
     wr(ftab(fi) + 3, emitLen - rd(ftab(fi) + 2));
     fi = fi + 1;
   }
-  inFnBody = 0;
   fnCodeLen = emitLen;
   return 0;
 }
@@ -976,7 +1069,7 @@ fn serialize() {
   while (fi < fnCount) {
     scrLen = 0;
     scrQuoted(rd(ftab(fi)), rd(ftab(fi) + 1));
-    wr(ftab(fi) + 21, addConst());
+    wr(ftab(fi) + 29, addConst());
     scrLen = 0;
     scrByte(91);
     let pc = rd(ftab(fi) + 4);
@@ -987,13 +1080,13 @@ fn serialize() {
       pi = pi + 1;
     }
     scrByte(93);
-    wr(ftab(fi) + 22, addConst());
+    wr(ftab(fi) + 30, addConst());
     fi = fi + 1;
   }
   if (halted == 1) { return 0; }
   let constSection = 0;
   let i = 0;
-  while (i < constCount) { constSection = constSection + 2 + rd(8192 + i * 2 + 1); i = i + 1; }
+  while (i < constCount) { constSection = constSection + 2 + rd(9984 + i * 2 + 1); i = i + 1; }
   let mainOffset = 5 + 2 + constSection + 2 + fnCount * 12 + 8;
   printByte(77);
   printByte(65);
@@ -1003,19 +1096,19 @@ fn serialize() {
   printU16(constCount);
   i = 0;
   while (i < constCount) {
-    let off = rd(8192 + i * 2);
-    let len = rd(8192 + i * 2 + 1);
+    let off = rd(9984 + i * 2);
+    let len = rd(9984 + i * 2 + 1);
     printU16(len);
     let j = 0;
-    while (j < len) { printByte(rodin.ram(36864 + (off + j) * 4)); j = j + 1; }
+    while (j < len) { printByte(rodin.ram(45056 + (off + j) * 4)); j = j + 1; }
     i = i + 1;
   }
   printU16(fnCount);
   let fnOff = mainOffset + mainLen;
   fi = 0;
   while (fi < fnCount) {
-    printU16(rd(ftab(fi) + 21));
-    printU16(rd(ftab(fi) + 22));
+    printU16(rd(ftab(fi) + 29));
+    printU16(rd(ftab(fi) + 30));
     printU32(fnOff);
     printU32(rd(ftab(fi) + 3));
     fnOff = fnOff + rd(ftab(fi) + 3);
@@ -1024,9 +1117,9 @@ fn serialize() {
   printU32(mainOffset);
   printU32(mainLen);
   i = 0;
-  while (i < mainLen) { printByte(rodin.ram(20480 + i * 4)); i = i + 1; }
+  while (i < mainLen) { printByte(rodin.ram(24576 + i * 4)); i = i + 1; }
   i = 0;
-  while (i < fnCodeLen) { printByte(rodin.ram(28672 + i * 4)); i = i + 1; }
+  while (i < fnCodeLen) { printByte(rodin.ram(34816 + i * 4)); i = i + 1; }
   printByte(sumW % 256); // weighted checksum byte
   let k = sum9 % 9;
   if (k == 0) { k = keeper; }
@@ -1034,20 +1127,21 @@ fn serialize() {
   return 0;
 }
 
-mainPass();
-if (halted == 0) { resolveCalls(); }
+prescanFns();
+if (halted == 0) { mainPass(); }
 if (halted == 0) { compileFns(); }
 if (halted == 0) { serialize(); }
 if (halted == 1) { print 0 - 1; print errCode; }
 `;
 
   var SELF_LIMITS = {
-    maxSourceBytes: 1024, maxMainCodeBytes: 2048, maxFnCodeBytes: 2048,
-    maxConstants: 128, maxConstantBytes: 2048, maxFunctions: 16,
-    maxParams: 8, ramBase: 16384, ramCells: 9728
+    maxSourceBytes: 2048, maxMainCodeBytes: 2560, maxFnCodeBytes: 2560,
+    maxConstants: 256, maxConstantBytes: 1536, maxFunctions: 32,
+    maxParams: 12, ramBase: 16384, ramCells: 12176,
+    stepBudgetBase: 100000, stepBudgetPerByte: 900
   };
   var ERROR_TEXT = {
-    1: 'bad character', 2: 'syntax error', 3: 'unsupported construct (nested fn or reserved word)',
+    1: 'bad character', 2: 'syntax error',     3: 'unsupported construct (reserved word)',
     4: 'self-hosted compiler limit exceeded', 5: 'unterminated string or block'
   };
 
@@ -1084,7 +1178,9 @@ if (halted == 1) { print 0 - 1; print errCode; }
     for (var i = 0; i < encoded.length; i++) {
       driver += 'rodin.ram(' + (SELF_LIMITS.ramBase + i * 4) + ', ' + encoded[i] + ');\n';
     }
-    var out = loadRunMaat(opts)(driver + MAAT_SOURCE_COMPILER);
+    var budget = SELF_LIMITS.stepBudgetBase +
+      SELF_LIMITS.stepBudgetPerByte * encoded.length;
+    var out = loadRunMaat(opts)(driver + MAAT_SOURCE_COMPILER, { maxSteps: budget });
     if (!out.length || out[0] === -1) {
       var code = out.length > 1 ? out[1] : 2;
       throw new Error('MAAT self-hosted compiler: ' + (ERROR_TEXT[code] || 'error ' + code));
@@ -1135,10 +1231,12 @@ if (halted == 1) { print 0 - 1; print errCode; }
       'Host JS only UTF-8 encodes the input, preloads Rodin RAM, runs the interpreter, ' +
       'collects printed bytes and runs the VM. Glyph form kept: glyph encoding of the ' +
       'example and of the full compiler source (glyph blocks) round-trips exactly, ' +
-      'never simplified away. Limits: source <= ' +
-      SELF_LIMITS.maxSourceBytes + ' bytes (interpreter step cap binds first, ' +
-      'roughly 250 dense chars), <= ' + SELF_LIMITS.maxFunctions +
-      ' top-level functions, no nested fn, reserved words cannot be identifiers.';
+      'never simplified away. Nested fn, glyph statements, multi-dot host ' +
+      'calls and non-canonical number forms compile byte-identical too. ' +
+      'Limits: source <= ' + SELF_LIMITS.maxSourceBytes + ' bytes (compiler ' +
+      'step budget scales with source size), <= ' + SELF_LIMITS.maxFunctions +
+      ' functions counting nested, <= ' + SELF_LIMITS.maxParams +
+      ' params each, reserved words cannot be identifiers.';
   }
 
   /* Builtins for coordinator to merge into lang.js MAAT_CODE_BUILTINS:

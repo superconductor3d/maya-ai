@@ -73,6 +73,10 @@
 
   // ---------- small helpers ----------
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  // Repo code contains tokens/patterns like "constructor"/"toString":
+  // plain {} lookups would hit inherited Object members and crash or
+  // corrupt counts, so every learned-table lookup checks own-ness.
+  function own(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
   function round(v, places) {
     var m = Math.pow(10, places == null ? 4 : places);
     return Math.round(v * m) / m;
@@ -289,7 +293,7 @@
 
     // ----- weights / dictionary -----
     function patternEntry(p) {
-      if (!state.patterns[p]) {
+      if (!own(state.patterns, p)) {
         state.patterns[p] = { count: 0, weight: 0, success: 0, failure: 0, verdicts: {} };
       }
       return state.patterns[p];
@@ -410,7 +414,7 @@
       if (seq.length) {
         state.sequences += 1;
         state.tokens += seq.length;
-        seq.forEach(function (tok) { state.unigrams[tok] = (state.unigrams[tok] || 0) + 1; });
+        seq.forEach(function (tok) { state.unigrams[tok] = (own(state.unigrams, tok) ? state.unigrams[tok] : 0) + 1; });
         for (var j = 1; j < seq.length; j++) {
           bump(state.transitions1, seq[j - 1], seq[j]);
           if (j >= 2) bump(state.transitions2, seq[j - 2] + '\u0001' + seq[j - 1], seq[j]);
@@ -426,7 +430,7 @@
         }
       }
       choiceNames.forEach(function (name) {
-        if (!state.choices[name]) state.choices[name] = { count: 0, success: 0, failure: 0, weight: 0 };
+        if (!own(state.choices, name)) state.choices[name] = { count: 0, success: 0, failure: 0, weight: 0 };
         var c = state.choices[name];
         c.count += 1;
         if (outcome === true) c.success += 1;
@@ -449,7 +453,7 @@
               bump(state.transitions2, ctx[ctx.length - 2] + '\u0001' + ctx[ctx.length - 1],
                    String(record.actual));
             }
-            state.unigrams[String(record.actual)] = (state.unigrams[String(record.actual)] || 0) + 1;
+            state.unigrams[String(record.actual)] = (own(state.unigrams, String(record.actual)) ? state.unigrams[String(record.actual)] : 0) + 1;
           }
         }
       }
@@ -458,8 +462,8 @@
                outcome: outcome, feedback: fb };
     }
     function bump(table, key, next) {
-      if (!table[key]) table[key] = {};
-      table[key][next] = (table[key][next] || 0) + 1;
+      if (!own(table, key)) table[key] = {};
+      table[key][next] = (own(table[key], next) ? table[key][next] : 0) + 1;
     }
 
     function learn(record, learnOpts) {
@@ -529,8 +533,8 @@
       Object.keys(counts || {}).forEach(function (k) { total += counts[k]; });
       var alpha = 0.1; // Laplace smoothing over observed vocabulary
       var rows = vocab.map(function (tok) {
-        return { token: tok, count: (counts && counts[tok]) || 0,
-                 probability: ((counts && counts[tok]) || 0) + alpha };
+        var c = (counts && own(counts, tok)) ? counts[tok] : 0;
+        return { token: tok, count: c, probability: c + alpha };
       });
       var denom = total + alpha * Math.max(1, vocab.length);
       rows.forEach(function (r) { r.probability = round(r.probability / denom, 6); });
@@ -555,12 +559,12 @@
       var counts = null, order = 0, contextUsed = [];
       if (ctx.length >= 2) {
         var key2 = ctx[ctx.length - 2] + '\u0001' + last;
-        if (state.transitions2[key2]) {
+        if (own(state.transitions2, key2)) {
           counts = state.transitions2[key2]; order = 2;
           contextUsed = ctx.slice(-2);
         }
       }
-      if (!counts && last != null && state.transitions1[last]) {
+      if (!counts && last != null && own(state.transitions1, last)) {
         counts = state.transitions1[last]; order = 1; contextUsed = [last];
       }
       if (counts) {
@@ -590,7 +594,7 @@
     function scoreChoices(candidates) {
       var list = Array.isArray(candidates) ? candidates.map(String) : [String(candidates)];
       var rows = list.map(function (name) {
-        var c = state.choices[name];
+        var c = own(state.choices, name) ? state.choices[name] : null;
         if (!c || c.count === 0) {
           return { choice: name, score: 0, count: 0, successRate: null, weight: 0,
                    source: 'no learned evidence' };

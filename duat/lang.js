@@ -1508,10 +1508,12 @@ const PHOTON_EXAMPLE = '# Photon Scanner + Rodin one core, all in MAAT code (sim
   'print rodin.store("scan-result","photon scan complete, keeper 9");print rodin.load("scan-result");' +
   'print rodin.gpu("maat-kernel",6);print keeper;print photon.report();';
 
-function runMaat(src) {
+function runMaat(src, opts) {
   const out = [];
   let steps = 0;
-  const MAX_STEPS = 100000;
+  // Default cap unchanged; opts.maxSteps lets trusted generated programs
+  // (the MAAT self-hosted compiler, input-size bounded) raise it explicitly.
+  const MAX_STEPS = (opts && opts.maxSteps > 0) ? Math.floor(opts.maxSteps) : 100000;
   const RETURN = Symbol('return'), BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 
   function makeEnv(parent) { return { vars: Object.create(null), fns: Object.create(null), parent }; }

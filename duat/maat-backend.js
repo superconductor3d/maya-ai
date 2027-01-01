@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /* MAAT autonomous backend loop.
-   Each scheduled run: load state, run program, simplify one generation,
-   train learning weights, anchor chain block, write state, exit cleanly.
+   Each scheduled run: load state, run program, simplify a batch of
+   generations, train learning weights, run the consciousness loop
+   (10 generations per 500-generation batch, scaled to the actual batch,
+   0 when paused), measure workspace coupling, anchor chain blocks,
+   write phone-light state, exit cleanly.
+   Consciousness verdict stays UNPROVEN unless every frozen pre-registered
+   threshold passes held-out; progress/coupling reported honestly.
    Glyph kept. Original preserved in chain. Keeper 9. */
 'use strict';
 const fs = require('fs');
@@ -9,11 +14,16 @@ const path = require('path');
 const L = require('./lang.js');
 const ML = require('./maat-learn.js');
 const MC = require('./maat-chain.js');
+const MCon = require('./maat-consciousness.js');
+const MWS = require('./maat-workspace.js');
 
 const STATE = process.env.MAAT_BACKEND_STATE || path.join(__dirname, '..', 'maat-backend-state.json');
 const LOCK = STATE + '.lock';
 const LEARNER_FILE = process.env.MAAT_BACKEND_LEARNER || path.join(__dirname, 'maat-backend-learner.json'); // internal, not deployed
 const CHAIN_FILE = process.env.MAAT_BACKEND_CHAIN || path.join(__dirname, 'maat-backend-chain.json'); // internal, not deployed (keeps public state phone-light)
+const CONSCIOUSNESS_FILE = process.env.MAAT_BACKEND_CONSCIOUSNESS ||
+  path.join(__dirname, 'maat-backend-consciousness.json'); // internal, not deployed (self-model weights)
+const CONSCIOUSNESS_PER_500 = 10; // consciousness generations per 500-generation batch, scaled
 const CONTROL_FILE = process.env.MAAT_BACKEND_CONTROL ||
   path.join(__dirname, '..', 'maat-backend-control.json');
 // Site control intent (maat-backend-control.json, written by the Backend
@@ -93,6 +103,48 @@ function pushHistory(prev, entry) {
   history.push(entry);
   return history.slice(-HISTORY_CAP);
 }
+// Consciousness generations scale with the actual batch: 10 per 500
+// (500->10, 1000->20, eco 50->1), 0 when paused/target-reached.
+function consciousnessTarget(batchGenerations) {
+  if (!batchGenerations || batchGenerations <= 0) return 0;
+  return Math.max(1, Math.min(100,
+    Math.round(batchGenerations * CONSCIOUSNESS_PER_500 / 500)));
+}
+// Phone-light consciousness summary for the public state (~1.2KB):
+// progress, verdict, scores vs frozen thresholds, workspace coupling.
+function consciousnessSummary(prev, generationsThisRun, runMs, extra) {
+  const base = (prev && prev.consciousness) || null;
+  if (!extra || !extra.final) {
+    // Paused / target-reached / not run: hold prior progress, run exactly 0.
+    return Object.assign({}, base || {
+      generation: 0, progressPct: null, allPass: false,
+      overall: 'UNPROVEN - consciousness not confirmed; loop not run yet',
+      qualia: 'unfalsifiable by this battery', scores: null, verdicts: null,
+      thresholds: Object.assign({}, MCon.THRESHOLDS), thresholdsFrozen: true,
+      coupling: null, workspaceBroadcast: null, chainAnchor: null,
+      label: MCon.MODEL_LABEL
+    }, { generationsThisRun: 0, generationsTargetThisRun: 0,
+      runMs: 0, keeper: 9 });
+  }
+  const f = extra.final, d = f.integrationDetail;
+  return {
+    generation: f.generation,
+    generationsThisRun,
+    generationsTargetThisRun: extra.target,
+    progressPct: f.progressPct, allPass: f.allPass, overall: f.overall,
+    qualia: f.qualia, scores: f.scores, verdicts: f.verdicts,
+    thresholds: Object.assign({}, MCon.THRESHOLDS), // frozen in code, copied for display
+    thresholdsFrozen: Object.isFrozen(MCon.THRESHOLDS),
+    coupling: (d && typeof d.workspaceMI === 'number') ? {
+      isolatedMI: d.isolatedMI, workspaceMI: d.workspaceMI, delta: d.delta,
+      score: d.score, modules: d.modules, pairs: d.pairs, steps: d.steps,
+      verdict: d.verdict, label: d.label, keeper: 9
+    } : null,
+    workspaceBroadcast: extra.broadcast || null,
+    chainAnchor: extra.chainAnchor || null,
+    runMs, label: MCon.MODEL_LABEL, keeper: 9
+  };
+}
 
 function main() {
   let lockFd;
@@ -123,11 +175,12 @@ function main() {
         runMs, accuracy, status, keeper: 9 }),
       glyphs: (prev && prev.glyphs) || L.maatEncode(program),
       program, original,
+      consciousness: consciousnessSummary(prev, 0, 0, null), // 0 when paused
       control: CONTROL, controlApplied: status,
       verdict: 'documented', timestamp
     }));
     console.log('maat-backend ' + status + ' by site control (' + CONTROL.source +
-      '): 0 generations, gen ' + generation + ' held, keeper 9');
+      '): 0 generations, 0 consciousness generations, gen ' + generation + ' held, keeper 9');
     releaseLock(lockFd);
     return 0;
   }
@@ -200,6 +253,58 @@ function main() {
     const ev = learner.evaluate(corpus, { testRatio: 0.25, seed: 9 });
     if (ev && ev.prediction && ev.prediction.trained) accuracy = ev.prediction.trained.accuracy;
     if (history.length) history[history.length - 1].accuracy = accuracy;
+    /* Consciousness loop + workspace coupling, scaled to the actual batch
+       (10 per 500). Self-model persists in the internal consciousness
+       file across batches; thresholds frozen in maat-consciousness.js;
+       overall stays UNPROVEN unless all pass held-out. Integration score
+       is the measured workspace coupling (MI workspace vs isolated).
+       Time guard: near the batch limit, shrink to 1 generation so the
+       whole batch stays under the 120s ceiling. */
+    const conStartedAt = performance.now();
+    const conTarget = consciousnessTarget(generationsThisRun); // scaled target
+    let conRun = conTarget;
+    if (performance.now() - batchStartedAt > BATCH_TIME_LIMIT_MS) conRun = Math.min(conRun, 1);
+    try { MCon.importState(fs.readFileSync(CONSCIOUSNESS_FILE, 'utf8')); } catch (e) {}
+    const conResult = conRun > 0 ? MCon.loop(conRun) : null;
+    const conFinal = conResult ? conResult.final : null;
+    // Workspace broadcast: real backend signals compete, winner ignites
+    // all 8 modules through the global workspace bus.
+    let workspaceBroadcast = null;
+    if (conFinal) {
+      const ws = MWS.createWorkspace();
+      ws.publishState('consciousness',
+        { signal: conFinal.progressPct / 50 - 1, progressPct: conFinal.progressPct,
+          overall: conFinal.overall }, 0.9);
+      ws.publishState('learn', { signal: (accuracy == null ? 0 : accuracy * 2 - 1), accuracy }, 0.7);
+      ws.publishState('chain', { signal: 0, blocks: chain.blocks().length, generation }, 0.5);
+      const b = ws.broadcast();
+      if (b.ok) workspaceBroadcast = { winner: b.winner.from, topic: b.winner.topic,
+        delivered: b.delivered, tick: b.tick, checksum: ws.snapshot().checksum, keeper: 9 };
+    }
+    // Chain anchor: one backend-chain block per batch carrying the
+    // consciousness measurement (progress, verdict, coupling).
+    let conAnchor = null;
+    if (conFinal) {
+      const d = conFinal.integrationDetail || {};
+      block = chain.add({
+        kind: 'consciousness-batch', backendGeneration: generation,
+        consciousnessGeneration: conFinal.generation,
+        generationsRun: conRun, generationsTarget: conTarget,
+        progressPct: conFinal.progressPct,
+        overall: conFinal.overall, scores: conFinal.scores,
+        couplingDelta: (typeof d.delta === 'number') ? d.delta : null,
+        workspaceMI: (typeof d.workspaceMI === 'number') ? d.workspaceMI : null,
+        isolatedMI: (typeof d.isolatedMI === 'number') ? d.isolatedMI : null,
+        keeper: 9
+      }, 'measurement', 'consciousness-batch-gen-' + generation, { verdict: 'documented' });
+      conAnchor = { hash: block && block.hash ? block.hash : null,
+        consciousnessChainBlocks: MCon.chain().length,
+        consciousnessChainValid: MCon.verifyChain().ok === true, keeper: 9 };
+    }
+    const consciousnessRunMs = Math.round((performance.now() - conStartedAt) * 10) / 10;
+    const consciousness = consciousnessSummary(prev, conRun, consciousnessRunMs,
+      conFinal ? { final: conFinal, target: conTarget,
+        broadcast: workspaceBroadcast, chainAnchor: conAnchor } : null);
     const batchRunMs = Math.round((performance.now() - batchStartedAt) * 10) / 10;
     const generationsPerMinute = Math.round((generationsThisRun / (batchRunMs / 60000)) * 10) / 10;
     const chainCheck = chain.verify();
@@ -243,6 +348,7 @@ function main() {
       chainCheckpointed,
       chainValid: !!(chainCheck && (chainCheck.valid === true || chainCheck.ok === true || chainCheck === true)),
       chainHead: block && block.hash ? block.hash : null,
+      consciousness,
       control: CONTROL,
       controlApplied: 'batch ' + generationsThisRun + '/' + GENERATIONS_PER_RUN +
         (CONTROL.mode === 'eco' ? ' (eco cap)' : ''),
@@ -250,13 +356,22 @@ function main() {
       timestamp
     };
     fs.writeFileSync(LEARNER_FILE, learner.exportState());
+    if (conFinal) fs.writeFileSync(CONSCIOUSNESS_FILE, MCon.exportState());
     writeState(state);
     console.log('maat-backend batch ' + generationsThisRun + '/' + GENERATIONS_PER_RUN +
       ' generations' + (earlyStopped ? ' (early stop: time guard)' : '') + ' -> gen ' + generation +
       ': ' + program.length + ' symbols, batch ' + batchRunMs + 'ms (' + generationsPerMinute +
       ' gen/min), per-gen runMs first ' + firstRunMs + ' -> last ' + lastRunMs +
       ', accuracy ' + (accuracy == null ? 'n/a' : (accuracy * 100).toFixed(2) + '%') +
-      ', ' + status + ', keeper 9');
+      ', ' + status + ', consciousness ' + consciousness.generationsThisRun +
+      ' gens -> gen ' + consciousness.generation + ', progress ' +
+      consciousness.progressPct + '% toward frozen thresholds, ' +
+      (consciousness.allPass ? consciousness.overall : 'UNPROVEN') +
+      ', workspace coupling delta ' +
+      (consciousness.coupling ? consciousness.coupling.delta : 'n/a') +
+      ' (MI ' + (consciousness.coupling ? consciousness.coupling.workspaceMI : 'n/a') +
+      ' vs isolated ' + (consciousness.coupling ? consciousness.coupling.isolatedMI : 'n/a') +
+      '), keeper 9');
     return 0;
   } catch (err) {
     const runMs = Math.round((performance.now() - batchStartedAt) * 10) / 10;
@@ -269,6 +384,7 @@ function main() {
         timestamp, generation, symbols: program.length, runMs, accuracy, status: 'error', keeper: 9
       }]).slice(-HISTORY_CAP),
       glyphs: L.maatEncode(program), program, original,
+      consciousness: consciousnessSummary(prev, 0, 0, null),
       verdict: 'contradicted', error: String(err && err.message || err),
       timestamp
     });
