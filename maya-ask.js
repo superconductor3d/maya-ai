@@ -1,47 +1,156 @@
-// Maya: original listening/talking animation, exact same spot/size, fade edges only. No overlay, no scaling.
-(function(){
-  function fadeAnimation(){
-    document.querySelectorAll('iframe').forEach(function(f){
-      f.style.background='transparent';
-      var mask='radial-gradient(ellipse 92% 92% at 50% 50%, #000 72%, transparent 100%)';
-      f.style.webkitMaskImage=mask; f.style.maskImage=mask;
-      var speaking=window.speechSynthesis&&speechSynthesis.speaking;
-      var want=speaking?'anim/talking.webp':'anim/listening.webp';
-      var src=f.getAttribute('src')||'';
-      if(src.indexOf('anim/')<0 || (src!==want && src.indexOf('anim/')===0)){
-        if(src!==want) f.setAttribute('src',want);
-      }
+// Maya: original listening/talking WebP in the iframe's original avatar
+// element (same spot/size, no overlay, no scaling). Talking only while
+// speech/audio is actually playing. Edges faded with a mask only.
+(function () {
+  'use strict';
+  var LISTENING = 'anim/listening.webp';
+  var TALKING = 'anim/talking.webp';
+  var MASK = 'radial-gradient(ellipse 74% 74% at 50% 50%, #000 64%, transparent 99%)';
+  var forced = /[?&]mayaTalking=1(?:&|$)/.test(location.search);
+  var speakingUntil = 0;
+  var audioPlaying = 0;
+  var avatars = [];
+  var hookedDocs = [];
+  var hookedWins = [];
+
+  function abs(path) { return new URL(path, location.href).href; }
+
+  // Fast load: fetch listening first (high priority), then preload talking
+  // in idle time so the first swap never waits on the network.
+  function preload(src, priority, done) {
+    var img = new Image();
+    try { img.fetchPriority = priority; } catch (e) {}
+    img.decoding = 'async';
+    img.onload = img.onerror = function () { if (done) done(); };
+    img.src = abs(src);
+    if (img.decode) img.decode().catch(function () {});
+    return img;
+  }
+  preload(LISTENING, 'high', function () {
+    var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 300); };
+    idle(function () { preload(TALKING, 'low'); });
+  });
+
+  // Repeat visits: cache-first/stale-while-revalidate via service worker.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js?v=1').catch(function () {});
     });
   }
-  fadeAnimation();
-  setInterval(fadeAnimation,600);
-  window.addEventListener('load',fadeAnimation);
-  var subjects=['quantum physics','german','spanish','history','physics','chemistry','biology','mathematics','math','french','italian','japanese','chinese','astronomy','economics','philosophy','psychology','literature','geography','coding','programming'];
-  function lessonTopic(text){
-    var t=(text||'').toLowerCase();
-    if(!/(lesson|teach|learn|study|course|class|create|make|start)/.test(t)) return null;
-    for(var i=0;i<subjects.length;i++){ if(t.indexOf(subjects[i])>-1) return subjects[i].replace(/ /g,'-'); }
-    var m=t.match(/(?:lesson|course|class)(?:\s+(?:on|about|in))?\s+([a-z][a-z ]{1,40})/);
-    return m?m[1].trim().replace(/\s+/g,'-'):null;
+
+  function isSpeaking() {
+    if (forced) return true;
+    if (audioPlaying > 0) return true;
+    if (Date.now() < speakingUntil) return true;
+    try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch (e) {}
+    return avatars.some(function (a) {
+      try {
+        var w = a.ownerDocument.defaultView;
+        return !!(w && w.speechSynthesis && w.speechSynthesis.speaking);
+      } catch (e) { return false; }
+    });
   }
-  function route(text,ev){
-    var topic=lessonTopic(text);
-    if(!topic) return false;
-    if(ev){ ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); }
-    location.href='lesson.html?topic='+encodeURIComponent(topic);
-    return true;
+
+  function apply() {
+    var want = abs(isSpeaking() ? TALKING : LISTENING);
+    avatars.forEach(function (img) {
+      if (img.src !== want) img.src = want;
+    });
   }
-  document.addEventListener('click',function(ev){
-    var btn=ev.target.closest&&ev.target.closest('button');
-    if(!btn) return;
-    var label=(btn.getAttribute('aria-label')||btn.textContent||'').toLowerCase();
-    if(label.indexOf('send')<0 && btn.type!=='submit') return;
-    var input=document.querySelector('input[type="text"],input:not([type]),textarea');
-    if(input) route(input.value,ev);
-  },true);
-  document.addEventListener('keydown',function(ev){
-    if(ev.key!=='Enter') return;
-    var el=ev.target;
-    if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')) route(el.value,ev);
-  },true);
+  window.__mayaSetTalking = function (on) {
+    speakingUntil = on ? Date.now() + 60000 : 0;
+    apply();
+  };
+
+  function hookWindow(win) {
+    if (!win || hookedWins.indexOf(win) >= 0) return;
+    hookedWins.push(win);
+    try {
+      var synth = win.speechSynthesis;
+      if (synth && !synth.__mayaHooked) {
+        var origSpeak = synth.speak.bind(synth);
+        synth.__mayaHooked = true;
+        synth.speak = function (utter) {
+          try {
+            utter.addEventListener('start', function () {
+              speakingUntil = Date.now() + 120000; apply();
+            });
+            ['end', 'error'].forEach(function (ev) {
+              utter.addEventListener(ev, function () {
+                speakingUntil = 0; setTimeout(apply, 60);
+              });
+            });
+          } catch (e) {}
+          return origSpeak(utter);
+        };
+      }
+    } catch (e) {}
+  }
+
+  function hookDocument(doc) {
+    if (!doc || hookedDocs.indexOf(doc) >= 0) return;
+    hookedDocs.push(doc);
+    // Capture phase catches play/playing/pause/ended from any <audio>
+    // the chat creates later (ElevenLabs playback included).
+    ['play', 'playing'].forEach(function (ev) {
+      doc.addEventListener(ev, function (e) {
+        if (e.target && e.target.tagName === 'AUDIO') { audioPlaying++; apply(); }
+      }, true);
+    });
+    ['pause', 'ended', 'error', 'emptied'].forEach(function (ev) {
+      doc.addEventListener(ev, function (e) {
+        if (e.target && e.target.tagName === 'AUDIO') {
+          audioPlaying = Math.max(0, audioPlaying - 1);
+          setTimeout(apply, 60);
+        }
+      }, true);
+    });
+    hookWindow(doc.defaultView);
+  }
+
+  function adopt(img) {
+    if (!img || avatars.indexOf(img) >= 0) return;
+    avatars.push(img);
+    // Same element, same spot/size: only make it visible above the
+    // canvas layer that was covering it, and fade its edges.
+    img.style.opacity = '1';
+    img.style.visibility = 'visible';
+    if (!img.style.position || img.style.position === 'static') {
+      img.style.position = 'relative';
+    }
+    img.style.zIndex = '5';
+    img.style.webkitMaskImage = MASK;
+    img.style.maskImage = MASK;
+    try { img.fetchPriority = 'high'; } catch (e) {}
+    img.decoding = 'async';
+    apply();
+  }
+
+  function scanDocument(doc) {
+    if (!doc) return;
+    hookDocument(doc);
+    var img = doc.querySelector('#mayaFallbackImg, img#maya, img[alt="Maya"], img[src*="avatar"], img[src*="anim/listening"], img[src*="anim/talking"]');
+    if (img) adopt(img);
+  }
+
+  function scan() {
+    hookWindow(window);
+    hookDocument(document);
+    document.querySelectorAll('iframe').forEach(function (frame) {
+      try {
+        if (frame.contentDocument) scanDocument(frame.contentDocument);
+      } catch (e) {}
+      if (!frame.__mayaHooked) {
+        frame.__mayaHooked = true;
+        frame.addEventListener('load', scan);
+      }
+    });
+    apply();
+  }
+
+  scan();
+  document.addEventListener('DOMContentLoaded', scan);
+  window.addEventListener('load', scan);
+  // Iframe app boots asynchronously; keep adopting/checking cheaply.
+  setInterval(scan, 700);
 })();
