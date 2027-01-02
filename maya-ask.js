@@ -51,7 +51,7 @@
     img.style.setProperty('-webkit-mask-image', MASK, 'important');
     img.style.setProperty('mask-image', MASK, 'important');
     // Hide only covering canvas/video siblings in the same container.
-    if (img.parentElement) img.parentElement.querySelectorAll('canvas, video').forEach(function (el) { el.style.setProperty('opacity', '0', 'important'); el.style.setProperty('visibility', 'hidden', 'important'); });
+    img.ownerDocument.querySelectorAll('canvas, video').forEach(function (el) { el.style.setProperty('opacity', '0', 'important'); el.style.setProperty('visibility', 'hidden', 'important'); });
     if (!img.style.position || img.style.position === 'static') {
       img.style.setProperty('position', 'relative', 'important');
     }
