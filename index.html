@@ -111,3 +111,6 @@ setInterval(function(){wrap(window);var f=document.getElementById('morning');try
 <style>/* Single radial mask (no mask-composite) so every edge of the shared listening/thinking/talking frame fades into the background on phones. */
 #frame{-webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 42%,#000 55%,transparent 98%)!important;mask-image:radial-gradient(ellipse 58% 58% at 50% 42%,#000 55%,transparent 98%)!important}
 </style>
+<style>/* Reset composite and mask the actual listening/thinking iframe and talking image directly, identical box and identical radial fade. */
+#frame,#frame>iframe,#mayaTalking{-webkit-mask-composite:source-over!important;mask-composite:add!important;-webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 42%,#000 55%,transparent 98%)!important;mask-image:radial-gradient(ellipse 58% 58% at 50% 42%,#000 55%,transparent 98%)!important}
+</style>
