@@ -66,3 +66,7 @@ function guard(){var els=document.querySelectorAll('p,div,span,li');var found=[]
 for(var i=0;i<els.length;i++){var el=els[i];var tx=(el.textContent||'').trim();if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1)found.push(el);}
 found.forEach(function(el,idx){if(seen||idx>0)el.remove();});}
 guard();var t=0;var iv=setInterval(function(){t++;guard();if(t>80)clearInterval(iv);},250);})();
+/* Shorter combined intro so it fits the card. */
+(function(){var INTRO='Hi, I’m Maya, your online classroom! ✨ Ask any topic/language — lesson, game, quiz, flashcards or battle, I’ll build it!';
+function setIntro(){var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];var tx=el.textContent||'';if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1&&tx!==INTRO){el.textContent=INTRO;return;}}}
+setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
