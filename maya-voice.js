@@ -9,7 +9,7 @@
    can never stall, and a warm en-US fallback voice. */
 (function(){
 if(window.__mayaVoice)return;window.__mayaVoice=true;
-var VOICE_ENDPOINT='https://nrthmgjszcpnyxsgzqky.supabase.co/functions/v1/maya-voice';
+var VOICE_ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
 window.MAYA_VOICE_ENDPOINT=VOICE_ENDPOINT;
 var synth=window.speechSynthesis||null;
 var nativeSpeak=synth?synth.speak.bind(synth):null;
@@ -33,22 +33,19 @@ function setTalking(on){
   try{window.dispatchEvent(new CustomEvent(on?'maya-voice-start':'maya-voice-end'));}catch(e){}
 }
 function unlock(){
-  /* Must run inside a user gesture. Priming the SAME element that will
-     later play the fetched MP3 is what lets playback start after the
-     async backend call instead of throwing NotAllowedError. */
   try{if(synth){synth.resume();synth.getVoices();}}catch(e){}
   if(unlocked||playing)return;
   try{
     player.src=SILENT;
     var p=player.play();
-    if(p&&p.then)p.then(function(){try{player.pause();player.removeAttribute('src');player.load();}catch(e){}unlocked=true;}).catch(function(){});
+    if(p&&p.then)p.then(function(){try{player.pause();}catch(e){}unlocked=true;}).catch(function(){});
     else unlocked=true;
   }catch(e){}
 }
 function pickVoice(){
   if(!synth)return null;
   var vs=[];try{vs=synth.getVoices()||[];}catch(e){}
-  var want=['samantha','aria','jenny','zira','google us english','microsoft aria','female'];
+  var want=['samantha','aria','jenny','zira','google us english','female'];
   for(var i=0;i<want.length;i++)for(var j=0;j<vs.length;j++)
     if((vs[j].name||'').toLowerCase().indexOf(want[i])>-1&&/^en[-_]US/i.test(vs[j].lang||''))return vs[j];
   for(var k=0;k<vs.length;k++)if(/^en[-_]US/i.test(vs[k].lang||''))return vs[k];
