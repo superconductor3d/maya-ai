@@ -260,3 +260,43 @@ img#maya{z-index:0!important}
  ref.querySelectorAll('[data-prompt]').forEach(function(b){b.onclick=function(){if(!q)return;q.value=b.getAttribute('data-prompt');if(form&&form.requestSubmit)form.requestSubmit()}});
 })();
 </script>
+<!-- Generated scene/body layer behind live animated Maya face; animation/voice untouched. -->
+<style>
+html,body{background:#f7f0e3!important;color:#16294d!important}
+body>*:not(#maya):not(#mayaRef):not(#authModal):not(#rScene):not(script):not(style):not(audio):not(video){display:none!important}
+#rScene{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important;background:radial-gradient(120% 70% at 50% 18%,#fffaf0 0%,#f7ecd9 46%,#ead9bd 100%)!important;pointer-events:none!important}
+.rArch{position:absolute;left:50%;top:82px;transform:translateX(-50%);width:min(88vw,360px);height:452px;border:1px solid rgba(184,115,51,.45);border-radius:190px 190px 28px 28px;background:radial-gradient(90% 62% at 50% 30%,rgba(255,255,255,.95),rgba(255,246,230,.55) 58%,rgba(234,217,189,.25));box-shadow:inset 0 0 0 10px rgba(255,255,255,.28),0 24px 60px rgba(22,41,77,.10)}
+.rArch:before{content:'';position:absolute;inset:14px;border:1px solid rgba(22,41,77,.10);border-radius:inherit}
+.rTorso{position:absolute;left:50%;transform:translateX(-50%);top:calc(104px + min(66vw,300px) - 64px);width:min(98vw,410px);filter:drop-shadow(0 18px 24px rgba(22,41,77,.22))}
+#maya{z-index:2!important;top:104px!important;width:min(66vw,300px)!important;height:min(66vw,300px)!important;max-width:300px!important;display:block!important;opacity:1!important;visibility:visible!important;-webkit-mask-image:radial-gradient(ellipse 88% 90% at 50% 40%,#000 72%,transparent 99%)!important;mask-image:radial-gradient(ellipse 88% 90% at 50% 40%,#000 72%,transparent 99%)!important}
+#mayaRef{padding:14px 16px 12px!important;background:transparent!important}
+.rBrand{font-size:26px!important;color:#16294d!important;background:transparent!important}
+.rBrand small{font-size:8px!important;letter-spacing:.30em!important;color:#b87333!important}
+.rIcon{width:32px!important;height:32px!important;font-size:13px!important;background:rgba(255,255,255,.55)!important;color:#16294d!important;border:1px solid rgba(255,255,255,.85)!important}
+.rPills{margin-top:9px!important;gap:6px!important}
+.rPill{font-size:11.5px!important;padding:6px 10px!important;background:rgba(255,255,255,.58)!important;color:#16294d!important;border:1px solid rgba(255,255,255,.9)!important}
+.rPill.navy{background:#16294d!important;color:#fff!important}
+.rSpace{height:min(66vw,300px)!important}
+.rMeet{margin-top:-8px!important;background:transparent!important}
+.rMeet h1{font-size:31px!important;color:#16294d!important;background:transparent!important}
+.rMeet p{font-size:12.5px!important;color:#3d4c68!important;background:transparent!important}
+.rCard{margin-top:10px!important;padding:12px 13px!important;border-radius:20px!important;background:rgba(255,255,255,.62)!important;color:#16294d!important}
+.rCardTop b{font-size:17px!important;color:#16294d!important}
+.rHello{font-size:13px!important;color:#2c3a55!important}
+.rChips{margin-top:9px!important;gap:6px!important}
+.rChip{font-size:11.5px!important;padding:6px 9px!important;background:rgba(255,255,255,.72)!important;color:#16294d!important;border:1px solid rgba(22,41,77,.14)!important}
+#mayaRef form{margin-top:10px!important;background:rgba(255,255,255,.68)!important;padding:5px 5px 5px 14px!important}
+#mayaRef form input{font-size:14px!important;color:#16294d!important;background:transparent!important}
+#mayaRef form button{width:36px!important;height:36px!important;background:#16294d!important;color:#fff!important}
+.rFoot{margin-top:9px!important;font-size:11px!important;color:rgba(22,41,77,.62)!important;background:transparent!important}
+</style>
+<script>
+(function(){
+ var scene=document.createElement('div');scene.id='rScene';
+ scene.innerHTML='<div class="rArch"></div><svg class="rTorso" viewBox="0 0 400 250" aria-hidden="true"><defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#223a63"/><stop offset="1" stop-color="#101f3a"/></linearGradient><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#eadfc9"/></linearGradient></defs><ellipse cx="200" cy="238" rx="150" ry="12" fill="rgba(22,41,77,.16)"/><path d="M58 250 C64 158 88 108 142 84 L200 68 L258 84 C312 108 336 158 342 250 Z" fill="url(#bz)"/><path d="M158 78 L200 158 L242 78 L262 88 L200 205 L138 88 Z" fill="url(#bl)"/><path d="M142 84 L200 205 L172 96 L128 104 C122 140 120 195 122 250 L58 250 C64 158 88 108 142 84Z" fill="rgba(255,255,255,.06)"/><path d="M258 84 L200 205 L228 96 L272 104 C278 140 280 195 278 250 L342 250 C336 158 312 108 258 84Z" fill="rgba(0,0,0,.14)"/><path d="M168 86 Q200 126 232 86" fill="none" stroke="#c98a4b" stroke-width="3" stroke-linecap="round"/><circle cx="200" cy="122" r="5" fill="#c98a4b"/><circle cx="200" cy="218" r="4" fill="#c98a4b"/></svg>';
+ var maya=document.getElementById('maya');
+ if(maya&&maya.parentNode)maya.parentNode.insertBefore(scene,maya);else document.body.prepend(scene);
+ function clean(){Array.prototype.slice.call(document.body.children).forEach(function(e){if(['maya','mayaRef','authModal','rScene'].indexOf(e.id)>-1)return;if(['SCRIPT','STYLE','AUDIO','VIDEO','LINK','META'].indexOf(e.tagName)>-1)return;e.remove()})}
+ clean();setInterval(clean,900);
+})();
+</script>
