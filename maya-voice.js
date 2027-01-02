@@ -1,12 +1,11 @@
 /* VOICE LOCK: Maya Southern Coral voice in ALL games Maya makes.
    Generated sites include: <script src="maya-voice.js"></script>
-   Auto-speaks intro/question/feedback. Backend voice is primary;
-   browser synthesis is ONLY a fallback if the backend/playback fails.
-   Fix (2027-01-02): reuse one Audio element unlocked synchronously on
-   the first tap (a new Audio created after the async fetch was blocked
-   by autoplay policy, so Maya had no voice), explicit Coral voice,
-   fetch/play/fallback timeouts so the queue and talking animation
-   can never stall, and a warm en-US fallback voice. */
+   Auto-speaks intro/question/feedback. Backend Coral is primary;
+   browser synthesis is ONLY a fallback if backend/playback fails.
+   Fix (2027-01-02): one Audio element primed muted + AudioContext on
+   the first tap, explicit Coral, 45s backend timeout (generation can
+   be slow), tap-to-play pill if autoplay is still blocked, warm
+   en-US fallback, talking animation class, queue can never stall. */
 (function(){
 if(window.__mayaVoice)return;window.__mayaVoice=true;
 var VOICE_ENDPOINT='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice';
@@ -34,13 +33,14 @@ function setTalking(on){
 }
 function unlock(){
   try{if(synth){synth.resume();synth.getVoices();}}catch(e){}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var ctx=new AC();ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.05);}}catch(e){}
   if(unlocked||playing)return;
   try{
-    player.src=SILENT;
+    player.muted=true;player.src=SILENT;
     var p=player.play();
-    if(p&&p.then)p.then(function(){try{player.pause();}catch(e){}unlocked=true;}).catch(function(){});
-    else unlocked=true;
-  }catch(e){}
+    if(p&&p.then)p.then(function(){try{player.pause();}catch(e){}player.muted=false;unlocked=true;}).catch(function(){player.muted=false;});
+    else{player.muted=false;unlocked=true;}
+  }catch(e){player.muted=false;}
 }
 function pickVoice(){
   if(!synth)return null;
@@ -69,7 +69,7 @@ function fallback(text,done){
 function fetchVoice(text){
   if(cache[text])return cache[text];
   var ctl=('AbortController' in window)?new AbortController():null;
-  var killer=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},15000):null;
+  var killer=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},45000):null;
   var p=fetch(VOICE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({text:text,voice:'coral'}),signal:ctl?ctl.signal:undefined})
     .then(function(r){if(!r.ok)throw new Error('voice '+r.status);return r.blob();})
@@ -82,22 +82,38 @@ function fetchVoice(text){
   p.then(function(){clearTimeout(killer);},function(){clearTimeout(killer);if(cache[text]===p)delete cache[text];});
   return p;
 }
+function tapToPlay(url,text,done,my){
+  setTalking(false);
+  var b=document.getElementById('maya-hear');
+  if(!b){b=document.createElement('button');b.id='maya-hear';b.type='button';
+    b.textContent='\uD83D\uDD0A Hear Maya';
+    b.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;padding:10px 18px;border:0;border-radius:999px;background:#fff;color:#111;font:600 15px system-ui;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer';
+    document.body.appendChild(b);}
+  b.style.display='block';
+  b.onclick=function(){
+    b.style.display='none';unlocked=true;
+    player.onplaying=function(){if(my===seq)setTalking(true);};
+    player.onended=done;player.onerror=function(){fallback(text,done);};
+    player.src=url;player.muted=false;player.playbackRate=1.08;
+    var p=player.play();if(p&&p.catch)p.catch(function(){fallback(text,done);});
+  };
+}
 function playNext(){
   if(playing||!queue.length)return;
   var text=queue.shift();playing=true;var my=++seq;
   var finished=false,timer=null;
   function done(){if(finished||my!==seq)return;finished=true;clearTimeout(timer);playing=false;setTalking(false);playNext();}
   function useFallback(){if(finished||my!==seq)return;clearTimeout(timer);setTalking(false);fallback(text,done);}
-  timer=setTimeout(useFallback,20000);
+  timer=setTimeout(useFallback,50000);
   fetchVoice(text).then(function(url){
     if(finished||my!==seq)return;
     try{
       player.onplaying=function(){if(my===seq)setTalking(true);};
       player.onended=done;player.onerror=useFallback;
-      player.src=url;player.playbackRate=1.08;
+      player.src=url;player.muted=false;player.playbackRate=1.08;
       try{player.preservesPitch=true;}catch(e){}
       var p=player.play();
-      if(p&&p.catch)p.catch(useFallback);
+      if(p&&p.catch)p.catch(function(){clearTimeout(timer);tapToPlay(url,text,done,my);});
     }catch(e){useFallback();}
   }).catch(useFallback);
 }
@@ -111,6 +127,7 @@ function speak(text){
 window.mayaSpeak=speak;
 window.mayaStopVoice=function(){
   seq++;queue=[];playing=false;setTalking(false);
+  var b=document.getElementById('maya-hear');if(b)b.style.display='none';
   try{player.pause();}catch(e){}
   try{if(synth)synth.cancel();}catch(e){}
 };
