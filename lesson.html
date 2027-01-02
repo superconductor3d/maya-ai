@@ -56,3 +56,61 @@ show();
 <script src="maya-voice.js"></script>
 <script src="maya-upgrades.js"></script>
 <script src="maya-maat.js"></script>
+<script>/* Every lesson in the exact Spanish format/design: same card, 5 steps, emoji + word/term + one-sentence meaning. */
+(function(){if(typeof LESSONS==='undefined')return;
+function L(w){var e=['👋','🙏','💬','👋','🤝'];return w.map(function(x,i){return [e[i],x[0],x[0]+' means '+x[1]+'.'+(i===0&&x[2]?' Say it: '+x[2]:'')];});}
+function K(w){return w.map(function(x){return [x[0],x[1],x[2]];});}
+var add={
+german:L([['Hallo','Hello','HAH-loh'],['Danke','Thank you'],['Bitte','Please'],['Auf Wiedersehen','Goodbye'],['Freund','Friend']]),
+italian:L([['Ciao','Hello','chow'],['Grazie','Thank you'],['Per favore','Please'],['Arrivederci','Goodbye'],['Amico','Friend']]),
+portuguese:L([['Olá','Hello','oh-LAH'],['Obrigado','Thank you'],['Por favor','Please'],['Adeus','Goodbye'],['Amigo','Friend']]),
+chinese:L([['你好 (Nǐ hǎo)','Hello','nee how'],['谢谢 (Xièxie)','Thank you'],['请 (Qǐng)','Please'],['再见 (Zàijiàn)','Goodbye'],['朋友 (Péngyou)','Friend']]),
+korean:L([['안녕하세요','Hello','ahn-nyong-hah-seh-yo'],['감사합니다','Thank you'],['제발','Please'],['안녕','Goodbye'],['친구','Friend']]),
+arabic:L([['مرحبا (Marhaban)','Hello','mar-ha-ban'],['شكرا (Shukran)','Thank you'],['من فضلك (Min fadlak)','Please'],['مع السلامة (Ma‘a as-salama)','Goodbye'],['صديق (Sadiq)','Friend']]),
+hindi:L([['नमस्ते (Namaste)','Hello','nah-mah-steh'],['धन्यवाद (Dhanyavaad)','Thank you'],['कृपया (Kripaya)','Please'],['अलविदा (Alvida)','Goodbye'],['दोस्त (Dost)','Friend']]),
+russian:L([['Привет (Privet)','Hello','pree-VYET'],['Спасибо (Spasibo)','Thank you'],['Пожалуйста (Pozhaluysta)','Please'],['До свидания (Do svidaniya)','Goodbye'],['Друг (Drug)','Friend']]),
+dutch:L([['Hallo','Hello','HAH-loh'],['Dank je','Thank you'],['Alsjeblieft','Please'],['Tot ziens','Goodbye'],['Vriend','Friend']]),
+swedish:L([['Hej','Hello','hay'],['Tack','Thank you'],['Snälla','Please'],['Hej då','Goodbye'],['Vän','Friend']]),
+norwegian:L([['Hei','Hello','hay'],['Takk','Thank you'],['Vær så snill','Please'],['Ha det','Goodbye'],['Venn','Friend']]),
+danish:L([['Hej','Hello','hy'],['Tak','Thank you'],['Venligst','Please'],['Farvel','Goodbye'],['Ven','Friend']]),
+finnish:L([['Hei','Hello','hay'],['Kiitos','Thank you'],['Ole hyvä','Please'],['Näkemiin','Goodbye'],['Ystävä','Friend']]),
+polish:L([['Cześć','Hello','cheshch'],['Dziękuję','Thank you'],['Proszę','Please'],['Do widzenia','Goodbye'],['Przyjaciel','Friend']]),
+turkish:L([['Merhaba','Hello','mehr-hah-bah'],['Teşekkür ederim','Thank you'],['Lütfen','Please'],['Hoşça kal','Goodbye'],['Arkadaş','Friend']]),
+greek:L([['Γεια σας (Yia sas)','Hello','yah sahs'],['Ευχαριστώ (Efcharisto)','Thank you'],['Παρακαλώ (Parakalo)','Please'],['Αντίο (Antio)','Goodbye'],['Φίλος (Filos)','Friend']]),
+hebrew:L([['שלום (Shalom)','Hello','shah-LOHM'],['תודה (Toda)','Thank you'],['בבקשה (Bevakasha)','Please'],['להתראות (Lehitraot)','Goodbye'],['חבר (Chaver)','Friend']]),
+vietnamese:L([['Xin chào','Hello','sin chow'],['Cảm ơn','Thank you'],['Làm ơn','Please'],['Tạm biệt','Goodbye'],['Bạn','Friend']]),
+thai:L([['สวัสดี (Sawasdee)','Hello','sah-wah-dee'],['ขอบคุณ (Khop khun)','Thank you'],['กรุณา (Karuna)','Please'],['ลาก่อน (La kon)','Goodbye'],['เพื่อน (Phuean)','Friend']]),
+indonesian:L([['Halo','Hello','HAH-loh'],['Terima kasih','Thank you'],['Tolong','Please'],['Sampai jumpa','Goodbye'],['Teman','Friend']]),
+ukrainian:L([['Привіт (Pryvit)','Hello','pree-VEET'],['Дякую (Dyakuyu)','Thank you'],['Будь ласка (Bud laska)','Please'],['До побачення (Do pobachennya)','Goodbye'],['Друг (Druh)','Friend']]),
+czech:L([['Ahoj','Hello','ah-hoy'],['Děkuji','Thank you'],['Prosím','Please'],['Nashledanou','Goodbye'],['Přítel','Friend']]),
+hungarian:L([['Szia','Hello','SEE-ah'],['Köszönöm','Thank you'],['Kérem','Please'],['Viszlát','Goodbye'],['Barát','Friend']]),
+romanian:L([['Salut','Hello','sah-LOOT'],['Mulțumesc','Thank you'],['Te rog','Please'],['La revedere','Goodbye'],['Prieten','Friend']]),
+swahili:L([['Jambo','Hello','JAM-boh'],['Asante','Thank you'],['Tafadhali','Please'],['Kwaheri','Goodbye'],['Rafiki','Friend']]),
+tagalog:L([['Kumusta','Hello','koo-moos-TAH'],['Salamat','Thank you'],['Pakiusap','Please'],['Paalam','Goodbye'],['Kaibigan','Friend']]),
+irish:L([['Dia duit','Hello','DEE-ah gwitch'],['Go raibh maith agat','Thank you'],['Le do thoil','Please'],['Slán','Goodbye'],['Cara','Friend']]),
+welsh:L([['Helo','Hello','HEH-loh'],['Diolch','Thank you'],['Os gwelwch yn dda','Please'],['Hwyl fawr','Goodbye'],['Ffrind','Friend']]),
+history:K([['🏛️','Timeline','A timeline shows events in the order they happened.'],['📜','Evidence','Evidence is a clue from the past, like a letter or a tool.'],['👑','Leader','A leader is a person who guides a group or a country.'],['🗺️','Map','A map helps us see where past events took place.'],['⭐','Remember','History helps us understand how the world became what it is today.']]),
+science:K([['🔬','Observe','To observe is to look closely and notice details.'],['❓','Question','A question is what we ask to start finding out.'],['🧪','Experiment','An experiment is a test to see what happens.'],['📏','Measure','To measure is to find how much, how long, or how heavy.'],['⭐','Remember','Science is asking, testing, and checking the answer.']]),
+geography:K([['🗺️','Map','A map is a drawing of a place seen from above.'],['🧭','Compass','A compass shows north, south, east, and west.'],['🏔️','Mountain','A mountain is land that rises very high.'],['🌊','Ocean','An ocean is a huge body of salt water.'],['⭐','Remember','Geography is learning about places and how people live there.']]),
+english:K([['👋','Hello','Hello is how we greet someone. Say it: heh-LOH'],['🙏','Thank you','Thank you shows we are grateful.'],['💬','Please','Please makes a request polite.'],['👋','Goodbye','Goodbye is what we say when we leave.'],['🤝','Friend','A friend is someone we like and trust.']]),
+coding:K([['💻','Code','Code is instructions that tell a computer what to do.'],['🔁','Loop','A loop repeats steps again and again.'],['❓','If','If lets a program choose what to do next.'],['🐛','Bug','A bug is a mistake in code that we fix.'],['⭐','Remember','Coding is giving clear steps, one at a time.']]),
+art:K([['🎨','Color','Color is what we see when light bounces off things.'],['✏️','Line','A line is a mark that can be straight or curved.'],['🔺','Shape','A shape is an outline, like a circle or a square.'],['🖼️','Picture','A picture shows an idea, a place, or a feeling.'],['⭐','Remember','Art is making something that shows what you imagine.']]),
+biology:K([['🌱','Living','Living things grow, eat, and make more of themselves.'],['🦁','Animal','An animal is a living thing that can move.'],['🌿','Plant','A plant makes its own food from sunlight.'],['🏠','Habitat','A habitat is the home where a living thing lives.'],['⭐','Remember','Biology is the study of living things.']]),
+chemistry:K([['⚛️','Atom','An atom is a tiny building block of everything.'],['💧','Water','Water is made of hydrogen and oxygen atoms.'],['🧪','Mix','Mixing puts substances together to see what happens.'],['🔥','Reaction','A reaction is when substances change into new ones.'],['⭐','Remember','Chemistry is learning what things are made of.']]),
+physics:K([['🍎','Gravity','Gravity pulls objects toward each other.'],['💡','Light','Light travels fast and lets us see.'],['🔊','Sound','Sound is vibrations traveling through the air.'],['⚡','Energy','Energy is what makes things move or change.'],['⭐','Remember','Physics is learning how the world moves and works.']]),
+weather:K([['☀️','Sunny','Sunny means the sun is shining with few clouds.'],['🌧️','Rain','Rain is water falling from clouds.'],['💨','Wind','Wind is air moving from place to place.'],['❄️','Snow','Snow is frozen water falling as soft flakes.'],['⭐','Remember','Weather is what the air is like today.']]),
+ocean:K([['🌊','Wave','A wave is water moving up and down.'],['🐠','Fish','A fish lives in water and breathes with gills.'],['🐚','Shell','A shell is the hard home of a sea animal.'],['🏖️','Beach','A beach is sand beside the ocean.'],['⭐','Remember','The ocean is home to amazing animals and plants.']]),
+body:K([['❤️','Heart','Your heart pumps blood around your body.'],['🧠','Brain','Your brain thinks, remembers, and controls your body.'],['🦴','Bones','Bones hold your body up and protect it.'],['👀','Eyes','Your eyes take in light so you can see.'],['⭐','Remember','Every part of your body has an important job.']]),
+cooking:K([['🥕','Ingredient','An ingredient is one food that goes into a dish.'],['🔪','Chop','To chop is to cut food into small pieces.'],['🍳','Cook','To cook is to heat food until it is ready to eat.'],['👅','Taste','To taste is to check the flavor of food.'],['⭐','Remember','Cooking is following steps to make something delicious.']]),
+sports:K([['🏃','Run','Running moves your body fast with your legs.'],['⚽','Ball','A ball is round and used in many games.'],['🤝','Team','A team is a group playing together.'],['🏆','Win','To win is to finish first or score the most.'],['⭐','Remember','Sports keep your body strong and teach teamwork.']]),
+money:K([['🪙','Coin','A coin is a small round piece of money.'],['💵','Bill','A bill is paper money.'],['🛒','Buy','To buy is to give money for something you want.'],['🐷','Save','To save is to keep money for later.'],['⭐','Remember','Money helps us trade for things we need.']]),
+reading:K([['🔤','Letter','A letter is a symbol that stands for a sound.'],['📖','Word','A word is letters together with a meaning.'],['💬','Sentence','A sentence is words together that make a complete idea.'],['📚','Story','A story tells about people, places, and events.'],['⭐','Remember','Reading turns marks on a page into ideas.']]),
+writing:K([['✏️','Pencil','A pencil is a tool we use to write and draw.'],['🔤','Word','A word is letters together with a meaning.'],['💬','Sentence','A sentence starts with a capital and ends with a mark.'],['📖','Story','A story has a beginning, a middle, and an end.'],['⭐','Remember','Writing shares your ideas with other people.']]),
+dinosaurs:K([['🦕','Dinosaur','A dinosaur is a reptile that lived long ago.'],['🌿','Herbivore','A herbivore is an animal that eats plants.'],['🦖','Carnivore','A carnivore is an animal that eats meat.'],['🦴','Fossil','A fossil is a clue of ancient life kept in rock.'],['⭐','Remember','Dinosaurs ruled the Earth millions of years ago.']]),
+plants:K([['🌱','Seed','A seed can grow into a new plant.'],['🌿','Leaf','A leaf catches sunlight to make food.'],['🌸','Flower','A flower helps a plant make seeds.'],['💧','Water','Plants drink water through their roots.'],['⭐','Remember','Plants need sun, water, and air to grow.']]),
+earth:K([['🌍','Earth','Earth is our home planet.'],['🌊','Ocean','Oceans cover most of Earth with salt water.'],['🏔️','Land','Land is the solid ground we live on.'],['☁️','Air','Air is the gas around Earth that we breathe.'],['⭐','Remember','Earth is the only planet known with life.']])};
+Object.keys(add).forEach(function(k){if(!LESSONS[k])LESSONS[k]=add[k];});
+LESSONS.filipino=LESSONS.tagalog;LESSONS.computers=LESSONS.coding;LESSONS.humanbody=LESSONS.body;LESSONS.food=LESSONS.cooking;LESSONS.solarsystem=LESSONS.space;
+Object.keys(LESSONS).forEach(function(k){if(Array.isArray(LESSONS[k])&&LESSONS[k].length>5)LESSONS[k]=LESSONS[k].slice(0,5);});
+window.stepsFor=function(t){var name=(t||'Learning').trim()||'Learning';var k=name.toLowerCase().replace(/[^a-z]/g,'');if(LESSONS[k])return LESSONS[k];return [['👋',name+' basics','Welcome to '+name+'! Start with the big idea: what '+name+' is and why it matters.'],['🔑','Key words','Learn the key words of '+name+' first, and the rest gets much easier.'],['👀','Look closely','Look for patterns and examples in '+name+', one small piece at a time.'],['✏️','Try it','Try a tiny '+name+' example yourself, then check how you did.'],['⭐','Remember','Say the main idea of '+name+' in your own words, and you have got it!']];};
+try{steps=stepsFor(typeof topic!=='undefined'?topic:'Learning');i=0;show();}catch(e){}})();</script>
