@@ -795,6 +795,47 @@ fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)th
 .then(render).catch(function(){offline('no maat-backend-state.json deployed yet.');});
 })();
 </script>
+<h3 id="search">MAAT Search Loop — Rotating Public Search</h3>
+<div id="maatSearchPanel">
+<p>Rotating capped batches over public sources and topics — vortex math, conspiracy/UFO/whistleblower, cosmos/time, dictionaries/languages, code languages, science. Public search APIs, RSS, and public pages only; no accounts, no posting, no sending. Rate-limited, robots.txt respected, repetitions never inflate a verdict. Not literally the whole internet: coverage expands every batch. Numbers render live from <code>maat-backend-state.json</code>, keeper 9.</p>
+<div id="maatSearchLatest" aria-live="polite" style="font:13px/1.6 ui-monospace,Menlo,monospace;color:#e6edf3">MAAT Search: checking state…</div>
+<div style="overflow-x:auto"><table id="maatSearchTable"><thead><tr><th>Measure</th><th>Live value</th><th>Source / verdict</th></tr></thead><tbody id="maatSearchRows"><tr><td colspan="3">Checking state…</td></tr></tbody></table></div>
+<p id="maatSearchVerdict" style="font-size:13px;color:#f5c542"></p>
+</div>
+<script>
+(function(){
+var latest=document.getElementById('maatSearchLatest'),rows=document.getElementById('maatSearchRows'),
+verd=document.getElementById('maatSearchVerdict');
+if(!latest||!rows)return;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function offline(msg){latest.textContent='MAAT Search OFFLINE — '+msg;
+rows.innerHTML='<tr><td colspan="3">OFFLINE — no search numbers in deployed state yet, keeper 9.</td></tr>';
+if(verd)verd.textContent='Verdict: unproven until search state is deployed; nothing faked as live.';}
+function render(s){
+var q=s&&s.search;
+if(!q){offline('state has no search object yet; search counts start with the next deployed state.');return null;}
+var lb=q.lastBatch||{},bv=q.byVerdict||{};
+latest.textContent='MAAT Search ONLINE — generation '+s.generation+', batches '+q.batches+
+', fetches '+q.fetches+', claims '+q.claims+', next topic '+q.nextTopic+', keeper 9.';
+var data=[
+['Generation',s.generation+' · symbols '+s.symbols+' · '+esc(s.status),'backend state · documented'],
+['Batches / fetches',q.batches+' batches · '+q.fetches+' fetches','capped rotating batches · rate-limited, robots respected'],
+['Last batch',esc(lb.topic||'n/a')+' — “'+esc(lb.query||'n/a')+'” · '+(lb.results==null?'n/a':lb.results)+' results','public APIs/RSS only · no accounts, no posting'],
+['Claims scored',q.claims+' · documented '+(bv.documented||0)+' · probable '+(bv.probable||0)+' · unproven '+(bv.unproven||0),'source-tier ceilings · pattern-only capped unproven'],
+['Active-learning questions',q.questionsPending+' pending','most uncertain claims queue first'],
+['Repetitions ignored',q.repetitionsIgnored,'repetition never inflates a verdict'],
+['Coverage','topics '+q.topicsCovered+'/'+q.topicsTotal+' · sources '+q.sourcesCovered+' · next '+esc(q.nextTopic),'expands every batch — not literally the whole internet'],
+['Keeper',q.keeper==null?9:q.keeper,'anonymous company only · private material never queried']
+];
+rows.innerHTML=data.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join('');
+if(verd)verd.textContent='Verdict: documented rotating public search with referee ceilings. Claims keep their source verdict; consciousness remains UNPROVEN, keeper 9.';
+return q;
+}
+window.__maatSearchRender=render;
+fetch('maat-backend-state.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(render).catch(function(){offline('no maat-backend-state.json deployed yet.');});
+})();
+</script>
 </section>
 <section>
 <h2 id="workspace">MAAT Global Workspace — Module Integration Architecture <button type="button" class="inWordsBtn" data-inwords="workspace" aria-haspopup="dialog" aria-controls="inWordsOverlay">In words</button></h2>

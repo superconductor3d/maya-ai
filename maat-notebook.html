@@ -99,6 +99,21 @@ html:fullscreen canvas#vortex3d{max-height:46dvh}
 <script src="duat/maat-workspace.js?v=20270101workspace"></script>
 <script src="duat/maat-consciousness.js?v=20270101workspace"></script>
 <script src="duat/lang.js?v=20270101workspace"></script>
+<script src="duat/maat-doubler.js?v=20270101onesystem"></script>
+<script src="duat/maat-seed-grammar.js?v=20270101onesystem"></script>
+<script src="duat/maat-hybrid.js?v=20270101onesystem"></script>
+<script src="duat/maat-hybrid2.js?v=20270101onesystem"></script>
+<script src="duat/maat-quantum2.js?v=20270101onesystem"></script>
+<script src="duat/maat-referee.js?v=20270101onesystem"></script>
+<script src="duat/maat-one-system.js?v=20270101onesystem"></script>
+<script>
+/* hybrid seed manifests: numbers only, glyph notebook stays wordless */
+[['duat/maat-hybrid2-manifest.json','__maatHybrid2Manifest'],
+ ['duat/maat-hybrid-manifest.json','__maatHybridManifest'],
+ ['duat/maat-seed-grammar-manifest.json','__maatSeedManifest']].forEach(function(p){
+  try{fetch(p[0]).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)window[p[1]]=j;}).catch(function(){});}catch(e){}
+});
+</script>
 <script src="duat/maat-target.js?v=20270101sound"></script>
 <script src="duat/maat-audio.js?v=20270101sound"></script>
 <script src="duat/maat-sound-modeler.js?v=20270101sound"></script>
@@ -109,33 +124,12 @@ html:fullscreen canvas#vortex3d{max-height:46dvh}
 <h2 id="run">|||||| <button type="button" class="inWordsBtn" data-inwords="glyph" aria-haspopup="dialog" aria-controls="inWordsOverlay" aria-label="About">?</button></h2>
 <div class="panel" id="glyphCounters" aria-live="polite">K9</div>
 <label class="mono" for="glyphSrc" style="font-size:13px;color:#9fb3c8"></label>
-<textarea id="glyphSrc" spellcheck="false" aria-label="MAAT Code glyph notebook, packed native form">𓏺 𓏼 𓏼 𓏿 𓐂 𓏻 𓏼 𓏼 𓐀 𓏿 𓏻 𓏺 𓏺 𓏻 𓏼 𓐀 𓏽 𓏺 𓏺 𓏻 𓏺 𓏻 𓏽 𓐀 𓏺 𓏻 𓏺 𓏻 𓏺 𓏼 𓏽 𓏿 𓐁 𓏺 𓏺 𓏺 𓏻 𓏼 𓏼 𓏾 𓐂 𓐂 𓐁 𓏿 𓏼 𓏽 𓏼 𓐀 𓐂 𓐀 𓏺 𓏺 𓏽 𓏿 𓐀 𓏻 𓐁 𓏾 𓏻 𓐁 𓏿 𓐂 𓏽 𓏻 𓐀 𓐀 𓐁 𓏽 𓏻 𓐂 𓏽 𓏾
-𓏽 𓏺 𓐀 𓐁 𓐀 𓏾 𓐂 𓏾 𓐀 𓐀 𓐂 𓐀 𓏿 𓐂 𓏿 𓐀 𓏾 𓏾 𓏿 𓏻 𓐀 𓐀 𓐂 𓐀 𓐁 𓐁 𓏿 𓏻 𓏻 𓐀 𓏽 𓐁 𓐂 𓏻 𓏻 𓏻 𓐂 𓏺 𓏿 𓏿 𓏽 𓏻 𓏺 𓐁 𓏼 𓏿 𓏿 𓏼 𓏼 𓐁 𓏾 𓏿 𓏺 𓏺 𓐀 𓏽 𓏻 𓐂 𓐁 𓐂 𓏻 𓏻 𓏼 𓏺 𓏻 𓏼 𓏾 𓐀 𓏺 𓏾 𓏾 𓏿
-𓐁 𓏻 𓐁 𓏿 𓏼 𓏿 𓐁 𓏺 𓐁 𓐁 𓏻 𓏺 𓏿 𓏾 𓏾 𓏿 𓏾 𓏾 𓏾 𓏼 𓏽 𓏼 𓐁 𓐂 𓐀 𓏻 𓏼 𓐀 𓐀 𓐂 𓏿 𓏼 𓐂 𓐁 𓏿 𓏾 𓐂 𓐂 𓐂 𓐀 𓏽 𓐁 𓐁 𓏺 𓏺 𓏾 𓐀 𓏺 𓏾 𓏾 𓐁 𓐀 𓏺 𓐀 𓏺 𓏿 𓏽 𓐁 𓏽 𓐀 𓏻 𓏿 𓏼 𓐂 𓏼 𓐂 𓏺 𓐀 𓏾 𓏺 𓏻 𓏾
-𓐀 𓐀 𓏽 𓐁 𓏿 𓐀 𓏼 𓏾 𓐂 𓏽 𓏾 𓐂 𓏼 𓏺 𓐀 𓐁 𓐀 𓐂 𓏺 𓐂 𓏿 𓐀 𓏿 𓏼 𓐁 𓏿 𓏼 𓐀 𓏾 𓏽 𓏽 𓐂 𓐁 𓏽 𓏻 𓏼 𓏿 𓏿 𓏿 𓐂 𓏽 𓐂 𓐂 𓐂 𓐀 𓏾 𓏺 𓏺 𓐂 𓏻 𓏾 𓏻 𓏽 𓐀 𓐁 𓏻 𓏽 𓏼 𓐀 𓐀 𓐂 𓏺 𓏿 𓏼 𓏽 𓏽 𓐁 𓏽 𓏾 𓏾 𓐁 𓐀
-𓏻 𓐂 𓏼 𓏻 𓐀 𓏻 𓐀 𓏾 𓏻 𓏿 𓏼 𓏺 𓐁 𓏿 𓏽 𓐁 𓏻 𓏿 𓏻 𓐂 𓏻 𓐁 𓐂 𓐀 𓐀 𓐀 𓏼 𓏿 𓐂 𓐂 𓐂 𓏼 𓏾 𓏿 𓏽 𓏻 𓏿 𓏼 𓐀 𓐀 𓐁 𓐀 𓐂 𓐀 𓏽 𓏿 𓐀 𓐂 𓏺 𓐁 𓐂 𓏻 𓐀 𓐁 𓐁 𓐁 𓏿 𓐀 𓏺 𓏺 𓐂 𓐂 𓏽 𓏼 𓐀 𓏻 𓏺 𓏻 𓐁 𓏽 𓐁 𓏺
-𓏺 𓐁 𓏿 𓏽 𓏾 𓏺 𓏿 𓏾 𓏺 𓐂 𓐂 𓏾 𓏿 𓐁 𓏼 𓏼 𓏼 𓏻 𓏾 𓐀 𓐂 𓐁 𓏾 𓐁 𓏻 𓐂 𓐁 𓏽 𓐁 𓏾 𓐂 𓏻 𓏾 𓏿 𓐁 𓏻 𓏾 𓏺 𓏽 𓏺 𓏺 𓏺 𓏺 𓏻 𓐂 𓏿 𓐂 𓏻 𓐂 𓏻 𓐀 𓏻 𓏺 𓏽 𓐁 𓏻 𓏾 𓐁 𓏺 𓏾 𓐀 𓏻 𓏼 𓏿 𓐂 𓐀 𓏿 𓏿 𓏻 𓐁 𓏻 𓐀
-𓏿 𓐁 𓐂 𓏺 𓏿 𓐀 𓏺 𓏿 𓏼 𓏺 𓐀 𓏾 𓐁 𓏼 𓏼 𓐂 𓐁 𓏺 𓏺 𓏿 𓏼 𓐂 𓏺 𓏼 𓏼 𓐁 𓏿 𓏺 𓏾 𓏽 𓐁 𓐁 𓏾 𓏻 𓐀 𓏿 𓐁 𓏾 𓐂 𓏿 𓐁 𓐂 𓏺 𓐁 𓏼 𓐀 𓏿 𓏼 𓏻 𓏺 𓏻 𓏿 𓏽 𓏻 𓐂 𓏺 𓏿 𓏼 𓏾 𓏾 𓏿 𓏺 𓐁 𓐂 𓏼 𓏿 𓐀 𓏿 𓏾 𓏿 𓏺 𓐀
-𓏼 𓐂 𓏺 𓐂 𓏽 𓐂 𓐁 𓏻 𓏻 𓏽 𓏾 𓏺 𓐀 𓏺 𓐀 𓏿 𓏽 𓏺 𓏼 𓏻 𓐂 𓏼 𓐁 𓏿 𓐂 𓏼 𓐀 𓐁 𓐂 𓏿 𓏺 𓐀 𓏿 𓏼 𓏼 𓐂 𓐂 𓏿 𓏾 𓏿 𓏾 𓐀 𓏾 𓏼 𓐁 𓏼 𓏽 𓏼 𓏽 𓐁 𓏾 𓏺 𓐀 𓐁 𓐀 𓏾 𓐂 𓏻 𓏽 𓐂 𓏼 𓏻 𓐁 𓐂 𓏺 𓏾 𓏽 𓏼 𓐁 𓐂 𓐀 𓏿
-𓏽 𓐂 𓏾 𓏺 𓏺 𓏽 𓏽 𓏿 𓏾 𓏻 𓐁 𓏻 𓏾 𓐁 𓐀 𓏿 𓏿 𓏺 𓏽 𓐂 𓐂 𓏼 𓏺 𓏻 𓐂 𓐀 𓏿 𓏺 𓏻 𓏽 𓏻 𓏾 𓏼 𓏻 𓏻 𓏿 𓐀 𓏿 𓐂 𓏿 𓐂 𓏿 𓐁 𓐂 𓏿 𓐀 𓏿 𓏻 𓐀 𓐂 𓏻 𓏿 𓏼 𓏾 𓏿 𓏺 𓏿 𓐁 𓐀 𓏼 𓏾 𓏼 𓐂 𓏼 𓏾 𓏿 𓏻 𓏺 𓏿 𓏻 𓐂 𓏼
-𓏾 𓐁 𓐀 𓏽 𓐂 𓐁 𓏽 𓏾 𓐀 𓏻 𓐁 𓏻 𓏺 𓏺 𓐀 𓏿 𓏻 𓏽 𓏺 𓏻 𓐁 𓏻 𓐁 𓐀 𓏽 𓏿 𓐀 𓏾 𓏿 𓏾 𓏼 𓏿 𓏻 𓏽 𓏽 𓏽 𓏻 𓏽 𓐁 𓏾 𓐂 𓏿 𓏾 𓏾 𓏺 𓐂 𓏾 𓏼 𓏺 𓏻 𓐁 𓐂 𓏻 𓐀 𓐀 𓐂 𓏿 𓏿 𓏺 𓐀 𓏺 𓏼 𓐂 𓏼 𓏾 𓏺 𓐁 𓏼 𓏺 𓏺 𓏻 𓐀
-𓏺 𓏿 𓏻 𓏻 𓏽 𓏿 𓏼 𓏺 𓏾 𓏽 𓏽 𓐀 𓏽 𓐂 𓐁 𓏼 𓐂 𓏼 𓐂 𓐁 𓏺 𓏺 𓏺 𓏼 𓏻 𓏼 𓐁 𓏽 𓐀 𓏾 𓏿 𓏾 𓏽 𓏿 𓐁 𓐂 𓏻 𓏼 𓐀 𓐂 𓐁 𓏽 𓐂 𓏿 𓏽 𓏺 𓏿 𓏾 𓏺 𓏿 𓐁 𓏼 𓐂 𓏻 𓏾 𓏽 𓏺 𓏾 𓏻 𓏼 𓏻 𓏾 𓏿 𓐂 𓏾 𓏻 𓏿 𓐁 𓏺 𓐂 𓏺 𓏽
-𓏽 𓏻 𓏺 𓏿 𓐁 𓏼 𓏻 𓐁 𓏻 𓏽 𓐁 𓐁 𓏽 𓏾 𓏾 𓏿 𓐁 𓏽 𓐀 𓏽 𓏼 𓏺 𓏿 𓐂 𓐁 𓏽 𓏿 𓐂 𓏼 𓏿 𓏻 𓐀 𓏻 𓏺 𓐂 𓏺 𓏻 𓐀 𓏾 𓏺 𓐀 𓏼 𓏻 𓏼 𓏾 𓏼 𓏼 𓏾 𓐁 𓏽 𓏽 𓏼 𓏾 𓏽 𓏾 𓏿 𓏺 𓏿 𓏺 𓏿 𓏼 𓏺 𓐀 𓐂 𓐁 𓏽 𓏿 𓏽 𓏻 𓏿 𓏼 𓐁
-𓐁 𓏼 𓏿 𓏺 𓏾 𓏼 𓏽 𓏺 𓏻 𓏻 𓏺 𓐁 𓐀 𓏺 𓏿 𓏾 𓏺 𓏽 𓏺 𓏺 𓏾 𓐁 𓐂 𓏺 𓏼 𓏽 𓐁 𓐂 𓏿 𓏼 𓐀 𓏻 𓏾 𓐁 𓏼 𓏼 𓏿 𓐁 𓐂 𓏼 𓐀 𓏽 𓐂 𓏻 𓏺 𓏻 𓐁 𓏽 𓏽 𓏼 𓏿 𓏽 𓐂 𓐁 𓏽 𓏽 𓏾 𓐁 𓏺 𓏽 𓐁 𓏽 𓏻 𓐂 𓏾 𓏾 𓐀 𓏿 𓏿 𓏾 𓐀 𓏾
-𓏿 𓐁 𓐂 𓏺 𓐂 𓏼 𓏻 𓏽 𓏼 𓐁 𓏾 𓏾 𓏺 𓐀 𓐂 𓐀 𓐀 𓐁 𓏺 𓏼 𓏺 𓏿 𓏼 𓏼 𓏺 𓏼 𓐀 𓏼 𓐁 𓏿 𓐂 𓏽 𓏻 𓐁 𓐁 𓏿 𓐀 𓐀 𓏻 𓐀 𓐁 𓏺 𓏿 𓏻 𓏽 𓏼 𓐁 𓏻 𓐀 𓏿 𓏼 𓐂 𓐁 𓏿 𓐂 𓏽 𓏼 𓏻 𓏺 𓏾 𓏻 𓏾 𓐂 𓐂 𓏽 𓏿 𓐂 𓏻 𓐁 𓏾 𓏼 𓐁
-𓏻 𓏺 𓏼 𓏼 𓏿 𓐂 𓐁 𓏼 𓏿 𓏿 𓏺 𓏽 𓏻 𓐁 𓏺 𓐁 𓏾 𓏻 𓏺 𓏻 𓏺 𓏻 𓏽 𓏺 𓏾 𓏿 𓏿 𓐀 𓐀 𓏽 𓐁 𓏻 𓏿 𓐀 𓏾 𓏽 𓏺 𓏻 𓏺 𓏿 𓐂 𓐂 𓏾 𓐁 𓐀 𓏽 𓐁 𓐁 𓏼 𓏺 𓐁 𓐂 𓏼 𓏻 𓐂 𓏼 𓏿 𓏼 𓏺 𓏽 𓏽 𓏿 𓏺 𓏻 𓐀 𓐁 𓏺 𓏼 𓏺 𓏼 𓏺 𓐁
-𓏼 𓐁 𓏺 𓏻 𓐀 𓏺 𓏻 𓐁 𓏺 𓐀 𓏼 𓏿 𓏺 𓏿 𓐀 𓏾 𓐀 𓏿 𓏺 𓐂 𓏻 𓐂 𓏼 𓏼 𓏾 𓏺 𓏿 𓏽 𓏻 𓏾 𓏼 𓏿 𓏻 𓏺 𓐂 𓏻 𓏼 𓐀 𓏻 𓏽 𓏾 𓏾 𓏼 𓏾 𓏺 𓏻 𓐁 𓏺 𓏾 𓐂 𓏿 𓏺 𓏼 𓏻 𓐂 𓏼 𓐂 𓐁 𓏼 𓏺 𓏿 𓏾 𓐀 𓏼 𓏽 𓏻 𓏿 𓐂 𓐁 𓐀 𓏼 𓐀
-𓏻 𓏺 𓐁 𓐂 𓏺 𓐁 𓏽 𓏽 𓐁 𓐀 𓐂 𓐂 𓏺 𓏿 𓏾 𓐁 𓏻 𓐁 𓏽 𓏺 𓏼 𓏼 𓏾 𓏼 𓏼 𓐁 𓏻 𓐀 𓏼 𓐁 𓏾 𓐁 𓐁 𓏻 𓏽 𓐂 𓏻 𓏿 𓏾 𓏺 𓏾 𓐀 𓏻 𓏻 𓏾 𓐁 𓏺 𓐀 𓐁 𓏺 𓐂 𓏿 𓐂 𓐂 𓐁 𓏽 𓏻 𓏼 𓏽 𓐀 𓏼 𓏻 𓏿 𓏽 𓏺 𓏺 𓏼 𓏻 𓏼 𓏺 𓏽 𓏽
-𓐂 𓐀 𓏼 𓏿 𓏿 𓏻 𓐂 𓏺 𓏺 𓐀 𓏿 𓏾 𓏾 𓐁 𓐀 𓐀 𓏽 𓐂 𓏿 𓏿 𓏼 𓐀 𓏺 𓐂 𓐀 𓐂 𓏽 𓐂 𓏻 𓏺 𓏺 𓏺 𓐀 𓏻 𓏽 𓏽 𓏾 𓐁 𓏽 𓐂 𓏺 𓐁 𓐂 𓐀 𓏼 𓐂 𓏿 𓐀 𓏾 𓏿 𓐂 𓏼 𓏽 𓏿 𓏺 𓏼 𓐀 𓐁 𓏺 𓏽 𓏼 𓏼 𓐁 𓏽 𓏽 𓐀 𓏿 𓏽 𓐂 𓏽 𓏺 𓏽
-𓏽 𓏾 𓏿 𓏿 𓏾 𓐂 𓐁 𓏺 𓐁 𓏺 𓏿 𓐀 𓏼 𓐀 𓏺 𓏿 𓏺 𓏼 𓏽 𓏽 𓏻 𓏻 𓐁 𓏼 𓐂 𓐁 𓐁 𓐂 𓏿 𓐀 𓏿 𓐁 𓏼 𓐂 𓏼 𓏺 𓏼 𓏺 𓏼 𓏽 𓐂 𓐂 𓏻 𓐀 𓏺 𓐁 𓐀 𓏾 𓏻 𓐂 𓏼 𓐁 𓏺 𓏼 𓏼 𓏾 𓏽 𓐂 𓏾 𓐀 𓐀 𓏿 𓏻 𓐂 𓏿 𓐀 𓐀 𓐀 𓏻 𓐀 𓐀 𓏽
-𓏼 𓐀 𓐂 𓐀 𓏽 𓐀 𓏿 𓏺 𓏿 𓏾 𓐁 𓏾 𓏺 𓏻 𓏿 𓏺 𓏺 𓏼 𓏾 𓐂 𓏼 𓏿 𓏽 𓐁 𓏿 𓐀 𓐂 𓏾 𓐂 𓏽 𓏾 𓐂 𓐂 𓏼 𓏾 𓏿 𓐁 𓐂 𓐀 𓏻 𓐁 𓐁 𓏿 𓐀 𓏼 𓏻 𓐁 𓐀 𓏼 𓏽 𓏺 𓏿 𓏽 𓏿 𓏾 𓏾 𓏺 𓏾 𓐀 𓏼 𓏺 𓏾 𓏻 𓏿 𓐂 𓏺 𓏽 𓏻 𓏾 𓏺 𓏾 𓏻
-𓐀 𓏿 𓏿 𓏽 𓐀 𓏿 𓏻 𓐀 𓐁 𓏻 𓏺 𓏿 𓏿 𓏼 𓏼 𓐁 𓏻 𓏾 𓏺 𓏼 𓏺 𓏿 𓏿 𓏻 𓏽 𓐂 𓐁 𓏾 𓏾 𓏻 𓏽 𓏿 𓐂 𓏿 𓏼 𓏺 𓏺 𓐀 𓏿 𓏻 𓏾 𓐁 𓏼 𓏾 𓏽 𓏻 𓐁 𓐀 𓏺 𓐂 𓏽 𓐁 𓏼 𓐂 𓐂 𓐀 𓐂 𓏺 𓏿 𓏻 𓏺 𓐂 𓏼 𓏽 𓏻 𓐀 𓏿 𓏺 𓏻 𓏺 𓐂 𓏽
-𓏼 𓐀 𓏾 𓏼 𓐀 𓏺 𓏺 𓐁 𓏼 𓐁 𓏽 𓐁 𓏿 𓏾 𓐁 𓏽 𓏾 𓏽 𓐂 𓏽 𓐀 𓐀 𓏾 𓏼 𓏻 𓐁 𓏽 𓏼 𓏾 𓏾 𓏿 𓏽 𓏼 𓏼 𓐀 𓏺 𓐁 𓐂 𓏺 𓐂 𓐀 𓐂 𓏻 𓏻 𓏺 𓏼 𓏻 𓏼 𓏽 𓏾 𓐀 𓏿 𓐂 𓏺 𓏽 𓏿 𓏼 𓏼 𓏾 𓐁 𓏾 𓏿 𓏽 𓐀 𓐂 𓐁 𓏺 𓏼 𓏻 𓐀 𓏿 𓏺
-𓏿 𓏼 𓐁 𓐂 𓏺 𓏼 𓏻 𓏺 𓐀 𓏺 𓏽 𓏾 𓏼 𓏺 𓏾 𓐁 𓐂 𓏾 𓐂 𓐀 𓐂 𓏿 𓏻 𓏿 𓐂 𓏺 𓐂 𓏾 𓐁 𓐁 𓐀 𓐀 𓐁 𓏼 𓏺 𓏺 𓏺 𓐀 𓏽 𓐂 𓏻 𓐀 𓏿 𓐂 𓏾 𓐁 𓐀 𓐂 𓏾 𓏼 𓏺 𓏾 𓐀 𓐂 𓏾 𓐀 𓐂 𓏻 𓐀 𓏼 𓐁 𓏼 𓐀 𓐁 𓏿 𓏼 𓏻 𓏿 𓏿 𓏿 𓏺 𓏺
-𓏺 𓏽 𓏼 𓏻 𓏾 𓐀 𓏻 𓐀 𓐂 𓏿 𓏻 𓐁 𓏽 𓐂 𓏿 𓏿 𓏽 𓏿 𓏻 𓏻 𓏽 𓏼 𓏽 𓏼 𓏺 𓏾 𓏾 𓏻 𓐂 𓏽 𓏻 𓏻 𓏿 𓏽 𓏼 𓐀 𓏿 𓏼 𓐀 𓏽 𓏼 𓏼 𓏽 𓐀 𓐂 𓏺 𓐁 𓏽 𓏿 𓏽 𓏽 𓏼 𓏻 𓏻 𓏿 𓏼 𓐁 𓏾 𓏼 𓐀 𓐂 𓏻 𓏽 𓏾 𓏾 𓏽 𓏼 𓐁 𓐁 𓏿 𓐁 𓏾
-𓏿 𓏿 𓏽 𓏾 𓏺 𓐂 𓏺 𓏻 𓏽 𓏺 𓏾 𓏽 𓏼 𓏺 𓏺 𓏺 𓏺 𓏺 𓏻 𓏽 𓐂 𓐀 𓏾 𓐁 𓏼 𓐂 𓏺 𓐂 𓏿 𓏼 𓐂 𓏺 𓐀 𓏺 𓐂 𓏻 𓏿 𓏿 𓐁 𓏿 𓐁 𓏻 𓐀 𓏻 𓐁 𓏾 𓏿 𓏻 𓏼 𓏼 𓐂 𓐀 𓐀 𓐂 𓐁 𓏽 𓐂 𓏾 𓏽 𓏿 𓏾 𓏺 𓐁 𓏻 𓏻 𓐂 𓏼 𓏼 𓏾 𓏽 𓏽 𓏿
-𓏽 𓏺 𓏾 𓐀 𓏼 𓏾 𓏿 𓏾 𓏽 𓏾 𓏽 𓏼 𓐀 𓏽 𓐂 𓏾 𓏻 𓐂 𓏺 𓐂 𓏽 𓐀 𓏿 𓐁 𓏼 𓏿 𓏿 𓐀 𓏿 𓏺 𓐀 𓏼 𓐂 𓏼 𓏺 𓐂 𓏽 𓐀 𓏿 𓐂 𓐂 𓐀 𓏻 𓏿 𓏾 𓏿 𓏽 𓏾 𓐀 𓏾 𓏺 𓏻 𓐂 𓐂 𓏾 𓏼 𓏽 𓏿 𓐂 𓏻 𓐂 𓏿 𓏽 𓏽 𓐂 𓏼 𓏿 𓏿 𓐂 𓐂 𓏾 𓐀
-𓏻 𓐁 𓏼 𓐀 𓏿 𓏿 𓏼 𓐁 𓐀 𓏼 𓐂 𓐁 𓐀 𓏿 𓏺 𓏻 𓐀 𓏻 𓏻 𓏺 𓏿 𓏼 𓏻 𓏼 𓏻 𓏽 𓏻 𓏺 𓏻 𓐁 𓏼 𓏿 𓐂 𓏻 𓏿 𓏻 𓐀 𓐁 𓏼 𓏾 𓏼 𓏼 𓏺 𓐂</textarea>
+<textarea id="glyphSrc" spellcheck="false" aria-label="MAAT Code glyph notebook, packed native form">𓏺 𓏼 𓏼 𓏿 𓐂 𓏻 𓏼 𓏼 𓐀 𓏿 𓏻 𓏺 𓏺 𓏺 𓏼 𓐁 𓏻 𓏺 𓏺 𓏺 𓏻 𓐁 𓐁 𓏾 𓏺 𓐁 𓐂 𓏻 𓏺 𓏼 𓏽 𓏿 𓐁 𓏺 𓏺 𓏺 𓏺 𓏿 𓐂 𓏺 𓏿 𓏺 𓐀 𓏿 𓏻 𓏺 𓏺 𓏽 𓐁 𓏽 𓐁 𓏿 𓏺 𓐁 𓏽 𓐂 𓏻 𓏽 𓐀 𓏾 𓐀 𓏾 𓏻 𓏿 𓏻 𓐀 𓐀 𓐀 𓐁 𓏿 𓏽 𓏺
+𓏼 𓏻 𓏽 𓏿 𓏼 𓐂 𓏾 𓐂 𓏾 𓏻 𓐁 𓐁 𓏺 𓐁 𓏿 𓏺 𓏿 𓏼 𓐀 𓏽 𓏽 𓏻 𓐁 𓏼 𓐂 𓐁 𓏺 𓐀 𓏺 𓏼 𓏻 𓏿 𓏺 𓏽 𓐁 𓐂 𓏾 𓐂 𓏿 𓏻 𓏽 𓏺 𓐀 𓏽 𓐁 𓐀 𓏺 𓏻 𓏻 𓏽 𓏼 𓏾 𓏺 𓐁 𓏼 𓐁 𓐂 𓏾 𓐁 𓏻 𓏾 𓏺 𓏺 𓏻 𓏾 𓐁 𓏾 𓏽 𓐁 𓐂 𓏿 𓐁
+𓏿 𓐀 𓐁 𓏿 𓏾 𓐀 𓏺 𓏿 𓏺 𓐁 𓏿 𓏺 𓏺 𓏺 𓏺 𓏻 𓏻 𓏼 𓏼 𓏽 𓏽 𓏽 𓐂 𓏼 𓐁 𓐁 𓐀 𓏼 𓏺 𓐂 𓏼 𓐀 𓐁 𓏽 𓐁 𓏼 𓐀 𓐁 𓐂 𓏻 𓏻 𓏽 𓏽 𓏿 𓐀 𓐀 𓐀 𓏼 𓐂 𓏽 𓏼 𓐁 𓏽 𓐁 𓐂 𓐁 𓐁 𓏼 𓏼 𓐁 𓏺 𓏼 𓏼 𓐀 𓏽 𓐀 𓏾 𓏾 𓏽 𓏼 𓐀 𓏾
+𓏼 𓐁 𓏻 𓏿 𓏻 𓏿 𓐂 𓐀 𓐀 𓏺 𓏺 𓐀 𓏻 𓐀 𓐁 𓐂 𓐂 𓏽 𓏼 𓏿 𓐁 𓏾 𓏺 𓏺 𓏽 𓏺 𓐁 𓐁 𓐁 𓏼 𓏽 𓏼 𓏾 𓐁 𓐁 𓏾 𓏿 𓐁 𓏻 𓏿 𓏻 𓏻 𓏺 𓐂 𓏿 𓏾 𓏾 𓏼 𓏽 𓐀 𓐀 𓏽 𓏺 𓏽 𓐁 𓏾 𓏼 𓏻 𓐁 𓏻 𓏽 𓏺 𓏻 𓏺 𓐂 𓏺 𓏼 𓐂 𓐀 𓏼 𓏻 𓐀
+𓏾 𓐁 𓏽 𓏽 𓐀 𓐂 𓐂 𓏻 𓏿 𓏻 𓐀 𓏺 𓏻 𓏿 𓏺 𓐂 𓏽 𓐂 𓐁 𓏿 𓏼 𓏿 𓏿 𓏼 𓐂 𓐁 𓏻 𓏼 𓏽 𓐂 𓏺 𓏻 𓐀 𓐂 𓏺 𓏺 𓐂 𓏾 𓏾 𓐁 𓏺 𓐂 𓏼 𓏿 𓏽 𓏼 𓐁 𓏾 𓐂 𓐀 𓏻 𓐀 𓏻 𓏾 𓏺 𓏼 𓏾 𓏼 𓏽 𓏿 𓏻 𓏼 𓐀 𓐂 𓏾 𓏼 𓏾 𓏿 𓏿 𓏼 𓏾 𓐂
+𓐁 𓏺 𓐀 𓏽 𓏾 𓐁 𓐁 𓏾 𓏽 𓐁 𓐂 𓏺 𓐂 𓏽 𓏺 𓏾 𓐂 𓏺 𓐂 𓐀 𓏿 𓏾 𓏽 𓐂 𓐂 𓐁 𓐁 𓏾 𓏾 𓐁 𓏿 𓐁 𓏿 𓏿 𓐁 𓏼 𓏼 𓐂 𓐁 𓏺 𓏺 𓏼 𓏽 𓏼 𓏻 𓐀 𓐀 𓏻 𓏽 𓏻 𓐁 𓏽 𓐂 𓏾 𓏽 𓏻 𓐂</textarea>
 <div class="bar" role="group" aria-label="Single glyph commands">
 <button type="button" class="scrBtn glyphBtn" data-glyphcmd="0" aria-label="Run glyph command photon">𓏺</button>
 <button type="button" class="scrBtn glyphBtn" data-glyphcmd="1" aria-label="Run glyph command universe">𓏻</button>
