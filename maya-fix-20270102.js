@@ -59,3 +59,10 @@ setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInt
 function setIntro(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;
 var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];var tx=el.textContent||'';if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1&&tx!==INTRO){el.textContent=INTRO;return;}}}
 setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
+/* Intro once, never twice: per-load + per-session guard. */
+(function(){if(window.__mayaIntroGuard)return;window.__mayaIntroGuard=true;
+var seen=false;try{seen=sessionStorage.getItem('mayaIntroShown')==='1';if(!seen)sessionStorage.setItem('mayaIntroShown','1');}catch(e){}
+function guard(){var els=document.querySelectorAll('p,div,span,li');var found=[];
+for(var i=0;i<els.length;i++){var el=els[i];var tx=(el.textContent||'').trim();if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1)found.push(el);}
+found.forEach(function(el,idx){if(seen||idx>0)el.remove();});}
+guard();var t=0;var iv=setInterval(function(){t++;guard();if(t>80)clearInterval(iv);},250);})();
