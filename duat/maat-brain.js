@@ -9,7 +9,7 @@ var GLYPHS=Array.from('𓂀𓆣𓅓𓇋𓏏𓊵𓋹𓍿𓎟𓏙𓊹𓇯𓅃𓆑�
 var VERDICTS=['proven','false','unproven'];
 var VGLYPH={proven:'𓋹',false:'𓏴',unproven:'𓂀'};
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function glyphWord(w){var h=hash(w),o='';for(var i=0;i<3;i++)o+=GLYPHS[(h>>(i*7))%GLYPHS.length];return o}
+function glyphWord(w){var h=hash(w),o='';for(var i=0;i<3;i++)o+=GLYPHS[(h>>>(i*7))%GLYPHS.length];return o}
 function encode(t){return String(t).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(glyphWord).join(' ')}
 function features(g){var p=g.split(' '),f=p.slice();for(var i=0;i<p.length-1;i++)f.push(p[i]+p[i+1]);return f}
 var W={};function reset(){W={};VERDICTS.forEach(function(v){W[v]={}})}reset();
