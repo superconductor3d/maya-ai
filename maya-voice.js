@@ -54,3 +54,5 @@ function start(){
 }
 ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,start,{once:true,passive:true})});
 })();
+/* Faster natural cadence 2027-01-02: preserve Southern voice, rate 1.22, backend playback 1.08. */
+(function(){try{var p=window.SpeechSynthesisUtterance&&SpeechSynthesisUtterance.prototype;var d=p&&Object.getOwnPropertyDescriptor(p,'rate');if(d&&d.set&&d.get){Object.defineProperty(p,'rate',{get:d.get,set:function(v){d.set.call(this,Math.max(1.22,+v||1.22));},configurable:true});}}catch(e){}document.addEventListener('play',function(ev){var t=ev.target;if(t&&t.tagName==='AUDIO'){try{t.playbackRate=1.08;t.preservesPitch=true;}catch(e){}}},true);window.mayaVoiceRate=1.22;})();
