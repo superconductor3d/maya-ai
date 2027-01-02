@@ -1329,8 +1329,11 @@ function maatPipelineCompile(src) {
   });
   return code;
 }
+let _maatLoopNextBudget = 9; // doubling 9->18->24 cap, explicit override
 function maatLoop(src, maxGenerations) {
-  const max = Math.max(1, Math.min(24, Math.trunc(maxGenerations) || 9));
+  const explicitBudget = maxGenerations != null && isFinite(maxGenerations);
+  const max = explicitBudget ? Math.max(1, Math.min(24, Math.trunc(maxGenerations))) : _maatLoopNextBudget;
+  if (!explicitBudget) _maatLoopNextBudget = Math.min(24, _maatLoopNextBudget * 2);
   const original = String(src);
   const baseline = runMaat(original);
   const generations = [];
@@ -1374,7 +1377,8 @@ function maatLoop(src, maxGenerations) {
     const lastPacked = generations.filter(g => g.form === 'packed glyph form').pop();
     fixedPoint = again === current && (!lastPacked || repack === lastPacked.symbols);
   }
-  return { generations, fixedPoint, refused, baseline,
+  return { generations, fixedPoint, refused, baseline, budget: max,
+    doubling: { sequence: '9->18->24 cap', cap: 24, nextBudget: _maatLoopNextBudget, keeper: 9 },
     finalCode: generations[generations.length - 1].code,
     verdict: refused || (fixedPoint
       ? 'fixed point reached: further simplification changes nothing, keeper 9'
@@ -1423,6 +1427,7 @@ function extraLib(file, globalName) {
   _extraCache[file] = lib; return lib;
 }
 let _liveAdapter = null;
+let _selfLoopNextBudget = 2; // doubling 2->4->8->16 cap
 function liveAdapter() {
   if (!_liveAdapter) { const L = extraLib('maat-live.js', 'MaatLive'); _liveAdapter = L.create({ rodinCore: rodinCore() }); if (typeof globalThis !== 'undefined') globalThis.__maatLiveAdapter = _liveAdapter; }
   return _liveAdapter;
@@ -1454,16 +1459,50 @@ const EXTRA_BUILTINS = {
   'maat.relay.send': msg => { const R = extraLib('maat-relay.js', 'MaatRelay'); const s = R.send(String(msg)); return s.ok ? 'relay delivered via ' + s.route.join(' -> ') + ' in ' + s.totalMs + ' ms modeled (' + s.algo + '), receipt prepared-not-sent, keeper 9' : s.refused; },
   'maat.relay.route': () => { const R = extraLib('maat-relay.js', 'MaatRelay'); const r = R.route({ bytes: 1024 }); return 'circuit route ' + r.path.join(' -> ') + ' sectors ' + r.sectors.join('-') + ' ' + r.totalMs.toFixed(1) + ' ms modeled, keeper 9'; },
   'maat.relay.flip': () => { const R = extraLib('maat-relay.js', 'MaatRelay'); const r = R.route({ bytes: 1024, flip: true }); return 'flip route ' + r.path.join(' -> ') + ' sectors ' + r.sectors.join('-') + ' ' + r.totalMs.toFixed(1) + ' ms modeled, keeper 9'; },
-  'maat.relay.compare': () => { const R = extraLib('maat-relay.js', 'MaatRelay'); const c = R.compareLatency({ trials: 200, bytes: 1024 }); return 'latency simulation: MAAT median ' + c.maatMedianMs + ' ms p95 ' + c.maatP95Ms + ' vs Tor-style median ' + c.torMedianMs + ' ms p95 ' + c.torP95Ms + ', light floor ' + c.lightFloorMs + ' ms, zero lag impossible, keeper 9'; },
+  'maat.relay.compare': () => { const R = extraLib('maat-relay.js', 'MaatRelay'); const c = R.compareLatency({ bytes: 1024 }); return 'latency simulation (' + c.trials + ' trials doubling cap 1600): MAAT median ' + c.maatMedianMs + ' ms p95 ' + c.maatP95Ms + ' vs Tor-style median ' + c.torMedianMs + ' ms p95 ' + c.torP95Ms + ', light floor ' + c.lightFloorMs + ' ms, zero lag impossible, keeper 9'; },
   'maat.relay.relays': () => extraLib('maat-relay.js', 'MaatRelay').relays().map(r => r.name + ' s' + r.sector + ' honesty ' + r.honesty).join('; ') + ' keeper 9',
   'maat.bdc.balance': who => 'BDC balance (simulated ledger) ' + JSON.stringify(extraLib('maat-relay.js', 'MaatRelay').bdcBalance(who ? String(who) : undefined)) + ' keeper 9',
   'maat.bdc.receipt': () => JSON.stringify(extraLib('maat-relay.js', 'MaatRelay').bdcReceipt()),
   'maat.consciousness.test': () => extraLib('maat-consciousness.js', 'MaatConsciousness').report(),
-  'maat.consciousness.loop': n => { const C = extraLib('maat-consciousness.js', 'MaatConsciousness'); const l = C.loop(Math.trunc(n) || 10); return l.summary + '\n' + C.report(); },
+  'maat.consciousness.loop': n => { const C = extraLib('maat-consciousness.js', 'MaatConsciousness'); const l = C.loop(n == null ? undefined : Math.trunc(n)); return l.summary + '\n' + C.report(); },
   'maat.consciousness.progress': () => { const C = extraLib('maat-consciousness.js', 'MaatConsciousness'); const r = C.test(); return 'consciousness progress ' + r.progressPct + '% toward pre-registered thresholds, overall ' + r.overall + ', keeper 9'; },
   'maat.workspace.broadcast': msg => { const W = extraLib('maat-workspace.js', 'MaatWorkspace'); W.syncFromModules(); if (msg !== undefined && msg !== null && String(msg) !== '') W.publish('consciousness', 'broadcast', String(msg), 0.95); const b = W.broadcast(); return b.ok ? 'workspace broadcast winner ' + b.winner.from + ' topic ' + b.winner.topic + ' salience ' + b.winner.salience + ' delivered to ' + b.delivered + ' modules, tick ' + b.tick + ', keeper 9' : 'workspace broadcast refused: ' + b.reason + ', keeper 9'; },
   'maat.workspace.state': () => { const W = extraLib('maat-workspace.js', 'MaatWorkspace'); W.syncFromModules(); return W.report(); },
   'maat.workspace.coupling': () => { const W = extraLib('maat-workspace.js', 'MaatWorkspace'); const c = W.coupling({ seed: 424242, steps: 600 }); return 'workspace coupling: MI workspace ' + c.workspaceMI + ' vs isolated ' + c.isolatedMI + ', delta ' + c.delta + ' (' + c.modules + ' modules, ' + c.pairs + ' pairs, ' + c.steps + ' steps), verdict ' + c.verdict + ' vs frozen integration threshold 0.5 - measured common-drive coupling, not Phi, not consciousness, keeper 9'; },
+  'maat.eliza': text => { const F = extraLib('maat-first-ai.js', 'MaatFirstAI'); const r = F.eliza.say(String(text == null ? '' : text)); return r.reply + ' [ELIZA-style recreation, keyword ' + (r.keyword || 'none') + ', verdict ' + r.verdict + ', keeper 9]'; },
+  'maat.eliza.say': text => EXTRA_BUILTINS['maat.eliza'](text),
+  'maat.eliza.reset': () => extraLib('maat-first-ai.js', 'MaatFirstAI').eliza.reset(),
+  'maat.eliza.source': () => extraLib('maat-first-ai.js', 'MaatFirstAI').eliza.source(),
+  'maat.logic': goal => { const F = extraLib('maat-first-ai.js', 'MaatFirstAI'); const r = F.logic.prove(String(goal)); return r.ok ? 'proved ' + r.goal + ' in ' + r.steps.length + ' steps: ' + r.steps.map(s => s.n + '. ' + s.formula + ' (' + s.how + ')').join(' ') + ' verdict proven, keeper 9' : 'refused ' + r.goal + ': ' + r.reason + ' verdict ' + r.verdict + ', keeper 9'; },
+  'maat.logic.source': () => extraLib('maat-first-ai.js', 'MaatFirstAI').logic.source(),
+  'maat.baby': a => { const F = extraLib('maat-first-ai.js', 'MaatFirstAI'); const r = F.baby.run(a == null ? 262144 : Math.trunc(a)); return r.ok ? 'Manchester Baby highest proper factor of ' + r.a + ' = ' + r.highestProperFactor + ' in ' + r.steps + ' instructions, remainder ' + r.remainder + ', verdict documented recreation, keeper 9' : 'Baby refused: ' + r.reason + ' verdict ' + r.verdict + ', keeper 9'; },
+  'maat.baby.listing': () => extraLib('maat-first-ai.js', 'MaatFirstAI').baby.listing() + '\nverdict documented, keeper 9',
+  'maat.firstai': () => extraLib('maat-first-ai.js', 'MaatFirstAI').report(),
+  'maat.anomaly': () => extraLib('maat-anomaly.js', 'MaatAnomaly').report(),
+  'maat.anomaly.claim': id => { const A = extraLib('maat-anomaly.js', 'MaatAnomaly'); const s = A.scoreClaim(String(id)); return s.ok ? s.id + ' verdict ' + s.verdict + ' score ' + s.score + (s.patternOnly ? ' pattern-only capped unproven' : '') + ' source: ' + s.source + ' keeper 9' : s.reason; },
+  'maat.anomaly.interval': (a, b) => { const A = extraLib('maat-anomaly.js', 'MaatAnomaly'); const r = A.babyInterval(Math.trunc(a), Math.trunc(b)); return r.ok ? 'Baby interval ' + r.from + '->' + r.to + ' = ' + r.years + ' years in ' + r.steps + ' Baby instructions (' + r.program + ') verdict documented, keeper 9' : r.reason; },
+  'maat.anomaly.photon': () => { const A = extraLib('maat-anomaly.js', 'MaatAnomaly'); const p = A.photonTimeline({}); return 'photon timeline simulation: ' + p.gated + '/' + p.photons + ' events in gate ' + p.gate.loNs + '-' + p.gate.hiNs + 'ns, ' + p.label + ', keeper 9'; },
+  'maat.forum': () => { const F = extraLib('maat-forum-loop.js', 'MaatForumLoop'); if (!globalThis.__maatForumState) globalThis.__maatForumState = F.createState(); return F.report(globalThis.__maatForumState); },
+  'maat.forum.ingest': (forum, text) => { const F = extraLib('maat-forum-loop.js', 'MaatForumLoop'); if (!globalThis.__maatForumState) globalThis.__maatForumState = F.createState(); const r = F.ingest(globalThis.__maatForumState, { forum: String(forum), text: String(text) }); return r.ok ? 'forum ' + r.forum + ' into MAAT: claims ' + r.claimsIngested + ' [' + r.claims.map(c => c.verdict).join(',') + '] questions ' + r.questionsIngested + ' hard queued ' + r.hardQuestionsQueued + ' years ' + r.years.join(',') + ' duplicates ignored ' + r.duplicateClaimsIgnored + ', keeper 9' : r.reason; },
+  'maat.forum.post': forum => { const F = extraLib('maat-forum-loop.js', 'MaatForumLoop'); const p = F.postTemplate(forum ? String(forum) : null); return p.title + '\n' + p.body + '\noutbound maat-code-only, keeper 9'; },
+  'maat.doubler': () => extraLib('maat-doubler.js', 'MaatDoubler').report(),
+  'maat.double': (pattern, rounds) => { const D = extraLib('maat-doubler.js', 'MaatDoubler'); const r = D.encodeDoubling(String(pattern), Math.trunc(rounds) || 0); return r.ok ? 'doubling ref pattern stored once, rounds ' + r.rounds + ', virtual ' + r.virtualLength + ' symbols in ' + r.storageSymbols + ' stored, expansion capped, keeper 9' : r.reason + ', keeper 9'; },
+  'maat.restartLoop': (seed, batches) => { const D = extraLib('maat-doubler.js', 'MaatDoubler'); const l = D.restartLoop(String(seed), Math.trunc(batches) || 3, 1); return 'restart doubling loop batches ' + l.batches + ' rounds ' + l.totalRounds + ' virtual ' + l.virtualLength + ' stored ' + l.storageSymbols + ' symbols, infinite process finite form, keeper 9'; },
+  'maat.superoptimize': prog => { const D = extraLib('maat-doubler.js', 'MaatDoubler'); const s = D.superoptimize(String(prog)); return s.ok ? 'superoptimized ' + s.symbolsBefore + '->' + s.symbolsAfter + ' saved ' + s.symbolsSaved + ' symbols, refused ' + s.variantsRefused + ' breaking, output identical, keeper 9: ' + s.best : s.reason + ', keeper 9'; },
+  'maat.active': () => { const D = extraLib('maat-doubler.js', 'MaatDoubler'); const b = D.runBatch({}); return 'active learning top question ' + b.activeLearning.queueTop + ', queue ' + b.activeLearning.queueSize + ', most uncertain first, keeper 9'; },
+  'maat.critique': rounds => { const D = extraLib('maat-doubler.js', 'MaatDoubler'); const c = D.selfCritique(Math.trunc(rounds) || 3); return c.ok ? 'self-critique rounds ' + c.rounds + ' referee ' + c.refereeTotal + ' ELIZA asks Logic proves/refutes Baby executes, keeper 9' : c.reason + ', keeper 9'; },
+  'maat.selfEncode': rounds => extraLib('maat-self-encode.js', 'MaatSelfEncode').report(rounds == null ? 10 : Math.trunc(rounds)),
+  'maat.selfDouble': rounds => extraLib('maat-self-encode.js', 'MaatSelfEncode').report(rounds == null ? 10 : Math.trunc(rounds)),
+  'maat.seedGrammar': () => extraLib('maat-seed-grammar.js', 'MaatSeedGrammar').report(),
+  'maat.seed': () => { const S = extraLib('maat-seed-grammar.js', 'MaatSeedGrammar'); const q = S.quine(); return 'quine seed ' + q.seedSymbols + ' symbols regenerates itself ' + q.regeneratesSelf + ' verdict ' + q.verdict + ', keeper 9: ' + q.seed; },
+  'maat.hybrid': () => extraLib('maat-hybrid.js', 'MaatHybrid').report(),
+  'maat.hybridDouble': rounds => extraLib('maat-hybrid.js', 'MaatHybrid').report(rounds == null ? 10 : Math.trunc(rounds)),
+  'maat.hybrid2': () => extraLib('maat-hybrid2.js', 'MaatHybrid2').report(),
+  'maat.contextMix': rounds => extraLib('maat-hybrid2.js', 'MaatHybrid2').report(rounds == null ? 10 : Math.trunc(rounds)),
+  'maat.quantum2': () => extraLib('maat-quantum2.js', 'MaatQuantum2').report(),
+  'maat.oneSystem': () => extraLib('maat-one-system.js', 'MaatOneSystem').report(),
+  'maat.search': () => { const S = extraLib('maat-search-loop.js', 'MaatSearchLoop'); if (!globalThis.__maatSearchState) globalThis.__maatSearchState = S.createState(); return S.report(globalThis.__maatSearchState); },
+  'maat.search.topics': () => extraLib('maat-search-loop.js', 'MaatSearchLoop').TOPICS.map(t => t.id).join(', ') + ', keeper 9',
   'maat.compileSelf': prog => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.compileSelf'](prog),
   'maat.runSelf': prog => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.runSelf'](prog),
   'maat.selfHosted': () => extraLib('maat-self.js', 'MaatSelf').makeMaatSelfBuiltins({ runMaat, binary: binaryLib(), host: hostCall })['maat.selfHosted'](),
@@ -1480,9 +1519,13 @@ const EXTRA_BUILTINS = {
   'quantum.scaling': n => extraLib('maat-quantum-sparse.js', 'MaatQuantumSparse').capWarning(Math.trunc(n) || 30, 2, 2).warning,
   'stdlib.call': (fn, a, b) => { const S = extraLib('maat-stdlib.js', 'MaatStdlib'); return S.callStdlib(String(fn), [a, b].filter(x => x !== undefined)); },
   'stdlib.list': () => 'MAAT stdlib: 75 functions written in MAAT (math/string/array/file-safe), keeper 9',
-  'maat.selfLoop': src => {
+  'maat.selfLoop': (src, gens) => {
     let cur = String(src); const rows = [];
-    for (let g = 0; g < 8; g++) {
+    const explicitGens = gens != null && isFinite(gens);
+    const budget = explicitGens ? Math.max(1, Math.min(16, Math.trunc(gens))) : _selfLoopNextBudget;
+    if (!explicitGens) _selfLoopNextBudget = Math.min(16, _selfLoopNextBudget * 2);
+    rows.push('self-loop budget ' + budget + ' generations (doubling 2->4->8->16 cap, next ' + _selfLoopNextBudget + ')');
+    for (let g = 0; g < budget; g++) {
       const before = runMaat(cur).join('|');
       const next = maatSimplify(cur);
       const after = runMaat(next).join('|');

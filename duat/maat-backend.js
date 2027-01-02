@@ -23,6 +23,16 @@ const MC = require('./maat-chain.js');
 const MCon = require('./maat-consciousness.js');
 const MWS = require('./maat-workspace.js');
 const MF = require('./maat-feed.js'); // rotating new code+data feed (public only)
+const MA = require('./maat-anomaly.js'); // anomaly claim scoring in the ONE loop
+const MFIRST = require('./maat-first-ai.js'); // ELIZA + Logic + Baby in the ONE loop
+const MFORUM = require('./maat-forum-loop.js'); // forum pages INTO MAAT in the ONE loop
+const MDOUBLE = require('./maat-doubler.js'); // compact infinite doubling + smarter stack in the ONE loop
+const MSEED = require('./maat-seed-grammar.js'); // seed+grammar regeneration summary in the ONE loop
+const MHYBRID = require('./maat-hybrid.js'); // hybrid encode+double + seed+grammar summary in the ONE loop
+const MHYBRID2 = require('./maat-hybrid2.js'); // context-mixing hybrid2 summary in the ONE loop
+const MQ2 = require('./maat-quantum2.js'); // quantum2 simulation summary in the ONE loop
+const MOS = require('./maat-one-system.js'); // one-system glyph bus in the ONE loop
+const MSEARCH = require('./maat-search-loop.js'); // rotating public search counts in the ONE loop
 
 const STATE = process.env.MAAT_BACKEND_STATE || path.join(__dirname, '..', 'maat-backend-state.json');
 const LOCK = STATE + '.lock';
@@ -34,6 +44,33 @@ const REAL_LEARNER_FILE = process.env.MAAT_BACKEND_REAL_LEARNER ||
     : path.join(__dirname, 'maat-backend-real-learner.json')); // internal, real-data learner
 const CONSCIOUSNESS_FILE = process.env.MAAT_BACKEND_CONSCIOUSNESS ||
   path.join(__dirname, 'maat-backend-consciousness.json'); // internal, not deployed (self-model weights)
+const FORUM_FILE = process.env.MAAT_FORUM_LOOP_STATE ||
+  (process.env.MAAT_BACKEND_STATE
+    ? path.join(path.dirname(STATE), 'maat-forum-loop-state.json')
+    : path.join(__dirname, 'maat-forum-loop-state.json')); // internal, page text not deployed; public state counts only
+const SEARCH_FILE = process.env.MAAT_SEARCH_LOOP_STATE ||
+  (process.env.MAAT_BACKEND_STATE
+    ? path.join(path.dirname(STATE), 'maat-search-loop-state.json')
+    : path.join(__dirname, 'maat-search-loop-state.json')); // internal; public state counts only
+function loadSearchSummary() {
+  // Rotating public search (maat-search-run.js capped batches) feeds
+  // counts into the ONE loop; backend itself fetches nothing.
+  try {
+    const st = JSON.parse(fs.readFileSync(SEARCH_FILE, 'utf8'));
+    if (st && Array.isArray(st.claims)) return MSEARCH.summary(st);
+  } catch (e) {}
+  return MSEARCH.summary(MSEARCH.createState());
+}
+function loadForumSummary() {
+  // Forum page information ingested INTO MAAT (manual/API-ready ingest
+  // writes this internal state). Backend reads counts only; outbound
+  // post stays MAAT code/glyph notebook link only. Missing = prepared.
+  try {
+    const st = JSON.parse(fs.readFileSync(FORUM_FILE, 'utf8'));
+    if (st && Array.isArray(st.forums) && Array.isArray(st.claims)) return MFORUM.summary(st);
+  } catch (e) {}
+  return MFORUM.summary(MFORUM.createState());
+}
 const CONSCIOUSNESS_PER_500 = 10; // consciousness generations per 500-generation batch, scaled
 const CONTROL_FILE = process.env.MAAT_BACKEND_CONTROL ||
   path.join(__dirname, '..', 'maat-backend-control.json');
@@ -228,6 +265,26 @@ function main() {
       consciousness: consciousnessSummary(prev, 0, 0, null), // 0 when paused
       feed: Object.assign({}, (prev && prev.feed) || { cursor: MF.defaultCursor() },
         { ingestedThisRun: 0, heldReason: status, keeper: 9 }), // paused ingests nothing
+      anomaly: Object.assign({}, (prev && prev.anomaly) || MA.scoreRegistry({}),
+        { scoredThisRun: 0, heldReason: status, keeper: 9 }), // paused scores nothing, verdicts held
+      forum: Object.assign({}, (prev && prev.forum) || loadForumSummary(),
+        { ingestedThisRun: 0, heldReason: status, keeper: 9 }), // paused ingests nothing
+      doubler: Object.assign({}, (prev && prev.doubler) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: doubler held
+      seedGrammar: Object.assign({}, (prev && prev.seedGrammar) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: seed+grammar held
+      hybrid: Object.assign({}, (prev && prev.hybrid) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: hybrid held
+      hybrid2: Object.assign({}, (prev && prev.hybrid2) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: hybrid2 held
+      quantum2: Object.assign({}, (prev && prev.quantum2) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: quantum2 held
+      oneSystem: Object.assign({}, (prev && prev.oneSystem) || { keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: one-system held
+      search: Object.assign({}, (prev && prev.search) || loadSearchSummary(),
+        { ranThisRun: false, heldReason: status, keeper: 9 }), // paused/target: search held
+      oneLoop: Object.assign({}, (prev && prev.oneLoop) || { generation, keeper: 9 },
+        { ranThisRun: false, heldReason: status, keeper: 9 }),
       control: CONTROL, controlApplied: status,
       verdict: 'documented', timestamp
     }));
@@ -245,7 +302,7 @@ function main() {
     const learner = ML.createLearner({ persist: false, localStorage: false });
     try { learner.importState(fs.readFileSync(LEARNER_FILE, 'utf8')); } catch (e) {}
     const corpus = ML.generateCorpus(300, 9);
-    const chain = MC.createChain();
+    const chain = MC.createChain({ localStorage: false, deferPersist: true }); // batch write once below
     let chainJson = null;
     try { chainJson = fs.readFileSync(CHAIN_FILE, 'utf8'); } catch (e) {}
     if (!chainJson && prev && prev.chainExport) chainJson = prev.chainExport;
@@ -412,6 +469,111 @@ function main() {
     const consciousness = consciousnessSummary(prev, conRun, consciousnessRunMs,
       conFinal ? { final: conFinal, target: conTarget,
         broadcast: workspaceBroadcast, chainAnchor: conAnchor } : null);
+    /* ONE LOOP (Jawanza 2027-01-01): simplify/train/feed/consciousness/
+       workspace above + anomaly Logic scoring + ELIZA interrogation +
+       Baby timeline math + Photon SPAD simulation, unified as one
+       generation record, chain-anchored once per batch. Verdicts never
+       inflate by repetition: pattern-only claims stay unproven every
+       generation unless new source evidence is added. Public state
+       carries counts/verdicts only; private theory stays out. */
+    const oneLoopStartedAt = performance.now();
+    const anomalyScan = MA.scoreRegistry({
+      repetitions: generation,
+      prevVerdicts: prev && prev.anomaly && prev.anomaly.verdicts });
+    const elizaQ = MA.ELIZA_QUESTIONS[generation % MA.ELIZA_QUESTIONS.length];
+    const elizaR = MFIRST.createEliza().say(elizaQ);
+    const logicC = MA.LOGIC_CLAIMS[generation % MA.LOGIC_CLAIMS.length];
+    const logicR = MFIRST.logic.prove(logicC.formula);
+    const intervalP = MA.INTERVALS[generation % MA.INTERVALS.length];
+    const babyR = MA.babyInterval(intervalP[0], intervalP[1]);
+    const photonR = MA.photonTimeline({ seed: 9 + generation });
+    const forum = loadForumSummary(); // pages INTO MAAT, counts only
+    const search = loadSearchSummary(); // rotating public search, counts only
+    const seedGrammar = MSEED.runBatch({ generation }); // manifest summary only, capped
+    const hybrid = MHYBRID.runBatch({ generation }); // manifest summary only, capped
+    const hybrid2 = MHYBRID2.runBatch({ generation }); // manifest summary only, capped
+    const quantum2Qec = MQ2.qecShor({ q: generation % 9, type: ['x', 'z', 'y'][generation % 3] });
+    const quantum2 = { ranThisRun: true, qecRestored: quantum2Qec.restored,
+      syndromeBit: quantum2Qec.syndromeBit, syndromePhase: quantum2Qec.syndromePhase,
+      label: 'simulation, not quantum hardware', keeper: 9 };
+    const oneSystem = MOS.runBatch({ generation }); // glyph bus generation, capped
+    const doubler = MDOUBLE.runBatch({ generation,
+      batches: CONTROL.mode === 'eco' ? 1 : 3,
+      critiqueRounds: CONTROL.mode === 'eco' ? 1 : 2 }); // capped; eco smaller
+    const anomaly = {
+      claims: anomalyScan.claims, counts: anomalyScan.counts,
+      verdicts: anomalyScan.verdicts, changes: anomalyScan.changes,
+      scoredThisRun: 1, repetitionsIgnored: generation,
+      label: anomalyScan.label, keeper: 9
+    };
+    block = chain.add({
+      kind: 'one-loop-batch', backendGeneration: generation,
+      generationsThisRun, status, symbols: program.length,
+      feedIngested: feed.ingestedThisRun, realAccuracy: heldOut.accuracy,
+      consciousnessGeneration: consciousness.generation,
+      consciousnessProgressPct: consciousness.progressPct,
+      anomalyCounts: anomaly.counts, anomalyChanges: anomaly.changes,
+      elizaKeyword: elizaR.keyword, logicFormula: logicC.formula,
+      logicVerdict: logicR.verdict,
+      babyInterval: babyR.from + '->' + babyR.to + '=' + babyR.years,
+      photonGated: photonR.gated + '/' + photonR.photons + ' simulation',
+      forumEntries: forum.entries, forumClaims: forum.claims,
+      forumQuestionsPending: forum.questionsPending,
+      forumHardPending: forum.hardQuestionsPending,
+      forumVerdicts: forum.byVerdict,
+      doublerVirtual: doubler.doubling.virtualLength,
+      doublerStorage: doubler.doubling.storageSymbols,
+      dictionaryImprovementPct: doubler.dictionary.improvementPct,
+      superoptimizerSaved: doubler.superoptimizer.symbolsSaved,
+      hybridBundleBytes: hybrid.bundleBytes || null,
+      hybridExactFiles: hybrid.exactFiles || null,
+      hybrid2BundleBytes: hybrid2.bundleBytes || null,
+      hybrid2ExactFiles: hybrid2.exactFiles || null,
+      quantum2QecRestored: quantum2.qecRestored,
+      oneSystemOk: oneSystem.ok, oneSystemBusDelivered: oneSystem.busDelivered,
+      keeper: 9
+    }, 'measurement', 'one-loop-gen-' + generation, { verdict: 'documented' });
+    const oneLoop = {
+      generation, generationsThisRun, ranThisRun: true,
+      simplify: { status, symbols: program.length, keeper: 9 },
+      feed: { ingestedThisRun: feed.ingestedThisRun,
+        recordsIngested: feed.recordsIngested,
+        syntheticAccuracy: accuracy, realAccuracy: heldOut.accuracy, keeper: 9 },
+      consciousness: { generation: consciousness.generation,
+        generationsThisRun: consciousness.generationsThisRun,
+        progressPct: consciousness.progressPct,
+        overall: consciousness.allPass ? consciousness.overall : 'UNPROVEN',
+        workspaceBroadcast, keeper: 9 },
+      anomaly: { claims: anomaly.claims, counts: anomaly.counts,
+        changes: anomaly.changes, keeper: 9 },
+      eliza: { question: elizaQ, reply: elizaR.reply, keyword: elizaR.keyword,
+        verdict: elizaR.verdict, keeper: 9 },
+      logic: { label: logicC.label, formula: logicC.formula, ok: logicR.ok,
+        verdict: logicR.verdict, keeper: 9 },
+      baby: { from: babyR.from, to: babyR.to, years: babyR.years,
+        steps: babyR.steps, program: babyR.program, verdict: babyR.verdict, keeper: 9 },
+      photon: { photons: photonR.photons, gated: photonR.gated, gate: photonR.gate,
+        label: photonR.label, verdict: photonR.verdict, keeper: 9 },
+      forum: { direction: forum.direction, outbound: forum.outbound,
+        forums: forum.forums, forumsPrepared: forum.forumsPrepared,
+        forumsPosted: forum.forumsPosted, entries: forum.entries,
+        claims: forum.claims, questions: forum.questions,
+        questionsPending: forum.questionsPending,
+        hardQuestionsPending: forum.hardQuestionsPending,
+        repetitionsIgnored: forum.repetitionsIgnored,
+        byVerdict: forum.byVerdict, keeper: 9 },
+      doubler: Object.assign({ ranThisRun: true }, doubler),
+      seedGrammar: Object.assign({ ranThisRun: true }, seedGrammar),
+      hybrid: Object.assign({ ranThisRun: true }, hybrid),
+      hybrid2: Object.assign({ ranThisRun: true }, hybrid2),
+      quantum2,
+      oneSystem: Object.assign({ ranThisRun: true }, oneSystem),
+      search: Object.assign({ ranThisRun: true }, search),
+      chainAnchor: { hash: block && block.hash ? block.hash : null, keeper: 9 },
+      runMs: Math.round((performance.now() - oneLoopStartedAt) * 10) / 10,
+      label: 'ONE loop: simplify+feed+consciousness+anomaly+ELIZA+Logic+Baby+photon simulation+forum pages into MAAT+compact infinite doubler; verdicts never inflate by repetition',
+      keeper: 9
+    };
     const batchRunMs = Math.round((performance.now() - batchStartedAt) * 10) / 10;
     const generationsPerMinute = Math.round((generationsThisRun / (batchRunMs / 60000)) * 10) / 10;
     const chainCheck = chain.verify();
@@ -469,6 +631,16 @@ function main() {
       chainHead: block && block.hash ? block.hash : null,
       consciousness,
       feed,
+      anomaly,
+      forum,
+      doubler: Object.assign({ ranThisRun: true }, doubler),
+      seedGrammar: Object.assign({ ranThisRun: true }, seedGrammar),
+      hybrid: Object.assign({ ranThisRun: true }, hybrid),
+      hybrid2: Object.assign({ ranThisRun: true }, hybrid2),
+      quantum2,
+      oneSystem: Object.assign({ ranThisRun: true }, oneSystem),
+      search: Object.assign({ ranThisRun: true }, search),
+      oneLoop,
       control: CONTROL,
       controlApplied: 'batch ' + generationsThisRun + '/' + GENERATIONS_PER_RUN +
         (CONTROL.mode === 'eco' ? ' (eco cap)' : '') +
@@ -501,7 +673,18 @@ function main() {
       ' vs real held-out accuracy ' +
       (heldOut.accuracy == null ? 'n/a' : (heldOut.accuracy * 100).toFixed(2) + '%') +
       ', nextBatch ' + nextBatch + ' (doubling ' + GENERATIONS_PER_RUN + '->' + nextBatch +
-      ', cap ' + BATCH_CAP + '), keeper 9');
+      ', cap ' + BATCH_CAP + '), one-loop anomaly counts ' +
+      JSON.stringify(anomaly.counts) + ' changes ' + anomaly.changes.length +
+      ', ELIZA keyword ' + oneLoop.eliza.keyword + ', Logic ' + oneLoop.logic.formula +
+      ' verdict ' + oneLoop.logic.verdict + ', Baby ' + oneLoop.baby.from + '->' +
+      oneLoop.baby.to + '=' + oneLoop.baby.years + 'y, photon simulation gated ' +
+      oneLoop.photon.gated + '/' + oneLoop.photon.photons +
+      ', forum pages into MAAT entries ' + forum.entries + ' claims ' + forum.claims +
+      ' questions pending ' + forum.questionsPending + ' hard ' + forum.hardQuestionsPending +
+      ' verdicts ' + JSON.stringify(forum.byVerdict) +
+      ', doubler virtual ' + doubler.doubling.virtualLength + ' stored ' + doubler.doubling.storageSymbols +
+      ' dictionary held-out ' + doubler.dictionary.improvementPct + '% superoptimizer saved ' +
+      doubler.superoptimizer.symbolsSaved + ', keeper 9');
     return 0;
   } catch (err) {
     const runMs = Math.round((performance.now() - batchStartedAt) * 10) / 10;
@@ -518,6 +701,15 @@ function main() {
       doubling: doublingRecord(plan, GENERATIONS_PER_RUN, 'error: doubling held', false),
       consciousness: consciousnessSummary(prev, 0, 0, null),
       feed: (prev && prev.feed) || null,
+      anomaly: (prev && prev.anomaly) || null,
+      forum: (prev && prev.forum) || null,
+      doubler: (prev && prev.doubler) || null,
+      seedGrammar: (prev && prev.seedGrammar) || null,
+      hybrid: (prev && prev.hybrid) || null,
+      hybrid2: (prev && prev.hybrid2) || null,
+      quantum2: (prev && prev.quantum2) || null,
+      oneSystem: (prev && prev.oneSystem) || null,
+      oneLoop: (prev && prev.oneLoop) || null,
       verdict: 'contradicted', error: String(err && err.message || err),
       timestamp
     });
