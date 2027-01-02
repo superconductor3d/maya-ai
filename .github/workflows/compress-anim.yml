@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet Pillow
-      - name: Recompress WebPs on push (same dimensions/frames); patch index preload/version
+      - name: Recompress on push; patch index/sw/maya-ask versions and layer
         env:
           EVENT: ${{ github.event_name }}
         run: |
@@ -40,24 +40,29 @@ jobs:
                       os.replace(tmp, path)
                   else:
                       os.remove(tmp)
+          js = open('maya-ask.js', encoding='utf-8').read()
+          js = js.replace("img.style.setProperty('z-index', '5', 'important');", "img.style.setProperty('z-index', '9999', 'important');")
+          if 'covering canvas/video' not in js:
+              js = js.replace("    if (!img.style.position", "    // Hide only covering canvas/video siblings in the same container.\n    if (img.parentElement) img.parentElement.querySelectorAll('canvas, video').forEach(function (el) { el.style.setProperty('opacity', '0', 'important'); el.style.setProperty('visibility', 'hidden', 'important'); });\n    if (!img.style.position", 1)
+          open('maya-ask.js', 'w', encoding='utf-8').write(js)
           html = open('index.html', encoding='utf-8').read()
           html = html.replace('<script src="<script src=', '<script src=')
-          html = re.sub(r'maya-ask\.js\?v=\d+', 'maya-ask.js?v=5', html)
+          html = re.sub(r'maya-ask\.js\?v=\d+', 'maya-ask.js?v=6', html)
           if 'rel="preload" as="image" href="anim/listening.webp"' not in html:
               link = '<link rel="preload" as="image" href="anim/listening.webp" fetchpriority="high">'
               html = html.replace('</head>', link + '</head>', 1) if '</head>' in html else link + html
-          if 'maya-ask.js?v=5' not in html:
-              html += '<script src="maya-ask.js?v=5"></script>'
+          if 'maya-ask.js?v=6' not in html:
+              html += '<script src="maya-ask.js?v=6"></script>'
           open('index.html', 'w', encoding='utf-8').write(html)
           sw = open('sw.js', encoding='utf-8').read()
-          sw = re.sub(r'maya-ask\.js\?v=\d+', 'maya-ask.js?v=5', sw)
-          sw = sw.replace('maya-v9-packs', 'maya-v10-packs')
+          sw = re.sub(r'maya-ask\.js\?v=\d+', 'maya-ask.js?v=6', sw)
+          sw = re.sub(r'maya-v\d+-packs', 'maya-v11-packs', sw)
           open('sw.js', 'w', encoding='utf-8').write(sw)
           PY
       - name: Commit if changed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add anim/listening.webp anim/talking.webp index.html sw.js
-          git diff --cached --quiet || git commit -m 'Maya animations: smaller WebPs, preload, maya-ask v5, cache v10 [skip ci]'
+          git add anim/listening.webp anim/talking.webp index.html sw.js maya-ask.js
+          git diff --cached --quiet || git commit -m 'Maya animations: smaller WebPs, preload, maya-ask v6, cache v11 [skip ci]'
           git push
