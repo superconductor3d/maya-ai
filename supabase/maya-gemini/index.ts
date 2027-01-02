@@ -41,11 +41,11 @@ Deno.serve(async(req)=>{
   let last='';
   for(const model of ['gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-flash-latest']){
    try{
-   const {r,j}=await call(model,{contents:[{parts}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}});
+   const {r,j}=await call(model,{contents:[{parts}],generationConfig:{maxOutputTokens:2048,thinkingConfig:(model==='gemini-3.5-flash-lite'?{thinkingLevel:'MINIMAL'}:{thinkingBudget:0})}});
    const reply=j?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text).join('');
    if(reply)return new Response(JSON.stringify({reply,model,vision:!!imageBase64}),{headers:{...cors,'Content-Type':'application/json'}});
    last=(j?.error?.message||String(r.status))+' ['+model+']';
-   if(![404,429,500,503].includes(r.status))break;
+   if(![400,404,429,500,503].includes(r.status))break;
    }catch(e){last=String(e)+' ['+model+']';}
   }
   return new Response(JSON.stringify({reply:'Gemini busy right now. ('+last+')'}),{headers:{...cors,'Content-Type':'application/json'}});
