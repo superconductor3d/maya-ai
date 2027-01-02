@@ -197,3 +197,10 @@ img#maya{position:fixed!important;inset:0!important;width:100%!important;height:
 #log::before{content:'Maya · Online now';display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#8be89a;margin-bottom:4px}
 #log{bottom:calc(150px + env(safe-area-inset-bottom))!important;max-height:13dvh!important}
 </style><div id="mayaRef" aria-hidden="false"><div class="logo"><b>Maya</b><br>Learning Companion</div><div class="icons"><button aria-label="Notifications">🔔</button><button aria-label="Menu">☰</button></div><div class="meet"><span>Meet</span><b>Maya</b>Your learning companion</div><div class="chips"><button data-ask="Start a Spanish lesson">📚 Lesson</button><button data-ask="Flashcards please">🃏 Flashcards</button><button data-ask="Battle game">⚔️ Battle</button><button data-ask="Play a game">🎮 Game</button></div><div class="foot">PRIVATE · SUPPORTIVE · ALWAYS HERE</div></div><script>document.querySelectorAll('#mayaRef .chips button').forEach(function(b){b.onclick=function(){var q=document.getElementById('q');q.value=b.dataset.ask;document.getElementById('f').requestSubmit()}})</script>
+<style>/* overlay fixes: no gradient over Maya, pills centered, footer/chips clear of Ask */
+#mayaRef{background:none!important}
+#mayaRef .foot{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+#mayaRef .chips{bottom:calc(116px + env(safe-area-inset-bottom))!important}
+#log{bottom:calc(158px + env(safe-area-inset-bottom))!important}
+img#maya{z-index:0!important}
+</style>
