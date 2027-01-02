@@ -147,3 +147,103 @@
     setTimeout(finish, 9000);
   }, 1000);
 })();
+/* v12: inner frame may be img#maya with no #avatar video. Use any video,
+   else create ONE video over the img and reuse that same element. */
+(function () {
+  var TALK = 'anim/talking.mp4', IDLE = 'anim/idle.mp4';
+  var el = null, mode = 'idle', timer = null;
+  var test = /[?&]talktest=1/.test(location.search);
+  var base = location.href.indexOf('/maya-ai/') > -1 ?
+    location.origin + '/maya-ai/' : location.href.replace(/[^/]*$/, '');
+  function pick() {
+    if (el && document.contains(el)) return el;
+    el = document.querySelector('#avatar video') ||
+         document.querySelector('video');
+    if (!el) {
+      var img = document.querySelector('#maya, img');
+      el = document.createElement('video');
+      el.id = 'mayaTalkVideo';
+      el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;' +
+        'object-fit:cover;z-index:5;transition:opacity .35s ease;' +
+        '-webkit-mask-image:radial-gradient(ellipse 92% 92% at 50% 50%,#000 62%,transparent 98%);' +
+        'mask-image:radial-gradient(ellipse 92% 92% at 50% 50%,#000 62%,transparent 98%)';
+      if (img && img.parentNode) {
+        if (getComputedStyle(img.parentNode).position === 'static')
+          img.parentNode.style.position = 'relative';
+        img.parentNode.appendChild(el);
+      } else document.body.appendChild(el);
+    }
+    return el;
+  }
+  function badge() {
+    if (!test) return;
+    var b = document.getElementById('mayaTalkBadge');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'mayaTalkBadge';
+      b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;' +
+        'background:rgba(0,0,0,.88);color:#7CFC9A;font:700 15px monospace;' +
+        'padding:10px;border-radius:12px;word-break:break-all';
+      document.body.appendChild(b);
+    }
+    var s = window.__mayaTalkState || {};
+    b.textContent = 'TALKTEST mode=' + s.mode + ' src=' + s.src +
+      ' paused=' + s.paused + ' opacity=' + s.opacity + ' sameEl=' + s.sameEl;
+  }
+  function force() {
+    var v = pick();
+    var file = mode === 'talking' ? TALK : IDLE;
+    document.querySelectorAll('video').forEach(function (x) {
+      x.style.opacity = x === v ? '1' : '0';
+      if (x !== v) { try { x.pause(); } catch (e) {} }
+    });
+    v.muted = true; v.loop = true; v.playsInline = true;
+    v.style.opacity = '1'; v.style.zIndex = '5';
+    if (!v.src || v.src.indexOf(file) === -1) {
+      v.src = base + file; v.load();
+    }
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    window.__mayaTalkState = { mode: mode, src: v.currentSrc || v.src,
+      paused: v.paused, opacity: v.style.opacity, sameEl: true };
+    document.documentElement.dataset.mayaTalk = mode;
+    badge();
+    try {
+      var fr = window.parent.document.getElementById('frame');
+      if (fr) { fr.style.borderRadius = '24px'; fr.style.borderColor = 'transparent';
+        fr.style.webkitMaskImage =
+          'radial-gradient(ellipse 96% 96% at 50% 50%,#000 72%,transparent 99%)';
+        fr.style.maskImage = fr.style.webkitMaskImage; }
+    } catch (e) {}
+  }
+  window.mayaForceTalk = function (on) {
+    mode = on ? 'talking' : 'idle'; force();
+    clearInterval(timer); timer = setInterval(force, 150);
+    if (!on) setTimeout(function () {
+      if (mode === 'idle') { clearInterval(timer); timer = null; force(); }
+    }, 4000);
+  };
+  var prevAnim = window.mayaAnim;
+  window.mayaAnim = function (state) {
+    if (state === 'talking') return window.mayaForceTalk(true);
+    if (state === 'idle') return window.mayaForceTalk(false);
+    if (state === 'thinking' && mode === 'talking')
+      return window.mayaForceTalk(false);
+    if (prevAnim) prevAnim(state);
+  };
+  if (test && !window.__mayaTalkTest12) {
+    window.__mayaTalkTest12 = true;
+    setTimeout(function () {
+      var done = false;
+      function finish() { if (!done) { done = true; window.mayaForceTalk(false); } }
+      window.mayaForceTalk(true);
+      try {
+        var u = new SpeechSynthesisUtterance(
+          'Hello, this is Maya talking. Watch the avatar while I speak, ' +
+          'then it should return to idle when I finish.');
+        u.onstart = function () { window.mayaForceTalk(true); };
+        u.onend = finish; u.onerror = finish;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+      setTimeout(finish, 9000);
+    }, 1000);
+  }
+})();
