@@ -39,3 +39,31 @@ def.onclick=function(){speak({text:t.value});};
   document.addEventListener('touchstart',prime,true);
 })();
 </script>
+<script>
+(function(){
+  var cached=null,cachedKey='';
+  var origSpeak=speak;
+  speak=function(payload){
+    var key=JSON.stringify(payload);
+    if(cached&&cachedKey===key){
+      audio.src=cached;audio.muted=false;
+      audio.onplay=function(){maya.src='anim/talking.webp';log.textContent='Playing '+payload.voice;};
+      audio.onended=audio.onerror=function(){maya.src='anim/listening.webp';log.textContent='Done '+payload.voice;};
+      var p=audio.play();if(p&&p.catch)p.catch(function(e){log.textContent='Play error: '+e.name+' '+e.message;});
+      return;
+    }
+    log.textContent='Loading voice...';
+    fetch('https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:key})
+      .then(function(r){log.textContent='Voice status '+r.status;return r.blob();})
+      .then(function(b){cached=URL.createObjectURL(b);cachedKey=key;
+        audio.src=cached;audio.muted=false;
+        audio.onplay=function(){maya.src='anim/talking.webp';log.textContent='Playing '+payload.voice;};
+        audio.onended=audio.onerror=function(){maya.src='anim/listening.webp';log.textContent='Done '+payload.voice;};
+        return audio.play();})
+      .catch(function(e){
+        if(cached&&cachedKey===key)log.textContent='Voice ready. Tap '+payload.voice+' again to hear Maya.';
+        else log.textContent='Error: '+e.name+' '+e.message;
+      });
+  };
+})();
+</script>
