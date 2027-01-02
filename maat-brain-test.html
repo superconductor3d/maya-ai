@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAAT Brain — Test Copy</title><style>body{margin:0;background:#07050f;color:#f5e9c9;font-family:system-ui,sans-serif}main{max-width:860px;margin:auto;padding:24px}h1{color:#ffd76a}.card{background:#14102a;border:1px solid #3a2f6b;border-radius:16px;padding:18px;margin:16px 0}.glyphs{font-size:30px;line-height:1.7;word-break:break-all}button{background:#ffd76a;border:0;border-radius:10px;padding:12px 18px;font-weight:700}input{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #554a8a;background:#0b0820;color:#fff;margin:10px 0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #332a5e;padding:8px;text-align:left}.muted{color:#b9aed8}</style></head><body><main><h1>𓂀 MAAT All-Glyph Brain</h1><p><b>Test copy only.</b> Unlinked from live Maya. Live Maya untouched until phone passes talking/speed.</p><div class="card"><h2>Teacher → Student distillation</h2><p class="muted">Maya teacher lessons are distilled into glyph-only internal patterns. The brain stores glyph sequences and weights — no English inside. Translation happens only at the edge, for display.</p><button id="train">Run loop / double training</button><div id="metrics"></div></div><div class="card"><h2>Ask the glyph brain</h2><input id="q" value="Is the Earth flat?" aria-label="Claim or question"><button id="ask">Answer in glyphs</button><p class="glyphs" id="glyphOut"></p><p id="transOut"></p></div><div class="card"><h2>Internal glyph memory (sample)</h2><p class="glyphs" id="memory"></p></div></main><script>
+'use strict';
+// Maya teacher lessons distilled from existing Maya curriculum themes:
+// truth/verdict discipline, mad-simple mechanisms, vortex math, science.
+var TEACHER=[
+['earth is round sphere evidence','proven','Earth is a sphere; evidence converges.'],
+['earth is flat disc','false','Earth is not flat.'],
+['water boils at 100 celsius sea level','proven','Water boils at 100°C at sea level.'],
+['moon landing happened evidence','proven','Apollo landings are documented and evidenced.'],
+['vaccines cause autism study','false','Large studies find no causal link.'],
+['gravity pulls objects earth','proven','Gravity attracts mass.'],
+['perpetual motion machine free energy','false','It violates thermodynamics.'],
+['digital root nine pattern vortex math','proven','Digital roots cycle as arithmetic.'],
+['vortex math proves universe secret','unproven','Pattern is real; cosmic claim is unproven.'],
+['ancient aliens built pyramids evidence','unproven','No conclusive evidence.'],
+['humans built pyramids evidence','proven','Archaeology shows human construction.'],
+['sun rises east','proven','Sun rises in the east.'],
+['light speed fastest known','proven','Nothing known exceeds light speed.'],
+['astrology predicts personality evidence','false','Controlled tests fail.'],
+['crystals heal disease evidence','unproven','No reliable clinical evidence.'],
+['exercise improves health evidence','proven','Strong evidence supports exercise.'],
+['earth orbits sun','proven','Earth orbits the Sun.'],
+['sun orbits earth','false','Earth orbits the Sun, not reverse.'],
+['claim needs evidence source check','proven','Claims need checked evidence.'],
+['screenshot proves claim alone','unproven','A screenshot alone is weak evidence.'],
+['water is wet','proven','Water wets surfaces.'],
+['fire needs oxygen','proven','Combustion needs an oxidizer.'],
+['humans need sleep','proven','Sleep is required for health.'],
+['telepathy proven science','unproven','No reliable proof.'],
+['magnets attract iron','proven','Magnets attract ferromagnetic iron.'],
+['magnets cure all pain','false','No evidence for universal cure.'],
+['numbers repeat pattern arithmetic','proven','Arithmetic patterns repeat.'],
+['pattern alone proves intention','unproven','Pattern alone does not prove intention.'],
+['evolution evidence fossils dna','proven','Fossils and DNA support evolution.'],
+['species never change','false','Species change over generations.'],
+['sky appears blue scattering','proven','Rayleigh scattering makes sky blue.'],
+['moon causes tides gravity','proven','Lunar gravity drives tides.'],
+['full moon makes people crazy evidence','false','Studies find no strong effect.'],
+['honest verdict refuse unknown','proven','Refusing unknown is honest.'],
+['guess answer without evidence','false','Guessing without evidence is dishonest.'],
+['maat balance truth feather','proven','Maat symbolizes truth and balance.']];
+var HELDOUT=[
+['is earth flat','false'],['does gravity pull objects','proven'],['can perpetual motion give free energy','false'],['did ancient aliens build pyramids','unproven'],['does exercise improve health','proven'],['does sun orbit earth','false'],['is astrology proven','false'],['do magnets attract iron','proven'],['does pattern prove intention','unproven'],['is telepathy proven','unproven'],['does moon cause tides','proven'],['should unknown claim be refused','proven']];
+var GLYPHS='𓂀𓆣𓅓𓇋𓏏𓊵𓋹𓍿𓎟𓏙𓊹𓇯𓅃𓆑𓂋𓏏𓊪𓅱𓎡𓏭𓍯𓊗𓇳𓆯𓅠𓂝𓏤𓊨𓋴𓍺𓎛𓏚𓊖𓇼𓅭𓆖𓂧𓏴𓊵𓋹';
+var VERDICTS=['proven','false','unproven'];
+var VGLYPH={proven:'𓋹',false:'𓏴',unproven:'𓂀'};
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function glyphWord(w){var h=hash(w),out='';for(var i=0;i<3;i++){out+=GLYPHS[(h>>(i*7))%GLYPHS.length]}return out}
+function encode(text){return text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(glyphWord).join(' ')}
+function features(glyphs){var p=glyphs.split(' '),f=[];p.forEach(function(g){f.push(g)});for(var i=0;i<p.length-1;i++)f.push(p[i]+p[i+1]);return f}
+var W={};VERDICTS.forEach(function(v){W[v]={}});
+function predict(glyphs){var f=features(glyphs),best=null,scores={};VERDICTS.forEach(function(v){var s=0;f.forEach(function(x){s+=W[v][x]||0});scores[v]=s;if(!best||s>scores[best])best=v});var sorted=Object.values(scores).sort(function(a,b){return b-a});return{verdict:best,margin:sorted[0]-sorted[1],scores:scores}}
+function learn(glyphs,label,weight){var p=predict(glyphs);if(p.verdict===label)return true;features(glyphs).forEach(function(x){W[label][x]=(W[label][x]||0)+weight;W[p.verdict][x]=(W[p.verdict][x]||0)-weight});return false}
+function evaluate(set){var ok=0;set.forEach(function(r){if(predict(encode(r[0])).verdict===r[1])ok++});return ok+'/'+set.length+' ('+Math.round(100*ok/set.length)+'%)'}
+var distilled=TEACHER.map(function(r){return{glyphs:encode(r[0]),label:r[1],translation:r[2]}});
+document.getElementById('memory').textContent=distilled.slice(0,6).map(function(r){return r.glyphs+' '+VGLYPH[r.label]}).join('  ·  ');
+function train(){VERDICTS.forEach(function(v){W[v]={}});var rows='';
+// Loop / double training: two loops; second loop doubles weight on teacher corrections.
+for(var loop=1;loop<=2;loop++){var errors=0;distilled.forEach(function(r){if(!learn(r.glyphs,r.label,loop===1?1:2))errors++});
+// Double pass inside each loop: student answers, teacher corrects again.
+distilled.forEach(function(r){if(!learn(r.glyphs,r.label,2))errors++});
+rows+='<tr><td>Loop '+loop+' (double pass)</td><td>'+errors+'</td><td>'+evaluate(TEACHER)+'</td><td>'+evaluate(HELDOUT)+'</td></tr>'}
+document.getElementById('metrics').innerHTML='<table><tr><th>Training</th><th>Corrections</th><th>Teacher lessons</th><th>Held-out</th></tr>'+rows+'</table><p class="muted">Held-out claims were not trained on. Internal patterns: '+distilled.length+' glyph lessons.</p>'}
+document.getElementById('train').onclick=train;train();
+document.getElementById('ask').onclick=function(){var q=document.getElementById('q').value,g=encode(q),p=predict(g);var refuse=p.margin<1;var answerGlyphs=g+' '+ (refuse?'𓂀':VGLYPH[p.verdict]);document.getElementById('glyphOut').textContent=answerGlyphs;document.getElementById('transOut').textContent=refuse?'Translation: I refuse — evidence is too weak inside the glyph brain. Ask with a clearer claim.':'Translation: Verdict — '+p.verdict.toUpperCase()+'. Margin '+p.margin+'. Maat weighs the claim against distilled Maya lessons; check evidence before trusting any claim.'};
+document.getElementById('ask').click();
+</script></body></html>
