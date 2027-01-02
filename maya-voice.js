@@ -157,3 +157,19 @@ document.addEventListener('pointerdown',start,true);
 document.addEventListener('keydown',start,true);
 document.addEventListener('touchstart',start,true);
 })();
+/* v3: send only {text} to maya-voice so the backend uses its designed
+   Southern Maya voice first and Southern Coral as fallback. Sending
+   voice:'coral' bypassed that route and generation was very slow. */
+(function(){
+  var origFetch=window.fetch;
+  window.fetch=function(input,init){
+    try{
+      var url=typeof input==='string'?input:(input&&input.url)||'';
+      if(url.indexOf('/functions/v1/maya-voice')>-1&&init&&init.body){
+        var body=JSON.parse(init.body);
+        if(body&&body.voice){delete body.voice;init=Object.assign({},init,{body:JSON.stringify(body)});}
+      }
+    }catch(e){}
+    return origFetch.call(this,input,init);
+  };
+})();
