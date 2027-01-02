@@ -91,3 +91,9 @@ setInterval(apply,100);
 function wrap(w){try{if(!w||!w.mayaAnim||w.mayaAnim.__talkWrap)return;var orig=w.mayaAnim;var fn=function(state){if(state==='talking'){on=true;apply();}else{on=false;var i=img();if(i)i.style.display='none';}return orig.apply(this,arguments);};fn.__talkWrap=1;w.mayaAnim=fn;}catch(e){}}
 setInterval(function(){wrap(window);var f=document.getElementById('morning');try{if(f)wrap(f.contentWindow);}catch(e){}},500);})();
 </script>
+<script>/* Swap to talking.webp at speak() start; back to listening/thinking at end. */
+(function(){var on=false,until=0;function apply(){var i=window.mayaTalking&&window.mayaTalking.img;if(i&&on)i.style.display='block';}
+setInterval(function(){if(on&&Date.now()>until){on=false;var i=window.mayaTalking&&window.mayaTalking.img;if(i)i.style.display='none';}apply();},100);
+function wrap(w){try{if(!w||typeof w.speak!=='function'||w.speak.__talkWrap)return;var orig=w.speak;var fn=function(text){on=true;until=Date.now()+Math.max(4000,String(text||'').length*130+2000);apply();return orig.apply(this,arguments);};fn.__talkWrap=1;w.speak=fn;}catch(e){}}
+setInterval(function(){wrap(window);var f=document.getElementById('morning');try{if(f)wrap(f.contentWindow);}catch(e){}},500);})();
+</script>
