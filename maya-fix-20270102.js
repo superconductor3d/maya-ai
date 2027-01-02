@@ -80,3 +80,9 @@ if(!topic)return false;topic=topic.replace(/\b\w/g,function(c){return c.toUpperC
 location.href=PAGES[m[1]]+'?topic='+encodeURIComponent(topic);return true;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&/send/i.test(b.textContent||b.getAttribute('aria-label')||'')){if(route()){e.preventDefault();e.stopPropagation();}}},true);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]')){if(route()){e.preventDefault();e.stopPropagation();}}},true);})();
+/* Send arrow also triggers ask-chat builds. */
+(function(){var PAGES={lesson:'lesson.html',game:'game.html',quiz:'quiz.html',flashcards:'flashcards.html',flashcard:'flashcards.html',battle:'battle.html'};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var label=(b.textContent||'')+' '+(b.getAttribute('aria-label')||'');if(label.indexOf('➤')<0&&!/send/i.test(label))return;
+var inp=document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]');if(!inp)return;var text=(inp.value||'').trim();var m=text.toLowerCase().match(/\b(lesson|game|quiz|flashcards?|battle)\b/);if(!m)return;
+var topic=text.replace(/\b(lesson|game|quiz|flashcards?|battle|teach|learn|build|make|create|give|show|me|a|an|the|please|about|on|for)\b/gi,' ').replace(/[^a-zA-ZÀ-ÿ' -]/g,' ').replace(/\s+/g,' ').trim();if(!topic)return;
+topic=topic.replace(/\b\w/g,function(c){return c.toUpperCase();});e.preventDefault();e.stopPropagation();location.href=PAGES[m[1]]+'?topic='+encodeURIComponent(topic);},true);})();
