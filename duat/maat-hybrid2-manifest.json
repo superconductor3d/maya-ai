@@ -1,0 +1,993 @@
+{
+ "magic": "MAAT-HYBRID2-1",
+ "company": "Superconductor 3D LLC",
+ "keeper": 9,
+ "files": 144,
+ "exactFiles": 144,
+ "originalBytes": 1893507,
+ "plainBytes": 1907412,
+ "mode": "cm",
+ "headerBytes": 472,
+ "bundleBytes": 502096,
+ "bitsPerByte": 2.106,
+ "savedVsOriginalPct": 73.48,
+ "hybridBundleBytes": 698808,
+ "savedVsHybridPct": 28.15,
+ "candidates": [
+  {
+   "name": "context-mixing direct",
+   "bytes": 501624
+  },
+  {
+   "name": "grammar structure+delta via context-mixing",
+   "bytes": 597207
+  }
+ ],
+ "directCmBytes": 501624,
+ "grammarInfo": {
+  "rules": 144941,
+  "structureBytes": 752878,
+  "deltaBytes": 262635,
+  "structureCmBytes": 440314,
+  "deltaCmBytes": 156877
+ },
+ "dedup": {
+  "chunkSize": 4096,
+  "chunks": 466,
+  "uniqueChunks": 466,
+  "dupRefs": 0,
+  "uniqueBytes": 1907412,
+  "savedBytes": 0,
+  "keeper": 9
+ },
+ "dedupCandidateBytes": null,
+ "bpe": {
+  "merges": 128,
+  "tokens": 1212584,
+  "varintBytes": 1665453,
+  "cmBytes": 559538,
+  "chosen": false,
+  "note": "measured candidate, larger than context-mixing direct on this data"
+ },
+ "versionDelta": {
+  "deltaBytes": 453658,
+  "streamBytes": 1703997,
+  "chunks": 466,
+  "refs": 50,
+  "newChunks": 416,
+  "reusedBytes": 204800,
+  "exact": true,
+  "note": "next generation (lang.js +1 line) vs previous: changed chunks only"
+ },
+ "tokenPredictor": {
+  "heldOutTokens": 124323,
+  "correct": 48416,
+  "accuracyPct": 38.94,
+  "markovAccuracyPct": 25.47,
+  "bitsPerToken": 4.045,
+  "trainFiles": 99,
+  "heldOutFiles": 24,
+  "label": "context-mixing token predictor (order1/2/3 + class), held-out, not a deep network",
+  "verdict": "documented",
+  "keeper": 9
+ },
+ "models": [
+  "order0",
+  "order1",
+  "order2",
+  "order3",
+  "order4",
+  "sparse",
+  "word",
+  "prevWord",
+  "line",
+  "fileType",
+  "match"
+ ],
+ "weightsK0": [
+  "order0:5055.99",
+  "order1:4967",
+  "order2:4360.61",
+  "order3:3251.32",
+  "order4:2368.4",
+  "sparse:3859.3",
+  "word:3685.39",
+  "prevWord:1266.04",
+  "line:1566.47",
+  "fileType:4855.04",
+  "match:1143.61"
+ ],
+ "encodeMs": 14907,
+ "decodeMs": 8939,
+ "encodeMBs": 0.12,
+ "decodeMBs": 0.2,
+ "implementation": "JS context mixing + C native/WASM hot core (byte-identical, verified) + parallel workers",
+ "doubling": {
+  "rounds": 10,
+  "virtualBytes": "514146304",
+  "storedBytes": 502096,
+  "programRefStorageSymbols": 59,
+  "expansionCap": 1048576
+ },
+ "quine": {
+  "seed": "(function(){var s=\"(function(){var s=Q;return s.replace('Q',JSON.stringify(s))})()\";return s.replace('Q',JSON.stringify(s))})()",
+  "seedSymbols": 127,
+  "regeneratesSelf": true,
+  "verdict": "documented",
+  "keeper": 9
+ },
+ "holographic": {
+  "fragments": 9,
+  "fragBytes": 55789,
+  "recoverDropped4": true
+ },
+ "corruptRefused": true,
+ "perFile": [
+  {
+   "name": "binary-quantum-test.js",
+   "bytes": 4929,
+   "sha256": "f1ddcc58766dff522f1d2ebe3a638e4dd66ebd6edf29e768698a8c4bdda225ec",
+   "exact": true
+  },
+  {
+   "name": "chain-panel.html",
+   "bytes": 9983,
+   "sha256": "f1c2fed5409fa67fd908d46c178d839fd31b84e752c3de4c37eaa8d224b73b5a",
+   "exact": true
+  },
+  {
+   "name": "density-test.js",
+   "bytes": 5929,
+   "sha256": "da088d47073c3bb0c3f9fe569d8815095b34452d1f3664bd7c5ea6fafe278f9b",
+   "exact": true
+  },
+  {
+   "name": "examples/maat-circuit-demo.maat.pkg",
+   "bytes": 968,
+   "sha256": "b6a85a7327bc823702d528d737a6f3f55c209d6be6e3d185ac1f045b73beb155",
+   "exact": true
+  },
+  {
+   "name": "examples/maat-math-tools.maat.pkg",
+   "bytes": 1045,
+   "sha256": "886a7b0fdfe5f095bde4c5cebf2b07401c010f6b918887019948c70dbb35f3e2",
+   "exact": true
+  },
+  {
+   "name": "ffi-panel.html",
+   "bytes": 12528,
+   "sha256": "d212d0973efe1f14a268cb4d91a509b6e31251ee5ebfda8fd7096ff2e9dcb710",
+   "exact": true
+  },
+  {
+   "name": "first-ai/eliza-original/LICENSE-CC0-NOTE.md",
+   "bytes": 726,
+   "sha256": "5aebca77a73de7a7f9d2931ebb1d3d32d111e3674c20844f9edf5f8e24fd8d6f",
+   "exact": true
+  },
+  {
+   "name": "first-ai/eliza-original/PROVENANCE.md",
+   "bytes": 1609,
+   "sha256": "a05d8bdedf6b91fedbd3478ee132e1c7024246c6a496e7fa3d6145d3277bf314",
+   "exact": true
+  },
+  {
+   "name": "first-ai/logic-theorist/PROVENANCE.md",
+   "bytes": 1187,
+   "sha256": "f9d5d50ebdad7724de35f775b8019ea16e82ddeeb5e293e38817f8f2787c68ea",
+   "exact": true
+  },
+  {
+   "name": "first-ai/manchester-baby/PROGRAM.md",
+   "bytes": 2552,
+   "sha256": "1de4a3c0b99b671dbfc4b9d1657d65788e18ad8d5a3fb1d012440d47ccbe5e96",
+   "exact": true
+  },
+  {
+   "name": "gate-one-test.js",
+   "bytes": 14229,
+   "sha256": "5eaa23adf3b47c7ed5e9fc1bb76ec3effd40c79f6325a6df307ee2c777fd02d1",
+   "exact": true
+  },
+  {
+   "name": "gate-one.js",
+   "bytes": 33362,
+   "sha256": "07eae7b35ecc7baf880c5233dabc9147462015c9c791f3fa11ad30ab7d584d28",
+   "exact": true
+  },
+  {
+   "name": "gate-panel.html",
+   "bytes": 16432,
+   "sha256": "fbb768953b65f7e99227a0ded4e329a4a0c921b7d313c48bd7950d64b33b3879",
+   "exact": true
+  },
+  {
+   "name": "lang.js",
+   "bytes": 103190,
+   "sha256": "6e32a1609382e0c3bf43926988ae53655f48cddfe45aa6e6a45258ab6d889d05",
+   "exact": true
+  },
+  {
+   "name": "learn-panel.html",
+   "bytes": 10646,
+   "sha256": "ce1f1ec680316c2bc7f9a93415441b000154329f62d830d598303de67180ac78",
+   "exact": true
+  },
+  {
+   "name": "maat-anomaly-test.js",
+   "bytes": 7192,
+   "sha256": "e17059605ae4cf153642fad05cf71bbb6a4f94f3580b96cb61db92530a5a47ad",
+   "exact": true
+  },
+  {
+   "name": "maat-anomaly.js",
+   "bytes": 23317,
+   "sha256": "76c832b9609474507c176343be6aac663bfc1b38a35ce578021f24eb5baffe25",
+   "exact": true
+  },
+  {
+   "name": "maat-audio-test.js",
+   "bytes": 4055,
+   "sha256": "9f16241b4659c52b41a7168c574266b254c0fb21d7414deb106b586ae6c2b78e",
+   "exact": true
+  },
+  {
+   "name": "maat-audio.js",
+   "bytes": 11884,
+   "sha256": "20117cb43e74f8233e34eeff3d6356aef587161ce43181c44859fdb595cebd79",
+   "exact": true
+  },
+  {
+   "name": "maat-autorun-test.js",
+   "bytes": 12154,
+   "sha256": "ad2a1856ae68c91e68e5e54ef107ba616d6b5cb0759278eca65ab86947724676",
+   "exact": true
+  },
+  {
+   "name": "maat-autorun.js",
+   "bytes": 20821,
+   "sha256": "b6e9c1512303074db26b40e80a3e6f65b91e555c61526a49edd1bcb7a7c096dc",
+   "exact": true
+  },
+  {
+   "name": "maat-backend-control-test.js",
+   "bytes": 6018,
+   "sha256": "5addc0f56ede0d93034360341c89d4e889fd4cb10b9fa7d1e25d4c19371c5b22",
+   "exact": true
+  },
+  {
+   "name": "maat-backend-endpoint-test.js",
+   "bytes": 4071,
+   "sha256": "1390d5e2e652cdc329190ed186c8a6bd11158c5ab9f477b16284f438ff1dc203",
+   "exact": true
+  },
+  {
+   "name": "maat-backend-server.js",
+   "bytes": 6026,
+   "sha256": "63f92a58310442c41765b190cf6e6deb58f72dd8de2e2bda80c088d30018a7a8",
+   "exact": true
+  },
+  {
+   "name": "maat-backend-test.js",
+   "bytes": 6045,
+   "sha256": "d4b15d7ad10b8d3d08b080035a9367184fce5b4129b5802f66bfcfc8af8e64a0",
+   "exact": true
+  },
+  {
+   "name": "maat-backend.js",
+   "bytes": 39761,
+   "sha256": "1c7c27eb068386eec8330e544dc339849c24ae7cdf2f420b62a96b817d73d1ff",
+   "exact": true
+  },
+  {
+   "name": "maat-binary.js",
+   "bytes": 24138,
+   "sha256": "99dd7f683c02622f5b26b0bc7a05831e5bd8331a7040e715f5fc4c4ceb753f75",
+   "exact": true
+  },
+  {
+   "name": "maat-c-test.js",
+   "bytes": 2192,
+   "sha256": "3c7f06b624c62b987a508a50eaf3fa84e46f356d3053eb92e93316e347c3f114",
+   "exact": true
+  },
+  {
+   "name": "maat-c.js",
+   "bytes": 16358,
+   "sha256": "608d5e1560dff82c2ada5f7c6623b277770e6454d9505fa0e073291669d99243",
+   "exact": true
+  },
+  {
+   "name": "maat-chain-test.js",
+   "bytes": 14031,
+   "sha256": "a1bd18f2565e3112a4f0b2dac768924a8ae90c1e0c387bc603b43be8df4dbcf1",
+   "exact": true
+  },
+  {
+   "name": "maat-chain.js",
+   "bytes": 44945,
+   "sha256": "e8723574fdeeb719c3a2f8b41af2dcc1bfc1cb6c238f1190e1ea8f82f653fef9",
+   "exact": true
+  },
+  {
+   "name": "maat-cm-tables.h",
+   "bytes": 35012,
+   "sha256": "8d1557f1ef8ad980f461daae8b9b0a5744bce45a9edcdd67e0232db030dd7111",
+   "exact": true
+  },
+  {
+   "name": "maat-cm-worker.js",
+   "bytes": 1586,
+   "sha256": "cda9e0e22a374b0aad40299962a429cbaa45d955302600a7f45fe239ae9c0c69",
+   "exact": true
+  },
+  {
+   "name": "maat-cm.c",
+   "bytes": 10953,
+   "sha256": "5057b762f7eaa8cb0f5a27fbfb50a15087fbce65f9dc8658aa14995faca0d4e1",
+   "exact": true
+  },
+  {
+   "name": "maat-consciousness-test.js",
+   "bytes": 3275,
+   "sha256": "c9d26d7ab0f9c8105333d8e37bb4c50a57f109e73f1bc670620e7336fa97d368",
+   "exact": true
+  },
+  {
+   "name": "maat-consciousness.js",
+   "bytes": 21122,
+   "sha256": "efb06340f1dba42350b5fc0c89a84dfe49b6594bc6ce0a1777382ff25488f9eb",
+   "exact": true
+  },
+  {
+   "name": "maat-corpus-build.js",
+   "bytes": 14200,
+   "sha256": "1ffda5ad5cb4192bbdfa519569ba882ebfdb91b5391cd8f7f73d20cc773d7f9e",
+   "exact": true
+  },
+  {
+   "name": "maat-cosmos-evidence-test.js",
+   "bytes": 2488,
+   "sha256": "345dd92a6de020e96df09b7383e3573f93690839e3885f4b27447e3b86027cec",
+   "exact": true
+  },
+  {
+   "name": "maat-cosmos-evidence.js",
+   "bytes": 53703,
+   "sha256": "d2e77aebf2a6b5ba52349eb7e4b6ba112f25e6cd597c32be59ee778eaf98b218",
+   "exact": true
+  },
+  {
+   "name": "maat-doubler-test.js",
+   "bytes": 5676,
+   "sha256": "76ec4c41ac95c5c89df5600d656fb0d6b65c66b4a85da632420bf9f793b29b8c",
+   "exact": true
+  },
+  {
+   "name": "maat-doubler.js",
+   "bytes": 23412,
+   "sha256": "dd81b9aecfcbdbbe45777fe8adfc7c32875cbfe2a75c2caa73377450c730c154",
+   "exact": true
+  },
+  {
+   "name": "maat-doubling-test.js",
+   "bytes": 3072,
+   "sha256": "aa4c8d7d95e003c86995668b7b0b660a8970d0b246502cc98051e050ab35fca9",
+   "exact": true
+  },
+  {
+   "name": "maat-feed-test.js",
+   "bytes": 5106,
+   "sha256": "c9fbb55a6600ac52dec847d028c6f3179fcd38889baa8aa81bde73de472c805b",
+   "exact": true
+  },
+  {
+   "name": "maat-feed.js",
+   "bytes": 8753,
+   "sha256": "e84dd47203f03c362ac1d23b8f4853823a7f5d0c9272be421a08a537d3089d81",
+   "exact": true
+  },
+  {
+   "name": "maat-ffi-test.js",
+   "bytes": 13724,
+   "sha256": "23bad706919040ca9af93e40594e1ce460d1fa09fe8209f8ed599cd629164f57",
+   "exact": true
+  },
+  {
+   "name": "maat-ffi.c",
+   "bytes": 27050,
+   "sha256": "4b06a71db85e11747c472fcc6030e218b5977d15ff8d603875530e24febe722c",
+   "exact": true
+  },
+  {
+   "name": "maat-ffi.h",
+   "bytes": 6481,
+   "sha256": "48291260fa9ecfc6c008661d16a88c890f81764a3bb3f4450d1984bd7dbdb1f1",
+   "exact": true
+  },
+  {
+   "name": "maat-ffi.js",
+   "bytes": 30303,
+   "sha256": "e205e12e3446a910b858a1129135be9e3c76fc1a55f697712bc89f343f206256",
+   "exact": true
+  },
+  {
+   "name": "maat-first-ai-test.js",
+   "bytes": 5856,
+   "sha256": "c4c9a61216a009556bfb558e285d7b60b00ab35c6a961bfab8d96aa18d4e2866",
+   "exact": true
+  },
+  {
+   "name": "maat-first-ai.js",
+   "bytes": 26999,
+   "sha256": "b7cb769cc4154335db5b91ebb1e57a4548413be021becd141f3ab84aff616600",
+   "exact": true
+  },
+  {
+   "name": "maat-first-stack-test.js",
+   "bytes": 4172,
+   "sha256": "a1b828f7e40b7b51537dd75252941cb9472c1c7612ca0caa604b1df4362d77f3",
+   "exact": true
+  },
+  {
+   "name": "maat-first-stack.js",
+   "bytes": 16214,
+   "sha256": "aaf5c279d1612ae292868343d2bbee28ea69233c5837933452be177c8cb15654",
+   "exact": true
+  },
+  {
+   "name": "maat-forum-loop-test.js",
+   "bytes": 4609,
+   "sha256": "371e07b284e3b77eb3dce123def2823ea3df572b93b345feeb1a4b8b699a3c38",
+   "exact": true
+  },
+  {
+   "name": "maat-forum-loop.js",
+   "bytes": 14572,
+   "sha256": "bf8d3ea5cf5f1b14c53069db031366a508766237e9de9c3a8ade53351db953bd",
+   "exact": true
+  },
+  {
+   "name": "maat-fuzz-test.js",
+   "bytes": 47263,
+   "sha256": "e84d89db28767a3caa90888b4311c3cc669c59a17715a793cb3d0493cc00716e",
+   "exact": true
+  },
+  {
+   "name": "maat-gerb-database-test.js",
+   "bytes": 1978,
+   "sha256": "92cab12a2985c7a73d5433c62784fc0b7debb91691b38c72feaffd372315dfa3",
+   "exact": true
+  },
+  {
+   "name": "maat-gerb-database.js",
+   "bytes": 11471,
+   "sha256": "c621b7cfc1e6a992a2730f4bd30e52ddb0f44ce2c005264f0a56d171c6e2895b",
+   "exact": true
+  },
+  {
+   "name": "maat-glyph-trainer.js",
+   "bytes": 15664,
+   "sha256": "ed54d75f105ad8861763f2fd9795b4ed1e8e283992bcaf7fd4f1a37ac8753c29",
+   "exact": true
+  },
+  {
+   "name": "maat-glyph-training-run.js",
+   "bytes": 2147,
+   "sha256": "025e41902ca358ccbc0fabbaeb4ce3a56bc00f46b2c9abee898ad83d7e3d742c",
+   "exact": true
+  },
+  {
+   "name": "maat-glyph-training-test.js",
+   "bytes": 3001,
+   "sha256": "57f557b1bcfe1b8a5b32c7a054f248e207326187fabb3691ea3b5031df3fd9af",
+   "exact": true
+  },
+  {
+   "name": "maat-glyphbin-test.js",
+   "bytes": 5065,
+   "sha256": "00bf3a0242516bcd438b602ec09a14f7a0eaa5087396db975f8af879d5e8924b",
+   "exact": true
+  },
+  {
+   "name": "maat-glyphbin.js",
+   "bytes": 15038,
+   "sha256": "d943702c445e8db160c96d22d3acc20d5830a196511daaedfcec3d270f9006ba",
+   "exact": true
+  },
+  {
+   "name": "maat-grusch-files-test.js",
+   "bytes": 2190,
+   "sha256": "ca845f88f56f6b3df886b75f2df0c75b761ae4b5e0540af0aea5410150f8f690",
+   "exact": true
+  },
+  {
+   "name": "maat-grusch-files.js",
+   "bytes": 14364,
+   "sha256": "eb98e0c77ce845f4a223c8ca760bfcd878e328069523813fc17e6a873234e357",
+   "exact": true
+  },
+  {
+   "name": "maat-learn-test.js",
+   "bytes": 17915,
+   "sha256": "5b94e78bf3678f89680183d6ebd842698be4d496e41beb6666fd753087558a5f",
+   "exact": true
+  },
+  {
+   "name": "maat-learn.js",
+   "bytes": 64424,
+   "sha256": "555cd79a0118c2b38890d3d3c496d5cb65e20b93202f201d039887472b630b85",
+   "exact": true
+  },
+  {
+   "name": "maat-live-context-test.js",
+   "bytes": 4941,
+   "sha256": "b50cf578437c868013f90d934341b396020931fdcee14209f8e07af770d442e6",
+   "exact": true
+  },
+  {
+   "name": "maat-live-context.js",
+   "bytes": 11574,
+   "sha256": "2a3ec287190967379113f52781316b582bd4a33838707ba28c14485ac6e23c74",
+   "exact": true
+  },
+  {
+   "name": "maat-live-test.js",
+   "bytes": 11600,
+   "sha256": "e81de0817ac3ea1deb93729bd4ea6674d4db9cc7a95e491973f06eca23f9643d",
+   "exact": true
+  },
+  {
+   "name": "maat-live.js",
+   "bytes": 25288,
+   "sha256": "111c8b2b104765a85c8cef9bedf2462520dd8a5572b68e9c84b92586d80a929a",
+   "exact": true
+  },
+  {
+   "name": "maat-maya-panel.html",
+   "bytes": 1871,
+   "sha256": "dbb876912892a547f66b182c662f2fd8fe19ac884990b96462fb869984c45bb4",
+   "exact": true
+  },
+  {
+   "name": "maat-maya-trainer.js",
+   "bytes": 15492,
+   "sha256": "af33ade1b831dc29988d0a9a6940ce973d3d729a3f96d95ae99d0e2b5570e507",
+   "exact": true
+  },
+  {
+   "name": "maat-maya-training-run.js",
+   "bytes": 2304,
+   "sha256": "c118839fa645aef7fce994bc26a34942ffa50db46835b82ce64309cf9e1e4ec1",
+   "exact": true
+  },
+  {
+   "name": "maat-maya-training-test.js",
+   "bytes": 3065,
+   "sha256": "3f373584e9adff28d1073a78f3da2d2441b366cde3ee179bf3dc96b35c6a64a7",
+   "exact": true
+  },
+  {
+   "name": "maat-nara-uap-test.js",
+   "bytes": 1551,
+   "sha256": "b3a57075f8752c3498d5fe9d2ff01f4708c6fae53d6fa640721cce21374c4861",
+   "exact": true
+  },
+  {
+   "name": "maat-nara-uap.js",
+   "bytes": 7215,
+   "sha256": "6294cb434148a9ee42973843ee6131431d858de9ac588094df6fa61bdb39c6ba",
+   "exact": true
+  },
+  {
+   "name": "maat-nasa-sounds-test.js",
+   "bytes": 7214,
+   "sha256": "4d6f9569bc3c7a04a13e592864523796e9060fd88e2542ccce1fa742e3690075",
+   "exact": true
+  },
+  {
+   "name": "maat-nasa-sounds.js",
+   "bytes": 46180,
+   "sha256": "ff2b5c7f703bd069fa8996cf12817ba65b96e7a50ed99099ee44baa5c8b4f104",
+   "exact": true
+  },
+  {
+   "name": "maat-native.js",
+   "bytes": 2993,
+   "sha256": "49a01e226a57f015ce91b9f4f2ac91e39584f6d65331d520bb4576e17eeeda86",
+   "exact": true
+  },
+  {
+   "name": "maat-one-system-test.js",
+   "bytes": 3385,
+   "sha256": "a5b65dcb8f256fad90b2e2092b16181f8ac59b1b13d32e9a05fa62370bffe0c0",
+   "exact": true
+  },
+  {
+   "name": "maat-one-system.js",
+   "bytes": 16501,
+   "sha256": "9c96c7a9ff167c522674067cb5588edde38bc271389905722e9f41484a9888cb",
+   "exact": true
+  },
+  {
+   "name": "maat-pantheon-gist-test.js",
+   "bytes": 1889,
+   "sha256": "f128da7c0f4ec7ca92ece7291d6251f8d11ca87f5d06c27199d6c37ebfc03023",
+   "exact": true
+  },
+  {
+   "name": "maat-pantheon-gist.js",
+   "bytes": 12821,
+   "sha256": "11c5d6869ad550d181c0f414537cbbbafaddc822b3d9294da868fa3d09119e3e",
+   "exact": true
+  },
+  {
+   "name": "maat-quantum-sparse-test.js",
+   "bytes": 6589,
+   "sha256": "ee13a236c4d92a6a0bb39c96223687c32bb6d459756a19e4141501e657bea6e3",
+   "exact": true
+  },
+  {
+   "name": "maat-quantum-sparse.js",
+   "bytes": 20976,
+   "sha256": "e86a7f3f91a5918eea79bb2721dc4fd05f8ffbd152b4e3b1f9427bc1d0fe3504",
+   "exact": true
+  },
+  {
+   "name": "maat-quantum.js",
+   "bytes": 10366,
+   "sha256": "6149b1afbca3d065d38619a72d9c2fbb36e337ebe912054dd2624de4a9f6576f",
+   "exact": true
+  },
+  {
+   "name": "maat-quantum2-test.js",
+   "bytes": 3495,
+   "sha256": "8578cc47fea550beeb1d9625c2d3c325f5fd13bdb918a593c89cb0c578e5eeda",
+   "exact": true
+  },
+  {
+   "name": "maat-quantum2.js",
+   "bytes": 23106,
+   "sha256": "9a8a2efdce1afc9ba51fb1695cb0153165e6d906dc06c725c6ae5cac069f758b",
+   "exact": true
+  },
+  {
+   "name": "maat-referee-test.js",
+   "bytes": 7813,
+   "sha256": "dc3a6d0963e9dd05a71e98c0104a617269fd23e9247225fa3123742004bc8de9",
+   "exact": true
+  },
+  {
+   "name": "maat-referee.js",
+   "bytes": 26553,
+   "sha256": "574949c254af784d30fc039d5821c362b2494f3e9e19de385a10c7665dd45c46",
+   "exact": true
+  },
+  {
+   "name": "maat-relay-test.js",
+   "bytes": 4394,
+   "sha256": "9bd4cca37079ae4ea4149b390f5e7640167e6ea25a5242aaf37e4a0b9627b225",
+   "exact": true
+  },
+  {
+   "name": "maat-relay.js",
+   "bytes": 27589,
+   "sha256": "1b52cc503ad575f4d284303939ae5b99522cc1fdfdabd9c5442f9a207f4b3275",
+   "exact": true
+  },
+  {
+   "name": "maat-rexpaces-ufo-files-test.js",
+   "bytes": 1239,
+   "sha256": "c47ccc4ff2cd49de669a0498f45e6ae0926aa482e8e24916296747f3839f212d",
+   "exact": true
+  },
+  {
+   "name": "maat-rexpaces-ufo-files.js",
+   "bytes": 10532,
+   "sha256": "82470e833220f341bac1ec3bd2d671007ec06cc819a09204f471400a79cef6e7",
+   "exact": true
+  },
+  {
+   "name": "maat-roads-test.js",
+   "bytes": 2660,
+   "sha256": "1f4fabbeedec38e177f03a0b28f98b3d232f0b99e0d7738f6477e7fc78b2f877",
+   "exact": true
+  },
+  {
+   "name": "maat-seed-grammar-test.js",
+   "bytes": 3867,
+   "sha256": "2a627bdcf10c71f4b2f04a2bda284bc6534e3c91584d9150f85915fca337c265",
+   "exact": true
+  },
+  {
+   "name": "maat-seed-grammar.js",
+   "bytes": 15246,
+   "sha256": "aee8b023e0a1999d2413fe667b6c2ae0f4ea38da68cc80520d95bfc77a960512",
+   "exact": true
+  },
+  {
+   "name": "maat-self-encode-test.js",
+   "bytes": 3798,
+   "sha256": "705abb5b74783fc7ce2fc2c6d177564c13a41f253e6bd6705be2e56346c04ef8",
+   "exact": true
+  },
+  {
+   "name": "maat-self-encode.js",
+   "bytes": 11160,
+   "sha256": "92dbc488627e44a624f4747af703c4e25ebdc8f5159d6cc1e339663d56e77740",
+   "exact": true
+  },
+  {
+   "name": "maat-self-test.js",
+   "bytes": 14959,
+   "sha256": "aacb5ccb598fd098097be7c6fb61e5a52597e45716b055bb07280f280f5e462e",
+   "exact": true
+  },
+  {
+   "name": "maat-self.js",
+   "bytes": 39873,
+   "sha256": "0cdd38e138373515c1f810c003b9ef1040d7733505e8539aef217b993ca2231f",
+   "exact": true
+  },
+  {
+   "name": "maat-server-loop.js",
+   "bytes": 3925,
+   "sha256": "35762e0e26e3828ef4a899fc7eb0a7c4d25fb907180af515d65a376b6475cc03",
+   "exact": true
+  },
+  {
+   "name": "maat-sound-modeler-test.js",
+   "bytes": 4759,
+   "sha256": "810d26a1db04ca3891e87a955ec5026151e03b55e59666de2a475df64fa20262",
+   "exact": true
+  },
+  {
+   "name": "maat-sound-modeler.js",
+   "bytes": 6458,
+   "sha256": "01a3f83f7c5b318f20d511669600e62bc893bc5934899edb886a299404d7c7a8",
+   "exact": true
+  },
+  {
+   "name": "maat-speed-layer-test.js",
+   "bytes": 5939,
+   "sha256": "a39ed3dcaf24c3f066367245d5d4c3da94425d71ab70fb38619762d7243895fa",
+   "exact": true
+  },
+  {
+   "name": "maat-speed-test.js",
+   "bytes": 4365,
+   "sha256": "3aa480cfe5566261aef6368ea228a77bdfcce39dcd915e618eab631eaf9df287",
+   "exact": true
+  },
+  {
+   "name": "maat-speed.js",
+   "bytes": 20903,
+   "sha256": "033c3744524fa88c3c3c94609307fbb046f1bd5fdcd147b163e49dbb0f7c7a9c",
+   "exact": true
+  },
+  {
+   "name": "maat-stdlib.js",
+   "bytes": 48362,
+   "sha256": "fcc1819ba11ef323376abbe810aeacd29432569f1321c04083405b3baebe94cf",
+   "exact": true
+  },
+  {
+   "name": "MAAT-TARGET-SPEC.md",
+   "bytes": 8791,
+   "sha256": "a1b79598d8293521022900396127cc5ec65e6e5099ca095cfdd75a25b5911508",
+   "exact": true
+  },
+  {
+   "name": "MAAT-TARGET-SPEC.txt",
+   "bytes": 8663,
+   "sha256": "b00e67fd61115676788e9200e251c1967beb572a8971a7bc128341db7e62fe89",
+   "exact": true
+  },
+  {
+   "name": "maat-target-test.js",
+   "bytes": 9197,
+   "sha256": "c92543670fe897c4d0bd09c335f92c34bce6a77517545cc0c5ad97da9f8686c7",
+   "exact": true
+  },
+  {
+   "name": "maat-target.js",
+   "bytes": 40064,
+   "sha256": "079cc3f5a39fbdb00a632da50965b70ba0d76582b05a289d0cf24428b577d2ab",
+   "exact": true
+  },
+  {
+   "name": "maat-transmit-setup-test.js",
+   "bytes": 3135,
+   "sha256": "ce59801926dd0260d0d644372c8b42f7e44edaef400c99f794521609ccb8faf6",
+   "exact": true
+  },
+  {
+   "name": "maat-transmit-setup.js",
+   "bytes": 23767,
+   "sha256": "fd86e49d5f97149aca8bf1886caf5db6e319399e905ad7b64a043149441d5753",
+   "exact": true
+  },
+  {
+   "name": "maat-uap-release-01-test.js",
+   "bytes": 3060,
+   "sha256": "209fd86c3acae350af2fd1edbf909dc0b202c025352189de374068168d429949",
+   "exact": true
+  },
+  {
+   "name": "maat-uap-release-01.js",
+   "bytes": 12376,
+   "sha256": "f56a2cc8d0b39751ddc321708a688bb7ce0028b80ef06d7483302efce9d20504",
+   "exact": true
+  },
+  {
+   "name": "maat-ufo-video-test.js",
+   "bytes": 7149,
+   "sha256": "1ce8ec560f68143db0905e3943ba471cded84b0f91a1de3691de4d9a8b34a99b",
+   "exact": true
+  },
+  {
+   "name": "maat-ufo-video.js",
+   "bytes": 29155,
+   "sha256": "fe14ce5f52204656f62ecd240e0efa6d620e382cc23ce0060ac082a8d5751a36",
+   "exact": true
+  },
+  {
+   "name": "maat-verify-test.js",
+   "bytes": 13970,
+   "sha256": "20cea919ebba0fc0b96a586d5499b02380f473dc7b9ca3e3297563ba2496f4ee",
+   "exact": true
+  },
+  {
+   "name": "maat-wasm.js",
+   "bytes": 17916,
+   "sha256": "2a858a8a7185028e3829d1f9165b0ae97d3c803ae08d27d2e7dbb6c743e6b6dc",
+   "exact": true
+  },
+  {
+   "name": "maat-whistleblower-list-test.js",
+   "bytes": 2108,
+   "sha256": "7b768aa559823ba5dc3adf1db32b048943cc32d75631ee86d066db7d00f9e0d9",
+   "exact": true
+  },
+  {
+   "name": "maat-whistleblower-list.js",
+   "bytes": 12101,
+   "sha256": "62cd339e1714d3e73129ded6c1e9bffdd7fd6f48ba5883160658ea176875a594",
+   "exact": true
+  },
+  {
+   "name": "maat-workspace-test.js",
+   "bytes": 4609,
+   "sha256": "e4cb8098aab1656b633a2ad04d81f1476240ff662635ddb2ca6d0d857ff979d1",
+   "exact": true
+  },
+  {
+   "name": "maat-workspace.js",
+   "bytes": 14021,
+   "sha256": "8bd49652798cbb2692dee6e4f541a7e733f22026e2ee96a9e76058efe8888e34",
+   "exact": true
+  },
+  {
+   "name": "maat-wow-test.js",
+   "bytes": 3917,
+   "sha256": "1f1ddc309d0bedf93a22cd690d5fc3ff7964af840c29722dccc4e47385d999b0",
+   "exact": true
+  },
+  {
+   "name": "maat-wow.js",
+   "bytes": 10183,
+   "sha256": "666e11b021fa8e0fadc18de476c2493f68a39e3da4620bfd7ad514ee2ec2b844",
+   "exact": true
+  },
+  {
+   "name": "maat.c",
+   "bytes": 27767,
+   "sha256": "bd02352a8133ad7996248922b4142a9d5417adcc3199100bc6e9aeab10d85ce5",
+   "exact": true
+  },
+  {
+   "name": "maat.js",
+   "bytes": 5818,
+   "sha256": "605f740421574f008dbba212a9653a3bbaf7a549971fda26851e4907d30eee0e",
+   "exact": true
+  },
+  {
+   "name": "Makefile",
+   "bytes": 152,
+   "sha256": "3b1fa7073d8bb2f780aab03569a7210f6abcc30a111d362c425a467b55e532a3",
+   "exact": true
+  },
+  {
+   "name": "paper-panel.html",
+   "bytes": 4687,
+   "sha256": "0373a1d631595790d83d86bc3296d62b60b288dae5b95f64daba35b8379aca7c",
+   "exact": true
+  },
+  {
+   "name": "perf-test.js",
+   "bytes": 7920,
+   "sha256": "e122236eb19e1155cc983a9dc918f85f43dce8931cd02779296c3d85cead7486",
+   "exact": true
+  },
+  {
+   "name": "photon-core.js",
+   "bytes": 32798,
+   "sha256": "3a904a58e7ba26f3968607963b30a9bea45ce4d9f1af219723ef5627633591c6",
+   "exact": true
+  },
+  {
+   "name": "photon-test.js",
+   "bytes": 7622,
+   "sha256": "5b25ba7ec0b5adf14df0820934e999e8449e8e1e867ad47584fd36e80f3b4c91",
+   "exact": true
+  },
+  {
+   "name": "README.md",
+   "bytes": 3774,
+   "sha256": "5b293a8ebd00ee3664b409eac8449645a8e87d090f244b848156efee03662cc4",
+   "exact": true
+  },
+  {
+   "name": "rodin-core.js",
+   "bytes": 22091,
+   "sha256": "84ff906782eeeb1f87860705f02d734eba2b46608e8c776d023448ef56ffb69e",
+   "exact": true
+  },
+  {
+   "name": "rodin-test.js",
+   "bytes": 4652,
+   "sha256": "2fe67577a12345ce9950f7d3f50a247ad9eb094eda0349309634b3393742a01b",
+   "exact": true
+  },
+  {
+   "name": "rodin-wasm.c",
+   "bytes": 6586,
+   "sha256": "c1ccf604525b5505315a2f4720753a1c91de8411d551871c4013e67d1444be57",
+   "exact": true
+  },
+  {
+   "name": "rodin.c",
+   "bytes": 13735,
+   "sha256": "900cf31306820fdf84e80bf0e3755d042332e9dd72fadd7efa590a182cf445b0",
+   "exact": true
+  },
+  {
+   "name": "rodin.h",
+   "bytes": 3578,
+   "sha256": "e8da5eb58a9b8a1a37e89d577cec0445ff0ad4e650a4709cadb9a5446585f3cb",
+   "exact": true
+  },
+  {
+   "name": "seed.maat",
+   "bytes": 1355,
+   "sha256": "841e2848f4fcf12e9ab3d5eb76e89156deed60421fe08b2f90d82dd39e5ef7bf",
+   "exact": true
+  },
+  {
+   "name": "supabase/maat-backend-loop/index.ts",
+   "bytes": 7901,
+   "sha256": "0b4a0de8392e38886b0a156283d99aa48ae314a03b6a233322a7cfd9b1c3bfa4",
+   "exact": true
+  },
+  {
+   "name": "test.js",
+   "bytes": 5539,
+   "sha256": "d722da23fb27544b1ecfc3cc451078928dca683e4e0c1c029133eb64294f56d5",
+   "exact": true
+  },
+  {
+   "name": "schema:maat-backend-state.json",
+   "bytes": 7198,
+   "sha256": "687882646e5ad4e92e394cbbf10b58140264aefe9cc9c457c1ecfe110c8abd9e",
+   "exact": true
+  },
+  {
+   "name": "schema:maat-backend-control.json",
+   "bytes": 161,
+   "sha256": "503ec67bfa3b40825d438cd2e5ec4c5172bfa6528300d21deb063e0f89d81b96",
+   "exact": true
+  }
+ ],
+ "ceiling": "context mixing stores only surprise; entropy floor: unique data cannot shrink below its information content; random data does not fake-compress; doubling multiplies copies/generations, not information; mixer is single-layer logistic (neural-ish), not a deep network",
+ "verdict": "documented"
+}
