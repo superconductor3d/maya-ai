@@ -5,18 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect animation wiring
+      - name: Inspect live backup animations
         run: |
-          echo ---INDEX-IFRAME-SCRIPT---
-          grep -oE '<(iframe|script)[^>]*>' index.html
-          echo ---ORIG-VS-CURRENT-TEST-DIFFSTAT---
-          diff --stat maya-test-dec25-original.html maya-test.html || true
-          diff -U2 maya-test-dec25-original.html maya-test.html | cut -c1-300 | head -120 || true
-          echo ---ORIG-CLIPS---
-          sed -n '100,190p' maya-test-dec25-original.html | cut -c1-300
-          echo ---ASK-SETTALKING---
-          sed -n '1,90p' maya-ask.js | cut -c1-300
-          echo ---ASK-INJECT---
-          grep -n -C 6 'maya-talk' maya-ask.js index.html | cut -c1-300
-          echo ---TALK---
-          grep -nE 'video|anim|idle|talking|opacity|fade|src' maya-talk.js | cut -c1-300 | head -60
+          wc -c -l index-backup-20261231.html maya-test-dec25-original.html
+          echo ---BACKUP-MARKERS---
+          grep -nE 'Real movement|Realistic life|id="avatar"|#avatar|playClip|animState|clips=|createElement\(.video|vA|vB|anim/' index-backup-20261231.html | cut -c1-300 | head -80
+          echo ---ORIG-MARKERS---
+          grep -nE 'Real movement|Realistic life|id="avatar"|#avatar|playClip|animState|clips=|createElement\(.video|vA|vB|anim/' maya-test-dec25-original.html | cut -c1-300 | head -80
+          echo ---DIFFSTAT-BACKUP-ORIG---
+          diff --stat index-backup-20261231.html maya-test-dec25-original.html || true
+          echo ---ASK-TALK-INJECT---
+          grep -n -C 4 'maya-talk' maya-ask.js | cut -c1-300
+          sed -n '20,60p' maya-ask.js | cut -c1-300
