@@ -1,6 +1,6 @@
-/* Maya offline lesson packs v9: precache classroom + audit/voice/upgrades/certificate + listening/talking animations. Stale-while-revalidate: instant from cache, fresh copy fetched in background. */
-var C='maya-v12-packs';
-var ASSETS=['./','index.html','lesson.html','game.html','flashcards.html','battle.html','certificate.html','maya-audit.js','maya-voice.js','maya-upgrades.js','maya-ask.js?v=7','anim/listening.webp','anim/talking.webp'];
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return Promise.allSettled(ASSETS.map(function(u){return c.add(u)}))}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(caches.open(C).then(function(c){return c.match(e.request).then(function(hit){var net=fetch(e.request).then(function(r){if(r&&r.ok)c.put(e.request,r.clone());return r}).catch(function(){return hit});return hit||net})}))});
+/* Maya offline lesson packs v13: precache classroom + audit/voice/upgrades/certificate + listening/talking/idle anim */
+const CACHE='maya-v13';
+const CORE=['./','./index.html','./index-backup-20261231.html','./lesson.html','./classroom.html','./audit.html','./voice.html','./upgrades.html','./certificate.html','./maya-ask.js?v=9','./anim/listening.webp','./anim/talking.webp','./anim/listening.mp4','./anim/talking.mp4','./anim/idle.mp4','./manifest.webmanifest'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:false}).then(hit=>{const net=fetch(e.request).then(r=>{if(r&&r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}).catch(()=>hit);return hit||net}))});
