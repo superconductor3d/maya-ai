@@ -70,3 +70,13 @@ guard();var t=0;var iv=setInterval(function(){t++;guard();if(t>80)clearInterval(
 (function(){var INTRO='Hi, I’m Maya, your online classroom! ✨ Ask any topic/language — lesson, game, quiz, flashcards or battle, I’ll build it!';
 function setIntro(){var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];var tx=el.textContent||'';if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1&&tx!==INTRO){el.textContent=INTRO;return;}}}
 setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
+/* Ask-chat builds: any topic/language + lesson/game/quiz/flashcards/battle. */
+(function(){if(window.__mayaBuildRoute)return;window.__mayaBuildRoute=true;
+var PAGES={lesson:'lesson.html',game:'game.html',quiz:'quiz.html',flashcards:'flashcards.html',flashcard:'flashcards.html',battle:'battle.html'};
+function route(){var inp=document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]');if(!inp)return false;var text=(inp.value||'').trim();if(!text)return false;
+var m=text.toLowerCase().match(/\b(lesson|game|quiz|flashcards?|battle)\b/);if(!m)return false;
+var topic=text.replace(/\b(lesson|game|quiz|flashcards?|battle|teach|learn|build|make|create|give|show|me|a|an|the|please|about|on|for)\b/gi,' ').replace(/[^a-zA-ZÀ-ÿ' -]/g,' ').replace(/\s+/g,' ').trim();
+if(!topic)return false;topic=topic.replace(/\b\w/g,function(c){return c.toUpperCase();});
+location.href=PAGES[m[1]]+'?topic='+encodeURIComponent(topic);return true;}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&/send/i.test(b.textContent||b.getAttribute('aria-label')||'')){if(route()){e.preventDefault();e.stopPropagation();}}},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]')){if(route()){e.preventDefault();e.stopPropagation();}}},true);})();
