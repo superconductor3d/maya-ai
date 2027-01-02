@@ -300,3 +300,24 @@ body>*:not(#maya):not(#mayaRef):not(#authModal):not(#rScene):not(script):not(sty
  clean();setInterval(clean,900);
 })();
 </script>
+<!-- v3: strong img selector (earlier img#maya outranked #maya), preserve features, wire Sign in/Programs. -->
+<style>
+body>img#maya{position:absolute!important;inset:auto!important;top:104px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:min(66vw,300px)!important;height:min(66vw,300px)!important;max-width:300px!important;object-fit:contain!important;object-position:center top!important;background:transparent!important;background-size:auto 100%!important;background-position:center top!important;z-index:2!important}
+body>*:not(#maya):not(#mayaRef):not(#rScene):not(script):not(style):not(audio):not(video):not(input){display:revert!important}
+body>input{display:none!important}
+#top,#chips,#mayaPlay{display:none!important}
+</style>
+<script>
+(function(){
+ var origRemove=Element.prototype.remove;
+ Element.prototype.remove=function(){try{var st=(new Error()).stack||'';if(st.indexOf('clean')>-1){var t=(this.textContent||'').trim();var keep=!(this.tagName==='A'||this.tagName==='BUTTON'||['sign','top','chips','mayaPlay'].indexOf(this.id)>-1||t==='Sign in'||t==='For Programs');if(keep)return}}catch(e){}return origRemove.call(this)};
+ var signBtn=document.getElementById('rSign');
+ if(signBtn)signBtn.onclick=function(){if(window.gToken){signBtn.textContent=window.gLabel||'Signed in';return}if(typeof gConnect==='function')gConnect();else{var s=document.getElementById('sign');if(s)s.click()}};
+ var prog=document.querySelector('.rPill.navy');
+ if(prog){prog.removeAttribute('data-prompt');prog.onclick=function(){location.href='business.html'}};
+ var conn=document.getElementById('rConn');
+ setInterval(function(){if(signBtn&&window.gToken)signBtn.textContent=window.gLabel||'Signed in';if(conn)conn.lastChild.textContent=window.gToken?'Connected':'Connected'},1200);
+ var form=document.querySelector('#mayaRef form');
+ if(form&&!document.getElementById('rMic')){var mic=document.createElement('button');mic.id='rMic';mic.type='button';mic.title='Talk to Maya';mic.setAttribute('aria-label','Talk to Maya');mic.textContent='\uD83C\uDFA4';var send=form.querySelector('button:last-of-type');form.insertBefore(mic,send);mic.onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;var q=document.getElementById('q');if(!SR){if(q){q.placeholder='Voice input not supported here \u2014 type instead';q.focus()}return}var r=new SR();r.lang='en-US';r.onresult=function(e){var txt=e.results[0][0].transcript;if(q){q.value=txt;if(form.requestSubmit)form.requestSubmit()}};r.start()}}
+})();
+</script>
