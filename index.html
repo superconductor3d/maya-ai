@@ -100,3 +100,4 @@ setInterval(function(){wrap(window);var f=document.getElementById('morning');try
 <script>/* Keep talking.webp above the iframe/mask, aligned to #frame. */
 (function(){function place(){var t=window.mayaTalking,f=document.getElementById('frame');if(!t||!t.img||!f)return;var i=t.img;if(i.parentNode!==document.body)document.body.appendChild(i);var r=f.getBoundingClientRect();i.style.position='fixed';i.style.left=r.left+'px';i.style.top=r.top+'px';i.style.width=r.width+'px';i.style.height=r.height+'px';i.style.zIndex='9999';i.style.opacity='1';i.style.visibility='visible';i.style.objectFit='cover';i.style.pointerEvents='none';}setInterval(place,200);place();})();
 </script>
+<script>(function(){function f(){var t=window.mayaTalking;if(!t||!t.img)return;var m='linear-gradient(to bottom, black 80%, transparent 100%)';t.img.style.webkitMaskImage=m;t.img.style.maskImage=m;}setInterval(f,200);f();})();</script>
