@@ -1,97 +1,44 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Maya</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Maya</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#16233f;background:#f7f1e5 url('maya-bg.webp') center/cover fixed;min-height:100dvh}
-header{display:flex;align-items:center;gap:12px;padding:18px 20px 6px;max-width:640px;margin:auto}
-.logo{width:52px;height:52px;border-radius:16px;background:#16233f;color:#f3c96b;display:grid;place-items:center;font:700 30px Georgia,serif}
-.brand b{font:700 34px Georgia,serif;line-height:1}.brand span{display:block;letter-spacing:.28em;font-size:10px;color:#8a6d3b;margin-top:4px}
-.icon{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid #e3d5bd;background:#fffaf0;font-size:18px;cursor:pointer}.icon+.icon{margin-left:0}
-nav{display:none;max-width:640px;margin:6px auto;padding:0 20px;gap:8px;flex-wrap:wrap}nav.open{display:flex}
-nav a{color:#16233f;background:#fffaf0;border:1px solid #e3d5bd;border-radius:999px;padding:9px 14px;text-decoration:none;font-weight:600}
+header{display:flex;align-items:center;gap:12px;padding:18px 20px 6px;max-width:640px;margin:auto}.logo{width:52px;height:52px;border-radius:16px;background:#16233f;color:#f3c96b;display:grid;place-items:center;font:700 30px Georgia,serif}.brand b{font:700 34px Georgia,serif;line-height:1}.brand span{display:block;letter-spacing:.28em;font-size:10px;color:#8a6d3b;margin-top:4px}.icon{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid #e3d5bd;background:#fffaf0;font-size:18px;cursor:pointer}.icon+.icon{margin-left:0}
+nav{display:none;max-width:640px;margin:6px auto;padding:0 20px;gap:8px;flex-wrap:wrap}nav.open{display:flex}nav a{color:#16233f;background:#fffaf0;border:1px solid #e3d5bd;border-radius:999px;padding:9px 14px;text-decoration:none;font-weight:600}
 .pills{display:flex;gap:10px;justify-content:center;padding:12px}.pills button{border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;border:1px solid #d9c9a8;background:#fffaf0;color:#16233f}.pills .primary{background:#16233f;color:#fff;border-color:#16233f}
 main{max-width:640px;margin:auto;padding:0 16px 24px;text-align:center}h1{font:700 40px Georgia,serif;margin:8px 0 2px}
-#stage{position:relative;width:min(94vw,480px);aspect-ratio:1;margin:6px auto;border-radius:24px;overflow:hidden;background:#000}
-#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease}
-#talking{opacity:0}body.talking #talking{opacity:1}body.talking #listening{opacity:0}
-.card{background:#fffdf8;border:1px solid #eadfc8;border-radius:24px;padding:16px;text-align:left;box-shadow:0 12px 30px rgba(60,45,20,.12)}
-.who{display:flex;align-items:center;gap:10px}.who img{width:44px;height:44px;border-radius:50%;object-fit:cover}.who b{font-size:18px}.online{color:#2e9e5b;font-size:13px}
+#stage{position:relative;width:min(94vw,480px);aspect-ratio:1;margin:6px auto;border-radius:24px;overflow:hidden;background:#000}#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease}#talking{opacity:0}body.talking #talking{opacity:1}body.talking #listening{opacity:0}
+.card{background:#fffdf8;border:1px solid #eadfc8;border-radius:24px;padding:16px;text-align:left;box-shadow:0 12px 30px rgba(60,45,20,.12)}.who{display:flex;align-items:center;gap:10px}.who img{width:44px;height:44px;border-radius:50%;object-fit:cover}.who b{font-size:18px}.online{color:#2e9e5b;font-size:13px}
 #log{max-height:240px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px}.msg{padding:10px 13px;border-radius:16px;line-height:1.45;white-space:pre-wrap}.maya{background:#f3ead8;align-self:flex-start}.me{background:#16233f;color:#fff;align-self:flex-end}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chips button{border:1px solid #d9c9a8;background:#fff;border-radius:999px;padding:9px 13px;cursor:pointer}
 form{display:flex;gap:8px}input{flex:1;min-width:0;border:1px solid #d9c9a8;border-radius:999px;padding:13px 16px;font-size:16px}form button{width:48px;height:48px;border-radius:50%;border:0;background:#16233f;color:#fff;font-size:19px;cursor:pointer}form button.mic{background:#f3c96b;color:#16233f}form button.rec{background:#d64545;color:#fff}
 footer{text-align:center;letter-spacing:.22em;font-size:10px;color:#8a6d3b;padding:16px}
-</style>
-</head>
-<body>
+</style></head><body>
 <header><div class="logo">M</div><div class="brand"><b>Maya</b><span>LEARNING COMPANION</span></div><button class="icon" id="bell" aria-label="Notifications">🔔</button><button class="icon" id="menu" aria-label="Menu">•••</button></header>
 <nav id="nav"><a href="lesson.html">Lessons</a><a href="flashcards.html">Flashcards</a><a href="battle.html">Battle</a><a href="game.html">Game</a></nav>
 <div class="pills"><button class="primary" id="programs">For Programs</button><button id="signin">Sign in</button></div>
-<main>
-<h1>Meet Maya</h1>
-<div id="stage" data-state="listening" aria-label="Maya animation">
-<img id="listening" src="anim/listening.webp" alt="Maya listening" width="480" height="480">
-<img id="talking" src="anim/talking.webp" alt="Maya talking" width="480" height="480">
-</div>
-<section class="card">
-<div class="who"><img src="anim/listening.webp" alt=""><div><b>Maya</b><div class="online">● Online now</div></div></div>
+<main><h1>Meet Maya</h1>
+<div id="stage" data-state="listening" aria-label="Maya animation"><img id="listening" src="anim/listening.webp" alt="Maya listening" width="480" height="480"><img id="talking" src="anim/talking.webp" alt="Maya talking" width="480" height="480"></div>
+<section class="card"><div class="who"><img src="anim/listening.webp" alt=""><div><b>Maya</b><div class="online">● Online now</div></div></div>
 <div id="log"><div class="msg maya" id="greet">Hi! I'm Maya. Ask me anything, tap the mic to talk, or say “teach me fractions” to start a lesson.</div></div>
 <div class="chips"><button>Teach me fractions</button><button>Explain photosynthesis</button><button>Help with my homework</button></div>
-<form id="form"><input id="input" placeholder="Ask Maya..." autocomplete="off"><button type="button" class="mic" id="mic" aria-label="Talk to Maya">🎤</button><button aria-label="Send">↑</button></form>
-</section>
-</main>
+<form id="form"><input id="input" placeholder="Ask Maya..." autocomplete="off"><button type="button" class="mic" id="mic" aria-label="Talk to Maya">🎤</button><button aria-label="Send">↑</button></form></section></main>
 <footer>PRIVATE • AD-FREE • MADE FOR LEARNING</footer>
 <script>
-const CHAT='https://kqzpyiheeswulbvsxrbk.supabase.co/functions/v1/maya-ai';
-const VOICE='https://nrthmibaxcajrefvnpme.supabase.co/functions/v1/maya-voice';
-const $=id=>document.getElementById(id),log=$('log'),input=$('input'),stage=$('stage');
-const history=[];let audio=null;
+const API='https://nrthmgloneaydtgfxurh.supabase.co/functions/v1/';
+const $=id=>document.getElementById(id),log=$('log'),input=$('input'),stage=$('stage'),history=[];let audio=null;
 function setTalking(on){document.body.classList.toggle('talking',on);stage.dataset.state=on?'talking':'listening'}
 function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-async function speak(text){
-  stopVoice();
-  try{
-    const r=await fetch(VOICE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
-    if(!r.ok)throw new Error(r.status);
-    audio=new Audio(URL.createObjectURL(await r.blob()));
-    audio.onplaying=()=>setTalking(true);
-    audio.onended=audio.onerror=()=>setTalking(false);
-    await audio.play();
-  }catch(e){
-    const u=new SpeechSynthesisUtterance(text);u.onstart=()=>setTalking(true);u.onend=u.onerror=()=>setTalking(false);speechSynthesis.speak(u);
-  }
-}
 function stopVoice(){if(audio){audio.pause();audio=null}speechSynthesis.cancel();setTalking(false)}
-async function send(text){
-  text=(text||'').trim();if(!text)return;add(text,'me');input.value='';
-  const lesson=text.match(/^(?:teach me|learn|start (?:a )?lesson(?: on)?)\s+(.+)/i);
-  if(lesson){location.href='lesson.html?topic='+encodeURIComponent(lesson[1]);return}
-  if(/flashcard/i.test(text)){location.href='flashcards.html';return}
-  if(/battle/i.test(text)){location.href='battle.html';return}
-  const wait=add('Maya is thinking…','maya');
-  try{
-    const r=await fetch(CHAT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,user_name:localStorage.getItem('maya_user_name')||'',history})});
-    const data=await r.json().catch(()=>({}));
-    const reply=data.reply||data.response||data.text||data.message||'Sorry, I could not answer just now. Please try again.';
-    wait.textContent=reply;history.push({role:'user',content:text},{role:'assistant',content:reply});speak(reply);
-  }catch(e){wait.textContent='Sorry, I could not reach Maya just now. Please try again.'}
-}
+async function speak(text){stopVoice();try{const r=await fetch(API+'maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(!r.ok)throw 0;audio=new Audio(URL.createObjectURL(await r.blob()));audio.onplaying=()=>setTalking(true);audio.onended=audio.onerror=()=>setTalking(false);await audio.play()}catch(e){const u=new SpeechSynthesisUtterance(text);u.onstart=()=>setTalking(true);u.onend=u.onerror=()=>setTalking(false);speechSynthesis.speak(u)}}
+async function send(text){text=(text||'').trim();if(!text)return;add(text,'me');input.value='';
+const lesson=text.match(/^(?:teach me|learn|start (?:a )?lesson(?: on)?)\s+(.+)/i);if(lesson){location.href='lesson.html?topic='+encodeURIComponent(lesson[1]);return}
+if(/flashcard/i.test(text)){location.href='flashcards.html';return}if(/battle/i.test(text)){location.href='battle.html';return}
+const wait=add('Maya is thinking…','maya');
+try{const r=await fetch(API+'maya-brain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,prompt:text,user_name:localStorage.getItem('maya_user_name')||'',history})});const data=await r.json().catch(()=>({}));const reply=data.reply||data.response||data.text||data.message||data.answer||'Sorry, I could not answer just now. Please try again.';wait.textContent=reply;history.push({role:'user',content:text},{role:'assistant',content:reply});speak(reply)}catch(e){wait.textContent='Sorry, I could not reach Maya just now. Please try again.'}}
 $('form').onsubmit=e=>{e.preventDefault();send(input.value)};
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(b.textContent));
-$('mic').onclick=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){add('Voice input is not supported in this browser. You can type instead.','maya');return}
-  stopVoice();const rec=new SR();rec.lang='en-US';rec.interimResults=true;$('mic').classList.add('rec');
-  rec.onresult=e=>{input.value=[...e.results].map(r=>r[0].transcript).join('');if(e.results[e.results.length-1].isFinal)send(input.value)};
-  rec.onend=rec.onerror=()=>$('mic').classList.remove('rec');rec.start();
-};
-$('menu').onclick=()=>$('nav').classList.toggle('open');
-$('bell').onclick=()=>add('No new notifications.','maya');
-$('programs').onclick=()=>send('Tell me about Maya for programs');
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Voice input is not supported in this browser. You can type instead.','maya');return}stopVoice();const rec=new SR();rec.lang='en-US';rec.interimResults=true;$('mic').classList.add('rec');rec.onresult=e=>{input.value=[...e.results].map(r=>r[0].transcript).join('');if(e.results[e.results.length-1].isFinal)send(input.value)};rec.onend=rec.onerror=()=>$('mic').classList.remove('rec');rec.start()};
+$('menu').onclick=()=>$('nav').classList.toggle('open');$('bell').onclick=()=>add('No new notifications.','maya');$('programs').onclick=()=>send('Tell me about Maya for programs');
 $('signin').onclick=()=>{const name=prompt('What is your name?',localStorage.getItem('maya_user_name')||'');if(name){localStorage.setItem('maya_user_name',name.trim());$('signin').textContent=name.trim();add('Hi '+name.trim()+'! Great to see you.','maya')}};
 const saved=localStorage.getItem('maya_user_name');if(saved){$('signin').textContent=saved;$('greet').textContent='Hi '+saved+'! Ask me anything, tap the mic to talk, or say “teach me fractions” to start a lesson.'}
-</script>
-</body>
-</html>
+</script></body></html>
