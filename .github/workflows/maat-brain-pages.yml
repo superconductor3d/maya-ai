@@ -8,14 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Mount all-glyph brain on MAAT pages only (live Maya untouched); fix glyphs/training
+      - name: Mount brain on MAAT pages only; fix glyphs/training
         run: |
           python - <<'PY'
-          import os
+          import os, re
           for path in ('duat/maat-brain.js', 'maat-brain-test.html'):
               s = open(path, encoding='utf-8').read()
-              s = s.replace("var GLYPHS='", "var GLYPHS=Array.from('")
-              s = s.replace("𓏴';", "𓏴');")
+              s = re.sub(r"var GLYPHS=(?:Array\.from\()?('[^']*');", r"var GLYPHS=Array.from(\1);", s)
               s = s.replace('for(var loop=1;loop<=2;loop++)', 'for(var loop=1;loop<=12;loop++)')
               s = s.replace('r.history[1]', 'r.history[r.history.length-1]')
               open(path, 'w', encoding='utf-8').write(s)
