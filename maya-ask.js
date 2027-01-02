@@ -1,30 +1,20 @@
-// Maya: original animation in its exact spot/size, fade edges only. No overlay, no scaling.
+// Maya: original listening/talking animation, exact same spot/size, fade edges only. No overlay, no scaling.
 (function(){
   function fadeAnimation(){
     document.querySelectorAll('iframe').forEach(function(f){
       f.style.background='transparent';
       var mask='radial-gradient(ellipse 92% 92% at 50% 50%, #000 72%, transparent 100%)';
       f.style.webkitMaskImage=mask; f.style.maskImage=mask;
-      try{
-        var d=f.contentDocument; if(!d) return;
-        if(d.body) d.body.style.background='transparent';
-        if(d.documentElement) d.documentElement.style.background='transparent';
-        d.querySelectorAll('img,video,canvas').forEach(function(el){
-          el.style.opacity='1'; el.style.visibility='visible'; el.style.display='block';
-          if(el.tagName==='IMG'&&!el.getAttribute('src')) el.src='anim/listening.webp';
-          el.style.webkitMaskImage=mask; el.style.maskImage=mask;
-        });
-        if(!d.querySelector('img,video,canvas')&&d.body){
-          var im=d.createElement('img'); im.src='anim/listening.webp'; im.alt='Maya animation';
-          im.style.cssText='width:100%;height:100%;object-fit:cover;display:block;opacity:1';
-          im.style.webkitMaskImage=mask; im.style.maskImage=mask;
-          d.body.appendChild(im);
-        }
-      }catch(e){}
+      var speaking=window.speechSynthesis&&speechSynthesis.speaking;
+      var want=speaking?'anim/talking.webp':'anim/listening.webp';
+      var src=f.getAttribute('src')||'';
+      if(src.indexOf('anim/')<0 || (src!==want && src.indexOf('anim/')===0)){
+        if(src!==want) f.setAttribute('src',want);
+      }
     });
   }
   fadeAnimation();
-  setInterval(fadeAnimation,800);
+  setInterval(fadeAnimation,600);
   window.addEventListener('load',fadeAnimation);
   var subjects=['quantum physics','german','spanish','history','physics','chemistry','biology','mathematics','math','french','italian','japanese','chinese','astronomy','economics','philosophy','psychology','literature','geography','coding','programming'];
   function lessonTopic(text){
