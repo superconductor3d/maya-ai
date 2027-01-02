@@ -44,3 +44,85 @@ input.addEventListener('input',()=>{clearTimeout(window.__spec);window.__spec=se
 $('signin').onclick=()=>{const name=prompt('What is your name?',localStorage.getItem('maya_user_name')||'');if(name){localStorage.setItem('maya_user_name',name.trim());$('signin').textContent=name.trim();add('Hi '+name.trim()+'! Great to see you.','maya')}};
 const saved=localStorage.getItem('maya_user_name');if(saved){$('signin').textContent=saved;$('greet').textContent='Hi '+saved+'! Ask me anything, tap the mic to talk, or say “teach me fractions” to start a lesson.'}
 </script></body></html>
+<!-- Maya voice fix 2027-01-02: Southern Coral backend, unlocked playback,
+     warm fallback, talking animation. No visible page change. -->
+<script>
+(function(){
+  var player=new Audio();player.preload='auto';player.playsInline=true;
+  var unlocked=false,speaking=false,seq=0;
+  var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  var st=document.createElement('style');
+  st.textContent='@keyframes mayaTalk{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-0.6%) scale(1.012)}}body.talking #talking{animation:mayaTalk .42s ease-in-out infinite;transform-origin:center bottom}';
+  document.head.appendChild(st);
+  function unlock(){
+    try{if(window.speechSynthesis){speechSynthesis.resume();speechSynthesis.getVoices();}}catch(e){}
+    if(unlocked||speaking)return;
+    try{player.src=SILENT;var p=player.play();
+      if(p&&p.then)p.then(function(){try{player.pause();}catch(e){}unlocked=true;}).catch(function(){});
+      else unlocked=true;
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',unlock,true);
+  document.addEventListener('keydown',unlock,true);
+  document.addEventListener('touchstart',unlock,true);
+  function pickVoice(){
+    if(!window.speechSynthesis)return null;
+    var vs=[];try{vs=speechSynthesis.getVoices()||[];}catch(e){}
+    var want=['samantha','aria','jenny','zira','google us english','female'];
+    for(var i=0;i<want.length;i++)for(var j=0;j<vs.length;j++)
+      if((vs[j].name||'').toLowerCase().indexOf(want[i])>-1&&/^en[-_]US/i.test(vs[j].lang||''))return vs[j];
+    for(var k=0;k<vs.length;k++)if(/^en[-_]US/i.test(vs[k].lang||''))return vs[k];
+    return vs[0]||null;
+  }
+  voiceUrl=function(text){
+    if(voiceCache[text])return voiceCache[text];
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var killer=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},15000):null;
+    var p=fetch(API+'maya-voice',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text:text,voice:'coral'}),signal:ctl?ctl.signal:undefined})
+      .then(function(r){if(!r.ok)throw new Error('voice '+r.status);return r.blob();})
+      .then(function(b){if(!b||b.size<512)throw new Error('empty voice');
+        if(b.type&&b.type.indexOf('audio')!==0&&b.type.indexOf('octet')<0)throw new Error('bad voice type');
+        return URL.createObjectURL(b);});
+    voiceCache[text]=p;
+    p.then(function(){clearTimeout(killer);},function(){clearTimeout(killer);if(voiceCache[text]===p)delete voiceCache[text];});
+    return p;
+  };
+  stopVoice=function(){
+    seq++;speaking=false;
+    try{player.pause();}catch(e){}
+    if(currentAudio){try{currentAudio.pause();}catch(e){}currentAudio=null;}
+    try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+    setTalking(false);
+  };
+  speak=function(text){
+    stopVoice();var my=seq;speaking=true;
+    var finished=false,timer=null;
+    function done(){if(finished||my!==seq)return;finished=true;clearTimeout(timer);speaking=false;setTalking(false);}
+    function fallback(){
+      if(finished||my!==seq)return;clearTimeout(timer);setTalking(false);
+      if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){done();return;}
+      try{
+        var u=new SpeechSynthesisUtterance(text);var v=pickVoice();if(v)u.voice=v;
+        u.lang='en-US';u.rate=1.02;u.pitch=1.05;u.volume=1;
+        u.onstart=function(){if(my!==seq)return;setTalking(true);timing.voice=performance.now();renderTiming();};
+        u.onend=done;u.onerror=done;
+        timer=setTimeout(function(){try{speechSynthesis.cancel();}catch(e){}done();},Math.max(4000,2500+text.length*95));
+        setTimeout(function(){if(!finished&&my===seq&&!speechSynthesis.speaking&&!speechSynthesis.pending)done();},1800);
+        speechSynthesis.resume();speechSynthesis.speak(u);
+      }catch(e){done();}
+    }
+    timer=setTimeout(fallback,20000);
+    voiceUrl(text).then(function(url){
+      if(finished||my!==seq)return;
+      try{
+        player.onplaying=function(){if(my!==seq)return;setTalking(true);timing.voice=performance.now();renderTiming();};
+        player.onended=done;player.onerror=fallback;
+        player.src=url;currentAudio=player;
+        var p=player.play();if(p&&p.catch)p.catch(fallback);
+      }catch(e){fallback();}
+    }).catch(fallback);
+  };
+  window.__mayaVoiceFix='southern-coral-unlocked';
+})();
+</script>
