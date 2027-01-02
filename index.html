@@ -84,3 +84,10 @@ if(f){f.addEventListener('load',hookFrame);hookFrame();setInterval(hookFrame,100
 window.mayaTalking={show:show,refresh:refresh,img:img};
 })();
 </script>
+<script>/* Direct swap: mayaAnim('talking') at speak/audio start shows talking.webp; thinking/listening at end hides it. */
+(function(){var on=false;function img(){return window.mayaTalking&&window.mayaTalking.img;}
+function apply(){var i=img();if(i&&on)i.style.display='block';}
+setInterval(apply,100);
+function wrap(w){try{if(!w||!w.mayaAnim||w.mayaAnim.__talkWrap)return;var orig=w.mayaAnim;var fn=function(state){if(state==='talking'){on=true;apply();}else{on=false;var i=img();if(i)i.style.display='none';}return orig.apply(this,arguments);};fn.__talkWrap=1;w.mayaAnim=fn;}catch(e){}}
+setInterval(function(){wrap(window);var f=document.getElementById('morning');try{if(f)wrap(f.contentWindow);}catch(e){}},500);})();
+</script>
