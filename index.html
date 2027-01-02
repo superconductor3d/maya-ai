@@ -161,3 +161,12 @@ html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!im
 body>div a,body>div button,body>a,body>button{max-width:46vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;padding:7px 12px!important;min-height:34px!important}
 @media (max-height:600px){#log{max-height:18dvh!important}}
 </style>
+<style>/* Shrink to fit mobile: whole design inside phone, Maya not cropped huge, smaller pills/chat/Ask */
+body{background:radial-gradient(120% 90% at 50% 0%,#12325a 0%,#071426 62%)!important}
+#maya{object-fit:contain!important;object-position:center 18%!important;background:transparent!important}
+#log{left:10px!important;right:10px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;max-height:17dvh!important;font-size:13px!important;padding:9px 11px!important;border-radius:16px!important}
+#f{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:4px!important}
+#q{font-size:15px!important;padding:8px 12px!important}
+#f button{min-height:40px!important;padding:8px 14px!important;font-size:14px!important}
+body>div a,body>div button,body>a,body>button{font-size:11px!important;padding:6px 10px!important;min-height:30px!important}
+</style>
