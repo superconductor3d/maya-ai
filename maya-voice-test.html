@@ -22,3 +22,20 @@ document.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=functi
 document.querySelectorAll('button[data-engine]').forEach(function(b){b.onclick=function(){speak({text:t.value,engine:'gemini',gvoice:b.dataset.g});};});
 def.onclick=function(){speak({text:t.value});};
 </script>
+<script>
+(function(){
+  var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  var primed=false;
+  function prime(){
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var ctx=new AC();ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.05);}}catch(e){}
+    if(primed)return;
+    try{audio.muted=true;audio.src=SILENT;var p=audio.play();
+      if(p&&p.then)p.then(function(){try{audio.pause();}catch(e){}audio.muted=false;primed=true;}).catch(function(){audio.muted=false;});
+      else{audio.muted=false;primed=true;}
+    }catch(e){audio.muted=false;}
+  }
+  document.addEventListener('pointerdown',prime,true);
+  document.addEventListener('keydown',prime,true);
+  document.addEventListener('touchstart',prime,true);
+})();
+</script>
