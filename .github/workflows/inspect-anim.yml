@@ -1,0 +1,20 @@
+name: Inspect anim
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare live and original animations
+        run: |
+          wc -c -l index.html maya-test-dec25-original.html maya-test.html maya-ask.js maya-talk.js
+          echo ---INDEX-SCRIPTS---
+          grep -oE '<script[^>]*>' index.html | head -40
+          echo ---ORIG-SCRIPTS---
+          grep -oE '<script[^>]*>' maya-test-dec25-original.html | head -40
+          echo ---DIFFSTAT---
+          diff --stat index.html maya-test-dec25-original.html || true
+          echo ---KEYWORDS-INDEX---
+          grep -nE 'anim/|idle|talking|listening|playClip|fade|video|webp|mp4' index.html | cut -c1-320 | head -80
+          echo ---KEYWORDS-ORIG---
+          grep -nE 'anim/|idle|talking|listening|playClip|fade|video|webp|mp4' maya-test-dec25-original.html | cut -c1-320 | head -80
