@@ -1,0 +1,58 @@
+name: Compress Maya animations
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'anim/listening.webp'
+      - 'anim/talking.webp'
+permissions:
+  contents: write
+jobs:
+  compress:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet Pillow
+      - name: Recompress WebPs (same dimensions/frames) and patch index preload/version
+        run: |
+          python - <<'PY'
+          import os, re
+          from PIL import Image, ImageSequence
+          for path in ('anim/listening.webp', 'anim/talking.webp'):
+              before = os.path.getsize(path)
+              im = Image.open(path)
+              frames, durations = [], []
+              for frame in ImageSequence.Iterator(im):
+                  frames.append(frame.convert('RGBA').copy())
+                  durations.append(frame.info.get('duration', im.info.get('duration', 100)))
+              loop = im.info.get('loop', 0)
+              tmp = path + '.tmp.webp'
+              frames[0].save(tmp, save_all=True, append_images=frames[1:],
+                             duration=durations, loop=loop, quality=52, method=6)
+              after = os.path.getsize(tmp)
+              print(path, im.size, len(frames), 'frames', before, '->', after)
+              if after < before * 0.95:
+                  os.replace(tmp, path)
+              else:
+                  os.remove(tmp)
+          html = open('index.html', encoding='utf-8').read()
+          html = html.replace('<script src="<script src=', '<script src=')
+          html = re.sub(r'maya-ask\.js\?v=\d+', 'maya-ask.js?v=4', html)
+          if 'rel="preload" as="image" href="anim/listening.webp"' not in html:
+              link = '<link rel="preload" as="image" href="anim/listening.webp" fetchpriority="high">'
+              html = html.replace('</head>', link + '</head>', 1) if '</head>' in html else link + html
+          if 'maya-ask.js?v=4' not in html:
+              html += '<script src="maya-ask.js?v=4"></script>'
+          open('index.html', 'w', encoding='utf-8').write(html)
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add anim/listening.webp anim/talking.webp index.html
+          git diff --cached --quiet || git commit -m 'Smaller listening/talking WebPs (same size/frames), preload + maya-ask v4 [skip ci]'
+          git push
