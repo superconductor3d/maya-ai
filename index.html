@@ -150,3 +150,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;back
 #f button,#f input[type=submit]{background:linear-gradient(135deg,#d98a54,#b85c2e)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:44px!important;padding:10px 18px!important;font-weight:800!important;box-shadow:0 8px 24px rgba(184,92,46,.45)}
 body>div a,body>div button,body>a,body>button{z-index:6!important;background:rgba(10,25,47,.58)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,122,74,.55)!important;color:#f5ede4!important;border-radius:999px!important;padding:8px 14px!important;font-size:13px!important;font-weight:700!important;min-height:36px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-decoration:none!important}
 </style>
+<style>/* Mobile fit: 100dvh, safe-area, no overflow, face center 20%, chat/Ask inside screen, small pills */
+*{box-sizing:border-box}
+html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none;margin:0!important}
+#maya{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;object-fit:cover!important;object-position:center 20%!important}
+#log{left:calc(12px + env(safe-area-inset-left))!important;right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;max-height:24dvh!important;overflow-y:auto!important;overflow-x:hidden!important;word-break:break-word}
+#f{left:calc(12px + env(safe-area-inset-left))!important;right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;max-width:100%!important;display:flex!important}
+#q{min-width:0!important;flex:1 1 auto!important}
+#f button{flex:0 0 auto!important}
+body>div a,body>div button,body>a,body>button{max-width:46vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;padding:7px 12px!important;min-height:34px!important}
+@media (max-height:600px){#log{max-height:18dvh!important}}
+</style>
