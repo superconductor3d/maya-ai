@@ -49,3 +49,8 @@ if(window.MutationObserver){var mo=new MutationObserver(function(){clean();});tr
 /* Chips are a Teaching nav: remove that nav from chat, keep ask-chat routes. */
 (function(){function clean(){var s=document.createElement('style');s.textContent='html body nav[aria-label="Teaching"],html body #mayaTeach{display:none!important}';(document.body||document.documentElement).appendChild(s);document.querySelectorAll('nav[aria-label="Teaching"],#mayaTeach').forEach(function(n){n.remove();});}
 clean();var t=0;var iv=setInterval(function(){t++;clean();if(t>80)clearInterval(iv);},250);})();
+/* Short lively intro: ask any topic/language; Maya builds lesson/game/quiz/flashcards/battle. */
+(function(){var INTRO='Hi, I’m Maya! ✨ Ask me any topic or language — I’ll build you a lesson, game, quiz, flashcards, or battle!';
+function setIntro(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;
+var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];if(el.children.length===0&&/Hi, I(?:’|'| a)m Maya/.test(el.textContent||'')&&el.textContent!==INTRO){el.textContent=INTRO;return;}}}
+setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
