@@ -148,3 +148,26 @@
   scan();
   setInterval(scan, 500);
 })();
+/* v10: inject maya-talk.js into the inner avatar iframe. It forces
+   talking.mp4 on the same visible video on speak start, idle.mp4 on end. */
+(function () {
+  var test = /[?&]talktest=1/.test(location.search);
+  function inject() {
+    document.querySelectorAll('iframe').forEach(function (f) {
+      try {
+        var w = f.contentWindow, d = f.contentDocument;
+        if (!w || !d || !d.head || w.__mayaTalkInjected) return;
+        w.__mayaTalkInjected = true;
+        if (test) {
+          try { w.history.replaceState(null, '',
+            w.location.pathname + '?talktest=1'); } catch (e) {}
+        }
+        var s = d.createElement('script');
+        s.src = 'maya-talk.js?v=10';
+        d.head.appendChild(s);
+      } catch (e) {}
+    });
+  }
+  inject();
+  setInterval(inject, 500);
+})();
