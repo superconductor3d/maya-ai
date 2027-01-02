@@ -138,3 +138,15 @@ document.addEventListener('submit',function(e){var q=document.getElementById('q'
 })();
 </script>
 <style>/* no button bar: chat prompts open Flashcards/Battle/Lesson/Game when asked */#mayaPlay{display:none!important}#log{bottom:calc(70px + env(safe-area-inset-bottom))!important;max-height:20dvh!important}</style><script>var mp=document.getElementById('mayaPlay');if(mp)mp.remove()</script>
+<style>/* Premium redesign (hearted mockup): Maya full screen, small pills, glass chat, Ask box, navy + copper. Face/voice/animations untouched. */
+html,body{background:#071426!important}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(7,20,38,.42),transparent 28%,transparent 55%,rgba(7,20,38,.72))}
+#maya{width:100vw!important;height:100dvh!important;object-fit:cover!important}
+#log{z-index:5!important;background:rgba(10,25,47,.58)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(201,122,74,.45)!important;border-radius:20px!important;color:#f5ede4!important;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:12px 14px!important;font-size:15px!important;line-height:1.45!important}
+#log:empty{display:none!important}
+#f{z-index:6!important;background:rgba(10,25,47,.62)!important;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);border:1px solid rgba(201,122,74,.55)!important;border-radius:999px!important;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:6px!important;gap:6px!important}
+#q{background:transparent!important;border:0!important;color:#fff!important;font-size:16px!important;padding:10px 14px!important;outline:none!important}
+#q::placeholder{color:rgba(245,237,228,.72)!important}
+#f button,#f input[type=submit]{background:linear-gradient(135deg,#d98a54,#b85c2e)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:44px!important;padding:10px 18px!important;font-weight:800!important;box-shadow:0 8px 24px rgba(184,92,46,.45)}
+body>div a,body>div button,body>a,body>button{z-index:6!important;background:rgba(10,25,47,.58)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,122,74,.55)!important;color:#f5ede4!important;border-radius:999px!important;padding:8px 14px!important;font-size:13px!important;font-weight:700!important;min-height:36px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-decoration:none!important}
+</style>
