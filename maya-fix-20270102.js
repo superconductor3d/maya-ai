@@ -46,3 +46,6 @@ var old=document.getElementById('maya-talking-scale-fix-2');if(old)old.remove();
 function clean(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;var n=document.getElementById('mayaTeach');if(n)n.remove();}
 apply();clean();var tries=0;var iv=setInterval(function(){tries++;apply();clean();if(tries>60)clearInterval(iv);},250);
 if(window.MutationObserver){var mo=new MutationObserver(function(){clean();});try{mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();},20000);}catch(e){}}})();
+/* Chips are a Teaching nav: remove that nav from chat, keep ask-chat routes. */
+(function(){function clean(){var s=document.createElement('style');s.textContent='html body nav[aria-label="Teaching"],html body #mayaTeach{display:none!important}';(document.body||document.documentElement).appendChild(s);document.querySelectorAll('nav[aria-label="Teaching"],#mayaTeach').forEach(function(n){n.remove();});}
+clean();var t=0;var iv=setInterval(function(){t++;clean();if(t>80)clearInterval(iv);},250);})();
