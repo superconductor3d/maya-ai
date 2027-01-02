@@ -54,3 +54,8 @@ clean();var t=0;var iv=setInterval(function(){t++;clean();if(t>80)clearInterval(
 function setIntro(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;
 var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];if(el.children.length===0&&/Hi, I(?:’|'| a)m Maya/.test(el.textContent||'')&&el.textContent!==INTRO){el.textContent=INTRO;return;}}}
 setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
+/* One short lively intro: online classroom + ask any topic/language builds. */
+(function(){var INTRO='Hi, I’m Maya — your online classroom! ✨ Ask any topic or language, and I’ll build your lesson, game, quiz, flashcards, or battle!';
+function setIntro(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;
+var els=document.querySelectorAll('p,div,span,li');for(var i=0;i<els.length;i++){var el=els[i];var tx=el.textContent||'';if(el.children.length===0&&/^Hi, I/.test(tx)&&tx.indexOf('Maya')>-1&&tx!==INTRO){el.textContent=INTRO;return;}}}
+setIntro();var t=0;var iv=setInterval(function(){t++;setIntro();if(t>80)clearInterval(iv);},250);})();
