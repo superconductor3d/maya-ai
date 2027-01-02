@@ -41,7 +41,7 @@ var TEACHER=[
 ['maat balance truth feather','proven','Maat symbolizes truth and balance.']];
 var HELDOUT=[
 ['is earth flat','false'],['does gravity pull objects','proven'],['can perpetual motion give free energy','false'],['did ancient aliens build pyramids','unproven'],['does exercise improve health','proven'],['does sun orbit earth','false'],['is astrology proven','false'],['do magnets attract iron','proven'],['does pattern prove intention','unproven'],['is telepathy proven','unproven'],['does moon cause tides','proven'],['should unknown claim be refused','proven']];
-var GLYPHS='𓂀𓆣𓅓𓇋𓏏𓊵𓋹𓍿𓎟𓏙𓊹𓇯𓅃𓆑𓂋𓏏𓊪𓅱𓎡𓏭𓍯𓊗𓇳𓆯𓅠𓂝𓏤𓊨𓋴𓍺𓎛𓏚𓊖𓇼𓅭𓆖𓂧𓏴𓊵𓋹';
+var GLYPHS=Array.from('𓂀𓆣𓅓𓇋𓏏𓊵𓋹𓍿𓎟𓏙𓊹𓇯𓅃𓆑𓂋𓏏𓊪𓅱𓎡𓏭𓍯𓊗𓇳𓆯𓅠𓂝𓏤𓊨𓋴𓍺𓎛𓏚𓊖𓇼𓅭𓆖𓂧𓏴𓊵𓋹';
 var VERDICTS=['proven','false','unproven'];
 var VGLYPH={proven:'𓋹',false:'𓏴',unproven:'𓂀'};
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -56,7 +56,7 @@ var distilled=TEACHER.map(function(r){return{glyphs:encode(r[0]),label:r[1],tran
 document.getElementById('memory').textContent=distilled.slice(0,6).map(function(r){return r.glyphs+' '+VGLYPH[r.label]}).join('  ·  ');
 function train(){VERDICTS.forEach(function(v){W[v]={}});var rows='';
 // Loop / double training: two loops; second loop doubles weight on teacher corrections.
-for(var loop=1;loop<=2;loop++){var errors=0;distilled.forEach(function(r){if(!learn(r.glyphs,r.label,loop===1?1:2))errors++});
+for(var loop=1;loop<=12;loop++){var errors=0;distilled.forEach(function(r){if(!learn(r.glyphs,r.label,loop===1?1:2))errors++});
 // Double pass inside each loop: student answers, teacher corrects again.
 distilled.forEach(function(r){if(!learn(r.glyphs,r.label,2))errors++});
 rows+='<tr><td>Loop '+loop+' (double pass)</td><td>'+errors+'</td><td>'+evaluate(TEACHER)+'</td><td>'+evaluate(HELDOUT)+'</td></tr>'}
