@@ -52,3 +52,4 @@ function restart(){i=0;show();document.getElementById('msg').textContent='↺ Ba
 function speak(){try{var u=new SpeechSynthesisUtterance(document.getElementById('head').textContent+'. '+document.getElementById('body').textContent);u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);document.getElementById('msg').textContent='🔊 Reading…'}catch(e){document.getElementById('msg').textContent='Sound is not available here.'}}
 show();
 </script></body></html>
+<script src="maya-audit.js"></script>
