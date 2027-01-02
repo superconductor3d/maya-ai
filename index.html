@@ -452,3 +452,7 @@ html body>img#maya{top:8dvh!important;left:4vw!important;width:100vw!important;h
 
 <style>#dCard,#dAsk{left:2.8cqw!important;right:2.8cqw!important;margin-left:0!important;transform:none!important}</style>
 </style>
+
+<style>#dCard,#dAsk{left:13px!important;right:auto!important;width:min(430px,calc(100vw - 26px))!important}#dProg{top:11.2dvh!important}</style>
+</style>
+<script>(function(){var t0=Date.now();function s(id,p,v){var e=document.getElementById(id);if(e)e.style.setProperty(p,v,'important');}function apply(){['dCard','dAsk'].forEach(function(id){s(id,'left','13px');s(id,'right','auto');s(id,'width','min(430px,calc(100vw - 26px))');});s('dProg','top','11.2dvh');}function loop(){if(Date.now()-t0>1850)apply();if(Date.now()-t0<9000)requestAnimationFrame(loop);}requestAnimationFrame(loop);})();</script>
