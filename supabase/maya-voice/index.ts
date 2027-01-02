@@ -10,11 +10,11 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const INSTRUCTION =
-  "Voice: a mature Black woman from Chicago, authentically Black voice, EXTREMELY strong super thick Southern country Black accent, deep country drawl, pronounce every word country Southern, slow stretched vowels, down-home country cadence with Chicago real-talk, AAVE rhythm and intonation natural from lived culture, unmistakably female, warm feminine timbre with a light husky raspy edge, firm and confident, not too soft, " +
+  "Voice: a mature Black woman from Chicago, authentically Black voice, EXTREMELY strong super thick Southern country Black accent, deep country drawl, pronounce every word country Southern, naturalfast stretched vowels, down-home country cadence with Chicago real-talk, AAVE rhythm and intonation natural from lived culture, unmistakably female, warm feminine timbre with a light husky raspy edge, firm and confident, not too soft, " +
   "funny like she is about to laugh the entire time, confident attitude, old-school soul warmth, " +
   "real-talk Black Chicago cadence, church-and-block warmth, auntie-teacher energy, natural and never a caricature, original voice not any celebrity. " +
   "Overall pitch very high, bright and feminine, lifted high above natural with a lively lifted tone, never low or deep. " +
-  "Dynamic pitch: when excited or greeting, higher and brighter, and say what's good slow and drawn out; " +
+  "Dynamic pitch: when excited or greeting, higher and brighter, and say what's good slow and drawn out; " 
   "fast punchy bursts with short pauses; when breaking something down, settle a little lower but stay feminine and firm, steadier and direct " +
   "like a teacher who knows. Very feminine woman voice the whole time, never deep, never masculine, never young or bubbly.";
 const OPENAI_VOICES = ["coral", "sage", "verse", "shimmer", "nova", "ballad"];
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
         body: JSON.stringify({ text: clean, model_id: "eleven_multilingual_v2",
-          voice_settings: { stability: 0.45, similarity_boost: 0.75, style: 0.35, use_speaker_boost: true } }),
+          voice_settings: { stability: 0.45,speed:1.12, similarity_boost: 0.75, style: 0.35, use_speaker_boost: true } }),
       });
       if (r.ok) return new Response(r.body,
         { headers: { ...cors, "Content-Type": "audio/mpeg", "X-Maya-Voice": "elevenlabs-maya" } });
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { "Authorization": "Bearer " + openai, "Content-Type": "application/json" },
       body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: clean,
-        instructions: INSTRUCTION, speed: 1.05 }),
+        instructions: INSTRUCTION, speed: 1.18 }),
     });
     if (!t.ok) return new Response("Voice failed " + t.status, { status: 502, headers: cors });
     return new Response(t.body,
