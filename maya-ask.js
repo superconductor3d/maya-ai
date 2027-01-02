@@ -12,11 +12,7 @@
   var avatars = [];
   var hookedDocs = [];
   var hookedWins = [];
-
   function abs(path) { return new URL(path, location.href).href; }
-
-  // Fast load: fetch listening first (high priority), then preload talking
-  // in idle time so the first swap never waits on the network.
   function preload(src, priority, done) {
     var img = new Image();
     try { img.fetchPriority = priority; } catch (e) {}
@@ -30,18 +26,13 @@
     var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 300); };
     idle(function () { preload(TALKING, 'low'); });
   });
-
-  // Repeat visits: cache-first/stale-while-revalidate via service worker.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=1').catch(function () {});
+      navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
-
   function isSpeaking() {
-    if (forced) return true;
-    if (audioPlaying > 0) return true;
-    if (Date.now() < speakingUntil) return true;
+    if (forced || audioPlaying > 0 || Date.now() < speakingUntil) return true;
     try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch (e) {}
     return avatars.some(function (a) {
       try {
@@ -50,10 +41,23 @@
       } catch (e) { return false; }
     });
   }
-
+  function show(img) {
+    // Same element/spot/size. Reasserted because the iframe app's render
+    // loop resets this element; !important beats its inline resets.
+    img.style.setProperty('opacity', '1', 'important');
+    img.style.setProperty('visibility', 'visible', 'important');
+    img.style.setProperty('display', 'block', 'important');
+    img.style.setProperty('z-index', '5', 'important');
+    img.style.setProperty('-webkit-mask-image', MASK, 'important');
+    img.style.setProperty('mask-image', MASK, 'important');
+    if (!img.style.position || img.style.position === 'static') {
+      img.style.setProperty('position', 'relative', 'important');
+    }
+  }
   function apply() {
     var want = abs(isSpeaking() ? TALKING : LISTENING);
     avatars.forEach(function (img) {
+      show(img);
       if (img.src !== want) img.src = want;
     });
   }
@@ -61,7 +65,6 @@
     speakingUntil = on ? Date.now() + 60000 : 0;
     apply();
   };
-
   function hookWindow(win) {
     if (!win || hookedWins.indexOf(win) >= 0) return;
     hookedWins.push(win);
@@ -86,12 +89,9 @@
       }
     } catch (e) {}
   }
-
   function hookDocument(doc) {
     if (!doc || hookedDocs.indexOf(doc) >= 0) return;
     hookedDocs.push(doc);
-    // Capture phase catches play/playing/pause/ended from any <audio>
-    // the chat creates later (ElevenLabs playback included).
     ['play', 'playing'].forEach(function (ev) {
       doc.addEventListener(ev, function (e) {
         if (e.target && e.target.tagName === 'AUDIO') { audioPlaying++; apply(); }
@@ -107,39 +107,23 @@
     });
     hookWindow(doc.defaultView);
   }
-
   function adopt(img) {
     if (!img || avatars.indexOf(img) >= 0) return;
     avatars.push(img);
-    // Same element, same spot/size: only make it visible above the
-    // canvas layer that was covering it, and fade its edges.
-    img.style.opacity = '1';
-    img.style.visibility = 'visible';
-    if (!img.style.position || img.style.position === 'static') {
-      img.style.position = 'relative';
-    }
-    img.style.zIndex = '5';
-    img.style.webkitMaskImage = MASK;
-    img.style.maskImage = MASK;
     try { img.fetchPriority = 'high'; } catch (e) {}
     img.decoding = 'async';
     apply();
   }
-
   function scanDocument(doc) {
     if (!doc) return;
     hookDocument(doc);
-    var img = doc.querySelector('#mayaFallbackImg, img#maya, img[alt="Maya"], img[src*="avatar"], img[src*="anim/listening"], img[src*="anim/talking"]');
-    if (img) adopt(img);
+    doc.querySelectorAll('#mayaFallbackImg, img#maya, img[alt="Maya"], img[src*="avatar"], img[src*="anim/listening"], img[src*="anim/talking"]').forEach(adopt);
   }
-
   function scan() {
     hookWindow(window);
     hookDocument(document);
     document.querySelectorAll('iframe').forEach(function (frame) {
-      try {
-        if (frame.contentDocument) scanDocument(frame.contentDocument);
-      } catch (e) {}
+      try { if (frame.contentDocument) scanDocument(frame.contentDocument); } catch (e) {}
       if (!frame.__mayaHooked) {
         frame.__mayaHooked = true;
         frame.addEventListener('load', scan);
@@ -147,10 +131,8 @@
     });
     apply();
   }
-
   scan();
   document.addEventListener('DOMContentLoaded', scan);
   window.addEventListener('load', scan);
-  // Iframe app boots asynchronously; keep adopting/checking cheaply.
-  setInterval(scan, 700);
+  setInterval(scan, 300);
 })();
