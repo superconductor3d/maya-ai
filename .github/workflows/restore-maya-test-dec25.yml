@@ -1,0 +1,20 @@
+name: Restore Maya Test Dec25 original
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore separate Dec25 original
+        run: |
+          git show 9eb61df551804938c6158ca95cdcf898e4fe1b34:maya-test.html > maya-test-dec25-original.html
+          git rm -q .github/workflows/restore-maya-test-dec25.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add maya-test-dec25-original.html
+          git commit -m "Restore original Maya Test Dec25 as separate maya-test-dec25-original.html"
+          git push
