@@ -97,3 +97,6 @@ setInterval(function(){if(on&&Date.now()>until){on=false;var i=window.mayaTalkin
 function wrap(w){try{if(!w||typeof w.speak!=='function'||w.speak.__talkWrap)return;var orig=w.speak;var fn=function(text){on=true;until=Date.now()+Math.max(4000,String(text||'').length*130+2000);apply();return orig.apply(this,arguments);};fn.__talkWrap=1;w.speak=fn;}catch(e){}}
 setInterval(function(){wrap(window);var f=document.getElementById('morning');try{if(f)wrap(f.contentWindow);}catch(e){}},500);})();
 </script>
+<script>/* Keep talking.webp above the iframe/mask, aligned to #frame. */
+(function(){function place(){var t=window.mayaTalking,f=document.getElementById('frame');if(!t||!t.img||!f)return;var i=t.img;if(i.parentNode!==document.body)document.body.appendChild(i);var r=f.getBoundingClientRect();i.style.position='fixed';i.style.left=r.left+'px';i.style.top=r.top+'px';i.style.width=r.width+'px';i.style.height=r.height+'px';i.style.zIndex='9999';i.style.opacity='1';i.style.visibility='visible';i.style.objectFit='cover';i.style.pointerEvents='none';}setInterval(place,200);place();})();
+</script>
