@@ -1,6 +1,6 @@
 /* Maya offline lesson packs v9: precache classroom + audit/voice/upgrades/certificate + listening/talking animations. Stale-while-revalidate: instant from cache, fresh copy fetched in background. */
-var C='maya-v10-packs';
-var ASSETS=['./','index.html','lesson.html','game.html','flashcards.html','battle.html','certificate.html','maya-audit.js','maya-voice.js','maya-upgrades.js','maya-ask.js?v=5','anim/listening.webp','anim/talking.webp'];
+var C='maya-v11-packs';
+var ASSETS=['./','index.html','lesson.html','game.html','flashcards.html','battle.html','certificate.html','maya-audit.js','maya-voice.js','maya-upgrades.js','maya-ask.js?v=6','anim/listening.webp','anim/talking.webp'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return Promise.allSettled(ASSETS.map(function(u){return c.add(u)}))}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(caches.open(C).then(function(c){return c.match(e.request).then(function(hit){var net=fetch(e.request).then(function(r){if(r&&r.ok)c.put(e.request,r.clone());return r}).catch(function(){return hit});return hit||net})}))});

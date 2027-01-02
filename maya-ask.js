@@ -47,9 +47,11 @@
     img.style.setProperty('opacity', '1', 'important');
     img.style.setProperty('visibility', 'visible', 'important');
     img.style.setProperty('display', 'block', 'important');
-    img.style.setProperty('z-index', '5', 'important');
+    img.style.setProperty('z-index', '9999', 'important');
     img.style.setProperty('-webkit-mask-image', MASK, 'important');
     img.style.setProperty('mask-image', MASK, 'important');
+    // Hide only covering canvas/video siblings in the same container.
+    if (img.parentElement) img.parentElement.querySelectorAll('canvas, video').forEach(function (el) { el.style.setProperty('opacity', '0', 'important'); el.style.setProperty('visibility', 'hidden', 'important'); });
     if (!img.style.position || img.style.position === 'static') {
       img.style.setProperty('position', 'relative', 'important');
     }
