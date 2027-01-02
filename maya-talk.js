@@ -128,3 +128,22 @@
     });
   }
 })();
+/* talktest also when injected after load (outer iframe injector) */
+(function () {
+  if (!/[?&]talktest=1/.test(location.search) || window.__mayaTalkTestRan) return;
+  window.__mayaTalkTestRan = true;
+  setTimeout(function () {
+    var done = false;
+    function finish() { if (!done) { done = true; window.mayaForceTalk(false); } }
+    window.mayaForceTalk(true);
+    try {
+      var u = new SpeechSynthesisUtterance(
+        'Hello, this is Maya talking. Watch the avatar while I speak, ' +
+        'then it should return to idle when I finish.');
+      u.onstart = function () { window.mayaForceTalk(true); };
+      u.onend = finish; u.onerror = finish;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
+    setTimeout(finish, 9000);
+  }, 1000);
+})();
