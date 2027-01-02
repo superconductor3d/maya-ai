@@ -37,3 +37,12 @@ window.mayaVoiceTest=function(){var text='Hey yall, it is Maya. This is my natur
 var st=document.createElement('style');st.id='maya-talking-scale-fix';st.textContent=css;(document.head||document.documentElement).appendChild(st);
 function clean(){var chat=document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]');if(!chat)return false;document.body&&document.body.classList.add('maya-no-teach-chips');var n=document.getElementById('mayaTeach');if(n)n.remove();return true;}
 var tries=0;var iv=setInterval(function(){tries++;if(clean()||tries>40)clearInterval(iv);},250);clean();})();
+/* Reassert after later homepage styles: 0.6x talking, no oval, chips out of chat. */
+(function(){function apply(){var css='html body #frame>#mayaTalking{transform:scale(.492)!important;transform-origin:center top!important;border-radius:0!important;clip-path:none!important;-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 88%,transparent)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 88%,transparent)!important;mask-composite:intersect!important}'
++'html body #frame{-webkit-mask-image:none!important;mask-image:none!important}'
++'html body #frame:after{background:linear-gradient(to bottom,#f7f0df,transparent 14%,transparent 86%,#f3ead8),linear-gradient(to right,#f7f0df,transparent 12%,transparent 88%,#f7f0df)!important}'
++'html body #mayaTeach{display:none!important}';
+var old=document.getElementById('maya-talking-scale-fix-2');if(old)old.remove();var st=document.createElement('style');st.id='maya-talking-scale-fix-2';st.textContent=css;(document.body||document.documentElement).appendChild(st);}
+function clean(){if(!document.querySelector('input[placeholder*="Ask Maya"],textarea[placeholder*="Ask Maya"]'))return;var n=document.getElementById('mayaTeach');if(n)n.remove();}
+apply();clean();var tries=0;var iv=setInterval(function(){tries++;apply();clean();if(tries>60)clearInterval(iv);},250);
+if(window.MutationObserver){var mo=new MutationObserver(function(){clean();});try{mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();},20000);}catch(e){}}})();
