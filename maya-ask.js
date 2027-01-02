@@ -171,3 +171,21 @@
   inject();
   setInterval(inject, 500);
 })();
+/* v12 injector (cache-bust) */
+(function () {
+  var test = /[?&]talktest=1/.test(location.search);
+  function inject12() {
+    document.querySelectorAll('iframe').forEach(function (f) {
+      try {
+        var w = f.contentWindow, d = f.contentDocument;
+        if (!w || !d || !d.head || w.__mayaTalk12) return;
+        w.__mayaTalk12 = true;
+        if (test) { try { w.history.replaceState(null, '',
+          w.location.pathname + '?talktest=1'); } catch (e) {} }
+        var s = d.createElement('script');
+        s.src = 'maya-talk.js?v=12'; d.head.appendChild(s);
+      } catch (e) {}
+    });
+  }
+  inject12(); setInterval(inject12, 500);
+})();
