@@ -247,3 +247,32 @@
     }, 1000);
   }
 })();
+/* v13: visible proof badge on parent + faded frame edges */
+(function () {
+  var test = /[?&]talktest=1/.test(location.search);
+  setInterval(function () {
+    try {
+      var pd = window.parent.document;
+      var fr = pd.getElementById('frame');
+      if (fr) {
+        fr.style.borderRadius = '28px';
+        fr.style.borderColor = 'transparent';
+        fr.style.webkitMaskImage =
+          'radial-gradient(ellipse 96% 96% at 50% 50%,#000 70%,transparent 99%)';
+        fr.style.maskImage = fr.style.webkitMaskImage;
+      }
+      if (!test) return;
+      var b = pd.getElementById('mayaTalkBadgeParent');
+      if (!b) {
+        b = pd.createElement('div'); b.id = 'mayaTalkBadgeParent';
+        b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;' +
+          'background:rgba(0,0,0,.9);color:#7CFC9A;font:700 16px monospace;' +
+          'padding:12px;border-radius:12px;word-break:break-all';
+        pd.body.appendChild(b);
+      }
+      var s = window.__mayaTalkState || {};
+      b.textContent = 'TALKTEST mode=' + s.mode + ' src=' + s.src +
+        ' paused=' + s.paused + ' opacity=' + s.opacity + ' sameEl=' + s.sameEl;
+    } catch (e) {}
+  }, 200);
+})();
