@@ -22,18 +22,7 @@
   }
   window.__mayaRoute = route;
 
-  function setTalking(win, on) {
-    try { if (win.mayaAnim) win.mayaAnim(on ? 'talking' : 'idle'); } catch (e) {}
-    try {
-      var v = win.document.querySelector('#avatar video, video');
-      if (v) {
-        var want = on ? 'anim/talking.mp4' : 'anim/idle.mp4';
-        if ((v.getAttribute('src') || '').indexOf(want) < 0) { v.src = want; }
-        v.muted = true; v.loop = true;
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-      }
-    } catch (e) {}
-  }
+  function setTalking(on){try{var f=document.querySelector('iframe');var w=f&&f.contentWindow;if(w&&w.mayaAnim)w.mayaAnim(on?'talking':'idle');}catch(e){}}
 
   function hookFetch(win) {
     if (!win.fetch || win.fetch.__mayaHooked) return;
@@ -163,7 +152,7 @@
             w.location.pathname + '?talktest=1'); } catch (e) {}
         }
         var s = d.createElement('script');
-        s.src = 'maya-talk.js?v=10';
+        s.src = 'maya-talk.js?v=11';
         d.head.appendChild(s);
       } catch (e) {}
     });
