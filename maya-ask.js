@@ -10,17 +10,22 @@
         if(d.body) d.body.style.background='transparent';
         if(d.documentElement) d.documentElement.style.background='transparent';
         d.querySelectorAll('img,video,canvas').forEach(function(el){
-          el.style.opacity='1'; el.style.visibility='visible';
+          el.style.opacity='1'; el.style.visibility='visible'; el.style.display='block';
+          if(el.tagName==='IMG'&&!el.getAttribute('src')) el.src='anim/listening.webp';
           el.style.webkitMaskImage=mask; el.style.maskImage=mask;
         });
+        if(!d.querySelector('img,video,canvas')&&d.body){
+          var im=d.createElement('img'); im.src='anim/listening.webp'; im.alt='Maya animation';
+          im.style.cssText='width:100%;height:100%;object-fit:cover;display:block;opacity:1';
+          im.style.webkitMaskImage=mask; im.style.maskImage=mask;
+          d.body.appendChild(im);
+        }
       }catch(e){}
     });
   }
   fadeAnimation();
   setInterval(fadeAnimation,800);
   window.addEventListener('load',fadeAnimation);
-
-  // Ask-lesson creation route: "create/teach/learn ... lesson" opens the lesson page.
   var subjects=['quantum physics','german','spanish','history','physics','chemistry','biology','mathematics','math','french','italian','japanese','chinese','astronomy','economics','philosophy','psychology','literature','geography','coding','programming'];
   function lessonTopic(text){
     var t=(text||'').toLowerCase();
