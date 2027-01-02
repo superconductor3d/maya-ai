@@ -5,16 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compare live and original animations
+      - name: Inspect animation wiring
         run: |
-          wc -c -l index.html maya-test-dec25-original.html maya-test.html maya-ask.js maya-talk.js
-          echo ---INDEX-SCRIPTS---
-          grep -oE '<script[^>]*>' index.html | head -40
-          echo ---ORIG-SCRIPTS---
-          grep -oE '<script[^>]*>' maya-test-dec25-original.html | head -40
-          echo ---DIFFSTAT---
-          diff --stat index.html maya-test-dec25-original.html || true
-          echo ---KEYWORDS-INDEX---
-          grep -nE 'anim/|idle|talking|listening|playClip|fade|video|webp|mp4' index.html | cut -c1-320 | head -80
-          echo ---KEYWORDS-ORIG---
-          grep -nE 'anim/|idle|talking|listening|playClip|fade|video|webp|mp4' maya-test-dec25-original.html | cut -c1-320 | head -80
+          echo ---INDEX-IFRAME-SCRIPT---
+          grep -oE '<(iframe|script)[^>]*>' index.html
+          echo ---ORIG-VS-CURRENT-TEST-DIFFSTAT---
+          diff --stat maya-test-dec25-original.html maya-test.html || true
+          diff -U2 maya-test-dec25-original.html maya-test.html | cut -c1-300 | head -120 || true
+          echo ---ORIG-CLIPS---
+          sed -n '100,190p' maya-test-dec25-original.html | cut -c1-300
+          echo ---ASK-SETTALKING---
+          sed -n '1,90p' maya-ask.js | cut -c1-300
+          echo ---ASK-INJECT---
+          grep -n -C 6 'maya-talk' maya-ask.js index.html | cut -c1-300
+          echo ---TALK---
+          grep -nE 'video|anim|idle|talking|opacity|fade|src' maya-talk.js | cut -c1-300 | head -60
